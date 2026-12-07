@@ -1,0 +1,163 @@
+{
+  "generated_at_utc": "2026-12-07T07:13:43.416288+00:00",
+  "repository": "https://github.com/dibbed/tenant-rag",
+  "local_workspace": "G:\\Project\\tenetrag",
+  "baseline_pre_pr7_sha": "362b8a6a008d62419566f35655b3c935c9c2021b",
+  "baseline_reconciled_main_sha": "b539f02cd08d28419318108770a8c99be930ac1a",
+  "package_version": "1.0.0",
+  "environment": {
+    "os": "Windows-10-10.0.19045-SP0",
+    "python_version": "3.12.8",
+    "available_pythons": [
+      "3.11.9",
+      "3.12.8",
+      "3.13.5"
+    ],
+    "uv_local_version": "uv 0.8.4 (e176e1714 2025-07-30)",
+    "uv_ci_pinned_version": "0.12.19",
+    "postgresql_local": "PostgreSQL 17.5 (isolated test cluster on 127.0.0.1:55432)",
+    "redis_local": "Redis 6.0.16 (user-space WSL Ubuntu-22.04 on 127.0.0.1:6379)",
+    "docker_available_on_host": false,
+    "cpu": "12th Gen Intel(R) Core(TM) i3-12100F (4 cores / 8 logical processors)",
+    "ram_bytes": 16984231936,
+    "cuda_visible_devices": "",
+    "torch_device": "cpu"
+  },
+  "counts": {
+    "tracked_files": 394,
+    "ragbot_py_files": 168,
+    "test_py_files": 88,
+    "alembic_revisions": 5,
+    "security_manifest_tests": 358,
+    "security_manifest_paths": 7
+  },
+  "alembic_revisions": [
+    "migrations/versions/phase5_0001_initial_tenant_schema.py",
+    "migrations/versions/phase5_0002_tenant_rls.py",
+    "migrations/versions/phase5_0003_system_admin_rls.py",
+    "migrations/versions/phase5_0004_force_rls_all_tables.py",
+    "migrations/versions/phase5_0005_auth_revocation_filter.py"
+  ],
+  "openapi_routes": [
+    {
+      "method": "POST",
+      "path": "/api/v1/documents/reset",
+      "summary": "Reset Store",
+      "operation_id": "reset_store_api_v1_documents_reset_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents/text",
+      "summary": "Ingest Text",
+      "operation_id": "ingest_text_api_v1_documents_text_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents/upload",
+      "summary": "Upload Document",
+      "operation_id": "upload_document_api_v1_documents_upload_post"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/documents/url",
+      "summary": "Ingest Url",
+      "operation_id": "ingest_url_api_v1_documents_url_post"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/health",
+      "summary": "Get Health",
+      "operation_id": "get_health_api_v1_health_get"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/query",
+      "summary": "Query Documents",
+      "operation_id": "query_documents_api_v1_query_post"
+    },
+    {
+      "method": "GET",
+      "path": "/health",
+      "summary": "Get Health",
+      "operation_id": "get_health_health_get"
+    }
+  ],
+  "cli_commands": [
+    "status",
+    "performance",
+    "reset",
+    "query",
+    "ingest",
+    "batch-ingest",
+    "security",
+    "query-advanced",
+    "analytics",
+    "plugin",
+    "tenant"
+  ],
+  "vector_store_backends": [
+    "faiss",
+    "chroma",
+    "qdrant"
+  ],
+  "llm_providers": [
+    "openai",
+    "openrouter",
+    "ollama",
+    "hf_local",
+    "anthropic"
+  ],
+  "baseline_verification": {
+    "ci_main_run": "https://github.com/dibbed/tenant-rag/actions/runs/47767910349",
+    "full_suite_local_py312": {
+      "passed": 1139,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 11,
+      "duration_seconds": 238.5
+    },
+    "security_suite_local_py312": {
+      "passed": 358,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 44.0
+    },
+    "postgres_suite_local_py312": {
+      "passed": 20,
+      "failed": 0,
+      "errors": 0,
+      "skipped": 0,
+      "duration_seconds": 14.39
+    },
+    "static_ruff": {
+      "findings": 0,
+      "status": "pass"
+    },
+    "static_mypy": {
+      "errors": 0,
+      "status": "pass"
+    },
+    "static_bandit": {
+      "high": 0,
+      "medium": 0,
+      "low": 92,
+      "status": "pass"
+    },
+    "dependency_audit_prod_py311": {
+      "audited": 133,
+      "blocking": 0,
+      "accepted": 0,
+      "non_blocking": 0,
+      "status": "pass"
+    },
+    "coverage_with_current_omits": {
+      "line_rate": 0.5749,
+      "lines_valid": 15710,
+      "lines_covered": 9031,
+      "branch_rate": 0.4166,
+      "branches_valid": 4690,
+      "branches_covered": 1954
+    }
+  }
+}
