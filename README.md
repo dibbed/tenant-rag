@@ -1,6 +1,6 @@
 # TenantRAG
 
-**Multi-tenant RAG infrastructure for SaaS backends.**
+**Build tenant-scoped document search for SaaS applications, with English/Persian hybrid retrieval and reproducible offline evaluation.**
 
 [![Verification Pipeline](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11.5%2B%20%7C%203.12-blue.svg)](https://www.python.org/)
@@ -14,7 +14,24 @@ TenantRAG is an API-first Python microservice providing Retrieval-Augmented Gene
 
 ---
 
-## ⚡ 60-Second Quickstart
+![TenantRAG overview card](docs/media/social-preview.png)
+
+## What makes this useful?
+
+- Route each request into its tenant's vector store and semantic cache; use hashed API keys.
+- Combine BM25 and dense retrieval with bilingual normalization, RRF fusion and optional reranking.
+- Reproduce the [160-query offline evaluation](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md) and inspect [the corpus](evals/README.md).
+
+| Held-out strategy (60 queries) | Recall@5 | Citation F1 | Reported p95 (ms) |
+| --- | ---: | ---: | ---: |
+| BM25 | 0.9851 | 0.8761 | 1.496 |
+| Dense | 0.8958 | 0.8261 | 4.541 |
+| Hybrid | 0.9851 | 0.8761 | 5.237 |
+| Hybrid + reranking | 0.9851 | 0.8761 | 13.395 |
+
+These are reported results on the versioned held-out split using a deterministic feature-hashing embedder and offline scoring. They are not live-model quality, production latency or an independent benchmark. BM25 is competitive on this corpus; more components do not automatically improve all metrics. [Methodology and known gaps](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md).
+
+## Quickstart (source checkout)
 
 ### 1. Installation & Setup
 
@@ -335,3 +352,6 @@ curl http://localhost:8000/api/v1/health
 ## 📄 License
 
 MIT License © 2025–2026 TenantRAG Maintainers.
+
+
+[Start here: use cases, examples and limitations](docs/START_HERE.md)
