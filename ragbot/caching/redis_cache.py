@@ -7,8 +7,10 @@ pooling, serialization, and comprehensive error handling.
 
 from __future__ import annotations
 
+import contextlib
 import json
 import math
+import time
 from typing import TYPE_CHECKING, Any
 from urllib.parse import urlsplit, urlunsplit
 
@@ -67,6 +69,8 @@ class RedisCache(BaseCache):
         self.serialization = serialization
         self._redis: Redis | None = None
         self._connection_pool: ConnectionPool | None = None
+        self._connect_failed_until: float = 0.0
+        self._connect_backoff_seconds: float = 2.0
 
         logger.info(
             f"RedisCache initialized with URL={_mask_redis_url(self.redis_url)}, serialization={serialization}"
@@ -75,20 +79,31 @@ class RedisCache(BaseCache):
     async def _get_redis(self) -> Redis:
         """Get Redis connection, creating it if necessary."""
         if self._redis is None:
+            now = time.monotonic()
+            if now < self._connect_failed_until:
+                raise ConnectionError(
+                    "Redis connection recently failed; backing off briefly before reconnect"
+                )
+            connection_pool = None
+            client = None
             try:
                 import redis.asyncio as redis
 
+                timeout = float(getattr(settings.redis, "socket_timeout", 5.0))
+                connect_timeout = min(timeout, 0.5)
                 # Create and validate a connection before publishing it.
                 connection_pool = redis.ConnectionPool.from_url(
                     self.redis_url,
                     max_connections=settings.redis.max_connections,
-                    socket_timeout=settings.redis.socket_timeout,
+                    socket_timeout=timeout,
+                    socket_connect_timeout=connect_timeout,
                     decode_responses=False,  # We handle serialization ourselves
                 )
                 client = redis.Redis(connection_pool=connection_pool)
 
                 # Test connection
                 await client.ping()
+                self._connect_failed_until = 0.0
                 self._connection_pool = connection_pool
                 self._redis = client
                 logger.info("Redis connection established successfully")
@@ -97,6 +112,13 @@ class RedisCache(BaseCache):
                 logger.error("redis package not installed. Install with: pip install redis")
                 raise
             except Exception as e:
+                self._connect_failed_until = time.monotonic() + self._connect_backoff_seconds
+                if client is not None:
+                    with contextlib.suppress(Exception):
+                        await client.aclose()
+                if connection_pool is not None:
+                    with contextlib.suppress(Exception):
+                        await connection_pool.disconnect()
                 logger.error(f"Failed to connect to Redis: {e!s}")
                 self._record_error()
                 raise

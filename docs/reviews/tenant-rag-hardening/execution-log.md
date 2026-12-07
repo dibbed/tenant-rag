@@ -39,3 +39,19 @@
   - `pytest -q --no-cov tests/postgres/test_phase5_postgres.py`: all passed
   - `scripts/verification/run_rag_eval.py`: `dev` `R@5=0.9944`, `MRR=0.9815`, `heldout` `R@5=0.9851`, `MRR=0.9732`, `injection_resistance=1.0`, `semantic_cache_safety=6/6`
   - `scripts/verification/run_suite.py full`: `1182 passed, 0 failed, 11 skipped` (10 optional `chromadb`, 1 OpenAI API key)
+
+## 2026-12-07 — Phase 4.3 (`PERF-01`..`PERF-09`)
+
+- Merged Phase 4.2 PR #10 (`ae419fe`), reconciled PR #11 discoverability updates (`b06983e`), and branched `perf/tenant-rag-phase4-3`.
+- Built reproducible benchmark harness (`benchmarks/protocol.py`, `benchmarks/suite.py`, `benchmarks/run_benchmarks.py`) covering fresh-subprocess cold startup, 1/10/100/1000 multi-tenant store/cache scaling, 1/8/32 concurrent search workers, TXT/MD/HTML/DOCX/corrupt-PDF ingestion & bilingual throughput, live WSL Redis L2, fault injection (`CircuitBreaker`, unreachable Redis, PostgreSQL 17 pool rollback/recovery), 80-cycle `tracemalloc` soak, and `cProfile`/AST complexity telemetry.
+- Fixed root-cause bottlenecks via PEP 562 lazy package exports & CLI/cache deferred imports, bounded `OrderedDict` LRU tenant caches (`max_cached_tenant_stores=64`), per-tenant indexed `SemanticCache` with pre-normalized unit vectors & `O(1)` access counters, thread-safe `FAISSStore.search` `RLock` + `asyncio.to_thread` persistence offload, `MemoryOptimizer` loop guard, and `RedisCache` connect timeout/backoff.
+- Verified locally on `perf/tenant-rag-phase4-3`:
+  - `benchmarks.run_benchmarks`: `import ragbot.database.engine` `9092 -> 321 ms` (`530.7 -> 45.1 MB`), `import ragbot.configs.settings` `9328 -> 241 ms`, `cli_help_entrypoint` `8812 -> 291 ms`; `1,000`-tenant resident stores `1000 -> 64` (`+5.19 -> +0.04 MB` RSS); `Redis` unreachable fallback `4089 -> 503 ms`.
+  - `ruff check . --no-fix`: `All checks passed!` (`0` errors)
+  - `mypy ragbot --ignore-missing-imports`: `0` issues (`174` source files)
+  - `bandit -c pyproject.toml -r ragbot -q -ll`: `0 HIGH / 0 MEDIUM`
+  - `scripts/verification/run_suite.py security` (`TEST_REDIS_URL=redis://localhost:6379/15`): `391 passed, 0 skipped`
+  - `pytest -q --no-cov tests/postgres/test_phase5_postgres.py`: `22 passed`
+  - `scripts/verification/run_rag_eval.py`: `"status": "passed"` (`semantic_cache_safety: 6/6`)
+  - `tests/unit/test_performance_benchmarks.py`: `10 passed`
+  - `scripts/verification/run_suite.py full`: `1192 passed, 0 failed, 0 errors, 11 skipped` (10 optional `chromadb`, 1 OpenAI API key)

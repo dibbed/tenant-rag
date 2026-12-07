@@ -10,9 +10,10 @@ import contextlib
 import hashlib
 import shutil
 import time
+from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import datetime
-from typing import Any
+from typing import Any, TypeVar
 
 from ragbot.analytics import AnalyticsDashboard
 from ragbot.configs.settings import settings
@@ -53,6 +54,8 @@ from ragbot.rag.exceptions import (
 from ragbot.security import EncryptionManager, KeyManager, SecureBackupManager
 from ragbot.services.document_service import DocumentService
 from ragbot.utils.debug_helpers import log_pydantic_error
+
+_CacheValueT = TypeVar("_CacheValueT")
 
 
 @dataclass
@@ -260,9 +263,13 @@ class RAGService:
         # Initialize analytics dashboard
         self.analytics_dashboard = AnalyticsDashboard(settings)
 
-        # Multi-tenant vector store and retriever isolation caches
-        self._tenant_vector_stores: dict[str, BaseVectorStore] = {}
-        self._tenant_retrievers: dict[str, AdvancedRetriever] = {}
+        # Multi-tenant vector store and retriever isolation caches (bounded LRU)
+        mt_settings = getattr(settings, "multi_tenant", object())
+        self._max_cached_tenant_stores: int = max(
+            1, int(getattr(mt_settings, "max_cached_tenant_stores", 64))
+        )
+        self._tenant_vector_stores: OrderedDict[str, BaseVectorStore] = OrderedDict()
+        self._tenant_retrievers: OrderedDict[str, AdvancedRetriever] = OrderedDict()
 
         # Initialize multi-tenant components
         self.tenant_manager: TenantManager | None = None
@@ -300,6 +307,42 @@ class RAGService:
             plugin_manager=bool(self.plugin_manager),
         )
 
+    @staticmethod
+    def _lru_get(cache_map: dict[str, _CacheValueT], key: str) -> _CacheValueT | None:
+        item = cache_map.get(key)
+        if item is not None and isinstance(cache_map, OrderedDict):
+            cache_map.move_to_end(key)
+        return item
+
+    def _lru_set_store(self, tenant_id: str, store: BaseVectorStore) -> None:
+        limit = max(1, int(getattr(self, "_max_cached_tenant_stores", 64)))
+        cache_map = self._tenant_vector_stores
+        if isinstance(cache_map, OrderedDict):
+            cache_map[tenant_id] = store
+            cache_map.move_to_end(tenant_id)
+            while len(cache_map) > limit:
+                evicted_tid, _ = cache_map.popitem(last=False)
+                self._tenant_retrievers.pop(evicted_tid, None)
+        else:
+            cache_map[tenant_id] = store
+            while len(cache_map) > limit:
+                evicted_tid = next(iter(cache_map))
+                cache_map.pop(evicted_tid, None)
+                self._tenant_retrievers.pop(evicted_tid, None)
+
+    def _lru_set_retriever(self, tenant_id: str, retriever: AdvancedRetriever) -> None:
+        limit = max(1, int(getattr(self, "_max_cached_tenant_stores", 64)))
+        cache_map = self._tenant_retrievers
+        if isinstance(cache_map, OrderedDict):
+            cache_map[tenant_id] = retriever
+            cache_map.move_to_end(tenant_id)
+            while len(cache_map) > limit:
+                cache_map.popitem(last=False)
+        else:
+            cache_map[tenant_id] = retriever
+            while len(cache_map) > limit:
+                cache_map.pop(next(iter(cache_map)), None)
+
     def get_vector_store(
         self, tenant_id: str | None = None
     ) -> BaseVectorStore | None:
@@ -318,7 +361,7 @@ class RAGService:
         # name. Reject ids that could leave the tenant partition.
         validate_tenant_id(tenant_id)
 
-        cached_store = self._tenant_vector_stores.get(tenant_id)
+        cached_store = self._lru_get(self._tenant_vector_stores, tenant_id)
         if cached_store is not None:
             return cached_store
 
@@ -417,7 +460,7 @@ class RAGService:
                 operation="open",
             )
 
-        self._tenant_vector_stores[tenant_id] = store
+        self._lru_set_store(tenant_id, store)
         return store
 
     def get_retriever(
@@ -437,7 +480,7 @@ class RAGService:
         ):
             return self.advanced_retriever
 
-        cached_retriever = self._tenant_retrievers.get(tenant_id)
+        cached_retriever = self._lru_get(self._tenant_retrievers, tenant_id)
         if cached_retriever is not None:
             return cached_retriever
 
@@ -470,7 +513,7 @@ class RAGService:
                 hybrid_alpha=getattr(adv_settings, "hybrid_alpha", None),
                 keyword_search_enabled=getattr(adv_settings, "keyword_search_enabled", None),
             )
-            self._tenant_retrievers[tenant_id] = retriever
+            self._lru_set_retriever(tenant_id, retriever)
             return retriever
         except Exception as e:
             logger.warning(

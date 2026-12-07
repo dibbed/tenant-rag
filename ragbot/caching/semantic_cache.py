@@ -9,11 +9,11 @@ import asyncio
 import hashlib
 import json
 import time
+from collections import defaultdict
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
@@ -84,16 +84,76 @@ class SemanticCache:
         # Cache storage
         self.cache: dict[str, CacheEntry] = {}
         self.embedding_cache: dict[str, list[float]] = {}
+        self._tenant_index: dict[str, set[str]] = defaultdict(set)
+        self._key_bucket: dict[str, str] = {}
+        self._unit_vectors: dict[str, np.ndarray[Any, Any]] = {}
 
         # Statistics
         self.hit_count = 0
         self.miss_count = 0
         self.eviction_count = 0
+        self._total_access_count = 0
+        self._last_full_cleanup_ts = 0.0
 
         # Background tasks
         self._tenant_epochs: dict[str, int] = {}
         self._cleanup_task: asyncio.Task[None] | None = None
         self._start_cleanup_task()
+
+    @staticmethod
+    def _tenant_bucket_key(tenant_id: str | None) -> str:
+        return "__default__" if tenant_id is None else f"t:{tenant_id}"
+
+    @staticmethod
+    def _to_unit_vector(vec: list[float]) -> np.ndarray[Any, Any] | None:
+        arr = np.asarray(vec, dtype=np.float64)
+        if arr.ndim != 1 or arr.size == 0:
+            return None
+        norm = float(np.linalg.norm(arr))
+        if norm == 0.0:
+            return None
+        return arr / norm
+
+    def _index_entry(self, key: str, entry: CacheEntry) -> None:
+        if key in self._key_bucket:
+            old_bucket = self._key_bucket[key]
+            self._tenant_index[old_bucket].discard(key)
+        bucket = self._tenant_bucket_key(getattr(entry, "tenant_id", None))
+        self._tenant_index[bucket].add(key)
+        self._key_bucket[key] = bucket
+        unit = self._to_unit_vector(entry.query_embedding)
+        if unit is not None:
+            self._unit_vectors[key] = unit
+        else:
+            self._unit_vectors.pop(key, None)
+
+    def _remove_entry(self, key: str) -> CacheEntry | None:
+        entry = self.cache.pop(key, None)
+        bucket = self._key_bucket.pop(key, None)
+        if bucket is not None:
+            bucket_keys = self._tenant_index.get(bucket)
+            if bucket_keys is not None:
+                bucket_keys.discard(key)
+                if not bucket_keys:
+                    self._tenant_index.pop(bucket, None)
+        self._unit_vectors.pop(key, None)
+        if entry is not None:
+            self._total_access_count = max(0, self._total_access_count - entry.access_count)
+        return entry
+
+    def _sync_index_if_needed(self) -> None:
+        if len(self._key_bucket) == len(self.cache) and set(self._key_bucket) == set(
+            self.cache
+        ):
+            return
+        self._tenant_index.clear()
+        self._key_bucket.clear()
+        self._unit_vectors.clear()
+        total_acc = 0
+        for key, entry in self.cache.items():
+            self._index_entry(key, entry)
+            total_acc += entry.access_count
+        self._total_access_count = total_acc
 
     def get_index_version(self, tenant_id: str | None = None) -> str:
         """Return current corpus cache epoch version string for a tenant."""
@@ -124,7 +184,11 @@ class SemanticCache:
         """جستجوی پاسخ مشابه در کش با تفکیک tenant و کنترل اصالت حقایق و نسخه."""
         if self._cleanup_task is None:
             self._start_cleanup_task()
-        await self._cleanup_expired()
+
+        now = time.time()
+        cleanup_interval = min(5.0, max(0.05, self.ttl_seconds * 0.5))
+        if now - self._last_full_cleanup_ts >= cleanup_interval:
+            await self._cleanup_expired()
 
         query_embedding = await self._get_query_embedding(query)
 
@@ -151,6 +215,7 @@ class SemanticCache:
             best_match.access_count += 1
             best_match.last_access = time.time()
             self.hit_count += 1
+            self._total_access_count += 1
 
             # ثبت متریک‌های cache hit
             similarity_score = self._cosine_similarity(
@@ -238,7 +303,11 @@ class SemanticCache:
         if len(self.cache) >= self.max_size:
             await self._evict_least_used()
 
+        if cache_key in self.cache:
+            self._remove_entry(cache_key)
         self.cache[cache_key] = cache_entry
+        self._index_entry(cache_key, cache_entry)
+        self._total_access_count += cache_entry.access_count
 
     async def _get_query_embedding(self, query: str) -> list[float]:
         """دریافت جاسازی پرسش.
@@ -306,6 +375,8 @@ class SemanticCache:
                         "model",
                         "all-MiniLM-L6-v2",
                     )
+                    from sentence_transformers import SentenceTransformer
+
                     _model = SentenceTransformer(model_name, cache_folder=cache_dir)
                     query_embedding = _model.encode([query])[0].tolist()
             except Exception:
@@ -357,16 +428,25 @@ class SemanticCache:
 
         similarity_start_time = time.time()
         current_time = similarity_start_time
+        self._sync_index_if_needed()
+
         query_sig = extract_fact_signature(query) if query is not None else None
+        q_unit = self._to_unit_vector(query_embedding)
+        bucket = self._tenant_bucket_key(tenant_id)
+        candidate_keys = list(self._tenant_index.get(bucket, ()))
 
         best_match = None
         best_similarity = 0.0
 
-        for cache_entry in self.cache.values():
-            if getattr(cache_entry, "tenant_id", None) != tenant_id:
+        for key in candidate_keys:
+            cache_entry = self.cache.get(key)
+            if cache_entry is None:
                 continue
 
             if current_time - cache_entry.timestamp > self.ttl_seconds:
+                removed = self._remove_entry(key)
+                if removed is not None:
+                    cache_analytics.record_ttl_expiration(removed.query)
                 continue
 
             if (
@@ -395,15 +475,25 @@ class SemanticCache:
                 continue
 
             if query_sig is not None:
-                entry_sig = cache_entry.fact_signature or extract_fact_signature(
-                    cache_entry.query
+                entry_sig = (
+                    cache_entry.fact_signature
+                    if cache_entry.fact_signature is not None
+                    else extract_fact_signature(cache_entry.query)
                 )
                 if not are_fact_signatures_compatible(query_sig, entry_sig):
                     continue
 
-            similarity = self._cosine_similarity(
-                query_embedding, cache_entry.query_embedding
-            )
+            entry_unit = self._unit_vectors.get(key)
+            if (
+                q_unit is not None
+                and entry_unit is not None
+                and q_unit.shape == entry_unit.shape
+            ):
+                similarity = float(np.dot(q_unit, entry_unit))
+            else:
+                similarity = self._cosine_similarity(
+                    query_embedding, cache_entry.query_embedding
+                )
 
             if similarity >= self.similarity_threshold and similarity > best_similarity:
                 best_match = cache_entry
@@ -479,28 +569,27 @@ class SemanticCache:
 
         # حذف کم‌امتیازترین ورودی
         least_used_key = min(usage_scores.keys(), key=lambda k: usage_scores[k])
-        evicted_entry = self.cache[least_used_key]
-        del self.cache[least_used_key]
+        evicted_entry = self._remove_entry(least_used_key)
         self.eviction_count += 1
 
         # ثبت متریک‌های eviction
-        cache_analytics.record_cache_eviction(evicted_entry.query, "size_limit")
+        if evicted_entry is not None:
+            cache_analytics.record_cache_eviction(evicted_entry.query, "size_limit")
 
     async def _cleanup_expired(self) -> None:
         """پاک‌سازی ورودی‌های منقضی شده."""
         current_time = time.time()
-        expired_keys = []
-
-        for key, entry in self.cache.items():
-            if current_time - entry.timestamp > self.ttl_seconds:
-                expired_keys.append(key)
+        self._last_full_cleanup_ts = current_time
+        expired_keys = [
+            key
+            for key, entry in self.cache.items()
+            if current_time - entry.timestamp > self.ttl_seconds
+        ]
 
         for key in expired_keys:
-            expired_entry = self.cache[key]
-            del self.cache[key]
-
-            # ثبت متریک‌های TTL expiration
-            cache_analytics.record_ttl_expiration(expired_entry.query)
+            expired_entry = self._remove_entry(key)
+            if expired_entry is not None:
+                cache_analytics.record_ttl_expiration(expired_entry.query)
 
     def _start_cleanup_task(self) -> None:
         """شروع کار پاک‌سازی پس‌زمینه در صورت فعال بودن حلقه رویداد."""
@@ -539,21 +628,23 @@ class SemanticCache:
     async def clear_cache(self, tenant_id: str | None = None) -> None:
         """پاک‌سازی کامل کش یا پاک‌سازی ورودی‌های یک tenant مشخص همراه با ارتقای نسخه."""
         if tenant_id is not None:
-            keys_to_delete = [
-                k
-                for k, v in self.cache.items()
-                if getattr(v, "tenant_id", None) == tenant_id
-            ]
+            self._sync_index_if_needed()
+            bucket = self._tenant_bucket_key(tenant_id)
+            keys_to_delete = list(self._tenant_index.get(bucket, ()))
             for k in keys_to_delete:
-                del self.cache[k]
+                self._remove_entry(k)
             self.bump_index_version(tenant_id)
         else:
             self.cache.clear()
             self.embedding_cache.clear()
+            self._tenant_index.clear()
+            self._key_bucket.clear()
+            self._unit_vectors.clear()
             self.bump_index_version(None)
             self.hit_count = 0
             self.miss_count = 0
             self.eviction_count = 0
+            self._total_access_count = 0
 
     clear = clear_cache
 
@@ -576,7 +667,12 @@ class SemanticCache:
         """
         if "cache_entries" in cache_data:
             for key, entry_data in cache_data["cache_entries"].items():
-                self.cache[key] = CacheEntry(**entry_data)
+                entry = CacheEntry(**entry_data)
+                if key in self.cache:
+                    self._remove_entry(key)
+                self.cache[key] = entry
+                self._index_entry(key, entry)
+                self._total_access_count += entry.access_count
 
         if "stats" in cache_data:
             stats = cache_data["stats"]
@@ -609,11 +705,7 @@ class SemanticCache:
                 if (self.hit_count + self.miss_count) > 0
                 else 0.0,
                 "ttl_expired": 0,  # Will be updated by cleanup task
-                "access_frequency": sum(
-                    entry.access_count for entry in self.cache.values()
-                )
-                if self.cache
-                else 0,
+                "access_frequency": self._total_access_count,
                 "embedding_generation_time": 0.0,  # Will be updated by embedding generation
                 "similarity_computation_time": 0.0,  # Will be updated by similarity computation
             }
