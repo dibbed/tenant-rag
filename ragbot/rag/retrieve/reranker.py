@@ -34,6 +34,7 @@ class CrossEncoderReranker:
         model_name: str | None = None,
         threshold: float | None = None,
         enable_metadata_scoring: bool | None = None,
+        enable_model_load: bool = True,
         **kwargs: Any,
     ) -> None:
         """
@@ -76,7 +77,7 @@ class CrossEncoderReranker:
         self.model: Any | None = None
         self.model_available = False
 
-        if CROSS_ENCODER_AVAILABLE:
+        if enable_model_load and CROSS_ENCODER_AVAILABLE:
             try:
                 loading_start = time.time()
                 self.model = CrossEncoder(self.model_name)
@@ -303,42 +304,91 @@ class CrossEncoderReranker:
     ) -> list[VectorDocument]:
         """Fallback reranking بدون CrossEncoder"""
         try:
-            query_words = set(query.lower().split())
+            from ragbot.rag.text_normalization import (
+                extract_fact_signature,
+                stem_bilingual_token,
+                tokenize_for_search,
+            )
+
+            q_terms = [
+                stem_bilingual_token(t)
+                for t in tokenize_for_search(
+                    query, remove_stopwords=True, keep_negations=True
+                )
+            ]
+            if not q_terms:
+                q_terms = [
+                    stem_bilingual_token(t)
+                    for t in tokenize_for_search(
+                        query, remove_stopwords=False, keep_negations=True
+                    )
+                ]
+            q_set = set(q_terms)
+            q_bigrams = {f"{q_terms[i]} {q_terms[i + 1]}" for i in range(len(q_terms) - 1)}
+            q_sig = extract_fact_signature(query)
+            q_dates = set(q_sig.get("dates") or [])
+            q_versions = set(q_sig.get("versions") or [])
+
             scored_docs = []
-
             for doc in documents:
-                doc_words = set(doc.content.lower().split())
-                # محاسبه Jaccard similarity
-                intersection = len(query_words.intersection(doc_words))
-                union = len(query_words.union(doc_words))
-                similarity = intersection / union if union > 0 else 0.0
+                d_terms = [
+                    stem_bilingual_token(t)
+                    for t in tokenize_for_search(
+                        doc.content, remove_stopwords=True, keep_negations=True
+                    )
+                ]
+                d_set = set(d_terms)
+                term_recall = len(q_set.intersection(d_set)) / max(len(q_set), 1)
+                bigram_bonus = 0.0
+                if q_bigrams:
+                    d_bigrams = {
+                        f"{d_terms[i]} {d_terms[i + 1]}"
+                        for i in range(len(d_terms) - 1)
+                    }
+                    bigram_bonus = len(q_bigrams.intersection(d_bigrams)) / len(q_bigrams)
+                base_score = max(0.0, min(1.0, float(getattr(doc, "score", 0.0) or 0.0)))
+                d_sig = extract_fact_signature(doc.content)
+                d_dates = set(d_sig.get("dates") or [])
+                d_versions = set(d_sig.get("versions") or [])
+                fact_adj = 0.0
+                if q_dates:
+                    date_hits = len(q_dates.intersection(d_dates))
+                    if date_hits:
+                        fact_adj += 0.25 * (date_hits / len(q_dates))
+                    elif d_dates:
+                        fact_adj -= 0.20
+                if q_versions:
+                    ver_hits = len(q_versions.intersection(d_versions))
+                    if ver_hits:
+                        fact_adj += 0.22 * (ver_hits / len(q_versions))
+                    elif d_versions:
+                        fact_adj -= 0.15
+                similarity = max(
+                    0.0,
+                    min(
+                        1.0,
+                        0.55 * term_recall + 0.15 * bigram_bonus + 0.30 * base_score + fact_adj,
+                    ),
+                )
 
-                # افزودن امتیاز fallback به metadata
                 if isinstance(doc, VectorDocument):
                     md = getattr(doc, "metadata", {}) or {}
                     md.setdefault("reranking", {})
                     md["reranking"].update(
                         {
                             "fallback_score": float(similarity),
-                            "method": "jaccard_similarity",
+                            "method": "bilingual_coverage_blend",
                         }
                     )
                     doc.metadata = md
 
                 scored_docs.append((doc, similarity))
 
-            # مرتب‌سازی و فیلتر کردن
             ranked_docs = sorted(scored_docs, key=lambda x: x[1], reverse=True)
-            filtered_docs = [
-                (doc, score)
-                for doc, score in ranked_docs
-                if score >= 0.1  # threshold پایین‌تر برای fallback
-            ]
-
             if top_k:
-                filtered_docs = filtered_docs[:top_k]
+                ranked_docs = ranked_docs[:top_k]
 
-            return [doc for doc, score in filtered_docs]
+            return [doc for doc, _ in ranked_docs]
 
         except Exception as e:
             logger.error(f"Fallback reranking failed: {e}")
@@ -471,15 +521,72 @@ class CrossEncoderReranker:
     ) -> list[float]:
         """Fallback semantic scoring بدون CrossEncoder"""
         try:
-            query_words = set(query.lower().split())
+            from ragbot.rag.text_normalization import (
+                extract_fact_signature,
+                stem_bilingual_token,
+                tokenize_for_search,
+            )
+
+            q_terms = [
+                stem_bilingual_token(t)
+                for t in tokenize_for_search(
+                    query, remove_stopwords=True, keep_negations=True
+                )
+            ]
+            if not q_terms:
+                q_terms = [
+                    stem_bilingual_token(t)
+                    for t in tokenize_for_search(
+                        query, remove_stopwords=False, keep_negations=True
+                    )
+                ]
+            q_set = set(q_terms)
+            q_bigrams = {f"{q_terms[i]} {q_terms[i + 1]}" for i in range(len(q_terms) - 1)}
+            q_sig = extract_fact_signature(query)
+            q_dates = set(q_sig.get("dates") or [])
+            q_versions = set(q_sig.get("versions") or [])
             scores = []
 
             for doc in documents:
-                doc_words = set(doc.content.lower().split())
-                # محاسبه Jaccard similarity
-                intersection = len(query_words.intersection(doc_words))
-                union = len(query_words.union(doc_words))
-                similarity = intersection / union if union > 0 else 0.0
+                d_terms = [
+                    stem_bilingual_token(t)
+                    for t in tokenize_for_search(
+                        doc.content, remove_stopwords=True, keep_negations=True
+                    )
+                ]
+                d_set = set(d_terms)
+                term_recall = len(q_set.intersection(d_set)) / max(len(q_set), 1)
+                bigram_bonus = 0.0
+                if q_bigrams:
+                    d_bigrams = {
+                        f"{d_terms[i]} {d_terms[i + 1]}"
+                        for i in range(len(d_terms) - 1)
+                    }
+                    bigram_bonus = len(q_bigrams.intersection(d_bigrams)) / len(q_bigrams)
+                base_score = max(0.0, min(1.0, float(getattr(doc, "score", 0.0) or 0.0)))
+                d_sig = extract_fact_signature(doc.content)
+                d_dates = set(d_sig.get("dates") or [])
+                d_versions = set(d_sig.get("versions") or [])
+                fact_adj = 0.0
+                if q_dates:
+                    date_hits = len(q_dates.intersection(d_dates))
+                    if date_hits:
+                        fact_adj += 0.25 * (date_hits / len(q_dates))
+                    elif d_dates:
+                        fact_adj -= 0.20
+                if q_versions:
+                    ver_hits = len(q_versions.intersection(d_versions))
+                    if ver_hits:
+                        fact_adj += 0.22 * (ver_hits / len(q_versions))
+                    elif d_versions:
+                        fact_adj -= 0.15
+                similarity = max(
+                    0.0,
+                    min(
+                        1.0,
+                        0.55 * term_recall + 0.15 * bigram_bonus + 0.30 * base_score + fact_adj,
+                    ),
+                )
                 scores.append(similarity)
 
             return scores

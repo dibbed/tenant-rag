@@ -75,6 +75,12 @@ jobs:
           .venv/bin/python scripts/verification/run_suite.py full
           --report "$REPORTS_DIR/tests-py${{ matrix.python-version }}.json"
           -- -v
+      - name: Run RAG Evaluation Gate
+        env:
+          CUDA_VISIBLE_DEVICES: ""
+          TORCH_DEVICE: cpu
+          RAG_EVAL_REPORT_PATH: ${{ env.REPORTS_DIR }}/rag-eval-py${{ matrix.python-version }}.json
+        run: .venv/bin/python scripts/verification/run_rag_eval.py
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1

@@ -5,12 +5,14 @@
 from __future__ import annotations
 
 import contextlib
-import re
+import math
+from collections import Counter
 from typing import TYPE_CHECKING, TypedDict
 
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
+from ragbot.rag.text_normalization import tokenize_for_search
 
 if TYPE_CHECKING:
     from ragbot.rag.embeddings.base import Embedder
@@ -21,6 +23,22 @@ class _HybridScores(TypedDict):
     document: VectorDocument
     semantic_score: float
     keyword_score: float
+
+
+def _build_search_terms(text: str) -> list[str]:
+    """Tokenize text into unigrams plus adjacent bigrams with bilingual normalization."""
+    words = tokenize_for_search(text, remove_stopwords=True, keep_negations=True)
+    bigrams = [f"{words[i]} {words[i + 1]}" for i in range(len(words) - 1)]
+    return list(dict.fromkeys(words + bigrams))
+
+
+def _resolve_doc_id(doc: VectorDocument) -> str:
+    """Resolve stable document identifier across metadata and top-level id."""
+    explicit_id = getattr(doc, "id", None)
+    if explicit_id:
+        return str(explicit_id)
+    meta = getattr(doc, "metadata", {}) or {}
+    return f"{meta.get('source', '')}_{meta.get('chunk_id', '')}"
 
 
 class HybridRetriever:
@@ -47,6 +65,12 @@ class HybridRetriever:
         self.embedder = embedder
         self.alpha = alpha
         self.keyword_search_enabled = keyword_search_enabled
+        self._indexed_doc_count: int | None = None
+
+    def invalidate_keyword_store(self) -> None:
+        """Clear cached keyword index so subsequent searches re-sync from vector store."""
+        self.keyword_store.clear()
+        self._indexed_doc_count = None
 
     async def search(
         self,
@@ -154,33 +178,42 @@ class HybridRetriever:
         return documents
 
     async def _keyword_search(self, query: str, top_k: int) -> list[VectorDocument]:
-        """جستجوی کلیدواژه‌ای"""
-        # استخراج کلیدواژه‌ها
+        """جستجوی کلیدواژه‌ای با همگام‌سازی خودکار تغییرات مخزن"""
         keywords = self._extract_keywords(query)
+        if not keywords:
+            return []
 
-        # اگر keyword store خالی است، ابتدا اسناد موجود را از vector store بگیریم (غیرمسدودکننده در حد ممکن)
-        if not self.keyword_store.documents:
-            # در صورت شکست populate، با نتایج موجود ادامه می‌دهیم
+        current_count: int | None = None
+        count_fn = getattr(self.vector_store, "count", None)
+        if callable(count_fn):
+            with contextlib.suppress(Exception):
+                raw_count = count_fn()
+                if hasattr(raw_count, "__await__"):
+                    raw_count = await raw_count
+                current_count = int(raw_count)
+
+        # Refresh keyword index if empty or out of sync with vector store size
+        if not self.keyword_store.documents or (
+            current_count is not None
+            and self._indexed_doc_count is not None
+            and current_count != self._indexed_doc_count
+        ):
+            self.keyword_store.clear()
             with contextlib.suppress(Exception):
                 await self._populate_keyword_store(limit=5000)
 
-        # جستجو در ذخیره‌گاه کلیدواژه‌ای
         results = await self.keyword_store.search(keywords, k=top_k)
-
         return results
 
     async def _populate_keyword_store(self, limit: int = 5000) -> None:
         """پر کردن keyword store با اسناد موجود در vector store"""
         try:
-            # اگر vector store متد get_all_documents دارد، از آن استفاده کنیم
             if hasattr(self.vector_store, "get_all_documents"):
                 documents = await self.vector_store.get_all_documents()
                 if documents:
-                    # محدودسازی اندازه برای جلوگیری از مصرف زیاد حافظه
                     await self.keyword_store.add_documents(list(documents)[:limit])
-            # وگرنه از جستجوی معنایی با query عمومی استفاده کنیم
+                    self._indexed_doc_count = len(self.keyword_store.documents)
             elif self.embedder:
-                # جستجو با کلمات عمومی برای گرفتن نمونه‌ای از اسناد
                 general_query = "document text content"
                 query_embedding = await self.embedder.embed_texts([general_query])
                 search_result = await self.vector_store.search(
@@ -189,8 +222,8 @@ class HybridRetriever:
                 docs = search_result.documents
                 if docs:
                     await self.keyword_store.add_documents(docs[:limit])
+                    self._indexed_doc_count = len(self.keyword_store.documents)
         except Exception:
-            # اگر خطایی رخ داد، keyword search را غیرفعال کنیم
             self.keyword_search_enabled = False
 
     async def _combine_results(
@@ -199,37 +232,50 @@ class HybridRetriever:
         keyword_results: list[VectorDocument],
         alpha: float,
     ) -> list[VectorDocument]:
-        """ترکیب نتایج جستجو"""
-        # ایجاد دیکشنری برای ترکیب امتیازات
+        """ترکیب نتایج جستجو با Reciprocal Rank Fusion و امتیاز پایه نرمال‌سازی‌شده"""
         doc_scores: dict[str, _HybridScores] = {}
+        rrf_k = 60.0
 
-        # امتیازات جستجوی معنایی
         for i, doc in enumerate(semantic_results):
             doc_id = self._get_doc_id(doc)
+            rrf_sig = 1.0 / (rrf_k + i + 1)
+            raw_sem = max(0.0, min(1.0, float(getattr(doc, "score", 0.0) or 0.0)))
+            sem_score = 0.45 * raw_sem + 0.55 * (rrf_sig * (rrf_k + 1))
             doc_scores[doc_id] = {
                 "document": doc,
-                "semantic_score": 1.0 - (i / len(semantic_results)),
+                "semantic_score": sem_score,
                 "keyword_score": 0.0,
             }
 
-        # امتیازات جستجوی کلیدواژه‌ای
+        kw_raw = [
+            float(
+                ((getattr(d, "metadata", {}) or {}).get("bm25_score"))
+                or (1.0 / (rrf_k + idx + 1)) * (rrf_k + 1)
+            )
+            for idx, d in enumerate(keyword_results)
+        ]
+        kw_hi = max(kw_raw) if kw_raw else 1.0
         for i, doc in enumerate(keyword_results):
             doc_id = self._get_doc_id(doc)
+            rrf_sig = (1.0 / (rrf_k + i + 1)) * (rrf_k + 1)
+            bm25_norm = (kw_raw[i] / kw_hi) if kw_hi > 0 else 0.0
+            kw_score = 0.70 * bm25_norm + 0.30 * rrf_sig
             if doc_id in doc_scores:
-                doc_scores[doc_id]["keyword_score"] = 1.0 - (i / len(keyword_results))
+                doc_scores[doc_id]["keyword_score"] = kw_score
             else:
                 doc_scores[doc_id] = {
                     "document": doc,
                     "semantic_score": 0.0,
-                    "keyword_score": 1.0 - (i / len(keyword_results)),
+                    "keyword_score": kw_score,
                 }
 
-        # محاسبه امتیاز نهایی (و الصاق متادیتای breakdown)
         final_results: list[tuple[VectorDocument, float]] = []
         for scores in doc_scores.values():
             sem = scores["semantic_score"]
             key = scores["keyword_score"]
-            final_score = alpha * sem + (1 - alpha) * key
+            # Give a consensus bonus when both dense & lexical retrievers surface the document
+            consensus = 0.12 if (sem > 0.0 and key > 0.0) else 0.0
+            final_score = alpha * sem + (1 - alpha) * key + consensus
             doc = scores["document"]
             try:
                 md = getattr(doc, "metadata", {}) or {}
@@ -243,132 +289,112 @@ class HybridRetriever:
                     }
                 )
                 doc.metadata = md
-                # The final score is persisted in metadata above for optional filtering.
+                if hasattr(doc, "score"):
+                    doc.score = round(final_score, 6)
             except Exception:
                 pass
 
             final_results.append((doc, final_score))
 
-        # مرتب‌سازی بر اساس امتیاز نهایی
         final_results.sort(key=lambda x: x[1], reverse=True)
-
-        return [doc for doc, score in final_results]
+        return [doc for doc, _ in final_results]
 
     def _extract_keywords(self, query: str) -> list[str]:
-        """استخراج کلیدواژه‌ها از پرسش با نرمال‌سازی یونیکد/فارسی و bigram ساده"""
-        import unicodedata
-
-        # حذف اعراب عربی/فارسی
-        def _strip_diacritics(s: str) -> str:
-            return "".join(
-                ch
-                for ch in unicodedata.normalize("NFKD", s)
-                if not unicodedata.combining(ch)
-            )
-
-        # نرمال‌سازی یونیکد و حروف کوچک
-        q = query or ""
-        q = _strip_diacritics(q)
-        q = unicodedata.normalize("NFKC", q).lower()
-        # حذف علائم نگارشی (انگلیسی/فارسی/CJK)
-        q = re.sub(
-            r"[\u200c\u061f\u061b\u060c\u3002\uff01\uff1f\.,!?:;\-\(\)\[\]\{\}\|\/\\]",
-            " ",
-            q,
-        )
-        q = re.sub(r"\s+", " ", q).strip()
-
-        # حذف کلمات توقف
-        stop_words = {"و", "در", "از", "به", "که", "این", "آن", "با", "برای", "است"}
-
-        words = [w for w in q.split(" ") if w and w not in stop_words and len(w) > 2]
-
-        # bigram ساده برای عبارات دوتایی پرتکرار احتمالی
-        bigrams: list[str] = []
-        for i in range(len(words) - 1):
-            pair = f"{words[i]} {words[i + 1]}"
-            if len(words[i]) > 2 and len(words[i + 1]) > 2:
-                bigrams.append(pair)
-
-        return list(dict.fromkeys(words + bigrams))
+        """استخراج کلیدواژه‌ها از پرسش با نرمال‌سازی دوزبانه و bigram"""
+        return _build_search_terms(query)
 
     def _get_doc_id(self, doc: VectorDocument) -> str:
         """دریافت شناسه یکتای سند"""
-        return f"{doc.metadata.get('source', '')}_{doc.metadata.get('chunk_id', '')}"
+        return _resolve_doc_id(doc)
 
     def _create_keyword_store(self) -> SimpleKeywordStore:
-        """ایجاد ذخیره‌گاه کلیدواژه‌ای ساده"""
+        """ایجاد ذخیره‌گاه کلیدواژه‌ای BM25"""
         return SimpleKeywordStore()
 
 
 class SimpleKeywordStore:
-    """ذخیره‌گاه کلیدواژه‌ای ساده"""
+    """ذخیره‌گاه کلیدواژه‌ای مبتنی بر BM25 با پشتیبانی از فارسی و انگلیسی"""
 
-    def __init__(self) -> None:
+    def __init__(self, k1: float = 1.5, b: float = 0.75) -> None:
+        self.k1 = k1
+        self.b = b
         self.keyword_index: dict[str, list[str]] = {}
         self.documents: dict[str, VectorDocument] = {}
+        self._doc_term_freqs: dict[str, Counter[str]] = {}
+        self._doc_lengths: dict[str, int] = {}
+
+    def clear(self) -> None:
+        """Reset all indexed keyword state."""
+        self.keyword_index.clear()
+        self.documents.clear()
+        self._doc_term_freqs.clear()
+        self._doc_lengths.clear()
 
     async def add_documents(self, documents: list[VectorDocument]) -> None:
-        """اضافه کردن اسناد به فهرست کلیدواژه‌ها"""
+        """اضافه کردن اسناد به فهرست کلیدواژه‌ای BM25"""
         for doc in documents:
             doc_id = self._get_doc_id(doc)
             self.documents[doc_id] = doc
 
-            # استخراج کلیدواژه‌ها
-            keywords = self._extract_keywords(doc.content)
+            words = tokenize_for_search(doc.content, remove_stopwords=True, keep_negations=True)
+            bigrams = [f"{words[i]} {words[i + 1]}" for i in range(len(words) - 1)]
+            terms = words + bigrams
 
-            # اضافه کردن به فهرست
-            for keyword in keywords:
+            tf = Counter(terms)
+            self._doc_term_freqs[doc_id] = tf
+            self._doc_lengths[doc_id] = max(len(words), 1)
+
+            for keyword in tf:
                 if keyword not in self.keyword_index:
                     self.keyword_index[keyword] = []
-                self.keyword_index[keyword].append(doc_id)
+                if doc_id not in self.keyword_index[keyword]:
+                    self.keyword_index[keyword].append(doc_id)
 
     async def search(self, keywords: list[str], k: int = 10) -> list[VectorDocument]:
-        """جستجو بر اساس کلیدواژه‌ها"""
-        doc_scores: dict[str, int] = {}
+        """جستجو و رتبه‌بندی با BM25"""
+        num_docs = len(self.documents)
+        if num_docs == 0 or not keywords:
+            return []
 
-        for keyword in keywords:
-            if keyword in self.keyword_index:
-                for doc_id in self.keyword_index[keyword]:
-                    if doc_id not in doc_scores:
-                        doc_scores[doc_id] = 0
-                    doc_scores[doc_id] += 1
+        avg_dl = sum(self._doc_lengths.values()) / max(num_docs, 1)
+        doc_scores: dict[str, float] = {}
 
-        # مرتب‌سازی بر اساس امتیاز
+        for keyword in dict.fromkeys(keywords):
+            postings = self.keyword_index.get(keyword)
+            if not postings:
+                continue
+            df = len(postings)
+            idf = math.log(1.0 + (num_docs - df + 0.5) / (df + 0.5))
+            # Boost exact bigram phrase matches subtly over single tokens
+            weight = 1.35 if " " in keyword else 1.0
+
+            for doc_id in postings:
+                tf = self._doc_term_freqs[doc_id].get(keyword, 0)
+                if tf <= 0:
+                    continue
+                dl = self._doc_lengths.get(doc_id, 1)
+                denom = tf + self.k1 * (1.0 - self.b + self.b * (dl / max(avg_dl, 1.0)))
+                bm25 = weight * idf * (tf * (self.k1 + 1.0)) / max(denom, 1e-9)
+                doc_scores[doc_id] = doc_scores.get(doc_id, 0.0) + bm25
+
         sorted_docs = sorted(doc_scores.items(), key=lambda x: x[1], reverse=True)
 
-        # بازگرداندن اسناد
         results: list[VectorDocument] = []
-        for doc_id, _ in sorted_docs[:k]:
-            if doc_id in self.documents:
-                results.append(self.documents[doc_id])
+        for doc_id, score in sorted_docs[:k]:
+            doc = self.documents.get(doc_id)
+            if doc is not None:
+                with contextlib.suppress(Exception):
+                    md = getattr(doc, "metadata", {}) or {}
+                    md["bm25_score"] = round(float(score), 6)
+                    doc.metadata = md
+                results.append(doc)
 
         return results
 
     def _extract_keywords(self, text: str) -> list[str]:
         """استخراج کلیدواژه‌ها از متن با نرمال‌سازی یونیکد/فارسی"""
-        import unicodedata
-
-        def _strip_diacritics(s: str) -> str:
-            return "".join(
-                ch
-                for ch in unicodedata.normalize("NFKD", s)
-                if not unicodedata.combining(ch)
-            )
-
-        t = _strip_diacritics(text or "")
-        t = unicodedata.normalize("NFKC", t).lower()
-        t = re.sub(
-            r"[\u200c\u061f\u061b\u060c\u3002\uff01\uff1f\.,!?:;\-\(\)\[\]\{\}\|\/\\]",
-            " ",
-            t,
-        )
-        t = re.sub(r"\s+", " ", t).strip()
-
-        stop_words = {"و", "در", "از", "به", "که", "این", "آن", "با", "برای", "است"}
-        words = [w for w in t.split(" ") if w and w not in stop_words and len(w) > 2]
-        return list(dict.fromkeys(words))
+        return _build_search_terms(text)
 
     def _get_doc_id(self, doc: VectorDocument) -> str:
         """دریافت شناسه یکتای سند"""
-        return f"{doc.metadata.get('source', '')}_{doc.metadata.get('chunk_id', '')}"
+        return _resolve_doc_id(doc)

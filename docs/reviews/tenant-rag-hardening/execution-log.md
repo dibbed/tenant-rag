@@ -25,3 +25,17 @@
   - `scripts/verification/run_suite.py security`: `391 passed, 0 failed, 0 errors, 0 skipped` (`== PASS ==`)
   - `pytest -q --no-cov tests/postgres/test_phase5_postgres.py`: `22 passed`
   - `scripts/verification/run_suite.py full`: `1174 passed, 0 failed, 0 errors, 11 skipped` (10 optional `chromadb`, 1 OpenAI API key)
+
+## 2026-12-07 — Phase 4.2 (`RAG-01`..`RAG-09`)
+
+- Merged Phase 4.1 PR #9 into `main` (`4f85249`); branched `rag/tenant-rag-phase4-2`.
+- Built versioned bilingual EN/FA corpus (`evals/bilingual_corpus_v1/`, 48 docs, 100 dev + 60 held-out = 160 queries), IR/citation/abstention/faithfulness/safety evaluator (`ragbot/evaluation/`), `RUBRIC_V1` judge (`DeterministicRubricJudge` offline + `OpenAICompatibleJudge`), and CLI `ragbot eval`.
+- Fixed real retrieval/chunking/caching defects (`text_normalization.py`, BM25+RRF in `hybrid_search.py`, offline scoring fallback & `enable_model_load` in `reranker.py`, fact signatures/sync cleanup/version stamping in `semantic_cache.py`, tenant isolation in `cache_manager.py`, mutation invalidation & multi-turn contextualization in `rag_service.py`, boundary preservation in `adaptive_chunker.py`).
+- Verified locally on `rag/tenant-rag-phase4-2`:
+  - `ruff check . --no-fix`: `0` errors
+  - `mypy ragbot --ignore-missing-imports`: `0` issues (`174` source files)
+  - `bandit -c pyproject.toml -r ragbot -q -ll`: `0 HIGH / 0 MEDIUM`
+  - `scripts/verification/run_suite.py security` (`TEST_REDIS_URL=redis://localhost:6379/15`): `391 passed, 0 skipped`
+  - `pytest -q --no-cov tests/postgres/test_phase5_postgres.py`: all passed
+  - `scripts/verification/run_rag_eval.py`: `dev` `R@5=0.9944`, `MRR=0.9815`, `heldout` `R@5=0.9851`, `MRR=0.9732`, `injection_resistance=1.0`, `semantic_cache_safety=6/6`
+  - `scripts/verification/run_suite.py full`: `1182 passed, 0 failed, 11 skipped` (10 optional `chromadb`, 1 OpenAI API key)

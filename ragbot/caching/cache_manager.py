@@ -460,12 +460,22 @@ class CacheManager:
 
     # Semantic cache methods
 
-    async def get_semantic_answer(self, query: str) -> dict[str, Any] | None:
+    async def get_semantic_answer(
+        self,
+        query: str,
+        *,
+        tenant_id: str | None = None,
+        index_version: str | None = None,
+        embedding_model: str | None = None,
+        prompt_version: str | None = None,
+        retrieval_strategy: str | None = None,
+    ) -> dict[str, Any] | None:
         """
         Get a semantically similar answer from the cache.
 
         Args:
             query: User query
+            tenant_id: Optional tenant identifier for cache isolation
 
         Returns:
             Cached answer with metadata or None if not found
@@ -477,7 +487,14 @@ class CacheManager:
             return None
 
         try:
-            cached_entry = await self._semantic_cache.get_similar_answer(query)
+            cached_entry = await self._semantic_cache.get_similar_answer(
+                query,
+                tenant_id=tenant_id,
+                index_version=index_version,
+                embedding_model=embedding_model,
+                prompt_version=prompt_version,
+                retrieval_strategy=retrieval_strategy,
+            )
             if cached_entry:
                 # Record metrics
                 if self._cache_metrics:
@@ -508,6 +525,12 @@ class CacheManager:
         context: list[str],
         metadata: dict[str, Any],
         confidence_score: float = 1.0,
+        *,
+        tenant_id: str | None = None,
+        index_version: str | None = None,
+        embedding_model: str | None = None,
+        prompt_version: str | None = None,
+        retrieval_strategy: str | None = None,
     ) -> bool:
         """
         Cache a semantic answer.
@@ -518,6 +541,7 @@ class CacheManager:
             context: Context chunks used
             metadata: Additional metadata
             confidence_score: Confidence score of the answer
+            tenant_id: Optional tenant identifier for cache isolation
 
         Returns:
             True if successful, False otherwise
@@ -535,6 +559,11 @@ class CacheManager:
                 context=context,
                 metadata=metadata,
                 confidence_score=confidence_score,
+                tenant_id=tenant_id,
+                index_version=index_version,
+                embedding_model=embedding_model,
+                prompt_version=prompt_version,
+                retrieval_strategy=retrieval_strategy,
             )
 
             # Update metrics

@@ -9,7 +9,7 @@ import asyncio
 import hashlib
 import json
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field
 from typing import Any
 
 import numpy as np
@@ -47,6 +47,11 @@ class CacheEntry:
     last_access: float
     confidence_score: float
     tenant_id: str | None = None
+    index_version: str | None = None
+    embedding_model: str | None = None
+    prompt_version: str | None = None
+    retrieval_strategy: str | None = None
+    fact_signature: dict[str, Any] = field(default_factory=dict)
 
 
 class SemanticCache:
@@ -86,29 +91,60 @@ class SemanticCache:
         self.eviction_count = 0
 
         # Background tasks
+        self._tenant_epochs: dict[str, int] = {}
         self._cleanup_task: asyncio.Task[None] | None = None
         self._start_cleanup_task()
 
+    def get_index_version(self, tenant_id: str | None = None) -> str:
+        """Return current corpus cache epoch version string for a tenant."""
+        scope = tenant_id or "__default__"
+        return f"v{self._tenant_epochs.get(scope, 1)}"
+
+    def bump_index_version(self, tenant_id: str | None = None) -> str:
+        """Bump corpus epoch version string and invalidate stale entries."""
+        if tenant_id is None:
+            for scope in list(self._tenant_epochs):
+                self._tenant_epochs[scope] += 1
+            self._tenant_epochs["__default__"] = self._tenant_epochs.get("__default__", 1) + 1
+            return f"v{self._tenant_epochs['__default__']}"
+        new_epoch = self._tenant_epochs.get(tenant_id, 1) + 1
+        self._tenant_epochs[tenant_id] = new_epoch
+        return f"v{new_epoch}"
+
     async def get_similar_answer(
-        self, query: str, tenant_id: str | None = None
+        self,
+        query: str,
+        tenant_id: str | None = None,
+        *,
+        index_version: str | None = None,
+        embedding_model: str | None = None,
+        prompt_version: str | None = None,
+        retrieval_strategy: str | None = None,
     ) -> CacheEntry | None:
-        """جستجوی پاسخ مشابه در کش با تفکیک tenant.
-
-        Args:
-            query: پرسش کاربر
-            tenant_id: شناسه اختیاری tenant برای جداسازی کش
-
-        Returns:
-            ورودی کش مشابه یا None اگر مشابهی پیدا نشود
-        """
-        # پاک‌سازی ورودی‌های منقضی شده
+        """جستجوی پاسخ مشابه در کش با تفکیک tenant و کنترل اصالت حقایق و نسخه."""
+        if self._cleanup_task is None:
+            self._start_cleanup_task()
         await self._cleanup_expired()
 
-        # تولید جاسازی پرسش
         query_embedding = await self._get_query_embedding(query)
 
-        # جستجوی مشابه با در نظر گرفتن محدوده tenant
-        best_match = await self._find_best_match(query_embedding, tenant_id=tenant_id)
+        effective_index_version = index_version
+        if (
+            effective_index_version is None
+            and tenant_id is not None
+            and tenant_id in self._tenant_epochs
+        ):
+            effective_index_version = self.get_index_version(tenant_id)
+
+        best_match = await self._find_best_match(
+            query_embedding,
+            tenant_id=tenant_id,
+            query=query,
+            index_version=effective_index_version,
+            embedding_model=embedding_model,
+            prompt_version=prompt_version,
+            retrieval_strategy=retrieval_strategy,
+        )
 
         if best_match:
             # به‌روزرسانی آمار دسترسی
@@ -147,21 +183,30 @@ class SemanticCache:
         metadata: dict[str, Any],
         confidence_score: float = 1.0,
         tenant_id: str | None = None,
+        *,
+        index_version: str | None = None,
+        embedding_model: str | None = None,
+        prompt_version: str | None = None,
+        retrieval_strategy: str | None = None,
     ) -> None:
-        """ذخیره پاسخ در کش با تفکیک tenant.
+        """ذخیره پاسخ در کش با تفکیک tenant و برچسب نسخه و حقایق."""
+        from ragbot.rag.text_normalization import extract_fact_signature
 
-        Args:
-            query: پرسش کاربر
-            answer: پاسخ تولید شده
-            context: زمینه استفاده شده
-            metadata: متادیتای اضافی
-            confidence_score: امتیاز اطمینان پاسخ (0.0 تا 1.0)
-            tenant_id: شناسه اختیاری tenant برای جداسازی کش
-        """
-        # تولید جاسازی پرسش
+        if self._cleanup_task is None:
+            self._start_cleanup_task()
+
         query_embedding = await self._get_query_embedding(query)
+        effective_index_version = (
+            index_version
+            if index_version is not None
+            else (
+                self.get_index_version(tenant_id)
+                if tenant_id is not None
+                else None
+            )
+        )
+        fact_signature = extract_fact_signature(query)
 
-        # ایجاد ورودی کش
         cache_entry = CacheEntry(
             query=query,
             query_embedding=query_embedding,
@@ -173,16 +218,26 @@ class SemanticCache:
             last_access=time.time(),
             confidence_score=confidence_score,
             tenant_id=tenant_id,
+            index_version=effective_index_version,
+            embedding_model=embedding_model,
+            prompt_version=prompt_version,
+            retrieval_strategy=retrieval_strategy,
+            fact_signature=fact_signature,
         )
 
-        # تولید کلید یکتا با پیشوند tenant
-        cache_key = self._generate_cache_key(query, query_embedding, tenant_id=tenant_id)
+        cache_key = self._generate_cache_key(
+            query,
+            query_embedding,
+            tenant_id=tenant_id,
+            index_version=effective_index_version,
+            embedding_model=embedding_model,
+            prompt_version=prompt_version,
+            retrieval_strategy=retrieval_strategy,
+        )
 
-        # بررسی محدودیت اندازه
         if len(self.cache) >= self.max_size:
             await self._evict_least_used()
 
-        # ذخیره در کش
         self.cache[cache_key] = cache_entry
 
     async def _get_query_embedding(self, query: str) -> list[float]:
@@ -254,12 +309,25 @@ class SemanticCache:
                     _model = SentenceTransformer(model_name, cache_folder=cache_dir)
                     query_embedding = _model.encode([query])[0].tolist()
             except Exception:
-                # fallback نهایی: بردار شبه‌تصادفیِ قطعی تا مسیر از کار نیفتد
-                import numpy as _np
+                # Deterministic lexical + char-ngram projection fallback when offline
+                from ragbot.rag.text_normalization import normalize_bilingual_text
 
-                h = int(hashlib.md5(query.encode(), usedforsecurity=False).hexdigest()[:8], 16)
-                _np.random.seed(h)
-                query_embedding = _np.random.rand(384).astype(float).tolist()
+                norm = normalize_bilingual_text(query, replace_zwnj=True)
+                vec = np.zeros(384, dtype=float)
+                for tok in norm.split():
+                    h_w = hashlib.sha256(f"w:{tok}".encode()).digest()
+                    vec[int.from_bytes(h_w[:4], "little") % 384] += 2.0
+                padded = f" {norm} "
+                for idx in range(max(len(padded) - 2, 0)):
+                    tri = padded[idx : idx + 3]
+                    h_c = hashlib.sha256(f"c:{tri}".encode()).digest()
+                    vec[int.from_bytes(h_c[:4], "little") % 384] += 1.0
+                norm_val = float(np.linalg.norm(vec))
+                if norm_val > 0.0:
+                    vec = vec / norm_val
+                else:
+                    vec[0] = 1.0
+                query_embedding = vec.tolist()
 
         # ذخیره در کش جاسازی
         self.embedding_cache[query_hash] = query_embedding
@@ -271,18 +339,25 @@ class SemanticCache:
         return query_embedding
 
     async def _find_best_match(
-        self, query_embedding: list[float], tenant_id: str | None = None
+        self,
+        query_embedding: list[float],
+        tenant_id: str | None = None,
+        *,
+        query: str | None = None,
+        index_version: str | None = None,
+        embedding_model: str | None = None,
+        prompt_version: str | None = None,
+        retrieval_strategy: str | None = None,
     ) -> CacheEntry | None:
-        """یافتن بهترین تطبیق در کش با در نظر گرفتن شناسه tenant.
+        """یافتن بهترین تطبیق در کش با بررسی TTL، tenant، نسخه، و امضای حقایق."""
+        from ragbot.rag.text_normalization import (
+            are_fact_signatures_compatible,
+            extract_fact_signature,
+        )
 
-        Args:
-            query_embedding: جاسازی پرسش
-            tenant_id: شناسه اختیاری tenant
-
-        Returns:
-            بهترین ورودی کش یا None
-        """
         similarity_start_time = time.time()
+        current_time = similarity_start_time
+        query_sig = extract_fact_signature(query) if query is not None else None
 
         best_match = None
         best_similarity = 0.0
@@ -291,7 +366,41 @@ class SemanticCache:
             if getattr(cache_entry, "tenant_id", None) != tenant_id:
                 continue
 
-            # محاسبه شباهت کسینوسی
+            if current_time - cache_entry.timestamp > self.ttl_seconds:
+                continue
+
+            if (
+                index_version is not None
+                and cache_entry.index_version is not None
+                and cache_entry.index_version != index_version
+            ):
+                continue
+            if (
+                embedding_model is not None
+                and cache_entry.embedding_model is not None
+                and cache_entry.embedding_model != embedding_model
+            ):
+                continue
+            if (
+                prompt_version is not None
+                and cache_entry.prompt_version is not None
+                and cache_entry.prompt_version != prompt_version
+            ):
+                continue
+            if (
+                retrieval_strategy is not None
+                and cache_entry.retrieval_strategy is not None
+                and cache_entry.retrieval_strategy != retrieval_strategy
+            ):
+                continue
+
+            if query_sig is not None:
+                entry_sig = cache_entry.fact_signature or extract_fact_signature(
+                    cache_entry.query
+                )
+                if not are_fact_signatures_compatible(query_sig, entry_sig):
+                    continue
+
             similarity = self._cosine_similarity(
                 query_embedding, cache_entry.query_embedding
             )
@@ -300,7 +409,6 @@ class SemanticCache:
                 best_match = cache_entry
                 best_similarity = similarity
 
-        # ثبت زمان محاسبه شباهت
         similarity_duration = time.time() - similarity_start_time
         cache_analytics.record_similarity_computation_time(similarity_duration)
 
@@ -329,23 +437,29 @@ class SemanticCache:
         return float(dot_product / (norm1 * norm2))
 
     def _generate_cache_key(
-        self, query: str, embedding: list[float], tenant_id: str | None = None
+        self,
+        query: str,
+        embedding: list[float],
+        tenant_id: str | None = None,
+        *,
+        index_version: str | None = None,
+        embedding_model: str | None = None,
+        prompt_version: str | None = None,
+        retrieval_strategy: str | None = None,
     ) -> str:
-        """تولید کلید یکتای کش با تفکیک tenant.
-
-        Args:
-            query: پرسش کاربر
-            embedding: جاسازی پرسش
-            tenant_id: شناسه اختیاری tenant
-
-        Returns:
-            کلید یکتای کش
-        """
-        # استفاده از هش جاسازی برای کلید
+        """تولید کلید یکتای کش با تفکیک tenant و نسخه."""
         embedding_str = json.dumps(embedding, sort_keys=True)
-        key_data = f"{query}_{embedding_str}"
-        if tenant_id:
-            key_data = f"{tenant_id}:{key_data}"
+        ns = "|".join(
+            str(part or "")
+            for part in (
+                tenant_id,
+                index_version,
+                embedding_model,
+                prompt_version,
+                retrieval_strategy,
+            )
+        )
+        key_data = f"{ns}:{query}_{embedding_str}"
         return hashlib.sha256(key_data.encode()).hexdigest()[:16]
 
     async def _evict_least_used(self) -> None:
@@ -389,7 +503,11 @@ class SemanticCache:
             cache_analytics.record_ttl_expiration(expired_entry.query)
 
     def _start_cleanup_task(self) -> None:
-        """شروع کار پاک‌سازی پس‌زمینه."""
+        """شروع کار پاک‌سازی پس‌زمینه در صورت فعال بودن حلقه رویداد."""
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return
 
         async def cleanup_loop() -> None:
             while True:
@@ -419,7 +537,7 @@ class SemanticCache:
         }
 
     async def clear_cache(self, tenant_id: str | None = None) -> None:
-        """پاک‌سازی کامل کش یا پاک‌سازی ورودی‌های یک tenant مشخص."""
+        """پاک‌سازی کامل کش یا پاک‌سازی ورودی‌های یک tenant مشخص همراه با ارتقای نسخه."""
         if tenant_id is not None:
             keys_to_delete = [
                 k
@@ -428,9 +546,11 @@ class SemanticCache:
             ]
             for k in keys_to_delete:
                 del self.cache[k]
+            self.bump_index_version(tenant_id)
         else:
             self.cache.clear()
             self.embedding_cache.clear()
+            self.bump_index_version(None)
             self.hit_count = 0
             self.miss_count = 0
             self.eviction_count = 0

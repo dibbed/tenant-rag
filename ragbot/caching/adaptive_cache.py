@@ -58,6 +58,7 @@ class AdaptiveCache(SemanticCache):
         metadata: dict[str, Any],
         confidence_score: float = 1.0,
         tenant_id: str | None = None,
+        **kwargs: Any,
     ) -> None:
         """ذخیره پاسخ با تحلیل تطبیقی.
 
@@ -79,6 +80,7 @@ class AdaptiveCache(SemanticCache):
             metadata,
             confidence_score,
             tenant_id=tenant_id,
+            **kwargs,
         )
 
         # به‌روزرسانی کیفیت

@@ -10,3 +10,5 @@
 | Local baseline report | Local test/security/PG/static/audit/coverage results | `b539f02cd08d28419318108770a8c99be930ac1a` | [baseline.md](baseline.md) |
 
 | Phase 4.1 Security Hardening | Auth, isolation, RLS, SSRF, backups, encryption, privacy logging & prompt boundary verification (`391` security, `22` PG, `1174` full) | Pending PR commit (`security/tenant-rag-phase4-1`) | [backlog.md](backlog.md), [execution-log.md](execution-log.md) |
+| Phase 4.1 Security Hardening (PR #9 merged) | PR #9 merged to `main`; all 20 verification jobs + PyPI smoke checks passed | `4f85249` | [execution-log.md](execution-log.md) |
+| Phase 4.2 Bilingual RAG Eval & Optimization | `160`-query EN/FA eval (`dev R@5=0.9944`, `heldout R@5=0.9851`, cache `6/6`, full `1182 passed`) | Pending PR (`rag/tenant-rag-phase4-2`) | [rag-evaluation-report.md](rag-evaluation-report.md), [execution-log.md](execution-log.md) |
