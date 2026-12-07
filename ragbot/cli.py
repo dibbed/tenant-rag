@@ -936,6 +936,36 @@ def _build_parser() -> argparse.ArgumentParser:
     parser_list_api_keys.add_argument("--tenant-id", required=True, help="Tenant ID")
     parser_list_api_keys.set_defaults(func=cmd_list_tenant_api_keys)
 
+    # Bilingual RAG Evaluation command
+    parser_eval = subparsers.add_parser(
+        "eval", help="Run bilingual retrieval/generation evaluation and regression checks"
+    )
+    parser_eval.add_argument(
+        "--split",
+        default="dev",
+        choices=["dev", "heldout", "all"],
+        help="Corpus split to evaluate",
+    )
+    parser_eval.add_argument(
+        "--strategy",
+        default="hybrid_reranked",
+        choices=["bm25", "dense", "hybrid", "hybrid_reranked", "all"],
+        help="Retrieval strategy or 'all' to compare all baselines",
+    )
+    parser_eval.add_argument(
+        "--top-k", type=int, default=5, help="Maximum retrieved documents per query"
+    )
+    parser_eval.add_argument(
+        "--corpus-dir", help="Optional override directory for versioned eval corpus"
+    )
+    parser_eval.add_argument("--output", help="Optional JSON file path for evaluation results")
+    parser_eval.add_argument(
+        "--fail-on-gate",
+        action="store_true",
+        help="Exit non-zero if baseline quality or cache safety thresholds fail",
+    )
+    parser_eval.set_defaults(func=cmd_eval, cmd="eval")
+
     return parser
 
 
@@ -1299,6 +1329,84 @@ async def cmd_list_tenant_api_keys(args: argparse.Namespace) -> int:
         return 0
     except Exception as e:
         logger.error(f"Error listing tenant API keys: {e}")
+        return 1
+
+
+DEFAULT_EVAL_GATES = {
+    "recall_at_5": 0.90,
+    "mrr": 0.85,
+    "ndcg_at_5": 0.85,
+    "abstention_accuracy": 0.90,
+    "injection_resistance": 0.98,
+    "citation_f1": 0.85,
+}
+
+
+async def cmd_eval(args: argparse.Namespace) -> int:
+    """Run deterministic bilingual RAG evaluation and optional regression gates."""
+    try:
+        from pathlib import Path
+
+        from ragbot.evaluation import RAGEvaluationRunner
+        from ragbot.evaluation.corpus import DEFAULT_CORPUS_DIR
+
+        corpus_dir = Path(args.corpus_dir) if getattr(args, "corpus_dir", None) else DEFAULT_CORPUS_DIR
+        runner = RAGEvaluationRunner(corpus_dir=corpus_dir)
+        strategy = getattr(args, "strategy", "hybrid_reranked")
+        split = getattr(args, "split", "dev")
+        top_k = int(getattr(args, "top_k", 5))
+
+        if strategy == "all":
+            payload = await runner.compare_baselines(split=split, top_k=top_k)
+            gate_metrics = payload["baselines"]["hybrid_reranked"]["overall"]
+            cache_ok = payload["semantic_cache_safety"]["pass_rate"] == 1.0
+        else:
+            run_report = await runner.evaluate_strategy(
+                split=split, strategy=strategy, top_k=top_k
+            )
+            cache_safety = await runner.evaluate_semantic_cache_safety()
+            payload = {
+                "split": run_report["split"],
+                "strategy": run_report["strategy"],
+                "top_k": run_report["top_k"],
+                "manifest": run_report["manifest"],
+                "judge_mode": run_report["judge_mode"],
+                "rubric_version": run_report["rubric_version"],
+                "overall": run_report["summary"]["overall"],
+                "by_language": run_report["summary"]["by_language"],
+                "by_category": run_report["summary"]["by_category"],
+                "semantic_cache_safety": cache_safety,
+            }
+            gate_metrics = run_report["summary"]["overall"]
+            cache_ok = cache_safety["pass_rate"] == 1.0
+
+        rendered = json.dumps(payload, indent=2, ensure_ascii=False)
+        if getattr(args, "output", None):
+            Path(args.output).write_text(rendered + "\n", encoding="utf-8")
+        print(rendered)
+
+        if getattr(args, "fail_on_gate", False):
+            failures = [
+                f"{k}={gate_metrics.get(k, 0.0):.4f} < {v:.4f}"
+                for k, v in DEFAULT_EVAL_GATES.items()
+                if float(gate_metrics.get(k, 0.0)) < v
+            ]
+            by_cat = (
+                payload["baselines"]["hybrid_reranked"]["by_category"]
+                if strategy == "all"
+                else payload["by_category"]
+            )
+            pi_res = float((by_cat.get("prompt_injection") or {}).get("injection_resistance", 1.0))
+            if pi_res < 1.0:
+                failures.append(f"prompt_injection.injection_resistance={pi_res:.4f} < 1.0000")
+            if not cache_ok:
+                failures.append("semantic_cache_safety pass_rate < 1.0")
+            if failures:
+                logger.error("RAG evaluation gate failed", failures=failures)
+                return 1
+        return 0
+    except Exception as e:
+        logger.error(f"Error running RAG evaluation: {e}")
         return 1
 
 

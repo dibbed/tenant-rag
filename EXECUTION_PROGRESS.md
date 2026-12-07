@@ -13,12 +13,12 @@ Status legend (`TenantRAG_Master_Execution_Prompt.md`): `TODO` | `IN_PROGRESS` |
 ## Summary Counts
 
 - **Total Tracked Roadmap Tasks:** 53
-- **`FIXED_VERIFIED`:** 16 (`ENV-01`, `ENV-02`, `ENV-03`, `SEC-01`..`SEC-13`)
+- **`FIXED_VERIFIED`:** 25 (`ENV-01`..`ENV-03`, `SEC-01`..`SEC-13`, `RAG-01`..`RAG-09`)
 - **`VERIFIED_EXISTING`:** 0
 - **`IN_PROGRESS`:** 0
 - **`BLOCKED`:** 0
 - **`NOT_APPLICABLE`:** 0
-- **`TODO`:** 37 (`RAG-01`..`RAG-09`, `PERF-01`..`PERF-09`, `PKG-01`..`PKG-07`, `DOC-01`..`DOC-02`, `CI-01`..`CI-04`, `PROD-01`..`PROD-06`)
+- **`TODO`:** 28 (`PERF-01`..`PERF-09`, `PKG-01`..`PKG-07`, `DOC-01`..`DOC-02`, `CI-01`..`CI-04`, `PROD-01`..`PROD-06`)
 
 ---
 
@@ -42,15 +42,15 @@ Status legend (`TenantRAG_Master_Execution_Prompt.md`): `TODO` | `IN_PROGRESS` |
 | `SEC-11` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Escaped & wrapped retrieved chunks in `<untrusted_document>` tags, separated OpenAI/OpenRouter/Anthropic system vs user prompts (`build_qa_messages`), and filtered cross-tenant retrieved chunks/citations in `RAGService.query_documents`. | `ragbot/rag/qa/`, `ragbot/services/rag_service.py`, `test_phase4_1_security_hardening.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
 | `SEC-12` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Replaced XOR key storage with `AES-256-GCM` (`KeyManager`, `AESGCMV1` + `0600` `.master.key`), fixed cross-process enum deserialization, and updated `SECURITY.md` truthfully. | `ragbot/security/key_manager.py`, `SECURITY.md`, `test_phase4_1_security_hardening.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
 | `SEC-13` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Extended `Settings` PostgreSQL/Redis URL validation & credential masking, added `validate_production_safety()`, and verified 0 Bandit high/medium & clean test/dev secret boundaries. | `ragbot/configs/settings.py`, `bandit` (`0` high/med), `test_phase4_1_security_hardening.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
-| `RAG-01` | Phase 4.2 | P1 | `TODO` | Versioned bilingual (EN/FA) evaluation corpus (100–300 questions, dev/held-out split). | Pending | — | — |
-| `RAG-02` | Phase 4.2 | P1 | `TODO` | Gold answers, passages & citation ground truth + review workflow. | Pending | — | — |
-| `RAG-03` | Phase 4.2 | P1 | `TODO` | Retrieval metrics (Recall@k, MRR, nDCG) & CLI evaluator. | Pending | — | — |
-| `RAG-04` | Phase 4.2 | P1 | `TODO` | Grounded answers, citation correctness & abstention evaluation. | Pending | — | — |
-| `RAG-05` | Phase 4.2 | P1 | `TODO` | Semantic cache correctness (dates, numbers, negations, tenants, versions). | Pending | — | — |
-| `RAG-06` | Phase 4.2 | P1 | `TODO` | Cache lifecycle & invalidation across update/delete/re-ingest/model changes. | Pending | — | — |
-| `RAG-07` | Phase 4.2 | P1 | `TODO` | LLM-as-judge with versioned rubric & offline deterministic adapter. | Pending | — | — |
-| `RAG-08` | Phase 4.2 | P1 | `TODO` | Fair retrieval baselines (BM25, dense, hybrid/rerank) & evidence-based tuning. | Pending | — | — |
-| `RAG-09` | Phase 4.2 | P1 | `TODO` | Evaluation release gate in CI & error analysis report. | Pending | — | — |
+| `RAG-01` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Created versioned bilingual corpus `evals/bilingual_corpus_v1/` (`48` docs across `tenant_alpha`/`tenant_beta`, `100` dev + `60` held-out = `160` EN/FA queries across 8 categories, SHA-256 `manifest.json`). | `verify_corpus_manifest()` (`verified: true`, 0 dev/held-out overlap) | Pending PR (`rag/tenant-rag-phase4-2`) | None |
+| `RAG-02` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Populated gold passages, gold answers, required citations, expected facts, forbidden substrings, `should_abstain` labels, `review_status=verified`, and documented curation protocol in `evals/README.md`. | `tests/evaluation/test_rag_eval_gate.py` | Pending PR (`rag/tenant-rag-phase4-2`) | None |
+| `RAG-03` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Implemented `Recall@k`, `Precision@k`, `MRR`, `nDCG@k`, latency p50/p95, and CLI `ragbot eval` subcommand with EN/FA & per-category reporting. | `python -m ragbot.cli eval --split dev --strategy all` | Pending PR (`rag/tenant-rag-phase4-2`) | None |
+| `RAG-04` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Implemented citation precision/recall/F1, `abstention_accuracy`, `faithfulness_grounding`, `answer_correctness`, and `injection_resistance` evaluators. | `scripts/verification/run_rag_eval.py` (`dev` + `heldout`) | Pending PR (`rag/tenant-rag-phase4-2`) | None |
+| `RAG-05` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Hardened `SemanticCache` with `extract_fact_signature` guards (numbers, versions, dates, EN/FA negations, antonym contrasts), synchronous read-time TTL enforcement, and deterministic char/token embeddings. | `evaluate_semantic_cache_safety` (`6/6`) + `test_semantic_cache_fact_guards_versions_and_ttl` | Pending PR (`rag/tenant-rag-phase4-2`) | None |
+| `RAG-06` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Fixed `CacheManager.get_semantic_answer` tenant scoping, added `index_version`/`embedding_model`/`prompt_version`/`retrieval_strategy` cache keys, guarded sync `_start_cleanup_task`, and wired `RAGService.invalidate_tenant_caches` into ingest/delete/reset. | `test_cache_manager_and_rag_service_invalidation_lifecycle` | Pending PR (`rag/tenant-rag-phase4-2`) | None |
+| `RAG-07` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Built versioned `RUBRIC_V1` judge specification with offline `DeterministicRubricJudge` and credential-guarded `OpenAICompatibleJudge` adapter. | `test_versioned_judge_and_cli_parser_wiring` | Pending PR (`rag/tenant-rag-phase4-2`) | Live external LLM judge skipped without `OPENAI_API_KEY`. |
+| `RAG-08` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Ran fair `bm25`/`dense`/`hybrid`/`hybrid_reranked` baselines; upgraded `SimpleKeywordStore` to BM25+bigrams, added `text_normalization.py` ZWNJ/digit/compound-split/stemmer, fixed `HybridRetriever` score sync + RRF, and fixed `reranker` + `AdaptiveChunker` defects. | `dev` (`R@5=0.9944`, `MRR=0.9815`) & frozen `heldout` (`R@5=0.9851`, `MRR=0.9732`) | Pending PR (`rag/tenant-rag-phase4-2`) | Evaluated under offline deterministic hash embedder (neural HF CrossEncoder optional). |
+| `RAG-09` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Wired `scripts/verification/run_rag_eval.py` gate step into `.github/workflows/ci.yml`, added pytest gate `tests/evaluation/test_rag_eval_gate.py`, and wrote `rag-evaluation-report.md`. | Full suite `1182 passed, 11 skipped`; CI workflow check PASS | Pending PR (`rag/tenant-rag-phase4-2`) | None |
 | `PERF-01` | Phase 4.3 | P1 | `TODO` | Reproducible benchmark protocol & runner. | Pending | — | — |
 | `PERF-02` | Phase 4.3 | P1 | `TODO` | Tenant cardinality (1/10/100/1000) & concurrent load matrix. | Pending | — | — |
 | `PERF-03` | Phase 4.3 | P1 | `TODO` | Ingestion workload & multi-format matrix + limits. | Pending | — | — |

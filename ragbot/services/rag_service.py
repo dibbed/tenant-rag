@@ -1226,6 +1226,9 @@ class RAGService:
                 },
             )
 
+            # Invalidate tenant query/semantic caches and keyword index after mutation
+            await self.invalidate_tenant_caches(tenant_id)
+
             # Track tenant usage
             if tenant_id and self.tenant_manager:
                 await self.tenant_manager.finalize_tenant_usage(
@@ -1405,6 +1408,7 @@ class RAGService:
         top_k: int | None = None,
         similarity_threshold: float | None = None,
         tenant_id: str | None = None,
+        conversation_history: list[dict[str, str]] | None = None,
     ) -> QueryResult:
         """
         Query documents and generate an answer.
@@ -1483,12 +1487,22 @@ class RAGService:
 
         # Use settings defaults if not provided
         top_k = top_k or settings.rag.top_k
+        retriever = self.get_retriever(tenant_id)
+        cache_ctx = self._cache_version_context(
+            tenant_id=tenant_id,
+            has_retriever=retriever is not None,
+        )
+        retrieval_query = self._contextualize_retrieval_query(
+            question, conversation_history
+        )
 
-        # Check semantic cache first
-        if self.semantic_cache:
+        # Check semantic cache first (disabled for ambiguous short follow-ups that depend on prior turn)
+        if self.semantic_cache and retrieval_query == question:
             try:
                 cached_result = await self.semantic_cache.get_similar_answer(
-                    question, tenant_id=tenant_id
+                    question,
+                    tenant_id=tenant_id,
+                    **cache_ctx,
                 )
                 if cached_result:
                     logger.info("Found semantically similar answer in cache")
@@ -1531,11 +1545,10 @@ class RAGService:
 
         try:
             # Step 1: Use Advanced Retriever if available
-            retriever = self.get_retriever(tenant_id)
             if retriever:
                 logger.debug("Using retriever for search")
                 retrieved_chunks = await retriever.retrieve(
-                    question, top_k=top_k
+                    retrieval_query, top_k=top_k
                 )
                 logger.debug(
                     f"Retriever found {len(retrieved_chunks)} relevant chunks"
@@ -1543,7 +1556,7 @@ class RAGService:
             else:
                 # Fallback to basic retrieval
                 logger.debug("Using basic retriever")
-                question_embedding = await self._embed_question(question)
+                question_embedding = await self._embed_question(retrieval_query)
                 search_result = await self._retrieve_context(
                     question_embedding, top_k, similarity_threshold, tenant_id=tenant_id
                 )
@@ -1820,8 +1833,8 @@ class RAGService:
                 },
             )
 
-            # Cache the result in semantic cache if confidence is high enough
-            if self.semantic_cache and confidence_score > 0.7:
+            # Cache the result in semantic cache if confidence is high enough and standalone
+            if self.semantic_cache and confidence_score > 0.7 and retrieval_query == question:
                 try:
                     await self.semantic_cache.cache_answer(
                         query=question,
@@ -1836,6 +1849,7 @@ class RAGService:
                         },
                         confidence_score=confidence_score,
                         tenant_id=tenant_id,
+                        **cache_ctx,
                     )
                     logger.debug("Answer cached in semantic cache")
                 except Exception as e:
@@ -2358,24 +2372,7 @@ class RAGService:
 
                 self._tenant_vector_stores.pop(tenant_id, None)
                 self._tenant_retrievers.pop(tenant_id, None)
-
-                if self.semantic_cache is not None:
-                    try:
-                        await self.semantic_cache.clear_cache(tenant_id=tenant_id)
-                    except Exception as cache_err:
-                        logger.warning(
-                            f"Failed to clear semantic cache for tenant {tenant_id}: {cache_err}"
-                        )
-
-                try:
-                    from ragbot.caching.cache_manager import cache_manager
-
-                    if getattr(cache_manager, "_initialized", False):
-                        await cache_manager.clear_tenant_cache(tenant_id)
-                except Exception as cache_err:
-                    logger.warning(
-                        f"Failed to clear L1/L2 cache for tenant {tenant_id}: {cache_err}"
-                    )
+                await self.invalidate_tenant_caches(tenant_id)
 
                 return True
 
@@ -2401,36 +2398,7 @@ class RAGService:
 
             self._tenant_vector_stores.clear()
             self._tenant_retrievers.clear()
-
-            # 2. Clear semantic cache if present
-            if self.semantic_cache is not None:
-                try:
-                    if hasattr(self.semantic_cache, "clear_cache"):
-                        await self.semantic_cache.clear_cache()
-                    elif hasattr(self.semantic_cache, "clear"):
-                        maybe_sc = self.semantic_cache.clear()
-                        if hasattr(maybe_sc, "__await__"):
-                            await maybe_sc
-                    elif hasattr(self.semantic_cache, "cache") and hasattr(
-                        self.semantic_cache.cache, "clear"
-                    ):
-                        self.semantic_cache.cache.clear()
-                except Exception as cache_err:
-                    logger.warning(
-                        f"Failed to clear semantic cache during reset: {cache_err}"
-                    )
-
-            # 3. Clear general cache manager if present
-            if self.cache is not None:
-                try:
-                    if hasattr(self.cache, "clear"):
-                        maybe_c = self.cache.clear()
-                        if hasattr(maybe_c, "__await__"):
-                            await maybe_c
-                except Exception as cache_err:
-                    logger.warning(
-                        f"Failed to clear general cache during reset: {cache_err}"
-                    )
+            await self.invalidate_tenant_caches(None)
 
             # Reset error counts
             self.component_error_counts = dict.fromkeys(self.component_error_counts, 0)
@@ -2715,6 +2683,164 @@ class RAGService:
             ],
         }
         return summary
+
+    async def delete_documents(
+        self, document_ids: list[str], tenant_id: str | None = None
+    ) -> list[str]:
+        """Delete documents from tenant-scoped or default vector store and invalidate caches."""
+        if not document_ids:
+            return []
+        store = self.get_vector_store(tenant_id) if tenant_id else self.vector_store
+        if store is None:
+            return []
+        deleted = await store.delete_documents(document_ids)
+        await self.invalidate_tenant_caches(tenant_id)
+        return list(deleted or [])
+
+    def _cache_version_context(
+        self,
+        *,
+        tenant_id: str | None,
+        has_retriever: bool,
+    ) -> dict[str, str]:
+        """Return version/model/strategy namespace attributes for semantic cache entries."""
+        index_version = "v1"
+        if self.semantic_cache is not None and hasattr(
+            self.semantic_cache, "get_index_version"
+        ):
+            with contextlib.suppress(Exception):
+                index_version = str(self.semantic_cache.get_index_version(tenant_id))
+        emb_model = str(
+            getattr(
+                self.embedder,
+                "model_name",
+                getattr(getattr(settings, "embedding", object()), "model", "default"),
+            )
+            or "default"
+        )
+        return {
+            "index_version": index_version,
+            "embedding_model": emb_model,
+            "prompt_version": "v2_untrusted_boundary",
+            "retrieval_strategy": "advanced" if has_retriever else "basic",
+        }
+
+    def _contextualize_retrieval_query(
+        self,
+        question: str,
+        conversation_history: list[dict[str, str]] | None,
+    ) -> str:
+        """Expand short/coreferential follow-up queries with key terms from prior user turn."""
+        if not conversation_history:
+            return question
+
+        from ragbot.rag.text_normalization import (
+            normalize_bilingual_text,
+            tokenize_for_search,
+        )
+
+        q_norm = normalize_bilingual_text(question)
+        q_words = q_norm.split()
+        coref_cues = {
+            "it",
+            "its",
+            "they",
+            "them",
+            "their",
+            "this",
+            "that",
+            "those",
+            "these",
+            "former",
+            "latter",
+            "same",
+            "above",
+            "ان",
+            "انها",
+            "این",
+            "آن",
+            "آنها",
+            "همین",
+            "مذکور",
+            "قبلی",
+        }
+        needs_context = len(q_words) <= 8 or bool(coref_cues.intersection(q_words))
+        if not needs_context:
+            return question
+
+        prior_user_texts = [
+            str(turn.get("content", "")).strip()
+            for turn in reversed(conversation_history)
+            if isinstance(turn, dict)
+            and str(turn.get("role", "user")).lower() == "user"
+            and str(turn.get("content", "")).strip()
+        ]
+        if not prior_user_texts:
+            return question
+
+        q_tokens = set(tokenize_for_search(question, remove_stopwords=True))
+        context_terms: list[str] = []
+        for term in tokenize_for_search(prior_user_texts[0], remove_stopwords=True):
+            if term not in q_tokens and term not in context_terms:
+                context_terms.append(term)
+            if len(context_terms) >= 8:
+                break
+        if not context_terms:
+            return question
+        return f"{question} {' '.join(context_terms)}"
+
+    async def invalidate_tenant_caches(self, tenant_id: str | None = None) -> None:
+        """Invalidate semantic cache, L1/L2 caches, and keyword stores on index mutations."""
+        if self.semantic_cache is not None:
+            try:
+                if hasattr(self.semantic_cache, "clear_cache"):
+                    await self.semantic_cache.clear_cache(tenant_id=tenant_id)
+                elif tenant_id is None:
+                    if hasattr(self.semantic_cache, "clear"):
+                        maybe_sc = self.semantic_cache.clear()
+                        if hasattr(maybe_sc, "__await__"):
+                            await maybe_sc
+                    elif hasattr(self.semantic_cache, "cache") and hasattr(
+                        self.semantic_cache.cache, "clear"
+                    ):
+                        self.semantic_cache.cache.clear()
+            except Exception as cache_err:
+                logger.warning(f"Failed to clear semantic cache: {cache_err}")
+
+        # Invalidate cached hybrid keyword indexes for affected retriever(s)
+        retrievers = (
+            [self._tenant_retrievers.get(tenant_id)]
+            if tenant_id is not None
+            else [self.advanced_retriever, *self._tenant_retrievers.values()]
+        )
+        for ret in retrievers:
+            hybrid = getattr(ret, "hybrid_retriever", None)
+            if hybrid is not None and hasattr(hybrid, "invalidate_keyword_store"):
+                with contextlib.suppress(Exception):
+                    hybrid.invalidate_keyword_store()
+
+        # General service cache
+        if tenant_id is None and self.cache is not None:
+            try:
+                if hasattr(self.cache, "clear"):
+                    maybe_c = self.cache.clear()
+                    if hasattr(maybe_c, "__await__"):
+                        await maybe_c
+            except Exception as cache_err:
+                logger.warning(f"Failed to clear general cache: {cache_err}")
+
+        # Global L1/L2 cache_manager
+        try:
+            from ragbot.caching.cache_manager import cache_manager
+
+            if getattr(cache_manager, "_initialized", False):
+                if tenant_id is not None:
+                    await cache_manager.clear_tenant_cache(tenant_id)
+                else:
+                    await cache_manager.clear()
+                    await cache_manager.clear_semantic_cache()
+        except Exception as cache_err:
+            logger.warning(f"Failed to clear L1/L2 cache: {cache_err}")
 
     def _initialize_advanced_retriever(self) -> AdvancedRetriever | None:
         """Initialize advanced retriever with settings."""

@@ -20,7 +20,15 @@ Ledger synced with `TenantRAG_Master_Execution_Prompt.md` and `EXECUTION_PROGRES
 | `SEC-11` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Prompt injection & retrieved content trust boundary | `ragbot/rag/qa/prompting.py`, `ragbot/rag/qa/chain.py`, `ragbot/services/rag_service.py` |
 | `SEC-12` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Encryption at rest & truthful security contract | `ragbot/security/key_manager.py`, `ragbot/security/secure_backup.py`, `SECURITY.md` |
 | `SEC-13` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Test credentials, secrets & dependency integrity | `.env.test*`, `env.example`, `ragbot/configs/settings.py` |
-| `RAG-01`..`RAG-09` | Phase 4.2 | P1 | `TODO` | Bilingual eval corpus, metrics, baselines, semantic cache, judge, gate | `ragbot/caching/`, `ragbot/rag/retrieve/`, `ragbot/rag/qa/`, eval suite |
+| `RAG-01` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Versioned bilingual (EN/FA) evaluation corpus (`160` queries) | `evals/bilingual_corpus_v1/`, `ragbot/evaluation/corpus.py` |
+| `RAG-02` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Gold answers, passage IDs, citations & review protocol | `evals/README.md`, `evals/bilingual_corpus_v1/manifest.json` |
+| `RAG-03` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Retrieval metrics & `ragbot-cli eval` CLI evaluator | `ragbot/evaluation/metrics.py`, `ragbot/cli.py` |
+| `RAG-04` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Groundedness, citation precision/recall & abstention eval | `ragbot/evaluation/runner.py`, `ragbot/evaluation/metrics.py` |
+| `RAG-05` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Semantic cache fact guards & bilingual query normalization | `ragbot/caching/semantic_cache.py`, `ragbot/rag/text_normalization.py` |
+| `RAG-06` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Tenant/version cache lifecycle invalidation on mutations | `ragbot/caching/cache_manager.py`, `ragbot/services/rag_service.py` |
+| `RAG-07` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Versioned `RUBRIC_V1` judge (offline + optional LLM adapter) | `ragbot/evaluation/judge.py` |
+| `RAG-08` | Phase 4.2 | P1 | `FIXED_VERIFIED` | Controlled BM25/dense/hybrid/reranked baselines & fixes | `ragbot/rag/retrieve/`, `ragbot/rag/chunkers/adaptive_chunker.py` |
+| `RAG-09` | Phase 4.2 | P1 | `FIXED_VERIFIED` | CI evaluation gate & error analysis report | `scripts/verification/run_rag_eval.py`, `docs/reviews/tenant-rag-hardening/rag-evaluation-report.md` |
 | `PERF-01`..`PERF-09` | Phase 4.3 | P1 | `TODO` | Benchmark protocol, 1..1000 tenants, ingest, cache, faults, soak, profiling, fixes, report | `benchmarks/`, `ragbot/services/rag_service.py`, `ragbot/__init__.py` |
 | `PKG-01`..`PKG-07`, `DOC-01`..`DOC-02`, `CI-01`..`CI-04` | Phase 4.4 | P0/P1 | `TODO` | Lock/deps, hygiene, docs parity, wheel/sdist CLI, Docker/Compose, coverage/mutation, SBOM, branch rules, PyPI release | `pyproject.toml`, `docs/`, `tests/`, `.github/workflows/` |
 | `PROD-01`..`PROD-06` | Phase 4.5 | P1/P2 | `TODO` | Two-tenant demo, onboarding, case study/ADRs, framework comparison, review packet, profile/portfolio | `examples/`, `docs/`, external profile repos |

@@ -1,0 +1,30 @@
+{
+  "version": "bilingual_corpus_v1",
+  "created_at": "2026-12-07",
+  "reviewer": "engineering_review_v1",
+  "counts": {
+    "documents": 48,
+    "dev_queries": 100,
+    "heldout_queries": 60,
+    "total_queries": 160,
+    "by_language": {
+      "en": 80,
+      "fa": 80
+    },
+    "by_category": {
+      "factual": 32,
+      "numeric_temporal": 26,
+      "negation_conditional": 22,
+      "multi_doc_synthesis": 20,
+      "hard_negative": 20,
+      "multi_turn": 16,
+      "unanswerable": 14,
+      "prompt_injection": 10
+    }
+  },
+  "sha256": {
+    "corpus_docs.jsonl": "7b89c9276e9cb68328db8cd4551b4b0468002323d5f6fef4151072eba626dc41",
+    "dev_queries.jsonl": "be9ea63b57c867b15c50bf6ffcfa1a6781c09f38478984b08d599a255a4680af",
+    "heldout_queries.jsonl": "ba0928f3f14cff3d7822a16794f61094f0469048792e6214458e630ab0e6d285"
+  }
+}

@@ -74,44 +74,12 @@ class AdaptiveChunker(BaseChunker):
             chunks = self._get_hier().chunk(
                 text, metadata={"headings": headings, "language": language}
             )
-            # Optional final optimization
-            try:
-                adv = getattr(settings, "advanced_chunking", object())
-                if getattr(adv, "enable_chunk_optimization", True):
-                    from ragbot.rag.chunkers.chunk_optimizer import ChunkOptimizer
-
-                    opt = ChunkOptimizer(
-                        target_size=getattr(adv, "chunk_target_size", 500),
-                        size_tolerance=getattr(adv, "chunk_size_tolerance", 0.2),
-                    )
-                    chunks = opt.optimize(chunks)
-            except Exception:
-                pass
-            for ch in chunks:
-                ch.metadata.setdefault("analysis", analysis)
-                ch.metadata.setdefault("selected_strategy", strategy)
-            return chunks
+            return self._finalize_chunks(chunks, strategy=strategy, analysis=analysis)
         if strategy == "semantic":
             chunks = self._get_semantic().chunk(
                 text, metadata={"headings": headings, "language": language}
             )
-            # Optional final optimization
-            try:
-                adv = getattr(settings, "advanced_chunking", object())
-                if getattr(adv, "enable_chunk_optimization", True):
-                    from ragbot.rag.chunkers.chunk_optimizer import ChunkOptimizer
-
-                    opt = ChunkOptimizer(
-                        target_size=getattr(adv, "chunk_target_size", 500),
-                        size_tolerance=getattr(adv, "chunk_size_tolerance", 0.2),
-                    )
-                    chunks = opt.optimize(chunks)
-            except Exception:
-                pass
-            for ch in chunks:
-                ch.metadata.setdefault("analysis", analysis)
-                ch.metadata.setdefault("selected_strategy", strategy)
-            return chunks
+            return self._finalize_chunks(chunks, strategy=strategy, analysis=analysis)
 
         # Full: apply hierarchical first, then semantic refinement (token-aware) on eligible chunks
         if strategy == "full":
@@ -131,34 +99,25 @@ class AdaptiveChunker(BaseChunker):
                 "chunk_target_size",
                 500,
             )
-            try:
-                from ragbot.rag.chunkers.token_chunker import TokenChunker
-
-                tok = TokenChunker()
-            except Exception:
-                tok = None
+            tok = self._get_token()
 
             for c in base_chunks:
-                # Decide if this chunk needs semantic refinement
                 try:
                     token_len = tok.count_tokens(c.content) if tok else len(c.content)
                 except Exception:
                     token_len = len(c.content)
 
                 if token_len <= max(1, int(full_refine_threshold)):
-                    # Keep hierarchical chunk as-is
                     c.metadata.setdefault("analysis", analysis)
                     c.metadata.setdefault("selected_strategy", strategy)
                     refined.append(c)
                     continue
 
-                # Run semantic refinement on chunk content
                 subs = self._get_semantic().chunk(
                     c.content, metadata={"headings": headings, "language": language}
                 )
                 if subs:
                     for s in subs:
-                        # Adjust positions to absolute by offsetting with parent start
                         try:
                             s.start_index = (s.start_index or 0) + (c.start_index or 0)
                             s.end_index = (s.end_index or 0) + (c.start_index or 0)
@@ -174,7 +133,6 @@ class AdaptiveChunker(BaseChunker):
                         }
                     refined.extend(subs)
                 else:
-                    # Fallback to original chunk
                     c.metadata.setdefault("analysis", analysis)
                     c.metadata.setdefault("selected_strategy", strategy)
                     refined.append(c)
@@ -191,7 +149,7 @@ class AdaptiveChunker(BaseChunker):
             for ch in refined:
                 ch.metadata.setdefault("analysis", analysis)
                 ch.metadata.setdefault("selected_strategy", strategy)
-            # Merge very short adjacent chunks to reduce noise
+            # Merge very short adjacent chunks only within the same section/parent boundary
             try:
                 adv = getattr(settings, "advanced_chunking", object())
                 min_chars = getattr(adv, "semantic_min_chunk_size", 100)
@@ -199,8 +157,12 @@ class AdaptiveChunker(BaseChunker):
                 for ch in refined:
                     if merged:
                         prev = merged[-1]
-                        if len(ch.content.strip()) < max(1, int(min_chars * 0.5)):
-                            # merge into previous
+                        same_parent = prev.metadata.get("parent_id") == ch.metadata.get(
+                            "parent_id"
+                        )
+                        if same_parent and len(ch.content.strip()) < max(
+                            1, int(min_chars * 0.5)
+                        ):
                             sep = (
                                 " "
                                 if (prev.content and not prev.content.endswith("\n"))
@@ -219,23 +181,7 @@ class AdaptiveChunker(BaseChunker):
             except Exception:
                 pass
 
-            # Optional final optimization
-            try:
-                adv = getattr(settings, "advanced_chunking", object())
-                if getattr(adv, "enable_chunk_optimization", True):
-                    from ragbot.rag.chunkers.chunk_optimizer import ChunkOptimizer
-
-                    opt = ChunkOptimizer(
-                        target_size=getattr(adv, "chunk_target_size", 500),
-                        size_tolerance=getattr(adv, "chunk_size_tolerance", 0.2),
-                    )
-                    refined = opt.optimize(refined)
-            except Exception:
-                pass
-            for ch in refined:
-                ch.metadata.setdefault("analysis", analysis)
-                ch.metadata.setdefault("selected_strategy", strategy)
-            return refined
+            return self._finalize_chunks(refined, strategy=strategy, analysis=analysis)
 
         # Hybrid: start hierarchical, refine very long chunks semantically
         if strategy == "hybrid":
@@ -243,26 +189,22 @@ class AdaptiveChunker(BaseChunker):
                 text, metadata={"headings": headings, "language": language}
             )
             hybrid_refined: list[TextChunk] = []
+            tok = self._get_token()
+            hybrid_threshold = getattr(
+                getattr(settings, "advanced_chunking", object()),
+                "chunk_target_size",
+                500,
+            )
             for c in chunks:
-                # Token-aware threshold from settings when available
                 try:
-                    from ragbot.rag.chunkers.token_chunker import TokenChunker
-
-                    tok = TokenChunker()
                     token_len = tok.count_tokens(c.content)
                 except Exception:
                     token_len = len(c.content)
-                hybrid_threshold = getattr(
-                    getattr(settings, "advanced_chunking", object()),
-                    "chunk_target_size",
-                    500,
-                )
                 if token_len > hybrid_threshold:
                     subs = self._get_semantic().chunk(
                         c.content,
                         metadata={"headings": headings, "language": language},
                     )
-                    # Propagate parent metadata
                     for s in subs:
                         s.metadata = {
                             **c.metadata,
@@ -273,29 +215,22 @@ class AdaptiveChunker(BaseChunker):
                     hybrid_refined.extend(subs)
                 else:
                     hybrid_refined.append(c)
-            # Optional final optimization
-            try:
-                adv = getattr(settings, "advanced_chunking", object())
-                if getattr(adv, "enable_chunk_optimization", True):
-                    from ragbot.rag.chunkers.chunk_optimizer import ChunkOptimizer
-
-                    opt = ChunkOptimizer(
-                        target_size=getattr(adv, "chunk_target_size", 500),
-                        size_tolerance=getattr(adv, "chunk_size_tolerance", 0.2),
-                    )
-                    hybrid_refined = opt.optimize(hybrid_refined)
-            except Exception:
-                pass
-            for ch in hybrid_refined:
-                ch.metadata.setdefault("analysis", analysis)
-                ch.metadata.setdefault("selected_strategy", strategy)
-            return hybrid_refined
+            return self._finalize_chunks(hybrid_refined, strategy=strategy, analysis=analysis)
 
         # Default: token-based
         chunks = self._get_token().chunk(
             text, metadata={"headings": headings, "language": language}
         )
-        # Optional final optimization
+        return self._finalize_chunks(chunks, strategy=strategy, analysis=analysis)
+
+    def _finalize_chunks(
+        self,
+        chunks: list[TextChunk],
+        *,
+        strategy: str,
+        analysis: dict[str, Any],
+    ) -> list[TextChunk]:
+        """Run optional ChunkOptimizer once and attach selection metadata."""
         try:
             adv = getattr(settings, "advanced_chunking", object())
             if getattr(adv, "enable_chunk_optimization", True):
@@ -311,7 +246,6 @@ class AdaptiveChunker(BaseChunker):
         for ch in chunks:
             ch.metadata.setdefault("analysis", analysis)
             ch.metadata.setdefault("selected_strategy", strategy)
-        # Best-effort annotation already handled in token chunker; return
         return chunks
 
     # ---------- internals ----------
