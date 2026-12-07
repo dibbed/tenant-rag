@@ -65,6 +65,74 @@ class AwaitableStoreProxy(BaseVectorStore):
     def get_document_count(self) -> int:
         return self._target.get_document_count()
 
+    def clear(self) -> Awaitable[None]:
+        return self._target.clear()
+
+    async def save(self, path: str | None = None) -> None:
+        await self._target.save(path)
+
+    def load(self, path: str | None = None) -> Awaitable[None]:
+        return self._target.load(path)
+
+    async def update_documents(
+        self, documents: list[VectorDocument], **kwargs: Any
+    ) -> list[str]:
+        return await self._target.update_documents(documents, **kwargs)
+
+    async def search_with_metadata_filter(
+        self,
+        query_embedding: list[float],
+        metadata_filter: dict[str, Any],
+        top_k: int = 10,
+        **kwargs: Any,
+    ) -> SearchResult:
+        return await self._target.search_with_metadata_filter(
+            query_embedding, metadata_filter, top_k=top_k, **kwargs
+        )
+
+    async def hybrid_search(
+        self,
+        query: str,
+        query_embedding: list[float],
+        alpha: float = 0.7,
+        top_k: int = 10,
+        **kwargs: Any,
+    ) -> SearchResult:
+        return await self._target.hybrid_search(
+            query, query_embedding, alpha=alpha, top_k=top_k, **kwargs
+        )
+
+    async def semantic_search(
+        self,
+        query_embedding: list[float],
+        top_k: int = 10,
+        similarity_threshold: float = 0.0,
+        **kwargs: Any,
+    ) -> SearchResult:
+        return await self._target.semantic_search(
+            query_embedding,
+            top_k=top_k,
+            similarity_threshold=similarity_threshold,
+            **kwargs,
+        )
+
+    async def get_document(self, document_id: str) -> VectorDocument | None:
+        return await self._target.get_document(document_id)
+
+    async def get_documents(self, document_ids: list[str]) -> list[VectorDocument]:
+        return await self._target.get_documents(document_ids)
+
+    async def get_documents_by_metadata(
+        self, filters: dict[str, Any]
+    ) -> list[VectorDocument]:
+        return await self._target.get_documents_by_metadata(filters)
+
+    async def health_check(self) -> dict[str, Any]:
+        return await self._target.health_check()
+
+    async def get_stats(self) -> dict[str, Any]:
+        return await self._target.get_stats()
+
 
 class VectorStoreFactory:
     """

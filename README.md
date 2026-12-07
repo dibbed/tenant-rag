@@ -338,6 +338,12 @@ curl http://localhost:8000/api/v1/health
 - 📊 [Performance Report](docs/reviews/tenant-rag-hardening/performance-report.md)
 - 🧪 [Bilingual RAG Evaluation Report](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md)
 - 📦 [PyPI Publishing Guide](docs/PUBLISHING.md)
+- 🧭 [End-to-End Onboarding Guide (`EN`)](docs/ONBOARDING.md)
+- 👥 [Two-Tenant Isolation Walkthrough (`examples/two_tenant_demo.py`)](examples/two_tenant_demo.py)
+- 🏛️ [Case Study: Tenant Partitioning & PostgreSQL RLS](docs/architecture/tenant-partitioning-rls-case-study.md)
+- 📝 [Architecture Decision Records (`docs/adr/`)](docs/adr/README.md)
+- ⚖️ [Architecture Comparison (`docs/COMPARISON.md`)](docs/COMPARISON.md)
+- 🛡️ [Hardening & Release Readiness Report](docs/reviews/tenant-rag-hardening/final-report.md)
 - 🗂️ [Archived Legacy Documents](docs/legacy/README.md)
 
 ---
