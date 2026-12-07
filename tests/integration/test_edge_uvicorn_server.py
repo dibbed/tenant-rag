@@ -56,7 +56,11 @@ def server_port(tmp_path: Path) -> Iterator[int]:
     (tmp_path / "edge_size_app.py").write_text(APP_SOURCE)
     port = _free_port()
     repo_root = Path(__file__).resolve().parents[2]
-    env = dict(os.environ)
+    env = {
+        key: value
+        for key, value in os.environ.items()
+        if not key.startswith("COV_CORE_")
+    }
     env["PYTHONPATH"] = os.pathsep.join(
         part
         for part in (str(tmp_path), str(repo_root), env.get("PYTHONPATH", ""))

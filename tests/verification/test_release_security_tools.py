@@ -18,7 +18,7 @@ def test_secret_scanner_passes_on_repository_and_redacts_matches(tmp_path: Path)
     assert repo_report["status"] == "pass"
     assert repo_report["files_scanned"] > 50
 
-    sample_secret = "sk-proj-RealLookingSecretValue1234567890ABCD"
+    sample_secret = "sk-" + "proj-RealLookingSecretValue1234567890ABCD"
     leaked = tmp_path / "leak.txt"
     leaked.write_text(f"API_KEY={sample_secret}\n", encoding="utf-8")
 
