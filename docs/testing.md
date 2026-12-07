@@ -69,7 +69,7 @@ The Security Regression Suite (section 5) is `tests/security` together with the 
 ```powershell
 $env:CUDA_VISIBLE_DEVICES = ""; $env:TORCH_DEVICE = "cpu"; .\venv\Scripts\pytest.exe -o addopts='' -q
 ```
-*Current result* (Verification Pipeline, Python 3.10, 3.11 and 3.12): **1046 passed, 4 skipped, 0 failed**.
+*Historical baseline before the security dependency update* (Verification Pipeline, Python 3.10, 3.11 and 3.12): **1046 passed, 4 skipped, 0 failed**.
 
 ### Run Security & Multi-Tenant Authorization Tests
 ```powershell

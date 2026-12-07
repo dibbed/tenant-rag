@@ -1,6 +1,6 @@
 # Security Verification Pipeline
 
-`main` is protected and changes land through a pull request under the configured protection rules. The Verification Pipeline checks every proposed and merged change to `main` for security regressions. It runs on every pull request to `main` and on every push to `main`, on Python 3.10, 3.11 and 3.12. It makes the security controls of Phases 2 and 3 (authentication, authorization, tenant isolation, SSRF protection, edge protection) testable in CI, so that a change cannot remove or weaken them without a failed, visible check.
+`main` is protected and changes land through a pull request under the configured protection rules. The Verification Pipeline checks every proposed and merged change to `main` for security regressions. It runs on every pull request to `main` and on every push to `main`, on Python 3.11 and 3.12 (minimum 3.11.5). It makes the security controls of Phases 2 and 3 (authentication, authorization, tenant isolation, SSRF protection, edge protection) testable in CI, so that a change cannot remove or weaken them without a failed, visible check.
 
 Requirements: REQ-MTS-CI-001 to REQ-MTS-CI-005 (Multi-Tenant Security, Security Verification Pipeline).
 
@@ -10,8 +10,8 @@ The workflow is `.github/workflows/ci.yml` (workflow name "Verification Pipeline
 
 | Check (status check name) | Mode | What it verifies | It fails when |
 |---|---|---|---|
-| `Tests (Python 3.10)`, `Tests (Python 3.11)`, `Tests (Python 3.12)` | Blocking | The full test suite, with Redis | A test fails or has an error, a test file cannot be collected, or no test runs. Skipped tests are allowed; the report lists each one with its reason. |
-| `Security Regression Suite (Python 3.10)`, `(Python 3.11)`, `(Python 3.12)` | Blocking | The security tests of `tests/security/suite_manifest.json`, in their own job, with Redis | A security test fails, has an error, is skipped or is marked xfail. A security test file is skipped or cannot be collected. A test of the manifest is missing, or a collected test is not in the manifest. |
+| `Tests (Python 3.11)`, `Tests (Python 3.12)` | Blocking | The full test suite, with Redis | A test fails or has an error, a test file cannot be collected, or no test runs. Skipped tests are allowed; the report lists each one with its reason. |
+| `Security Regression Suite (Python 3.11)`, `Security Regression Suite (Python 3.12)` | Blocking | The security tests of `tests/security/suite_manifest.json`, in their own job, with Redis | A security test fails, has an error, is skipped or is marked xfail. A security test file is skipped or cannot be collected. A test of the manifest is missing, or a collected test is not in the manifest. |
 | `Static Analysis (ruff, blocking)` | Blocking | The Ruff rules of `pyproject.toml` (Ruff 0.12.12, `ruff check .`) | Ruff reports findings. |
 | `Static Analysis (mypy, blocking)` | Blocking | Types in `ragbot` (MyPy 1.10.1, `mypy ragbot --ignore-missing-imports`, as `make type-check`) | MyPy reports errors. |
 | `Static Analysis (bandit, blocking)` | Blocking | Insecure code patterns in `ragbot` (Bandit 1.7.9 with the `[tool.bandit]` settings) | A HIGH or MEDIUM finding remains, or Bandit cannot run. LOW findings stay visible but do not fail the gate. |
@@ -28,8 +28,8 @@ A Report-Only Check keeps a visible failed step when findings are present and us
 
 Branch protection of `main` requires these checks, from GitHub Actions:
 
-- `Tests (Python 3.10)`, `Tests (Python 3.11)`, `Tests (Python 3.12)`
-- `Security Regression Suite (Python 3.10)`, `Security Regression Suite (Python 3.11)`, `Security Regression Suite (Python 3.12)`
+- `Tests (Python 3.11)`, `Tests (Python 3.12)`
+- `Security Regression Suite (Python 3.11)`, `Security Regression Suite (Python 3.12)`
 - `Dependency Vulnerability Check`
 - `Container Build Check`
 - `Verification Summary`
@@ -89,7 +89,7 @@ If another static tool is promoted later, first remediate or narrowly justify it
 - `uv.lock` is the committed transitive lock. The project currently pins the lock tool as `uv==0.12.19` in CI and local setup instructions.
 - `requirements.txt` is a generated, hash-bearing production export used by the Docker build. Do not edit it by hand.
 - CI runs `uv lock --check`, regenerates the production export with `uv export --frozen --no-emit-project`, and diffs it against `requirements.txt`.
-- Tests and the Security Regression Suite use `uv sync --frozen --extra dev --extra test` on Python 3.10, 3.11 and 3.12.
+- Tests and the Security Regression Suite use `uv sync --frozen --extra dev --extra test` on Python 3.11 and 3.12 (minimum 3.11.5).
 - To update dependencies intentionally, run `make update-deps`; review both `uv.lock` and `requirements.txt`, then run the full verification pipeline.
 
 ### Accepted exceptions

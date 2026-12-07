@@ -7,7 +7,7 @@ Thank you for your interest in contributing to TenantRAG. We welcome contributio
 ## 1. Development Setup
 
 ### Prerequisites
-- Python 3.10, 3.11, or 3.12
+- Python 3.11.5 through 3.12
 - Git
 - Virtual environment tool (`venv` or `conda`)
 
@@ -102,6 +102,6 @@ If you add, rename or remove a security test, run `make security-manifest` and c
 ## 5. Pull Request Expectations
 
 - **Test Coverage:** All new features or bug fixes must include corresponding tests in `tests/`.
-- **Verification Pipeline:** All Blocking Checks must pass: Tests and Security Regression Suite on Python 3.10, 3.11 and 3.12, Dependency Vulnerability Check, Container Build Check and Verification Summary. Do not skip security tests. A new HIGH or CRITICAL dependency advisory must be fixed, or the dependency must leave the default installation.
+- **Verification Pipeline:** All Blocking Checks must pass: Tests and Security Regression Suite on Python 3.11 and 3.12 (minimum 3.11.5), Dependency Vulnerability Check, Container Build Check and Verification Summary. Do not skip security tests. A new HIGH or CRITICAL dependency advisory must be fixed, or the dependency must leave the default installation.
 - **Clean Git History:** Write descriptive, imperative commit messages (`feat: ...`, `fix: ...`, `docs: ...`).
 - **No Performance Hype:** Do not add unverified performance assertions or quantitative benchmark claims to documentation without reproducible scripts in `benchmarks/`.

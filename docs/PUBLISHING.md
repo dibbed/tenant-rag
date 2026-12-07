@@ -1,6 +1,6 @@
 # PyPI release process
 
-Package: tenant-rag. Keep the version in pyproject.toml and ragbot/__init__.py synchronized.
+Package: tenant-rag. Supported Python: 3.11.5 through 3.12. Keep the version in pyproject.toml and ragbot/__init__.py synchronized.
 
 ## One-time setup
 

@@ -3,8 +3,7 @@
 **Multi-tenant RAG infrastructure for SaaS backends.**
 
 [![Verification Pipeline](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml)
-[![Tests](https://img.shields.io/badge/Tests-1036%20Passed%2C%200%20Failed-success.svg)](#-testing--verification)
-[![Python](https://img.shields.io/badge/Python-3.10%20%7C%203.11%20%7C%203.12-blue.svg)](https://www.python.org/)
+[![Python](https://img.shields.io/badge/Python-3.11.5%2B%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.141+-009688.svg)](https://fastapi.tiangolo.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
@@ -18,6 +17,8 @@ TenantRAG is an API-first Python microservice providing Retrieval-Augmented Gene
 ## ⚡ 60-Second Quickstart
 
 ### 1. Installation & Setup
+
+Supported Python: 3.11.5 through 3.12. Python 3.10 is no longer supported because security-fixed dependency releases require newer Python. See [publishing instructions](docs/PUBLISHING.md).
 
 ```bash
 # Clone repository
@@ -286,7 +287,7 @@ export TORCH_DEVICE="cpu"
 pytest -q
 ```
 
-**Verified Test Baseline** (Verification Pipeline, Python 3.10, 3.11 and 3.12):
+**Historical Test Baseline (before this release)** (Verification Pipeline, Python 3.10, 3.11 and 3.12):
 ```text
 Tests: 1036 passed, 11 skipped, 0 failed
 Security Regression Suite: 345 passed, 0 skipped, 0 failed
