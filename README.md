@@ -3,9 +3,12 @@
 **Build tenant-scoped document search for SaaS applications, with English/Persian hybrid retrieval and reproducible offline evaluation.**
 
 [![Verification Pipeline](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/tenant-rag.svg)](https://pypi.org/project/tenant-rag/)
 [![Python](https://img.shields.io/badge/Python-3.11.5%2B%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.141+-009688.svg)](https://fastapi.tiangolo.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**Published:** [TenantRAG 1.0.0](https://pypi.org/project/tenant-rag/1.0.0/) · [release and verified artifacts](https://github.com/dibbed/tenant-rag/releases/tag/v1.0.0). Install the package with `pip install tenant-rag==1.0.0`; use the source checkout for the [PostgreSQL/Alembic deployment workflow](docs/ONBOARDING.md).
 
 TenantRAG is an API-first Python microservice providing Retrieval-Augmented Generation (RAG) designed specifically for multi-tenant SaaS architectures. It provides directory-partitioned vector stores per tenant, tenant-scoped semantic caching, API keys stored as salted scrypt hashes, and native support for local and cloud LLMs.
 

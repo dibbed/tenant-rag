@@ -3,9 +3,12 @@
 **میکروسرویس RAG چندمستأجری مبتنی بر FastAPI برای توسعه‌دهندگان سامانه‌های ابری و سازمانی.**
 
 [![CI](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml)
+[![PyPI](https://img.shields.io/pypi/v/tenant-rag.svg)](https://pypi.org/project/tenant-rag/)
 [![Python](https://img.shields.io/badge/Python-3.11.5%2B%20%7C%203.12-blue.svg)](https://www.python.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.141+-009688.svg)](https://fastapi.tiangolo.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
+**نسخه منتشرشده:** [TenantRAG 1.0.0](https://pypi.org/project/tenant-rag/1.0.0/) و [آرتیفکت‌های انتشار](https://github.com/dibbed/tenant-rag/releases/tag/v1.0.0). نصب بسته با `pip install tenant-rag==1.0.0`؛ برای [راه‌اندازی PostgreSQL و مهاجرت Alembic](docs/ONBOARDING.fa.md) همچنان از مخزن سورس استفاده کنید.
 
 نسخه‌های پشتیبانی‌شده پایتون: 3.11.5 تا 3.12. پشتیبانی از 3.10 به دلیل به‌روزرسانی امنیتی وابستگی‌ها پایان یافته است.
 

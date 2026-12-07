@@ -2,7 +2,7 @@
 
 این راهنما مسیر کامل راه‌اندازی TenantRAG را از یک محیط خام Python 3.11/3.12 تا اجرای سرور چندمستاجری با PostgreSQL Row-Level Security (RLS)، جداسازی برداری FAISS و کش/محدودکننده نرخ Redis تا پاک‌سازی نهایی شرح می‌دهد.
 
-> **وضعیت انتشار PyPI:** بسته‌بندی و نصب از روی wheel/sdist به صورت محلی و در CI تایید شده‌اند. برای وضعیت دقیق انتشار روی PyPI به [Publishing Guide](PUBLISHING.md) مراجعه کنید (در آخرین اجرای workflow انتشار، آپلود جدید در سمت PyPI با خطای موقت `403 New uploads are temporarily disabled` متوقف شد). تا رفع این محدودیت از نصب منبع یا آرتیفکت‌های build استفاده کنید.
+> **وضعیت انتشار PyPI:** [TenantRAG 1.0.0](https://pypi.org/project/tenant-rag/1.0.0/) منتشر شده است. نصب مستقل روی Python 3.12.8 ویندوز، بررسی وابستگی‌ها و اجرای راهنمای CLI موفق بود. برای مراحل کامل PostgreSQL/Alembic زیر، از مخزن سورس استفاده کنید. [راهنمای انتشار](PUBLISHING.md).
 
 ---
 
@@ -22,7 +22,7 @@ git clone https://github.com/dibbed/tenant-rag.git
 cd tenant-rag
 
 # محیط تکرارپذیر پیشنهادی با uv:
-python -m pip install "uv==0.6.14"
+python -m pip install "uv==0.12.19"
 uv sync --frozen --extra vectorstores --extra dev --extra test
 
 # یا با venv و pip استاندارد:

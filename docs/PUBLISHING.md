@@ -2,6 +2,10 @@
 
 Package: tenant-rag. Supported Python: 3.11.5 through 3.12. Keep the version in pyproject.toml and ragbot/__init__.py synchronized.
 
+## Published release
+
+[TenantRAG 1.0.0](https://pypi.org/project/tenant-rag/1.0.0/) was published on 2026-12-07 from commit `6ca0099601ba5cabd6c58e8a20a5bf781c0c2d84`. [Exact-commit CI](https://github.com/dibbed/tenant-rag/actions/runs/47861597937) and [OIDC publishing](https://github.com/dibbed/tenant-rag/actions/runs/47893936093) succeeded. The SHA-256 digests of the PyPI wheel and sdist match the downloaded CI artifacts. A separate Windows Python 3.12.8 environment installed version 1.0.0 from PyPI, checked all 134 installed distributions, and passed the import/version and both CLI help checks. The [GitHub release](https://github.com/dibbed/tenant-rag/releases/tag/v1.0.0) includes the matching files, SHA256SUMS.txt, a build-environment SBOM (30 components) and a separate Windows/Python 3.12 runtime SBOM (133 dependency components, excluding TenantRAG). This is not a production deployment certification or independent human review.
+
 ## One-time setup
 
 Register a pending trusted publisher at https://pypi.org/manage/account/publishing/ using:
