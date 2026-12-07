@@ -13,9 +13,9 @@ Status legend (`TenantRAG_Master_Execution_Prompt.md`): `TODO` | `IN_PROGRESS` |
 ## Summary Counts
 
 - **Total Tracked Roadmap Tasks:** 53
-- **`FIXED_VERIFIED`:** 51 (`ENV-01`..`ENV-03`, `SEC-01`..`SEC-13`, `RAG-01`..`RAG-09`, `PERF-01`..`PERF-09`, `PKG-01`..`PKG-07`, `DOC-01`..`DOC-02`, `CI-01`..`CI-04`, `PROD-01`..`PROD-04`)
+- **`FIXED_VERIFIED`:** 52 (`ENV-01`..`ENV-03`, `SEC-01`..`SEC-13`, `RAG-01`..`RAG-09`, `PERF-01`..`PERF-09`, `PKG-01`..`PKG-07`, `DOC-01`..`DOC-02`, `CI-01`..`CI-04`, `PROD-01`..`PROD-04`, `PROD-06`)
 - **`VERIFIED_EXISTING`:** 0
-- **`IN_PROGRESS`:** 1 (`PROD-06`)
+- **`IN_PROGRESS`:** 0
 - **`BLOCKED`:** 1 (`PROD-05`)
 - **`NOT_APPLICABLE`:** 0
 - **`TODO`:** 0
@@ -78,7 +78,7 @@ Status legend (`TenantRAG_Master_Execution_Prompt.md`): `TODO` | `IN_PROGRESS` |
 | `PROD-03` | Phase 4.5 | P2 | `FIXED_VERIFIED` | Authored `docs/architecture/tenant-partitioning-rls-case-study.md` with Mermaid diagram, threat model & tradeoffs plus 5 ADRs under `docs/adr/0001`..`0005`. | Source-verified against PG RLS policies, `rag_service.py`, `semantic_cache.py`, `authorization.py` | PR #14 / `6ca0099` | None |
 | `PROD-04` | Phase 4.5 | P2 | `FIXED_VERIFIED` | Created bounded architectural comparison (`docs/COMPARISON.md`) against metadata-filtered DIY/framework/vector-SaaS stacks with pinned dependency versions and explicit unmeasured-benchmark disclosures. | Pinned `uv.lock` versions + verified CI/eval/perf reports | PR #14 / `6ca0099` | Head-to-head external framework runtime benchmarks intentionally not fabricated. |
 | `PROD-05` | Phase 4.5 | P2 | `BLOCKED` | Prepared external code review & volunteer usability packet (`docs/reviews/tenant-rag-hardening/independent-review-packet.md`, `feedback-template.md`). | Reproducible verification packet committed; 0 fabricated external reviews | PR #14 / `6ca0099` | External blocker: requires independent human reviewer and 3–5 voluntary external test users. |
-| `PROD-06` | Phase 4.5 | P2 | `IN_PROGRESS` | Updated profile and portfolio evidence, package link, onboarding, limitations and case study. Both focused PRs merged; local site 54 tests, lint, build and PR CI passed. | [Profile PR #5](https://github.com/dibbed/dibbed/pull/5); [Portfolio PR #15](https://github.com/dibbed/dibbed.github.io/pull/15) | Profile `85bc3a2`; portfolio `9b7c603` | Final Pages deployment verification pending. |
+| `PROD-06` | Phase 4.5 | P2 | `FIXED_VERIFIED` | Updated profile and portfolio evidence, package link, onboarding, limitations and case study. Both focused PRs merged; local site 54 tests, lint, build and PR CI passed. | [Profile PR #5](https://github.com/dibbed/dibbed/pull/5); [Portfolio PR #15](https://github.com/dibbed/dibbed.github.io/pull/15) | Profile `85bc3a2`; portfolio `9b7c603` | [Pages build/deploy](https://github.com/dibbed/dibbed.github.io/actions/runs/47896003895) succeeded at `9b7c603`; public case study and guides returned HTTP 200. Profile returned HTTP 200 with the confirmed PyPI link. |
 
 ---
 
