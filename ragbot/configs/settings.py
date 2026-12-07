@@ -484,6 +484,12 @@ class MultiTenantSettings(PydanticBaseSettings):
     max_tenants_per_instance: int = Field(
         default=1000, description="Maximum number of tenants per instance"
     )
+    max_cached_tenant_stores: int = Field(
+        default=64,
+        ge=1,
+        le=4096,
+        description="Maximum number of tenant vector stores/retrievers held resident in memory LRU",
+    )
     tenant_cleanup_interval_hours: int = Field(
         default=24, description="Interval for cleaning up expired tenants (hours)"
     )

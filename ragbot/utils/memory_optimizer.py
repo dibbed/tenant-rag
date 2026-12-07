@@ -34,7 +34,11 @@ class MemoryOptimizer:
         self._start_optimization()
 
     def _start_optimization(self) -> None:
-        """شروع بهینه‌سازی پس‌زمینه"""
+        """شروع بهینه‌سازی پس‌زمینه در صورت فعال بودن حلقه رویداد."""
+        try:
+            asyncio.get_running_loop()
+        except RuntimeError:
+            return
 
         async def optimization_loop() -> None:
             while True:

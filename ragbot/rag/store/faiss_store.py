@@ -617,13 +617,9 @@ class FAISSVectorStore(BaseVectorStore):
     ) -> SearchResult:
         """Search for similar documents using vector similarity."""
         try:
-            with self._lock:
-                start_time = time.time()
+            start_time = time.time()
 
-            if self.index.ntotal == 0:
-                return SearchResult(documents=[], total_results=0, search_time=0.0)
-
-            # Prepare query embedding (adapt dimension if needed)
+            # Prepare query embedding outside lock where only dimension matters
             emb_dim_q = len(query_embedding) if query_embedding is not None else 0
             if emb_dim_q != self.embedding_dimension:
                 try:
@@ -646,35 +642,38 @@ class FAISSVectorStore(BaseVectorStore):
             if self.normalize_embeddings:
                 faiss.normalize_L2(query_vec)
 
-            # For IVF index, set nprobe if available
-            try:
-                if self.index_type == "ivf" and hasattr(self.index, "nprobe"):
-                    self.index.nprobe = max(1, int(self.nprobe))
-            except Exception:
-                pass
-
-            # Perform search
-            k = min(top_k, self.index.ntotal)
-            scores, labels = self.index.search(query_vec, k)
-
-            # Convert results to documents
             result_documents = []
-            for score, label in zip(scores[0], labels[0], strict=False):
-                if label == -1:  # FAISS returns -1 for invalid ids
-                    continue
+            with self._lock:
+                if self.index.ntotal == 0:
+                    return SearchResult(documents=[], total_results=0, search_time=0.0)
 
-                doc_id = self.faissid_to_docid.get(int(label))
-                if doc_id and doc_id in self.documents:
-                    doc = self.documents[doc_id]
-                    # Create a copy with score
-                    result_doc = VectorDocument(
-                        id=doc.id,
-                        content=doc.content,
-                        embedding=doc.embedding,
-                        metadata=doc.metadata.copy(),
-                        score=float(score),
-                    )
-                    result_documents.append(result_doc)
+                # For IVF index, set nprobe if available
+                try:
+                    if self.index_type == "ivf" and hasattr(self.index, "nprobe"):
+                        self.index.nprobe = max(1, int(self.nprobe))
+                except Exception:
+                    pass
+
+                # Perform search under RLock so concurrent writers cannot mutate index mid-lookup
+                k = min(top_k, self.index.ntotal)
+                scores, labels = self.index.search(query_vec, k)
+
+                # Convert results to documents
+                for score, label in zip(scores[0], labels[0], strict=False):
+                    if label == -1:  # FAISS returns -1 for invalid ids
+                        continue
+
+                    doc_id = self.faissid_to_docid.get(int(label))
+                    if doc_id and doc_id in self.documents:
+                        doc = self.documents[doc_id]
+                        result_doc = VectorDocument(
+                            id=doc.id,
+                            content=doc.content,
+                            embedding=doc.embedding,
+                            metadata=doc.metadata.copy(),
+                            score=float(score),
+                        )
+                        result_documents.append(result_doc)
 
             # Apply filters if provided
             filters = kwargs.get("filters")
@@ -798,15 +797,14 @@ class FAISSVectorStore(BaseVectorStore):
         async with self.async_lock:
             await self._save_internal(path)
 
-    async def _save_internal(self, path: str | None = None) -> None:
-        """Save the vector store to disk (executed under async_lock)."""
-        try:
-            save_path = Path(path) if path else self.index_path
-            save_path.mkdir(parents=True, exist_ok=True)
-
-            # Save FAISS index atomically
+    def _save_sync(self, save_path: Path) -> None:
+        """Blocking atomic save implementation run off the asyncio event loop."""
+        save_path.mkdir(parents=True, exist_ok=True)
+        with self._lock:
             if self.index is not None:
-                is_mock = type(self.index).__module__.startswith("unittest.mock") or hasattr(self.index, "_mock_return_value")
+                is_mock = type(self.index).__module__.startswith("unittest.mock") or hasattr(
+                    self.index, "_mock_return_value"
+                )
                 if not is_mock and FAISS_AVAILABLE:
                     faiss_path = save_path / "faiss.index"
                     faiss_tmp = save_path / "faiss.index.tmp"
@@ -816,29 +814,14 @@ class FAISSVectorStore(BaseVectorStore):
                             os.replace(str(faiss_path), str(save_path / "faiss.index.bak"))
                     os.replace(str(faiss_tmp), str(faiss_path))
 
-            # Save document data in a non-executable, versioned JSON format.
-            documents_path = save_path / _DOCUMENTS_FILENAME
-            documents_tmp = save_path / f"{_DOCUMENTS_FILENAME}.tmp"
-            _write_documents_file(
-                documents_tmp,
-                self.documents,
-                keep_embeddings=self.keep_embeddings,
-            )
-            if documents_path.exists():
-                with contextlib.suppress(Exception):
-                    os.replace(
-                        str(documents_path), str(save_path / f"{_DOCUMENTS_FILENAME}.bak")
-                    )
-            os.replace(str(documents_tmp), str(documents_path))
-
-            # Save metadata
+            documents_snapshot = dict(self.documents)
             metadata = {
                 "embedding_dimension": self.embedding_dimension,
                 "index_type": self.index_type,
                 "similarity_metric": self.similarity_metric,
                 "normalize_embeddings": self.normalize_embeddings,
-                "document_count": len(self.documents),
-                "docid_to_faissid": self.docid_to_faissid,
+                "document_count": len(documents_snapshot),
+                "docid_to_faissid": dict(self.docid_to_faissid),
                 "faissid_to_docid": {
                     str(k): v for k, v in self.faissid_to_docid.items()
                 },
@@ -848,15 +831,34 @@ class FAISSVectorStore(BaseVectorStore):
                 "keep_embeddings": self.keep_embeddings,
             }
 
-            metadata_path = save_path / "metadata.json"
-            metadata_tmp = save_path / "metadata.json.tmp"
-            with open(metadata_tmp, "w") as f:
-                json.dump(metadata, f, indent=2)
-            if metadata_path.exists():
-                with contextlib.suppress(Exception):
-                    os.replace(str(metadata_path), str(save_path / "metadata.json.bak"))
-            os.replace(str(metadata_tmp), str(metadata_path))
+        documents_path = save_path / _DOCUMENTS_FILENAME
+        documents_tmp = save_path / f"{_DOCUMENTS_FILENAME}.tmp"
+        _write_documents_file(
+            documents_tmp,
+            documents_snapshot,
+            keep_embeddings=self.keep_embeddings,
+        )
+        if documents_path.exists():
+            with contextlib.suppress(Exception):
+                os.replace(
+                    str(documents_path), str(save_path / f"{_DOCUMENTS_FILENAME}.bak")
+                )
+        os.replace(str(documents_tmp), str(documents_path))
 
+        metadata_path = save_path / "metadata.json"
+        metadata_tmp = save_path / "metadata.json.tmp"
+        with open(metadata_tmp, "w", encoding="utf-8") as f:
+            json.dump(metadata, f, indent=2)
+        if metadata_path.exists():
+            with contextlib.suppress(Exception):
+                os.replace(str(metadata_path), str(save_path / "metadata.json.bak"))
+        os.replace(str(metadata_tmp), str(metadata_path))
+
+    async def _save_internal(self, path: str | None = None) -> None:
+        """Save the vector store to disk (executed under async_lock)."""
+        try:
+            save_path = Path(path) if path else self.index_path
+            await asyncio.to_thread(self._save_sync, save_path)
             logger.debug(f"Saved FAISS store to {save_path}")
 
         except Exception as e:

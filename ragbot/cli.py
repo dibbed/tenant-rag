@@ -17,15 +17,45 @@ import json
 from typing import TYPE_CHECKING, Any
 
 from ragbot.outputs.logger import logger
-from ragbot.rag import AdvancedFilter, QueryAggregator, QueryOptimizer
-from ragbot.security import EncryptionManager, KeyManager, SecureBackupManager
-from ragbot.services.integration_service import get_integration_service
-from ragbot.utils.config_migration import migrate_env_file
-from ragbot.utils.migration import migrate_stores, verify_migration
-from ragbot.utils.vector_store_migration import migrate_store_command
 
 if TYPE_CHECKING:
+    from ragbot.services.integration_service import IntegrationService
     from ragbot.services.rag_service import RAGService
+
+
+async def get_integration_service(*args: Any, **kwargs: Any) -> IntegrationService:
+    """Lazily load and return the singleton IntegrationService."""
+    from ragbot.services.integration_service import (
+        get_integration_service as _get_integration_service,
+    )
+
+    return await _get_integration_service(*args, **kwargs)
+
+
+_CLI_LAZY_EXPORTS: dict[str, tuple[str, str]] = {
+    "AdvancedFilter": ("ragbot.rag", "AdvancedFilter"),
+    "QueryAggregator": ("ragbot.rag", "QueryAggregator"),
+    "QueryOptimizer": ("ragbot.rag", "QueryOptimizer"),
+    "EncryptionManager": ("ragbot.security", "EncryptionManager"),
+    "KeyManager": ("ragbot.security", "KeyManager"),
+    "SecureBackupManager": ("ragbot.security", "SecureBackupManager"),
+    "migrate_env_file": ("ragbot.utils.config_migration", "migrate_env_file"),
+    "migrate_stores": ("ragbot.utils.migration", "migrate_stores"),
+    "verify_migration": ("ragbot.utils.migration", "verify_migration"),
+    "migrate_store_command": ("ragbot.utils.vector_store_migration", "migrate_store_command"),
+}
+
+
+def __getattr__(name: str) -> Any:
+    target = _CLI_LAZY_EXPORTS.get(name)
+    if target is None:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+    from importlib import import_module
+
+    module_name, attr_name = target
+    value = getattr(import_module(module_name), attr_name)
+    globals()[name] = value
+    return value
 
 
 async def _get_rag_service() -> RAGService:
@@ -223,6 +253,8 @@ async def cmd_batch_ingest(args: argparse.Namespace) -> int:
 async def cmd_migrate(args: argparse.Namespace) -> int:
     """Migrate vector data between providers."""
     try:
+        from ragbot.utils.migration import migrate_stores
+
         src = (args.source or "faiss").lower()
         tgt = (args.target or "chromadb").lower()
 
@@ -260,6 +292,8 @@ async def cmd_migrate(args: argparse.Namespace) -> int:
 async def cmd_verify_migration(args: argparse.Namespace) -> int:
     """Verify migration between providers."""
     try:
+        from ragbot.utils.migration import verify_migration
+
         src = (args.source or "faiss").lower()
         tgt = (args.target or "chromadb").lower()
         sample = args.sample or []
@@ -278,6 +312,8 @@ async def cmd_verify_migration(args: argparse.Namespace) -> int:
 async def cmd_migrate_store(args: argparse.Namespace) -> int:
     """Migrate data between vector stores with advanced features."""
     try:
+        from ragbot.utils.vector_store_migration import migrate_store_command
+
         success = await migrate_store_command(
             source=args.source,
             target=args.target,
@@ -334,6 +370,8 @@ async def cmd_benchmark_stores(args: argparse.Namespace) -> int:
 def cmd_config_migrate(args: argparse.Namespace) -> int:
     """Migrate .env vector-store keys to the new schema."""
     try:
+        from ragbot.utils.config_migration import migrate_env_file
+
         summary = migrate_env_file(args.input, args.output)
         print("input:", summary["input"])
         print("output:", summary["output"])
@@ -547,6 +585,8 @@ async def cmd_security(args: argparse.Namespace) -> int:
         tenant_id = getattr(args, "tenant_id", None)
 
         if action == "list-keys":
+            from ragbot.security import KeyManager
+
             key_manager = KeyManager()
             keys = await key_manager.list_keys()
             print("Encryption Keys:")
@@ -555,6 +595,8 @@ async def cmd_security(args: argparse.Namespace) -> int:
             return 0
 
         elif action == "rotate-keys":
+            from ragbot.security import EncryptionManager
+
             encryption_manager = EncryptionManager()
             rotation_result = await encryption_manager.rotate_encryption_keys()
             if rotation_result.success:
@@ -577,6 +619,8 @@ async def cmd_security(args: argparse.Namespace) -> int:
             if target_store is None:
                 print("Target vector store unavailable for backup")
                 return 1
+            from ragbot.security import SecureBackupManager
+
             backup_manager = SecureBackupManager()
             backup_kwargs: dict[str, Any] = {}
             if tenant_id is not None:
@@ -599,6 +643,8 @@ async def cmd_security(args: argparse.Namespace) -> int:
             if not restore_target or isinstance(restore_target, bool):
                 print("Backup path is required for restore (--backup-path)")
                 return 2
+            from ragbot.security import SecureBackupManager
+
             backup_manager = SecureBackupManager()
             restore_kwargs: dict[str, Any] = {}
             if tenant_id is not None:
@@ -639,6 +685,8 @@ async def cmd_query_advanced(args: argparse.Namespace) -> int:
             return 1
 
         if args.aggregate:
+            from ragbot.rag import QueryAggregator
+
             aggregator = QueryAggregator(vector_store)
             # Example aggregation query
             aggregation_result = await aggregator.group_by_metadata(
@@ -648,6 +696,8 @@ async def cmd_query_advanced(args: argparse.Namespace) -> int:
             return 0
 
         elif args.filter:
+            from ragbot.rag import AdvancedFilter
+
             advanced_filter = AdvancedFilter(vector_store)
             # Example advanced filter
             filtered_documents = await advanced_filter.range_filter(
@@ -657,6 +707,8 @@ async def cmd_query_advanced(args: argparse.Namespace) -> int:
             return 0
 
         elif args.optimize:
+            from ragbot.rag import QueryOptimizer
+
             optimizer = QueryOptimizer(vector_store)
             # Example query optimization
             stats = await optimizer.get_optimization_statistics()
