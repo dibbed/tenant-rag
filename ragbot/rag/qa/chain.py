@@ -409,16 +409,33 @@ class QAChain:
                 language=language,
                 **kwargs,
             )
+            prompt_messages = (
+                self.prompt_builder.build_qa_messages(
+                    question,
+                    context_docs,
+                    language=language,
+                    **kwargs,
+                )
+                if hasattr(self.prompt_builder, "build_qa_messages")
+                else None
+            )
             if references:
                 try:
                     refs_block = "\n".join(f"- {r}" for r in references[:10])
                     prompt = f"{prompt}\n\nSources (for grounding):\n{refs_block}"
+                    if prompt_messages and prompt_messages[-1]["role"] == "user":
+                        prompt_messages[-1]["content"] = (
+                            f"{prompt_messages[-1]['content']}\n\nSources (for grounding):\n{refs_block}"
+                        )
                 except Exception:
                     pass
 
-            # Generate answer using LLM
+            # Generate answer using LLM with structural role separation when available
             llm_start_time = time.time()
-            answer_text = await self._generate_answer(prompt, **kwargs)
+            gen_kwargs = dict(kwargs)
+            if prompt_messages is not None:
+                gen_kwargs["prompt_messages"] = prompt_messages
+            answer_text = await self._generate_answer(prompt, **gen_kwargs)
             llm_duration = time.time() - llm_start_time
 
             # Prepare response
@@ -531,9 +548,15 @@ class QAChain:
         """Make API request with unified logic for OpenAI-compatible providers."""
         try:
             # Prepare request parameters
+            prompt_messages = kwargs.get("prompt_messages")
+            messages = (
+                list(prompt_messages)
+                if isinstance(prompt_messages, list) and prompt_messages
+                else [{"role": "user", "content": prompt}]
+            )
             request_params = {
                 "model": kwargs.get("model", self.model_name),
-                "messages": [{"role": "user", "content": prompt}],
+                "messages": messages,
                 "temperature": kwargs.get("temperature", self.temperature),
             }
 
@@ -542,14 +565,13 @@ class QAChain:
             if max_tokens is not None:
                 request_params["max_tokens"] = max_tokens
 
-            # Log the API request details
+            # Log request metadata only (never prompt/question text)
             logger.info(
                 f"Sending request to {provider} API",
                 model=request_params["model"],
                 max_tokens=max_tokens,
                 temperature=request_params["temperature"],
                 prompt_length=len(prompt),
-                prompt_preview=prompt[:200] + "..." if len(prompt) > 200 else prompt,
             )
 
             # Make API request with retry logic
@@ -589,9 +611,6 @@ class QAChain:
                     f"Received response from {provider} API",
                     model=request_params["model"],
                     answer_length=len(answer),
-                    answer_preview=answer[:200] + "..."
-                    if len(answer) > 200
-                    else answer,
                     usage_tokens=getattr(response, "usage", {}).get(
                         "total_tokens", "N/A"
                     ),
@@ -738,12 +757,28 @@ class QAChain:
                     model=self.model_name,
                 )
 
-            response = await client.messages.create(
-                model=model,
-                max_tokens=max_tokens,
-                temperature=temperature,
-                messages=[{"role": "user", "content": prompt}],
-            )
+            prompt_messages = kwargs.get("prompt_messages")
+            system_text = ""
+            user_messages: list[dict[str, str]] = []
+            if isinstance(prompt_messages, list) and prompt_messages:
+                for msg in prompt_messages:
+                    if msg.get("role") == "system":
+                        system_text = msg.get("content", "")
+                    else:
+                        user_messages.append(msg)
+            if not user_messages:
+                user_messages = [{"role": "user", "content": prompt}]
+
+            create_kwargs: dict[str, Any] = {
+                "model": model,
+                "max_tokens": max_tokens,
+                "temperature": temperature,
+                "messages": user_messages,
+            }
+            if system_text:
+                create_kwargs["system"] = system_text
+
+            response = await client.messages.create(**create_kwargs)
             if response.content and len(response.content) > 0:
                 first_block = response.content[0]
                 return str(getattr(first_block, "text", ""))

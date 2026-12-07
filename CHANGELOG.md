@@ -4,6 +4,12 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+- **Phase 4.1 Security Hardening (`2026-12-07`)**:
+  - **Identity & Role Integrity (`SEC-01`, `SEC-08`)**: Fail closed API-key resolution on missing/inactive users across PostgreSQL and SQLite stores, bind `_verified_key_cache` entries with SHA-256 digests (`raw_key + stored_hash`) and evict on denial, revoke active API keys upon user deactivation, revoke active sessions and prune removed role permissions upon role updates, enforce `now >= expires_at` expiry checks, and wire tenant-scoped `--tenant-id` support across CLI `reset`, `batch-ingest`, and `security` commands.
+  - **Tenant Storage, Cache & Pool Isolation (`SEC-02`, `SEC-03`, `SEC-04`, `SEC-05`, `SEC-06`)**: Add NFKC normalization and Windows reserved device-name checks to tenant IDs, sanitize upload filenames and enforce path containment (`safe_resolve_under`) across local Chroma/Qdrant paths and document validation, return HTTP 503 on tenant storage failures, namespace Redis query cache keys by `tenant_id` (`SCAN`-based invalidation), and configure bounded async SQLAlchemy pools (`pool_timeout`, `pool_recycle`, `command_timeout`).
+  - **SSRF, Backups & Encryption at Rest (`SEC-07`, `SEC-09`, `SEC-12`)**: Reject IPv6 zone IDs, restrict remote URL fetches to allowed content types and 5 MiB decompressed streaming limits, strip sensitive headers on cross-origin redirects, isolate tenant backups/manifests/HMAC verification (`manifest.json` + exact path matching), and replace legacy XOR key wrapping with `AES-256-GCM` (`KeyManager`).
+  - **Privacy Logging, Prompt Boundaries & Production Safety (`SEC-10`, `SEC-11`, `SEC-13`)**: Set `diagnose=False` and apply regex secret redaction across `StructuredLogger` sinks, scrub plaintext queries/filenames/URLs from analytics and request logs, wrap retrieved context in `<untrusted_document>` tags with separated system/user LLM roles and post-retrieval tenant filtering, and enforce `Settings.validate_production_safety()` while keeping `SECURITY.md` accurate.
+
 - Security: raise the minimum Python version to 3.11.5 because fixed upstream dependency releases no longer support 3.10. Update CI and installation documentation accordingly. Upgrade vulnerable runtime dependencies and regenerate the locked requirements; do not waive audit findings.
 
 - Add manual OIDC PyPI publishing with wheel/sdist checks, clean installation checks on Python 3.11–3.12 and exact-commit CI gating. See [publishing instructions](docs/PUBLISHING.md).

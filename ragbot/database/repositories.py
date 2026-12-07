@@ -197,6 +197,19 @@ class ApiKeyRepository:
         )
         return list(result.all())
 
+    async def list_for_user(
+        self, tenant_id: str, user_id: str
+    ) -> list[TenantApiKeyRecord]:
+        result = await self.session.scalars(
+            select(TenantApiKeyRecord)
+            .where(
+                TenantApiKeyRecord.tenant_id == tenant_id,
+                TenantApiKeyRecord.user_id == user_id,
+            )
+            .order_by(TenantApiKeyRecord.created_at.desc())
+        )
+        return list(result.all())
+
     async def add(self, record: TenantApiKeyRecord) -> None:
         self.session.add(record)
 
@@ -210,6 +223,19 @@ class ApiKeyRepository:
             .values(is_active=False)
         )
         return bool(result.rowcount)
+
+    async def revoke_for_user(self, tenant_id: str, user_id: str) -> list[str]:
+        result = await self.session.execute(
+            update(TenantApiKeyRecord)
+            .where(
+                TenantApiKeyRecord.tenant_id == tenant_id,
+                TenantApiKeyRecord.user_id == user_id,
+                TenantApiKeyRecord.is_active.is_(True),
+            )
+            .values(is_active=False)
+            .returning(TenantApiKeyRecord.key_id)
+        )
+        return list(result.scalars().all())
 
     async def update_last_used(self, key_id: str, used_at: datetime) -> None:
         await self.session.execute(

@@ -1403,7 +1403,7 @@ class CacheAnalytics:
 
         logger.debug(
             "Cache hit recorded",
-            query=query,
+            query_length=len(query),
             similarity_score=similarity_score,
             confidence_score=confidence_score,
         )

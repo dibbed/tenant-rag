@@ -589,6 +589,8 @@ class LegacySQLiteTenantManager(TenantManager):
         resource: str,
         details: dict[str, Any] | None = None,
         user_id: str | None = None,
+        success: bool = True,
+        error_message: str | None = None,
     ) -> None:
         log = TenantAuditLog(
             tenant_id=tenant_id,
@@ -596,6 +598,8 @@ class LegacySQLiteTenantManager(TenantManager):
             resource=resource,
             details=details or {},
             user_id=user_id,
+            success=success,
+            error_message=error_message,
         )
         self.tenant_audit_logs.setdefault(tenant_id, []).append(log)
 

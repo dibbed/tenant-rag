@@ -5,8 +5,10 @@ This module provides comprehensive key management capabilities including
 key generation, storage, rotation, and lifecycle management.
 """
 
+import contextlib
 import hashlib
 import os
+import re
 import sqlite3
 import time
 from collections.abc import Iterator
@@ -20,10 +22,16 @@ from typing import Any
 from cryptography.fernet import Fernet
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from ragbot.configs.settings import settings
+from ragbot.multi_tenant.isolation import safe_resolve_under
 from ragbot.outputs.logger import logger
 from ragbot.security.encryption import EncryptionAlgorithm, EncryptionKey
+
+_KEY_FILE_MAGIC = b"AESGCMV1"
+_KEY_FILE_AAD = b"ragbot-keystore-v1"
+_KEY_ID_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 
 
 class KeyType(Enum):
@@ -189,6 +197,20 @@ class KeyManager:
         """
         return await self._store_key_securely(key)
 
+    @staticmethod
+    def _resolve_encryption_algorithm(raw_algorithm: str) -> EncryptionAlgorithm:
+        """Map stored keystore algorithm labels cleanly to EncryptionAlgorithm."""
+        normalized = (raw_algorithm or "").strip().lower().replace("-", "_")
+        aliases = {
+            "aes_256": EncryptionAlgorithm.AES_256_GCM,
+            "aes256": EncryptionAlgorithm.AES_256_GCM,
+            "aes_256_gcm": EncryptionAlgorithm.AES_256_GCM,
+            "fernet": EncryptionAlgorithm.FERNET,
+        }
+        if normalized in aliases:
+            return aliases[normalized]
+        return EncryptionAlgorithm(raw_algorithm)
+
     async def retrieve_key(self, key_id: str) -> EncryptionKey | None:
         """
         Retrieve encryption key by ID
@@ -229,7 +251,7 @@ class KeyManager:
         # Create key object
         key_obj = EncryptionKey(
             key_id=key_id,
-            algorithm=EncryptionAlgorithm(key_info["algorithm"]),
+            algorithm=self._resolve_encryption_algorithm(key_info["algorithm"]),
             key_data=key_data,
             created_at=datetime.fromisoformat(key_info["created_at"]),
             expires_at=datetime.fromisoformat(key_info["expires_at"])
@@ -520,9 +542,33 @@ class KeyManager:
 
             conn.commit()
 
+    def _validated_key_file(self, key_id: str) -> Path:
+        if not isinstance(key_id, str) or not _KEY_ID_PATTERN.fullmatch(key_id):
+            raise ValueError("Invalid key identifier")
+        return safe_resolve_under(self.key_path, f"{key_id}.key")
+
+    def _get_master_wrapping_key(self) -> bytes:
+        """Return a 256-bit AES-GCM wrapping key from env or a 0600 local keyfile."""
+        env_secret = os.environ.get("TENANTRAG_MASTER_KEY", "").strip()
+        if env_secret:
+            return hashlib.sha256(env_secret.encode("utf-8")).digest()
+
+        master_file = self.storage_path / ".master.key"
+        if master_file.exists():
+            raw = master_file.read_bytes()
+            if len(raw) >= 32:
+                return raw[:32]
+            raise ValueError("Master key file is corrupted (expected 32 bytes)")
+
+        master_bytes = os.urandom(32)
+        master_file.write_bytes(master_bytes)
+        with contextlib.suppress(OSError):
+            os.chmod(master_file, 0o600)
+        return master_bytes
+
     async def _store_key_securely(self, key: EncryptionKey) -> str:
-        """Store key securely in filesystem"""
-        key_file = self.key_path / f"{key.key_id}.key"
+        """Store key encrypted with AES-256-GCM under restricted file permissions."""
+        key_file = self._validated_key_file(key.key_id)
 
         # Encrypt key data before storing
         encrypted_data = self._encrypt_key_data(key.key_data)
@@ -531,13 +577,18 @@ class KeyManager:
             f.write(encrypted_data)
 
         # Set restrictive permissions
-        os.chmod(key_file, 0o600)
+        with contextlib.suppress(OSError):
+            os.chmod(key_file, 0o600)
 
         return key.key_id
 
     async def _read_key_from_file(self, key_id: str) -> bytes | None:
-        """Read key from secure storage"""
-        key_file = self.key_path / f"{key_id}.key"
+        """Read and authenticate key from secure storage."""
+        try:
+            key_file = self._validated_key_file(key_id)
+        except Exception as e:
+            logger.warning(f"Rejected invalid key lookup: {e}")
+            return None
 
         if not key_file.exists():
             return None
@@ -553,24 +604,21 @@ class KeyManager:
             return None
 
     def _encrypt_key_data(self, key_data: bytes) -> bytes:
-        """Encrypt key data for storage"""
-        # Simple XOR encryption for demonstration
-        # In production, use proper encryption with master key
-        master_key = b"master_key_32_bytes_long_12345"
-        encrypted = bytearray()
-        for i, byte in enumerate(key_data):
-            encrypted.append(byte ^ master_key[i % len(master_key)])
-        return bytes(encrypted)
+        """Encrypt key material with AES-256-GCM and a per-entry 96-bit nonce."""
+        master_key = self._get_master_wrapping_key()
+        nonce = os.urandom(12)
+        ciphertext = AESGCM(master_key).encrypt(nonce, key_data, _KEY_FILE_AAD)
+        return _KEY_FILE_MAGIC + nonce + ciphertext
 
     def _decrypt_key_data(self, encrypted_data: bytes) -> bytes:
-        """Decrypt key data from storage"""
-        # Simple XOR decryption for demonstration
-        # In production, use proper decryption with master key
-        master_key = b"master_key_32_bytes_long_12345"
-        decrypted = bytearray()
-        for i, byte in enumerate(encrypted_data):
-            decrypted.append(byte ^ master_key[i % len(master_key)])
-        return bytes(decrypted)
+        """Authenticate and decrypt AES-256-GCM wrapped key material."""
+        if not encrypted_data.startswith(_KEY_FILE_MAGIC) or len(encrypted_data) <= len(_KEY_FILE_MAGIC) + 12 + 16:
+            raise ValueError("Unsupported or corrupted key envelope")
+        offset = len(_KEY_FILE_MAGIC)
+        nonce = encrypted_data[offset : offset + 12]
+        ciphertext = encrypted_data[offset + 12 :]
+        master_key = self._get_master_wrapping_key()
+        return AESGCM(master_key).decrypt(nonce, ciphertext, _KEY_FILE_AAD)
 
     async def _record_key_creation(
         self, key: EncryptionKey, key_type: KeyType, algorithm: str

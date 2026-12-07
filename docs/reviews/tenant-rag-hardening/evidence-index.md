@@ -8,3 +8,5 @@
 | Reconciled `main` CI run | Full pipeline on merged `main` (20 jobs pass) | `b539f02cd08d28419318108770a8c99be930ac1a` | https://github.com/dibbed/tenant-rag/actions/runs/47767910349 |
 | Local machine inventory | Counts, routes, versions, baseline metrics | `b539f02cd08d28419318108770a8c99be930ac1a` | [inventory.json](inventory.json) |
 | Local baseline report | Local test/security/PG/static/audit/coverage results | `b539f02cd08d28419318108770a8c99be930ac1a` | [baseline.md](baseline.md) |
+
+| Phase 4.1 Security Hardening | Auth, isolation, RLS, SSRF, backups, encryption, privacy logging & prompt boundary verification (`391` security, `22` PG, `1174` full) | Pending PR commit (`security/tenant-rag-phase4-1`) | [backlog.md](backlog.md), [execution-log.md](execution-log.md) |

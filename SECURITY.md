@@ -89,7 +89,7 @@ The level comes from the user's role only. Permissions attached to an API key ne
 |---|---|---|
 | `system_admin` | `super_admin` | All tenants. |
 | `tenant_admin` | `admin` | Its own tenant: access, manage and reset. |
-| user | `manager`, `user`, `viewer`, and keys without a stored user | Its own tenant, limited to the granted permissions. |
+| user | `manager`, `user`, `viewer`, and active service keys | Its own tenant, limited to granted permissions; persistent keys fail closed if the owning user is inactive or deleted. Role downgrades revoke sessions and prune dropped permissions from existing user keys. |
 
 - Before Phase 2, any API key with the `manage_tenant` permission was treated as a cross-tenant super admin.
 - A key created without `--user-id` is never bound to a `super_admin` user. Binding a key to a system admin needs that user's explicit id.
@@ -200,7 +200,7 @@ Phase 3 hardening for audit findings C9, C10 and C11. Configuration, migration n
 3. **Rate limiting:** without `SECURITY_RATE_LIMIT_STORAGE_URL`, each instance and worker process counts on its own, and during a shared store outage the effective limit is multiplied by the number of instances. A request with a credential is counted only after its body has been received (bounded by the request size limit). A failed credential check runs scrypt before it is counted.
 4. **Request parsing:** FastAPI 0.141.1 and Starlette 1.7.0 are pinned. Starlette 0.40.0 fixed CVE-2024-47874: a multipart form field without a file name is limited by `max_part_size` (1 MiB by default) and is no longer kept in memory without a limit. The Phase 3 measurement (a 40 MiB field took 2.2 seconds and raised peak memory by 79 MiB) was made with Starlette 0.37.2 and was not repeated with Starlette 1.7.0. Content that expands during parsing (ZIP-based DOCX, XLSX and PPTX files) is still not bounded by the upload limit.
 5. **In-process plugins:** plugins run in-process. Exceptions are contained, but a faulty plugin can block the event loop or use too much CPU or memory. Do not install untrusted plugins.
-6. **Encryption at rest:** documents and embeddings are stored on disk in plaintext application formats (including versioned JSON metadata and native vector-index files). Production deployments must use full-disk or volume encryption (for example LUKS, BitLocker, or cloud volume encryption). Runtime pickle deserialization is not used.
+6. **Encryption at rest:** active vector stores and documents (`documents.json`, `faiss.index`, Chroma/Qdrant local files) are stored on disk in plaintext application formats. Production deployments must use full-disk or volume encryption (for example LUKS, BitLocker, or cloud volume encryption). Runtime pickle deserialization is not used. `KeyManager` wraps stored keys on disk with `AES-256-GCM` using `TENANTRAG_MASTER_KEY` or a `0600` per-installation `.master.key`, and `SecureBackupManager` produces `AES-256-GCM` + `HMAC-SHA256` tenant-isolated backup archives with verified manifests.
 7. **Open findings:** the Phase 3 edge review is recorded in `docs/security/PHASE3_EDGE_SECURITY_REVIEW.md`; Phase 3.5 residual risks and dependency follow-ups are recorded in `docs/security/PHASE3_5_SECURITY_HARDENING.md`; Phase 4 full re-audit findings and dependency analyses are recorded in `docs/security/PHASE4_FULL_REAUDIT.md`.
 
 ---

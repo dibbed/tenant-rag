@@ -91,7 +91,7 @@ class TenantManager:
         if expires_at is None:
             return False
         now = datetime.now(expires_at.tzinfo) if expires_at.tzinfo else datetime.now()
-        return now > expires_at
+        return now >= expires_at
 
     async def _pg_load_tenant(self, session: Any, tenant_id: str) -> TenantConfig | None:
         tenant_record = await TenantRepository(session).get(tenant_id)

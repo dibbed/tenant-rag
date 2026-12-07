@@ -13,12 +13,12 @@ Status legend (`TenantRAG_Master_Execution_Prompt.md`): `TODO` | `IN_PROGRESS` |
 ## Summary Counts
 
 - **Total Tracked Roadmap Tasks:** 53
-- **`FIXED_VERIFIED`:** 3 (`ENV-01`, `ENV-02`, `ENV-03`)
+- **`FIXED_VERIFIED`:** 16 (`ENV-01`, `ENV-02`, `ENV-03`, `SEC-01`..`SEC-13`)
 - **`VERIFIED_EXISTING`:** 0
-- **`IN_PROGRESS`:** 1 (`SEC-01`)
+- **`IN_PROGRESS`:** 0
 - **`BLOCKED`:** 0
 - **`NOT_APPLICABLE`:** 0
-- **`TODO`:** 49 (`SEC-02`..`SEC-13`, `RAG-01`..`RAG-09`, `PERF-01`..`PERF-09`, `PKG-01`..`PKG-07`, `DOC-01`..`DOC-02`, `CI-01`..`CI-04`, `PROD-01`..`PROD-06`)
+- **`TODO`:** 37 (`RAG-01`..`RAG-09`, `PERF-01`..`PERF-09`, `PKG-01`..`PKG-07`, `DOC-01`..`DOC-02`, `CI-01`..`CI-04`, `PROD-01`..`PROD-06`)
 
 ---
 
@@ -29,19 +29,19 @@ Status legend (`TenantRAG_Master_Execution_Prompt.md`): `TODO` | `IN_PROGRESS` |
 | `ENV-01` | Phase 0 | P0 | `FIXED_VERIFIED` | Cloned `dibbed/tenant-rag` into `G:\Project\tenetrag` preserving `TenantRAG_Master_Execution_Prompt.md`; verified Python 3.11.9 & 3.12.8, uv 0.8.4, isolated PG 17.5 (`127.0.0.1:55432`), WSL Redis 6.0.16 (`127.0.0.1:6379`). | `git remote -v`, `psql`, `redis-cli ping`, `.venv` synced (168 packages). | local setup | Docker CLI not installed on Windows host (container check verified in GitHub Actions). |
 | `ENV-02` | Phase 0 | P0 | `FIXED_VERIFIED` | Audited PR #7 (`088837c`), updated `main` branch protection to retire obsolete Python 3.10 checks and require 3.11/3.12 + PostgreSQL + Static Analysis checks (`strict: true`, `enforce_admins: true`), merged PR #7 to `main` (`b539f02`). | `gh pr merge 7 --merge`; `main` Verification Pipeline run `47767910349` passed all 20 jobs. | PR #7 / `b539f02` | Optional extras (`ocr`, `vectorstores`, `full`, `dev`, `test`) report upstream advisories in CI report-only jobs. |
 | `ENV-03` | Phase 0 | P0 | `FIXED_VERIFIED` | Captured baseline metrics, OpenAPI routes, CLI subcommands, Alembic revisions (`phase5_0005`), coverage (`57.49%` line / `41.66%` branch under existing omits), static checks, and dep audit; wrote `docs/reviews/tenant-rag-hardening/`. | Full suite `1139 passed, 11 skipped`; Security suite `358 passed, 0 skipped`; PG suite `20 passed`; Ruff/MyPy/Bandit PASS; pip-audit `133` pkgs `0` blocking. | `docs/tenant-rag-phase0-baseline` | 10 `chromadb` tests skipped (optional extra), 1 OpenAI API-key test skipped. |
-| `SEC-01` | Phase 4.1 | P0 | `TODO` | Authorization, identity, roles, API keys, CLI bypass/wiring (`cli.py` `security`/`reset` defects noted). | Pending | — | — |
-| `SEC-02` | Phase 4.1 | P0 | `TODO` | Exhaustive cross-tenant A/B matrix across endpoints & backends. | Pending | — | — |
-| `SEC-03` | Phase 4.1 | P0 | `TODO` | Real PostgreSQL RLS, forced RLS, non-owner runtime role, migrations. | Pending | — | — |
-| `SEC-04` | Phase 4.1 | P0 | `TODO` | Connection pool & transaction context leakage under reuse/rollback/concurrency. | Pending | — | — |
-| `SEC-05` | Phase 4.1 | P0 | `TODO` | Cache, storage, reset, and failure isolation across Redis/FAISS/Chroma/Qdrant. | Pending | — | — |
-| `SEC-06` | Phase 4.1 | P0 | `TODO` | Tenant IDs, filesystem, Unicode, Windows reserved names, archives. | Pending | — | — |
-| `SEC-07` | Phase 4.1 | P0 | `TODO` | SSRF and URL ingestion (limits, compression/decompression, content-type, DNS/IPv6). | Pending | — | — |
-| `SEC-08` | Phase 4.1 | P0 | `TODO` | API-key expiration, revocation & multi-worker distributed state. | Pending | — | — |
-| `SEC-09` | Phase 4.1 | P0 | `TODO` | Tenant-specific backup, restore, manifest, key isolation, recovery. | Pending | — | — |
-| `SEC-10` | Phase 4.1 | P0 | `TODO` | Privacy-safe logs (`diagnose=True` / query text in analytics), metrics, tracing. | Pending | — | — |
-| `SEC-11` | Phase 4.1 | P0 | `TODO` | Prompt injection & retrieved content trust boundary + citation scoping. | Pending | — | — |
-| `SEC-12` | Phase 4.1 | P0 | `TODO` | Encryption at rest & truthful security contract verification. | Pending | — | — |
-| `SEC-13` | Phase 4.1 | P0 | `TODO` | Test credentials, secrets scanning, `.env.test` separation & prod validation. | Pending | — | — |
+| `SEC-01` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Fixed fail-closed `_resolve_api_key` across PG/SQLite on deactivated/missing users, evicted cached denials, wired CLI `--tenant-id` + `cmd_security` subcommands, pruned removed permissions + revoked sessions on role downgrade. | Security suite (`391 passed`) + PG suite (`test_pg_deactivated_user_api_key_and_role_downgrade`, `22 passed`) | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-02` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Verified cross-tenant isolation across API routes, FAISS/Chroma/Qdrant stores, Redis cache, and document/file storage via Hypothesis + matrix tests. | `tests/security/test_phase4_1_security_hardening.py` + `tests/security/test_phase2_tenant_storage_isolation.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-03` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Verified real PostgreSQL RLS, `FORCE ROW LEVEL SECURITY`, non-owner runtime role, and Alembic `phase5_0005` schema against live PostgreSQL 17.5. | `pytest tests/postgres/test_phase5_postgres.py` (`22 passed`) | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-04` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Configured bounded `pool_timeout=10.0`, `pool_recycle=1800`, asyncpg `timeout`/`command_timeout`, `now >= expires_at`, and verified PG pool reuse/rollback isolation. | `ragbot/database/engine.py` + `test_pg_connection_pool_reuse_and_rollback_context_isolation` (`22 passed`) | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-05` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Added Redis URL credential masking, `tenant:<id>:` query cache namespacing + `SCAN` invalidation (`clear_namespace`, `clear_tenant_cache`), partitioned local Chroma/Qdrant paths, and returned HTTP `503` on storage failures. | Security suite (`391 passed`) + live Redis (`TEST_REDIS_URL=redis://localhost:6379/15`) | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-06` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Enforced NFKC/ASCII validation + Windows reserved device names on tenant IDs, sanitized upload filenames, and added `safe_resolve_under` containment across stores/documents/keys. | `tests/security/test_phase4_1_security_hardening.py` + Hypothesis fuzzing | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-07` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Blocked IPv6 zone IDs, enforced allowed content types and 5 MiB decompressed streaming limit (`read_limited_response_text`), stripped cross-origin redirect headers/cookies, and restricted `html_loader.py` test hook to real Mocks. | `tests/security/test_phase2_ssrf_protection.py` + `test_phase4_1_security_hardening.py` + `tests/unit/test_url_loader.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-08` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Bound `_verified_key_cache` via `_cache_digest(raw_key, stored_hash)`, evicted denials, enforced `>=` expiry bounds, revoked API keys on deactivation (`ApiKeyRepository.revoke_for_user`), and tested Redis/PG state. | `test_phase4_1_security_hardening.py` + `test_pg_deactivated_user_api_key_and_role_downgrade` | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-09` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Added tenant-scoped backup directories/keys/manifests (`tenant_id` schema + signed `manifest.json`), exact path/basename matching, UUID temp dirs, mandatory HMAC verify inside `_decrypt_backup_file`, and `cmd_security` CLI fixes. | `tests/security/test_phase4_1_security_hardening.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-10` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Disabled `diagnose` on logger sinks, added regex secret redaction (`redact_sensitive_text`), and scrubbed plaintext queries/URLs/filenames from request/analytics/error logs. | `ragbot/outputs/logger.py`, `ragbot/api/routes/`, `test_phase4_1_security_hardening.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-11` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Escaped & wrapped retrieved chunks in `<untrusted_document>` tags, separated OpenAI/OpenRouter/Anthropic system vs user prompts (`build_qa_messages`), and filtered cross-tenant retrieved chunks/citations in `RAGService.query_documents`. | `ragbot/rag/qa/`, `ragbot/services/rag_service.py`, `test_phase4_1_security_hardening.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-12` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Replaced XOR key storage with `AES-256-GCM` (`KeyManager`, `AESGCMV1` + `0600` `.master.key`), fixed cross-process enum deserialization, and updated `SECURITY.md` truthfully. | `ragbot/security/key_manager.py`, `SECURITY.md`, `test_phase4_1_security_hardening.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
+| `SEC-13` | Phase 4.1 | P0 | `FIXED_VERIFIED` | Extended `Settings` PostgreSQL/Redis URL validation & credential masking, added `validate_production_safety()`, and verified 0 Bandit high/medium & clean test/dev secret boundaries. | `ragbot/configs/settings.py`, `bandit` (`0` high/med), `test_phase4_1_security_hardening.py` | Pending PR (`security/tenant-rag-phase4-1`) | None |
 | `RAG-01` | Phase 4.2 | P1 | `TODO` | Versioned bilingual (EN/FA) evaluation corpus (100–300 questions, dev/held-out split). | Pending | — | — |
 | `RAG-02` | Phase 4.2 | P1 | `TODO` | Gold answers, passages & citation ground truth + review workflow. | Pending | — | — |
 | `RAG-03` | Phase 4.2 | P1 | `TODO` | Retrieval metrics (Recall@k, MRR, nDCG) & CLI evaluator. | Pending | — | — |

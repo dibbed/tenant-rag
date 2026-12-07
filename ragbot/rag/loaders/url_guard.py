@@ -49,7 +49,22 @@ IPAddress = ipaddress.IPv4Address | ipaddress.IPv6Address
 
 ALLOWED_SCHEMES = frozenset({"http", "https"})
 MAX_REDIRECTS = 5
+MAX_RESPONSE_BYTES = 5 * 1024 * 1024  # 5 MB decompressed text ceiling
 REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
+ALLOWED_CONTENT_TYPES = frozenset(
+    {
+        "text/html",
+        "application/xhtml+xml",
+        "text/plain",
+        "text/markdown",
+        "application/xml",
+        "text/xml",
+        "application/json",
+    }
+)
+_SENSITIVE_REDIRECT_HEADERS = frozenset(
+    {"authorization", "cookie", "proxy-authorization", "x-api-key"}
+)
 
 BLOCKED_HOSTNAMES = frozenset(
     {
@@ -160,6 +175,8 @@ def _check_host(host: str, source: str) -> None:
     normalized = (host or "").strip().strip("[]").rstrip(".").lower()
     if not normalized:
         raise UnsafeURLError("URL has no host", source=source)
+    if "%" in normalized:
+        raise UnsafeURLError("URL host must not contain IPv6 zone IDs", source=source)
     if normalized in BLOCKED_HOSTNAMES or normalized.endswith(
         BLOCKED_HOSTNAME_SUFFIXES
     ):
@@ -247,6 +264,101 @@ def build_safe_connector() -> aiohttp.TCPConnector:
     return aiohttp.TCPConnector(resolver=SafeResolver())
 
 
+def validate_response_content_type(
+    content_type_header: str | None, *, source: str
+) -> None:
+    """Reject non-textual/binary content types when a Content-Type header is present."""
+    if not content_type_header:
+        return
+    media_type = content_type_header.split(";", 1)[0].strip().lower()
+    if media_type and media_type not in ALLOWED_CONTENT_TYPES and not media_type.startswith("text/"):
+        raise UnsafeURLError(
+            f"Unsupported URL content-type: {media_type}",
+            source=source,
+        )
+
+
+async def read_limited_response_text(
+    response: aiohttp.ClientResponse,
+    *,
+    max_bytes: int = MAX_RESPONSE_BYTES,
+    source: str = "",
+) -> str:
+    """Read response text with a strict decompressed byte ceiling."""
+    validate_response_content_type(
+        response.headers.get("content-type"), source=source or str(response.url)
+    )
+    content_length_raw = response.headers.get("content-length")
+    if content_length_raw:
+        try:
+            if int(content_length_raw) > max_bytes:
+                raise DocumentProcessingError(
+                    f"URL response exceeds maximum size ({max_bytes} bytes)",
+                    document_type="url",
+                    source=source or str(response.url),
+                )
+        except ValueError:
+            pass
+
+    content_stream = getattr(response, "content", None)
+    if content_stream is not None and hasattr(content_stream, "iter_chunked"):
+        chunks: list[bytes] = []
+        total = 0
+        async for chunk in content_stream.iter_chunked(65536):
+            if not chunk:
+                continue
+            total += len(chunk)
+            if total > max_bytes:
+                raise DocumentProcessingError(
+                    f"URL response exceeds maximum size ({max_bytes} bytes)",
+                    document_type="url",
+                    source=source or str(response.url),
+                )
+            chunks.append(chunk)
+        charset = getattr(response, "charset", None) or "utf-8"
+        return b"".join(chunks).decode(charset, errors="replace")
+
+    text = await response.text()
+    encoded_size = len(text.encode("utf-8", errors="ignore"))
+    if encoded_size > max_bytes:
+        raise DocumentProcessingError(
+            f"URL response exceeds maximum size ({max_bytes} bytes)",
+            document_type="url",
+            source=source or str(response.url),
+        )
+    return text
+
+
+def _origin(url: str) -> tuple[str, str, int | None]:
+    parts = urlsplit(url)
+    return (
+        (parts.scheme or "").lower(),
+        (parts.hostname or "").lower(),
+        parts.port,
+    )
+
+
+def sanitize_headers_for_redirect(
+    previous_url: str,
+    next_url: str,
+    headers: dict[str, str] | None,
+    cookies: Any | None,
+) -> tuple[dict[str, str] | None, Any | None]:
+    """Strip credentials when a redirect changes scheme, host, or port."""
+    if _origin(previous_url) == _origin(next_url):
+        return headers, cookies
+    cleaned_headers = (
+        {
+            k: v
+            for k, v in headers.items()
+            if k.lower() not in _SENSITIVE_REDIRECT_HEADERS
+        }
+        if headers
+        else None
+    )
+    return cleaned_headers, None
+
+
 async def fetch_text_safely(
     url: str,
     *,
@@ -254,29 +366,31 @@ async def fetch_text_safely(
     timeout: float = 20.0,
     cookies: Any | None = None,
     max_redirects: int = MAX_REDIRECTS,
+    max_bytes: int = MAX_RESPONSE_BYTES,
 ) -> str:
-    """GET a URL and return its text, with SSRF protection on every hop.
-
-    Raises UnsafeURLError for blocked targets. HTTP and network failures raise
-    the usual aiohttp errors (``raise_for_status`` is applied to the final
-    response).
-    """
+    """GET a URL and return its text, with SSRF, size, and content-type protection."""
     current_url = validate_url_target(url)
-    async with aiohttp.ClientSession(
-        headers=headers, connector=build_safe_connector()
-    ) as session:
+    current_headers = dict(headers) if headers else None
+    current_cookies = cookies
+    async with aiohttp.ClientSession(connector=build_safe_connector()) as session:
         for _ in range(max_redirects + 1):
             async with session.get(
                 current_url,
-                headers=headers,
+                headers=current_headers,
                 timeout=aiohttp.ClientTimeout(total=timeout),
                 allow_redirects=False,
-                cookies=cookies,
+                cookies=current_cookies,
             ) as response:
                 location = response.headers.get("Location")
                 if response.status in REDIRECT_STATUSES and location:
-                    current_url = resolve_redirect_target(current_url, location)
+                    next_url = resolve_redirect_target(current_url, location)
+                    current_headers, current_cookies = sanitize_headers_for_redirect(
+                        current_url, next_url, current_headers, current_cookies
+                    )
+                    current_url = next_url
                     continue
                 response.raise_for_status()
-                return await response.text()
+                return await read_limited_response_text(
+                    response, max_bytes=max_bytes, source=current_url
+                )
     raise UnsafeURLError(f"Too many redirects for URL: {url}", source=url)

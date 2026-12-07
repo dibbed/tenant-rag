@@ -224,6 +224,7 @@ class CacheManager:
         provider: str,
         top_k: int | None = None,
         store_type: str | None = None,
+        tenant_id: str | None = None,
     ) -> str:
         """Build a deterministic cache key for exact query caching.
 
@@ -233,21 +234,29 @@ class CacheManager:
             provider: Identifier of the LLM provider.
             top_k: Optional number of retrieved chunks requested.
             store_type: Optional vector store label.
+            tenant_id: Optional tenant identifier for strict namespace isolation.
 
         Returns:
             str: Namespaced cache key.
         """
+        if tenant_id is not None:
+            from ragbot.multi_tenant.isolation import validate_tenant_id
+
+            validate_tenant_id(tenant_id)
+            scope = f"tenant:{tenant_id}"
+        else:
+            scope = "global"
 
         normalized_question = question.strip().lower()
         hasher = hashlib.sha256()
         hasher.update(normalized_question.encode("utf-8"))
-        hasher.update(f"|lang={language}|provider={provider}".encode())
+        hasher.update(f"|scope={scope}|lang={language}|provider={provider}".encode())
         if top_k is not None:
             hasher.update(f"|top_k={top_k}".encode())
         if store_type:
             hasher.update(f"|store={store_type}".encode())
         digest = hasher.hexdigest()
-        return f"{self._query_cache_prefix}{digest}"
+        return f"{self._query_cache_prefix}{scope}:{digest}"
 
     async def get_cached_query_result(
         self,
@@ -257,25 +266,15 @@ class CacheManager:
         *,
         top_k: int | None = None,
         store_type: str | None = None,
+        tenant_id: str | None = None,
     ) -> dict[str, Any] | None:
-        """Fetch a cached query result when query caching is enabled.
-
-        Args:
-            question: User question.
-            language: Target language code.
-            provider: Identifier of the LLM provider.
-            top_k: Optional number of retrieved chunks requested.
-            store_type: Optional vector store label.
-
-        Returns:
-            Optional[Dict[str, Any]]: Cached payload, if present.
-        """
+        """Fetch a cached query result when query caching is enabled."""
 
         if not self.query_cache_enabled:
             return None
 
         cache_key = self._build_query_cache_key(
-            question, language, provider, top_k, store_type
+            question, language, provider, top_k, store_type, tenant_id=tenant_id
         )
         cached = await self.get(cache_key)
         return cached
@@ -290,24 +289,15 @@ class CacheManager:
         top_k: int | None = None,
         store_type: str | None = None,
         ttl: int | None = None,
+        tenant_id: str | None = None,
     ) -> None:
-        """Persist a query result snapshot for future reuse.
-
-        Args:
-            question: User question.
-            language: Target language code.
-            provider: Identifier of the LLM provider.
-            payload: Serializable payload describing the generated answer.
-            top_k: Optional number of retrieved chunks requested.
-            store_type: Optional vector store label.
-            ttl: Optional override for the cache TTL in seconds.
-        """
+        """Persist a query result snapshot for future reuse."""
 
         if not self.query_cache_enabled:
             return
 
         cache_key = self._build_query_cache_key(
-            question, language, provider, top_k, store_type
+            question, language, provider, top_k, store_type, tenant_id=tenant_id
         )
         ttl_to_use = ttl or self.query_cache_ttl
 
@@ -584,13 +574,8 @@ class CacheManager:
             logger.error(f"Error getting semantic cache stats: {e!s}")
             return {"error": str(e)}
 
-    async def clear_semantic_cache(self) -> bool:
-        """
-        Clear the semantic cache.
-
-        Returns:
-            True if successful, False otherwise
-        """
+    async def clear_semantic_cache(self, tenant_id: str | None = None) -> bool:
+        """Clear the semantic cache (globally or scoped to ``tenant_id``)."""
         if not self._initialized:
             await self.initialize()
 
@@ -598,10 +583,10 @@ class CacheManager:
             return False
 
         try:
-            await self._semantic_cache.clear_cache()
+            await self._semantic_cache.clear_cache(tenant_id=tenant_id)
 
-            # Reset metrics
-            if self._cache_metrics:
+            # Reset metrics only when clearing globally
+            if tenant_id is None and self._cache_metrics:
                 self._cache_metrics.update_cache_size(0)
 
             return True
@@ -609,6 +594,26 @@ class CacheManager:
         except Exception as e:
             logger.error(f"Error clearing semantic cache: {e!s}")
             return False
+
+    async def clear_tenant_cache(self, tenant_id: str) -> bool:
+        """Clear all L1, L2, and semantic cache entries belonging to ``tenant_id``."""
+        from ragbot.multi_tenant.isolation import validate_tenant_id
+
+        validate_tenant_id(tenant_id)
+        if not self._initialized:
+            await self.initialize()
+
+        pattern = f"{self._query_cache_prefix}tenant:{tenant_id}:*"
+        await self.invalidate_pattern(pattern)
+        async with self._query_cache_lock:
+            self._query_cache_index = [
+                k
+                for k in self._query_cache_index
+                if not k.startswith(f"{self._query_cache_prefix}tenant:{tenant_id}:")
+            ]
+        if self._semantic_cache is not None:
+            await self.clear_semantic_cache(tenant_id=tenant_id)
+        return True
 
     async def invalidate_pattern(self, pattern: str) -> int:
         """
@@ -625,14 +630,17 @@ class CacheManager:
 
         invalidated = 0
 
-        # For Redis, we can use pattern matching
+        # For Redis, use bounded SCAN instead of blocking KEYS
         if self._l2_cache:
             try:
-                redis = await self._l2_cache._get_redis()
-                keys = await redis.keys(pattern)
-                if keys:
-                    await redis.delete(*keys)
-                    invalidated += len(keys)
+                if hasattr(self._l2_cache, "clear_namespace"):
+                    invalidated += await self._l2_cache.clear_namespace(pattern)
+                else:
+                    redis = await self._l2_cache._get_redis()
+                    keys = [key async for key in redis.scan_iter(match=pattern, count=200)]
+                    if keys:
+                        await redis.delete(*keys)
+                        invalidated += len(keys)
             except Exception as e:
                 logger.error(f"Error invalidating Redis pattern {pattern}: {e!s}")
 

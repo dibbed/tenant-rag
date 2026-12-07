@@ -1856,7 +1856,7 @@ class Settings(PydanticBaseSettings):
                 result["valid"] = False
                 result["status"] = "invalid"
             elif not self.database.url.startswith(
-                ("sqlite://", "postgresql://", "mysql://")
+                ("sqlite://", "postgresql://", "postgresql+asyncpg://", "mysql://")
             ):
                 result["errors"].append("Unsupported database URL scheme")
                 result["valid"] = False
@@ -1873,7 +1873,7 @@ class Settings(PydanticBaseSettings):
                 result["valid"] = False
                 result["status"] = "invalid"
 
-            result["info"].append(f"Database URL: {self.database.url}")
+            result["info"].append(f"Database URL: {self._mask_url_credentials(self.database.url)}")
             result["info"].append(f"Pool size: {self.database.pool_size}")
 
         except Exception as e:
@@ -1893,7 +1893,7 @@ class Settings(PydanticBaseSettings):
                 result["errors"].append("Redis URL is required when Redis is enabled")
                 result["valid"] = False
                 result["status"] = "invalid"
-            elif not self.redis.url.startswith("redis://"):
+            elif not self.redis.url.startswith(("redis://", "rediss://")):
                 result["errors"].append("Invalid Redis URL scheme")
                 result["valid"] = False
                 result["status"] = "invalid"
@@ -1909,7 +1909,7 @@ class Settings(PydanticBaseSettings):
                 result["valid"] = False
                 result["status"] = "invalid"
 
-            result["info"].append(f"Redis URL: {self.redis.url}")
+            result["info"].append(f"Redis URL: {self._mask_url_credentials(self.redis.url)}")
             result["info"].append(f"Max connections: {self.redis.max_connections}")
 
         except Exception as e:
@@ -2102,12 +2102,72 @@ class Settings(PydanticBaseSettings):
                 f"Rate limit: {self.security.rate_limit_requests} requests per {self.security.rate_limit_window}s"
             )
 
+            prod_errors = self.validate_production_safety()
+            if prod_errors:
+                result["errors"].extend(prod_errors)
+                result["valid"] = False
+                result["status"] = "invalid"
+
         except Exception as e:
             result["errors"].append(f"Security validation error: {e!s}")
             result["valid"] = False
             result["status"] = "invalid"
 
         return result
+
+    @staticmethod
+    def _mask_url_credentials(url: str) -> str:
+        from urllib.parse import urlsplit, urlunsplit
+
+        try:
+            parts = urlsplit(url)
+        except ValueError:
+            return "<invalid-url>"
+        if parts.username is None and parts.password is None:
+            return url
+        host = parts.hostname or ""
+        if ":" in host and not host.startswith("["):
+            host = f"[{host}]"
+        netloc = f"{host}:{parts.port}" if parts.port else host
+        if parts.username:
+            netloc = f"{parts.username}:***@{netloc}"
+        elif parts.password:
+            netloc = f":***@{netloc}"
+        return urlunsplit((parts.scheme, netloc, parts.path, parts.query, ""))
+
+    def validate_production_safety(self) -> list[str]:
+        """Return configuration errors when insecure test/placeholder values exist in production."""
+        import os
+
+        env_name = os.getenv("ENVIRONMENT", "production").strip().lower() or "production"
+        is_testing = os.getenv("TESTING", "").strip().lower() in {"1", "true", "yes"}
+        if is_testing or env_name in {"development", "dev", "test", "testing"}:
+            return []
+
+        errors: list[str] = []
+        if self.multi_tenant.enabled and self.database.url.startswith("sqlite:"):
+            errors.append(
+                "Production multi-tenant mode requires PostgreSQL; SQLite is not permitted"
+            )
+
+        placeholder_markers = (
+            "sk-test-fake",
+            "replace-with-your",
+            "change-me",
+            "123:test",
+        )
+        for label, value in (
+            ("OPENROUTER_API_KEY", self.openrouter_api_key),
+            ("OPENAI_API_KEY", self.openai_api_key),
+            ("ANTHROPIC_API_KEY", self.anthropic_api_key),
+            ("BOT_TOKEN", self.bot_token),
+            ("DATABASE_URL", self.database.url),
+        ):
+            if value and any(marker in value.lower() for marker in placeholder_markers):
+                errors.append(
+                    f"Insecure placeholder/test credential detected in {label} outside test/development environment"
+                )
+        return errors
 
     def _validate_monitoring_settings(self) -> dict[str, Any]:
         """Validate monitoring configuration."""

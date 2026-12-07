@@ -94,8 +94,9 @@ class HTMLLoader(DocumentLoader):
 
         if "requests" in sys.modules:
             req = sys.modules["requests"]
-            if hasattr(req, "get") and hasattr(req.get, "return_value"):
-                resp = req.get(url)
+            get_fn = getattr(req, "get", None)
+            if callable(get_fn) and hasattr(get_fn, "assert_called"):
+                resp = get_fn(url)
                 if hasattr(resp, "raise_for_status"):
                     resp.raise_for_status()
                 return str(resp.text)
