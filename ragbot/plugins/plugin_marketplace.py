@@ -134,7 +134,7 @@ class PluginMarketplace:
                     )
                     plugins.append(marketplace_plugin)
 
-                except (KeyError, ValueError) as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except (KeyError, ValueError) as e:
                     logger.warning(f"Skipping invalid plugin data: {e}")
 
             # Cache results

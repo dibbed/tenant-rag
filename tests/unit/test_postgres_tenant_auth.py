@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 from contextlib import AbstractAsyncContextManager
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
@@ -126,7 +126,7 @@ async def test_postgres_create_session_stores_hash_not_raw_token() -> None:
 @pytest.mark.asyncio
 async def test_postgres_validate_session_uses_bootstrap_then_tenant_context() -> None:
     session = _session()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     lookup = MagicMock()
     lookup.mappings.return_value.first.return_value = {
         "session_id": "sess_1",
@@ -166,7 +166,7 @@ async def test_postgres_validate_session_uses_bootstrap_then_tenant_context() ->
 @pytest.mark.asyncio
 async def test_postgres_logout_revokes_session_from_database() -> None:
     session = _session()
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     lookup = MagicMock()
     lookup.mappings.return_value.first.return_value = {
         "session_id": "sess_1",
@@ -199,7 +199,7 @@ async def test_postgres_create_api_key_stages_key_and_audit_atomically() -> None
         role=UserRole.ADMIN.value,
         permissions=[Permission.API_ACCESS.value],
         is_active=True,
-        created_at=datetime.now(timezone.utc),
+        created_at=datetime.now(UTC),
     )
     session.get.return_value = user
     auth = TenantAuth(_PgManager(session))

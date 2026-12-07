@@ -245,7 +245,7 @@ class AdvancedRetriever:
                             time.time() - expansion_start
                         )
 
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     logger.warning(
                         f"Query expansion timeout after {self.expansion_timeout}s"
                     )
@@ -325,7 +325,7 @@ class AdvancedRetriever:
                         final_results = final_results[:top_k]
                     retrieval_metadata["stages"]["reranking"] = "success_with_metadata"
 
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     logger.warning(f"Reranking timeout after {self.rerank_timeout}s")
                     retrieval_metadata["errors"].append("rerank_timeout")
                     retrieval_metadata["stages"]["reranking"] = "timeout"

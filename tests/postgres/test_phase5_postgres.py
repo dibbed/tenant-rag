@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import os
 import uuid
+from datetime import UTC
 
 import pytest
 from alembic.config import Config
@@ -710,11 +711,11 @@ async def test_quota_concurrent_limit() -> None:
 
 @pytest.mark.asyncio
 async def test_usage_atomic_increment() -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     engine = _engine()
     tenant_id = f"tenant_{uuid.uuid4().hex}"
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     try:
         await _seed_tenant(engine, tenant_id, "Usage Tenant")
         async with engine.begin() as connection:

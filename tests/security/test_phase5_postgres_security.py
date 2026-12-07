@@ -13,6 +13,7 @@ Covers Section 67 requirements:
 
 from __future__ import annotations
 
+from datetime import UTC
 from io import StringIO
 from pathlib import Path
 from unittest.mock import AsyncMock, MagicMock
@@ -157,9 +158,9 @@ async def test_phase5_cross_worker_revocation_guarantee() -> None:
 
     session.reset_mock()
     session.execute.return_value = mock_result
-    from datetime import datetime, timezone
+    from datetime import datetime
     session_repo = SessionRepository(session)
-    revoked_session = await session_repo.revoke("session_test_123", datetime.now(timezone.utc))
+    revoked_session = await session_repo.revoke("session_test_123", datetime.now(UTC))
     assert revoked_session is True
     session.execute.assert_awaited_once()
 

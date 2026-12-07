@@ -245,7 +245,7 @@ class BasePlugin(ABC):
                             results.extend(result)
                         else:
                             results.append(result)
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     # Log error but continue with other hooks
                     error_result = PluginResult(
                         success=False, error_message=f"Hook execution failed: {e!s}"

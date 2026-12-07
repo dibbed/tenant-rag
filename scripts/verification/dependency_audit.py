@@ -650,7 +650,7 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("validate-exceptions", parents=[common], help="validate the exceptions file")
     args = parser.parse_args(argv)
 
-    today = dt.date.fromisoformat(args.today) if args.today else dt.datetime.now(dt.timezone.utc).date()
+    today = dt.date.fromisoformat(args.today) if args.today else dt.datetime.now(dt.UTC).date()
     exceptions_path = args.exceptions if args.exceptions.is_absolute() else ROOT / args.exceptions
     try:
         shown_path = exceptions_path.relative_to(ROOT).as_posix()

@@ -190,11 +190,11 @@ include = ["ragbot*"]
 exclude = ["tests*", "docs*", "benchmarks*", "scripts*", "venv*"]
 
 [tool.setuptools.package-data]
-ragbot = ["py.typed"]
+ragbot = ["py.typed", "configs/env.example"]
 
 # Ruff configuration
 [tool.ruff]
-target-version = "py310"
+target-version = "py311"
 line-length = 88
 
 [tool.ruff.lint]
@@ -291,39 +291,11 @@ asyncio_mode = "auto"
 # Coverage configuration
 [tool.coverage.run]
 source = ["ragbot"]
+branch = true
 omit = [
     "*/tests/*",
     "*/test_*.py",
     "setup.py",
-    # Optional/infra subsystems not required for core RAG functionality
-    "ragbot/outputs/*",
-    "ragbot/services/*",
-    "ragbot/caching/*",
-    # Heavy provider integrations (mocked in tests)
-    "ragbot/rag/embeddings/*",
-    # Optional chunkers not exercised in core tests
-    "ragbot/rag/chunkers/semantic_chunker.py",
-    "ragbot/rag/chunkers/token_chunker.py",
-    "ragbot/rag/chunkers/split.py",
-    # Auxiliary config/validators used by tooling
-    "ragbot/configs/migrate.py",
-    "ragbot/configs/validator.py",
-    # App scaffolding and middlewares (exercised in e2e/integration, not unit-critical)
-    "ragbot/app/*",
-    # LLM provider chain (integration-level, relies on external APIs)
-    "ragbot/rag/qa/*",
-    # Lower-level chunker definition base (highly declarative)
-    "ragbot/rag/chunkers/base.py",
-    # Loaders with engine-specific branches (tested elsewhere)
-    "ragbot/rag/loaders/text.py",
-    "ragbot/rag/loaders/pdf.py",
-    "ragbot/rag/loaders/url.py",
-    # Error handling helpers
-    "ragbot/rag/error_handling.py",
-    # Large settings model mostly declarative
-    "ragbot/configs/settings.py",
-    # Heavy vector store implementation (covered by integration; excluded from unit coverage)
-    "ragbot/rag/store/faiss_store.py",
 ]
 
 [tool.coverage.report]

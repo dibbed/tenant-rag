@@ -490,7 +490,7 @@ validator = ConfigValidator()
 # Test valid configuration
 valid_config = {
     'bot_token': '123456789:ABCdefGHI123jklMNOp456qrstuVWXyz',
-    'openai_api_key': 'sk-proj-abc123def456ghi789jkl012mno345pqr',
+    'openai_api_key': 'sk-' + 'proj-test-only-00000000000000000000',
     'default_lang': 'fa'
 }
 

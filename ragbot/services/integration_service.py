@@ -463,7 +463,7 @@ class IntegrationService:
                         logger.warning(f"⚠️ {component_name} - Degraded")
                 else:
                     logger.info(f"✅ {component_name} - No health check available")
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.warning(f"⚠️ {component_name} - Health check failed: {e}")
 
     async def _health_check_optional_loaders(self) -> None:
@@ -506,7 +506,7 @@ class IntegrationService:
                     await asyncio.wait_for(
                         self.optimization_engine.shutdown(), timeout=3.0
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     logger.warning("Optimization engine shutdown timeout")
 
             if hasattr(self.performance_dashboard, "shutdown"):
@@ -514,7 +514,7 @@ class IntegrationService:
                     await asyncio.wait_for(
                         self.performance_dashboard.shutdown(), timeout=3.0
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     logger.warning("Performance dashboard shutdown timeout")
 
             if hasattr(self.analytics_dashboard, "shutdown"):
@@ -522,7 +522,7 @@ class IntegrationService:
                     await asyncio.wait_for(
                         self.analytics_dashboard.shutdown(), timeout=3.0
                     )
-                except asyncio.TimeoutError:
+                except TimeoutError:
                     logger.warning("Analytics dashboard shutdown timeout")
 
             # Shutdown components in reverse order with timeout
@@ -532,7 +532,7 @@ class IntegrationService:
                         await asyncio.wait_for(component.shutdown(), timeout=2.0)
                     elif hasattr(component, "close"):
                         await asyncio.wait_for(component.close(), timeout=2.0)
-                except asyncio.TimeoutError:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except TimeoutError:
                     logger.warning(f"Component {component_name} shutdown timeout")
                 except Exception as e:
                     logger.warning(f"Error shutting down {component_name}: {e}")
@@ -640,7 +640,7 @@ class IntegrationService:
                     summary["components"][
                         component_name
                     ] = await component.get_metrics_summary()
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.warning(f"Error getting metrics for {component_name}: {e}")
 
         return summary

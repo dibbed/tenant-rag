@@ -325,7 +325,7 @@ class URLLoader(BaseLoader):
                 text=text_content, metadata=metadata, source=source, document_type="url"
             )
 
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             logger.error(f"Timeout loading URL: {e}", source=source)
             raise DocumentProcessingError(
                 f"Request timeout for URL: {source}",

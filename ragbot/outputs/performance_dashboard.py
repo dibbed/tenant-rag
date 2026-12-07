@@ -75,7 +75,7 @@ class PerformanceDashboard:
                         data[name] = await monitor.get_resource_summary()
                     elif hasattr(monitor, "get_memory_stats"):
                         data[name] = await monitor.get_memory_stats()
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(f"Error getting data from {name} monitor: {e}")
                     data[name] = {"error": str(e)}
 
@@ -115,7 +115,7 @@ class PerformanceDashboard:
                             and health_status["overall_status"] == "healthy"
                         ):
                             health_status["overall_status"] = "warning"
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(f"Error checking health of {name}: {e}")
                     health_status["components"][name] = {
                         "status": "unhealthy",
@@ -179,7 +179,7 @@ class PerformanceDashboard:
                     if hasattr(monitor, "shutdown"):
                         await monitor.shutdown()
                     logger.info(f"Monitor {name} shut down successfully")
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(f"Error shutting down monitor {name}: {e}")
 
             self.monitors.clear()

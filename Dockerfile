@@ -26,6 +26,9 @@ RUN pip install --upgrade pip && pip install -r requirements.txt
 # Copy project
 COPY . .
 
+# Register tenantrag console entrypoints and package metadata without reinstalling deps
+RUN pip install --no-cache-dir --no-deps .
+
 # Create application & cache directories and set non-root ownership
 RUN mkdir -p /home/appuser/.cache/huggingface /app/data/vector_stores /app/data/tenants /app/logs \
     && chown -R appuser:appuser /home/appuser /app

@@ -185,7 +185,7 @@ class CrossEncoderReranker:
 
             return reranked_docs
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning(
                 f"Reranking timeout after {self.rerank_timeout}s for: {query}"
             )

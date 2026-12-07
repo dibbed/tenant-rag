@@ -53,7 +53,7 @@ class SignalHandler:
                     callback_task.add_done_callback(self._background_tasks.discard)
                 else:
                     callback()
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.warning(f"Error in shutdown callback: {e}")
 
     async def _force_exit(self) -> None:

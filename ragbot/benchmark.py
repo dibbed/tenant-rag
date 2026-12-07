@@ -238,7 +238,7 @@ class VectorStoreBenchmark:
             try:  # Keep each backend benchmark failure-isolated.
                 result = await self.benchmark_store(store_type)
                 results[store_type] = result
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.error(f"Failed to benchmark {store_type}: {e}")
                 results[store_type] = {
                     "store_type": store_type,

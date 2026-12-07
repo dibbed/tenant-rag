@@ -336,7 +336,7 @@ class PluginManager:
                     plugin_results = await plugin.execute_hook(hook_type, context)
                     results.extend(plugin_results)
 
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(
                         f"Hook execution failed for plugin {plugin.plugin_id}: {e}"
                     )

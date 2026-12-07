@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from ragbot.database.mappers import (
     api_key_from_record,
@@ -46,7 +46,7 @@ def test_tenant_mapping_keeps_limits_out_of_json_blob() -> None:
 
 
 def test_user_api_key_usage_and_audit_records_restore_domain_models() -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     user = user_from_record(
         TenantUserRecord(
             user_id="user_1",
@@ -125,7 +125,7 @@ def test_user_api_key_usage_and_audit_records_restore_domain_models() -> None:
 
 
 def test_audit_mapper_preserves_unknown_legacy_success() -> None:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     audit = audit_from_record(
         TenantAuditLogRecord(
             id=2,

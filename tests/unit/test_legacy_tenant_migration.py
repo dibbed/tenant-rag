@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import sqlite3
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from unittest.mock import AsyncMock, MagicMock
 
@@ -198,7 +198,7 @@ def test_usage_daily_bucket_preserves_source_local_calendar_date() -> None:
         source_timezone="Asia/Tehran",
     )
 
-    assert normalized.date == datetime(2026, 9, 3, 0, 0, tzinfo=timezone.utc)
+    assert normalized.date == datetime(2026, 9, 3, 0, 0, tzinfo=UTC)
 
 
 def test_read_snapshot_preserves_hash_and_legacy_unknown_audit_fields(
@@ -219,7 +219,7 @@ def test_read_snapshot_preserves_hash_and_legacy_unknown_audit_fields(
         "tenant_sessions": 0,
     }
     assert snapshot.api_keys[0].key_hash == "scrypt$hash-must-remain-verbatim"
-    assert snapshot.tenants[0].created_at.tzinfo == timezone.utc
+    assert snapshot.tenants[0].created_at.tzinfo == UTC
     assert snapshot.audit_logs[0].user_id is None
     assert snapshot.audit_logs[0].success is None
     assert snapshot.audit_logs[0].ip_address is None

@@ -39,7 +39,12 @@ When multi-tenancy is enabled (`MULTI_TENANT_ENABLED=true`), API endpoints enfor
 2. **Boundary Enforcement & Status Codes**:
    - **401 Unauthorized**: Missing credentials, invalid API key, expired key, or revoked key.
    - **403 Forbidden**: Cross-tenant access attempt (e.g. Tenant A trying to access Tenant B), inactive or suspended tenant, or insufficient permissions for the action.
-   - **Reset Authorization**: `/api/v1/documents/reset` requires `system_admin` (role `super_admin`), `tenant_admin` (role `admin`) of the target tenant, or the explicit `delete_documents` permission on that tenant. Other principals receive `403 Forbidden`.
+   - **Reset Authorization**: `POST /api/v1/documents/reset` takes no JSON request body (`requestBody` is empty) and accepts optional `X-Tenant-ID` routing. Access follows this exact matrix:
+     - **Missing / invalid / revoked / expired API key (`MULTI_TENANT_ENABLED=true`)**: `401 Unauthorized`
+     - **`system_admin` (`role` in `{super_admin, system_admin}` with `is_super_admin=true`)**: Allowed (`200 OK`) for any `X-Tenant-ID` and for global reset (no tenant context). If `is_super_admin=false`, privileges drop to `tenant_admin`.
+     - **`tenant_admin` (`role` in `{admin, tenant_admin}`)**: Allowed (`200 OK`) for its own tenant only; cross-tenant `X-Tenant-ID` or global reset returns `403 Forbidden`.
+     - **Non-admin (`manager`, `user`, `viewer`, `api_user`)**: `403 Forbidden` unless granted the explicit `delete_documents` key permission on its **own** tenant (`manage_tenant` permission never grants reset rights). Cross-tenant and global resets always return `403 Forbidden`.
+     - **Single-tenant (`MULTI_TENANT_ENABLED=false`)**: Requests are rejected with `401 Unauthorized` unless both `ENVIRONMENT=development` and `ALLOW_ANONYMOUS=true` are enabled.
 3. **Cryptographic Key Storage**:
    - Raw keys follow the format `rgb_<key_id>_<secret>` (`key_id`: 32 hex characters used for lookup; `secret`: `secrets.token_urlsafe(32)`) and are only displayed once upon generation.
    - Keys are stored only as salted scrypt hashes (`key_hash`, format `scrypt$n$r$p$salt$hash`) in PostgreSQL `tenant_api_keys`, protected by tenant RLS. Legacy SHA-256 keys are rejected with a migration error (see SECURITY.md, 'API key migration').
@@ -96,7 +101,7 @@ Executes semantic vector retrieval against the knowledge base and synthesizes a 
 |:---|:---|:---|:---|:---|
 | `question` | `string` | **Yes** | — | Question prompt (min 1 character). |
 | `language` | `string` | No | `"fa"` | Target language code (`"en"` or `"fa"`). |
-| `top_k` | `integer` | No | `5` | Number of relevant chunks to retrieve (1 to 50). |
+| `top_k` | `integer` | No | `5` (config default) | Number of relevant chunks to retrieve (`1` to `20`). |
 | `similarity_threshold` | `float` | No | `0.6` | Minimum cosine similarity threshold (0.0 to 1.0). |
 
 **Response Schema (`QueryResponse`):**
@@ -140,10 +145,9 @@ curl -X POST "http://localhost:8000/api/v1/documents/upload" \
 {
   "success": true,
   "document_id": "doc_e3b0c44298fc1c14",
-  "title": "report.pdf",
-  "source": "report.pdf",
   "chunks_created": 18,
   "processing_time": 2.45,
+  "error_message": null,
   "metadata": {
     "file_size": 2048576,
     "pages": 12,
@@ -179,10 +183,9 @@ Directly ingests a raw string payload into the knowledge base without filesystem
 {
   "success": true,
   "document_id": "doc_a1b2c3d4e5f60718",
-  "title": "antigravity_overview",
-  "source": "text_input",
   "chunks_created": 1,
   "processing_time": 0.32,
+  "error_message": null,
   "metadata": {
     "category": "ai",
     "version": "2.0"
@@ -203,7 +206,6 @@ Fetches a remote web page, cleans and extracts structural content, splits it int
 ```json
 {
   "url": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
-  "title": "RAG Wikipedia",
   "metadata": {
     "domain": "wikipedia.org"
   }
@@ -215,10 +217,9 @@ Fetches a remote web page, cleans and extracts structural content, splits it int
 {
   "success": true,
   "document_id": "doc_c8d7e6f5a4b3c2d1",
-  "title": "RAG Wikipedia",
-  "source": "https://en.wikipedia.org/wiki/Retrieval-augmented_generation",
   "chunks_created": 24,
   "processing_time": 3.81,
+  "error_message": null,
   "metadata": {
     "domain": "wikipedia.org",
     "status_code": 200
@@ -233,21 +234,27 @@ Fetches a remote web page, cleans and extracts structural content, splits it int
 ---
 
 #### `POST /api/v1/documents/reset`
-Wipes all documents from the active vector store index and purges all associated semantic and L1/L2 caches.
+Wipes all documents from the target tenant vector store (or global store for `system_admin` without tenant context) and purges associated semantic and L1/L2 caches. Requires no JSON request body; irreversible once executed.
 
 **Example Request:**
 ```bash
-curl -X POST "http://localhost:8000/api/v1/documents/reset"
+curl -X POST "http://localhost:8000/api/v1/documents/reset" \
+  -H "X-Tenant-ID: acme_corp" \
+  -H "X-API-Key: rgb_9f8a2b3c4d5e6f708192a3b4c5d6e7f8_EXAMPLE-SECRET-DO-NOT-USE-0000000000000"
 ```
 
 **Response Schema (`ResetResponse`):**
 ```json
 {
   "success": true,
-  "message": "Vector store and associated caches reset successfully",
-  "timestamp": 1726816000.12
+  "message": "Vector store and cache successfully reset",
+  "cache_cleared": true
 }
 ```
+
+**Authorization Error Codes:**
+- `401 Unauthorized`: Missing or invalid API key in multi-tenant mode, or single-tenant mode without `ENVIRONMENT=development` and `ALLOW_ANONYMOUS=true`.
+- `403 Forbidden`: Caller lacks `tenant_admin` / `system_admin` role or `delete_documents` permission for the target tenant, or attempted a cross-tenant / global reset without `system_admin`.
 
 ---
 

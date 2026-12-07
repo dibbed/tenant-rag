@@ -129,7 +129,7 @@ class HealthChecker:
             try:
                 await self.check_all_components()
                 await asyncio.sleep(self.check_interval)
-            except asyncio.CancelledError:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except asyncio.CancelledError:
                 break
             except Exception as e:
                 logger.error(f"Error in health monitoring loop: {e}")

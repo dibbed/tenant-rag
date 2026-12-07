@@ -511,7 +511,7 @@ class QueryOptimizer:
                         results["optimization_effectiveness"][opt_name] = 0
                     results["optimization_effectiveness"][opt_name] += 1
 
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.error(f"Error optimizing query '{query}': {e!s}")
                 continue
 

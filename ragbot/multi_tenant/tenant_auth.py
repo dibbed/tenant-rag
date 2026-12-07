@@ -6,7 +6,7 @@ import hmac
 import secrets
 import time
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import Enum
 from typing import TYPE_CHECKING, Any
 
@@ -205,7 +205,7 @@ class TenantAuth:
         role: UserRole,
         created_by: str | None,
     ) -> tuple[bool, TenantUser | None, str | None]:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
             quota = await QuotaRepository(session).get_for_update(tenant_id)
@@ -272,7 +272,7 @@ class TenantAuth:
     ) -> str:
         raw_token = secrets.token_urlsafe(32)
         token_hash = hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         record = TenantSessionRecord(
             session_id=str(uuid.uuid4()),
             tenant_id=user.tenant_id,
@@ -297,7 +297,7 @@ class TenantAuth:
         self, session_token: str
     ) -> tuple[bool, TenantUser | None]:
         token_hash = hashlib.sha256(session_token.encode("utf-8")).hexdigest()
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         async with self._begin_postgres() as session:
             sessions = SessionRepository(session)
             record = await sessions.lookup_auth(token_hash)
@@ -323,7 +323,7 @@ class TenantAuth:
 
     async def _pg_logout_user(self, session_token: str) -> bool:
         token_hash = hashlib.sha256(session_token.encode("utf-8")).hexdigest()
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         async with self._begin_postgres() as session:
             sessions = SessionRepository(session)
             record = await sessions.lookup_auth(token_hash)
@@ -356,7 +356,7 @@ class TenantAuth:
         key_id, raw_key = generate_api_key()
         key_hash = await asyncio.to_thread(hash_api_key_secret, raw_key)
         key_prefix = raw_key[:12]
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         expires_at = now + timedelta(days=expires_days)
 
         async with self._begin_postgres() as session:
@@ -470,7 +470,7 @@ class TenantAuth:
             if user_record is None or not user_record.is_active:
                 return None
             await ApiKeyRepository(session).update_last_used(
-                record["key_id"], datetime.now(timezone.utc)
+                record["key_id"], datetime.now(UTC)
             )
             return user_from_record(user_record)
 
@@ -481,7 +481,7 @@ class TenantAuth:
         key_id: str,
         revoked_by: str,
     ) -> bool:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         async with self._begin_postgres() as session:
             bootstrap = await ApiKeyRepository(session).lookup_auth(key_id)
             if bootstrap is None or bootstrap.get("tenant_id") != tenant_id:
@@ -540,7 +540,7 @@ class TenantAuth:
         new_role: UserRole,
         updated_by: str,
     ) -> bool:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
             record = await UserRepository(session).get(user_id)
@@ -560,7 +560,7 @@ class TenantAuth:
             record.role = new_role.value
             record.permissions = new_role_perms
             dropped_perms = old_role_perms - set(new_role_perms)
-            role_now = datetime.now(timezone.utc)
+            role_now = datetime.now(UTC)
             await SessionRepository(session).revoke_for_user(tenant_id, user_id, role_now)
             if dropped_perms:
                 user_keys = await ApiKeyRepository(session).list_for_user(tenant_id, user_id)
@@ -596,7 +596,7 @@ class TenantAuth:
         user_id: str,
         deactivated_by: str,
     ) -> bool:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
             record = await UserRepository(session).get(user_id)
@@ -631,7 +631,7 @@ class TenantAuth:
         ip_address: str | None,
         user_agent: str | None,
     ) -> str:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         async with self._begin_postgres() as session:
             await set_tenant_context(session, user.tenant_id)
             record = await UserRepository(session).get(user.user_id)
@@ -1763,7 +1763,7 @@ class TenantAuth:
             async with self._begin_postgres() as session:
                 return int(
                     await SessionRepository(session).delete_expired_admin(
-                        datetime.now(timezone.utc)
+                        datetime.now(UTC)
                     )
                 )
 
@@ -1796,7 +1796,7 @@ class TenantAuth:
             async with self._begin_postgres() as session:
                 return int(
                     await ApiKeyRepository(session).deactivate_expired_admin(
-                        datetime.now(timezone.utc)
+                        datetime.now(UTC)
                     )
                 )
 

@@ -12,6 +12,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
+from ragbot.configs.setup import resolve_env_template
 from ragbot.outputs.logger import logger
 
 
@@ -19,7 +20,8 @@ class ConfigurationMigrator:
     """Utility for migrating configuration files."""
 
     def __init__(self) -> None:
-        self.project_root = Path(__file__).parent.parent.parent
+        source_root = Path(__file__).parent.parent.parent
+        self.project_root = source_root if (source_root / "pyproject.toml").exists() else Path.cwd()
         self.migrations = [
             self._migrate_v1_to_v2,
             self._migrate_v2_to_v3,
@@ -147,7 +149,7 @@ class ConfigurationMigrator:
         """Write configuration data to environment file."""
 
         # Load the appropriate template
-        template_path = self.project_root / ".env.example"
+        template_path = resolve_env_template(self.project_root, "env.example")
         if not template_path.exists():
             raise FileNotFoundError("Template file not found")
 

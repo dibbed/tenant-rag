@@ -168,7 +168,7 @@ class QueryExpander:
 
             return expanded_queries
 
-        except asyncio.TimeoutError:
+        except TimeoutError:
             logger.warning(
                 f"Query expansion timeout after {self.expansion_timeout}s for: {query}"
             )

@@ -51,7 +51,7 @@ RELOAD=false
 # LLM Configuration
 LLM_PROVIDER=openai
 LLM_MODEL=gpt-4o-mini
-OPENAI_API_KEY=sk-prod-your-openai-api-key-here
+OPENAI_API_KEY=replace-with-your-openai-api-key
 LLM_TEMPERATURE=0.3
 LLM_TIMEOUT=60.0
 
