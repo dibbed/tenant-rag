@@ -2,7 +2,7 @@
 
 This guide walks from a fresh Python 3.11/3.12 environment to a running multi-tenant TenantRAG API backed by PostgreSQL Row-Level Security (RLS), FAISS vector partitioning, and Redis caching/rate limiting, followed by clean teardown.
 
-> **Release note:** Packaging and wheel/sdist installs are verified locally and in CI. Check [Publishing Guide](PUBLISHING.md) for current PyPI distribution availability (as of the latest release run, PyPI upload was blocked upstream by PyPI service maintenance `403 New uploads are temporarily disabled`). Install from source or release build artifacts in the meantime.
+> **Release note:** [TenantRAG 1.0.0](https://pypi.org/project/tenant-rag/1.0.0/) is published. A fresh Windows Python 3.12.8 environment installed it from PyPI, passed dependency checks and both CLI help checks. For the full PostgreSQL/Alembic workflow below, use the source checkout. See the [Publishing Guide](PUBLISHING.md).
 
 ---
 
@@ -22,7 +22,7 @@ git clone https://github.com/dibbed/tenant-rag.git
 cd tenant-rag
 
 # Recommended reproducible environment with uv:
-python -m pip install "uv==0.6.14"
+python -m pip install "uv==0.12.19"
 uv sync --frozen --extra vectorstores --extra dev --extra test
 
 # Or standard venv + pip:

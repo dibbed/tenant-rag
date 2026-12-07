@@ -17,4 +17,4 @@ Earlier packaging shipped broken root setup paths (`env.example` absent from ins
 ## Consequences
 
 - Python 3.10 is unsupported by design.
-- Upstream PyPI upload availability remains an external dependency (`403 New uploads are temporarily disabled` prevented `v1.0.0` upload during PyPI maintenance incident `https://stspg.io/sr6wl79zqlcl`; workflows and artifacts remain ready to retry once PyPI service recovers).
+- Upstream upload availability is an external dependency. The initial 1.0.0 attempt was blocked by the temporary PyPI upload freeze; a later [successful OIDC run](https://github.com/dibbed/tenant-rag/actions/runs/47893936093) published the verified [1.0.0 release](https://pypi.org/project/tenant-rag/1.0.0/).
