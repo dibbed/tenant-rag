@@ -77,7 +77,7 @@ class PerformanceMonitor:
                     if hasattr(interval, "_mock_name"):
                         interval = 10
                     await asyncio.sleep(interval)
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(f"Error in performance monitoring loop: {e}")
                     await asyncio.sleep(10)
 

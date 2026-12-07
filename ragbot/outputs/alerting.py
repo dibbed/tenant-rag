@@ -323,7 +323,7 @@ class AlertManager:
                     await self._send_email_notification(alert)
                 elif channel == AlertChannel.WEBHOOK:
                     await self._send_webhook_notification(alert)
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.error(
                     f"Failed to send alert via {channel.value}: {e}", alert_id=alert.id
                 )
@@ -373,7 +373,7 @@ class AlertManager:
                     await bot.send_message(
                         chat_id=user_id, text=message, parse_mode="Markdown"
                     )
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(
                         f"Failed to send Telegram alert to user {user_id}: {e}"
                     )
@@ -492,7 +492,7 @@ class AlertManager:
                         await bot.send_message(
                             chat_id=user_id, text=message, parse_mode="Markdown"
                         )
-                    except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                    except Exception as e:
                         logger.error(
                             f"Failed to send resolution notification to user {user_id}: {e}"
                         )

@@ -1,0 +1,21 @@
+include LICENSE README.md README.fa.md CHANGELOG.md SECURITY.md CONTRIBUTING.md
+include pyproject.toml env.example alembic.ini
+recursive-include ragbot *.py *.typed env.example
+recursive-include migrations *.py README mako
+prune tests
+prune benchmarks
+prune evals
+prune docs/legacy
+prune data
+prune logs
+prune cache
+prune backups
+prune htmlcov
+prune .git
+prune .github
+prune .venv
+prune .hypothesis
+prune .pytest_cache
+prune .mypy_cache
+prune .ruff_cache
+global-exclude *.py[cod] __pycache__ *.so *.egg-info .env .env.* *.pem *.key *.sqlite *.sqlite3 *.db *.docx coverage.xml .coverage

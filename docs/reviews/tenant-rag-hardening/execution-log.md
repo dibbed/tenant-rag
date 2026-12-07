@@ -55,3 +55,17 @@
   - `scripts/verification/run_rag_eval.py`: `"status": "passed"` (`semantic_cache_safety: 6/6`)
   - `tests/unit/test_performance_benchmarks.py`: `10 passed`
   - `scripts/verification/run_suite.py full`: `1192 passed, 0 failed, 0 errors, 11 skipped` (10 optional `chromadb`, 1 OpenAI API key)
+
+## 2026-12-07 — Phase 4.4 (`PKG-01`..`PKG-05`, `DOC-01`..`DOC-02`, `CI-01`..`CI-04`)
+
+- Merged Phase 4.3 PR #12 into `main` (`7b9f779`); branched `release/tenant-rag-phase4-4`.
+- Archived legacy guides (`docs/legacy/`), added `MANIFEST.in` + packaged `ragbot/configs/env.example`, updated `Dockerfile`, reconciled Python `3.11.5–3.12` targets (`pyproject.toml`, `static_analysis.py`, `test_workflow_config.py`), aligned `docs/API.md` / `README.md` / `README.fa.md` / `docs/testing.md`, removed artificial `[tool.coverage.run]` omits (`branch = true`), and added Hypothesis property tests, OpenAPI contract tests, AST mutation testing, repository secret scanning, and CycloneDX `1.5` SBOM generation.
+- Verified locally on `release/tenant-rag-phase4-4` (`quality-and-packaging-report.md`):
+  - `uv lock --check` (`249` pkgs) & `uv export --frozen` vs `requirements.txt`: exact match
+  - Isolated `pip-audit` (`Python 3.11.9`, `requirements.txt`, `133` pkgs): `0` blocking / `0` non-blocking (`PASS`); dev/test `.venv` (`167` pkgs) optional-extra advisories (`protobuf==4.25.9`, `virtualenv==21.13.0`, `pytest==8.4.2`) disclosed separately
+  - Wheel (`Py 3.12.8`) & sdist (`Py 3.11.9`): `twine check --strict` PASS; clean outside-checkout installs + `tenantrag --help` + `ragbot-setup --template example` PASS
+  - Empty PostgreSQL `17.5` (`tenantrag_mig_verify`): `alembic upgrade head` -> `phase5_0005` (`7` tables, all RLS + FORCE RLS) PASS
+  - `ruff check . --no-fix` (`0`), `mypy` (`0` / `174` files), `bandit` (`0 HIGH/MED`), `secret_scan.py` (`0/424`), `generate_sbom.py` (`167` components)
+  - `scripts/verification/run_mutation_check.py`: `34/35` killed (`0.9714`, `1` equiv behind `.isascii()`)
+  - `scripts/verification/run_suite.py security`: `391 passed, 0 skipped`; `tests/postgres/test_phase5_postgres.py`: `22 passed`; `scripts/verification/run_rag_eval.py`: `status=passed`; `tests/unit/test_property_invariants.py` + `tests/api/test_openapi_doc_contract.py` + `tests/verification/`: `102 passed`
+  - `scripts/verification/run_suite.py full` (un-omitted coverage): `1205 passed, 0 failed, 0 errors, 11 skipped`; line coverage `56.18%` (`16,354/29,110`), branch coverage `42.04%` (`3,714/8,834`)

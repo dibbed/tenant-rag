@@ -7,7 +7,7 @@ import os
 import platform
 import subprocess
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from statistics import mean, median
 from typing import Any
 
@@ -56,7 +56,7 @@ def capture_environment_metadata() -> dict[str, Any]:
     """Capture explicit machine, OS, Python, and process context for benchmark reports."""
     vm = psutil.virtual_memory()
     return {
-        "timestamp_utc": datetime.now(tz=timezone.utc).isoformat(),
+        "timestamp_utc": datetime.now(tz=UTC).isoformat(),
         "git_sha": _git_head_sha(),
         "platform": platform.platform(),
         "machine": platform.machine(),

@@ -55,7 +55,7 @@ class OptimizationEngine:
                             5, int(self.settings.performance.monitoring_interval)
                         )
                     await asyncio.sleep(interval)
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(f"Optimization engine loop error: {e}")
                     await asyncio.sleep(15)
 

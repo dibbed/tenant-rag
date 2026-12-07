@@ -374,7 +374,7 @@ class OpenAIEmbedder(BaseEmbedder):
                 response = await self.async_client.embeddings.create(**request_params)
                 return response
 
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 last_exception = e
 
                 # Check if we should retry
@@ -419,7 +419,7 @@ class OpenAIEmbedder(BaseEmbedder):
                 response = self.client.embeddings.create(**request_params)
                 return response
 
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 last_exception = e
 
                 # Check if we should retry

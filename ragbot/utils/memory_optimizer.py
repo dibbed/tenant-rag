@@ -45,7 +45,7 @@ class MemoryOptimizer:
                 try:
                     await self._check_and_optimize()
                     await asyncio.sleep(self.optimization_interval)
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(f"Error in memory optimization loop: {e}")
                     await asyncio.sleep(60)
 

@@ -5,7 +5,6 @@ This module tests the URL loading functionality with various scenarios including
 different content types, error handling, and network conditions.
 """
 
-import asyncio
 from unittest.mock import patch
 
 import pytest
@@ -150,7 +149,7 @@ class TestURLLoader:
         test_url = "https://example.com/timeout"
 
         with aioresponses() as m:
-            m.get(test_url, exception=asyncio.TimeoutError())
+            m.get(test_url, exception=TimeoutError())
 
             with pytest.raises(DocumentProcessingError, match="timeout"):
                 await loader.load(test_url)

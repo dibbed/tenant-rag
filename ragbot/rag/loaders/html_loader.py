@@ -108,7 +108,7 @@ class HTMLLoader(DocumentLoader):
         for attempt in range(retries + 1):
             try:
                 return await fetch_text_safely(url, headers=headers, timeout=timeout_s)
-            except UnsafeURLError:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except UnsafeURLError:
                 # Never retry a blocked target.
                 raise
             except Exception as e:

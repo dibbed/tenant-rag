@@ -1,0 +1,151 @@
+"""Contract tests verifying docs/API.md matches live FastAPI OpenAPI schemas and reset roles (DOC-02)."""
+
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
+
+from fastapi.testclient import TestClient
+
+from ragbot.api.app import create_app
+from ragbot.api.dependencies import (
+    get_current_principal,
+    get_integration_service_dep,
+    get_rag_service_dep,
+)
+from ragbot.multi_tenant.models import TenantStatus
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def _openapi_schema() -> dict:
+    return create_app().openapi()
+
+
+def test_openapi_routes_and_schemas_match_api_docs() -> None:
+    """Live FastAPI OpenAPI schema and documented field names in docs/API.md stay aligned."""
+    schema = _openapi_schema()
+    paths = schema["paths"]
+    components = schema["components"]["schemas"]
+
+    expected_paths = {
+        "/health",
+        "/api/v1/health",
+        "/api/v1/query",
+        "/api/v1/documents/upload",
+        "/api/v1/documents/text",
+        "/api/v1/documents/url",
+        "/api/v1/documents/reset",
+    }
+    assert expected_paths.issubset(paths.keys())
+
+    # Reset takes no JSON request body and returns ResetResponse(success, message, cache_cleared)
+    reset_op = paths["/api/v1/documents/reset"]["post"]
+    assert "requestBody" not in reset_op
+    assert set(components["ResetResponse"]["properties"].keys()) == {
+        "success",
+        "message",
+        "cache_cleared",
+    }
+
+    # QueryRequest.top_k maximum is 20 (nullable int schema in Pydantic v2) and URLIngestRequest only accepts url + metadata
+    query_props = components["QueryRequest"]["properties"]
+    top_k_branches = query_props["top_k"].get("anyOf") or [query_props["top_k"]]
+    assert any(branch.get("maximum") == 20 for branch in top_k_branches)
+    assert set(components["URLIngestRequest"]["properties"].keys()) == {"url", "metadata"}
+    assert set(components["IngestResponse"]["properties"].keys()) == {
+        "success",
+        "document_id",
+        "chunks_created",
+        "processing_time",
+        "error_message",
+        "metadata",
+    }
+
+    api_doc = (ROOT / "docs" / "API.md").read_text(encoding="utf-8")
+    assert "cache_cleared" in api_doc
+    assert "`1` to `20`" in api_doc or "1 to 20" in api_doc
+    assert '"timestamp": 1726816000' not in api_doc
+    assert "delete_documents" in api_doc
+    assert "manage_tenant" in api_doc
+    assert "super_admin" in api_doc
+
+
+def test_reset_endpoint_enforces_exact_role_matrix_at_runtime() -> None:
+    """Runtime /api/v1/documents/reset honors super_admin, tenant_admin, delete_documents, and denies others."""
+    from ragbot.configs.settings import settings
+
+    orig_mt = settings.multi_tenant.enabled
+    app = create_app()
+
+    mock_rag = AsyncMock()
+    mock_rag.reset_store = AsyncMock(return_value=True)
+    mock_rag.tenant_manager = AsyncMock()
+    mock_rag.tenant_manager.get_tenant = AsyncMock(
+        return_value=SimpleNamespace(status=TenantStatus.ACTIVE)
+    )
+    mock_integration = AsyncMock()
+    mock_integration.components = {}
+
+    current: dict[str, object] = {"principal": None}
+
+    async def _principal_override():
+        return current["principal"]
+
+    app.dependency_overrides[get_rag_service_dep] = lambda: mock_rag
+    app.dependency_overrides[get_integration_service_dep] = lambda: mock_integration
+    app.dependency_overrides[get_current_principal] = _principal_override
+
+    try:
+        settings.multi_tenant.enabled = True
+        with TestClient(app) as client:
+            # 1. Missing credentials -> 401
+            assert client.post("/api/v1/documents/reset").status_code == 401
+
+            # 2. Ordinary manager with manage_tenant permission -> 403
+            current["principal"] = SimpleNamespace(
+                principal_id="u_mgr",
+                tenant_id="tenant_a",
+                role="manager",
+                is_super_admin=False,
+                permissions=["manage_tenant", "read"],
+            )
+            assert client.post("/api/v1/documents/reset", headers={"X-Tenant-ID": "tenant_a"}).status_code == 403
+
+            # 3. Tenant admin -> 200 own tenant, 403 other tenant
+            current["principal"] = SimpleNamespace(
+                principal_id="u_adm",
+                tenant_id="tenant_a",
+                role="admin",
+                is_super_admin=False,
+                permissions=[],
+            )
+            r_own = client.post("/api/v1/documents/reset", headers={"X-Tenant-ID": "tenant_a"})
+            assert r_own.status_code == 200
+            assert set(r_own.json().keys()) == {"success", "message", "cache_cleared"}
+            assert client.post("/api/v1/documents/reset", headers={"X-Tenant-ID": "tenant_b"}).status_code == 403
+
+            # 4. Regular user with explicit delete_documents permission -> 200 own tenant only
+            current["principal"] = SimpleNamespace(
+                principal_id="u_del",
+                tenant_id="tenant_a",
+                role="user",
+                is_super_admin=False,
+                permissions=["delete_documents"],
+            )
+            assert client.post("/api/v1/documents/reset", headers={"X-Tenant-ID": "tenant_a"}).status_code == 200
+            assert client.post("/api/v1/documents/reset", headers={"X-Tenant-ID": "tenant_b"}).status_code == 403
+
+            # 5. Super admin -> 200 across tenants
+            current["principal"] = SimpleNamespace(
+                principal_id="u_sys",
+                tenant_id="tenant_sys",
+                role="super_admin",
+                is_super_admin=True,
+                permissions=[],
+            )
+            assert client.post("/api/v1/documents/reset", headers={"X-Tenant-ID": "tenant_b"}).status_code == 200
+    finally:
+        settings.multi_tenant.enabled = orig_mt
+        app.dependency_overrides.clear()

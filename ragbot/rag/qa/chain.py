@@ -842,7 +842,7 @@ class QAChain:
             try:
                 answer = await self.answer(question, language, **kwargs)
                 answers.append(answer)
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.error(f"Error answering question '{question}': {e}")
                 error_answer = {
                     "answer": self._get_error_message(language),

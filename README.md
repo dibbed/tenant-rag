@@ -229,7 +229,7 @@ flowchart TD
 | `POST` | `/api/v1/documents/text` | Ingest raw text directly into tenant index | Yes (`X-API-Key`, `X-Tenant-ID`) |
 | `POST` | `/api/v1/documents/upload` | Upload and ingest document files (PDF, DOCX, XLSX, etc.) | Yes (`X-API-Key`, `X-Tenant-ID`) |
 | `POST` | `/api/v1/documents/url` | Ingest web content from a remote URL | Yes (`X-API-Key`, `X-Tenant-ID`) |
-| `POST` | `/api/v1/documents/reset` | Clear stored vectors and flush tenant cache | Yes (Admin Role Required) |
+| `POST` | `/api/v1/documents/reset` | Clear stored vectors and flush tenant cache (empty body) | Yes (`super_admin`, own-tenant `admin`, or `delete_documents`) |
 
 Interactive documentation is available when the server is running:
 - **Swagger UI:** [http://localhost:8000/docs](http://localhost:8000/docs)
@@ -268,19 +268,16 @@ tenantrag query --question "What is the policy?" --tenant-id org_alpha
 
 ## 📊 Reproducible Benchmarks
 
-TenantRAG includes reproducible benchmark scripts under `benchmarks/` to measure real performance on your hardware before making quantitative claims:
+TenantRAG includes a reproducible end-to-end benchmark suite under `benchmarks/` paired with [performance-report.md](docs/reviews/tenant-rag-hardening/performance-report.md):
 
 ```bash
-# Measure semantic cache latency (cold miss vs warm hit)
+# Run full benchmark suite (cold startup, 1..1000 tenant scaling, ingest, cache, faults, soak, cProfile)
+python -m benchmarks.run_benchmarks --output benchmarks/results_latest.json
+
+# Individual micro-benchmarks
 python benchmarks/bench_cache.py --iterations 50
-
-# Profile process RSS memory footprint across ingestion stages
 python benchmarks/bench_memory.py --chunks 1000
-
-# Test concurrent async operations across multiple tenants
 python benchmarks/bench_concurrency.py --concurrency 10 --tenants 3 --ops 10
-
-# Benchmark vector store indexing throughput (chunks/sec)
 python benchmarks/bench_ingest.py --backend faiss --chunks 500
 ```
 
@@ -304,15 +301,7 @@ export TORCH_DEVICE="cpu"
 pytest -q
 ```
 
-**Historical Test Baseline (before this release)** (Verification Pipeline, Python 3.10, 3.11 and 3.12):
-```text
-Tests: 1036 passed, 11 skipped, 0 failed
-Security Regression Suite: 345 passed, 0 skipped, 0 failed
-```
-
-The skipped tests need an OpenAI API key or the optional chromadb package.
-
-The Verification Pipeline (`.github/workflows/ci.yml`) runs on every pull request to `main` and every push to `main`: the full test suite, the Security Regression Suite, the Dependency Vulnerability Check, optional-extra audits, the Container Build Check, blocking Ruff and MyPy checks, and a blocking Bandit HIGH/MEDIUM gate. Run the same checks locally with `make verify`. See [docs/features/security-verification-pipeline/README.md](docs/features/security-verification-pipeline/README.md).
+Live verification status is published by the [Verification Pipeline](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml) on every pull request and commit to `main` (Python `3.11` & `3.12` full and security suites, PostgreSQL 17 RLS checks, dependency audit, secret scan, CycloneDX SBOM, Container Build Check, and blocking Ruff, MyPy, Bandit, and RAG evaluation gates). See [execution-log.md](docs/reviews/tenant-rag-hardening/execution-log.md) and [evidence-index.md](docs/reviews/tenant-rag-hardening/evidence-index.md) for audited local & CI run records (tests requiring `OPENAI_API_KEY` or optional `chromadb` are skipped when absent). Run the local pipeline with `make verify`. See [docs/features/security-verification-pipeline/README.md](docs/features/security-verification-pipeline/README.md).
 
 ---
 
@@ -346,6 +335,10 @@ curl http://localhost:8000/api/v1/health
 - ❓ [Frequently Asked Questions (FAQ)](docs/FAQ.md)
 - 🇮🇷 [Persian Documentation (راهنمای فارسی)](README.fa.md)
 - 📜 [Changelog](CHANGELOG.md)
+- 📊 [Performance Report](docs/reviews/tenant-rag-hardening/performance-report.md)
+- 🧪 [Bilingual RAG Evaluation Report](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md)
+- 📦 [PyPI Publishing Guide](docs/PUBLISHING.md)
+- 🗂️ [Archived Legacy Documents](docs/legacy/README.md)
 
 ---
 

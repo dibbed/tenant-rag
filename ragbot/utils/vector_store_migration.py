@@ -138,7 +138,7 @@ class VectorStoreMigrator:
         for callback in self.progress_callbacks:
             try:
                 callback(self.progress)
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.warning(f"Progress callback failed: {e}")
 
     async def initialize_stores(self) -> None:
@@ -326,7 +326,7 @@ class VectorStoreMigrator:
                             successful_ids.append(doc.id)
                         else:
                             failed_docs.append((doc, "Validation failed"))
-                    except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                    except Exception as e:
                         failed_docs.append((doc, f"Validation error: {e}"))
             else:
                 successful_ids = added_ids
@@ -474,7 +474,7 @@ class VectorStoreMigrator:
                         target_doc = await self.target_store.get_document(doc.id)
                         if target_doc and await self.validate_document(doc, target_doc):
                             verified_documents += 1
-                    except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                    except Exception as e:
                         logger.warning(
                             f"Verification failed for document {doc.id}: {e}"
                         )

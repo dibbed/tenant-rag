@@ -161,6 +161,6 @@ def test_unreadable_pip_audit_output_is_an_error(audit_module):
 def test_the_checked_in_exceptions_file_is_valid(audit_module, repo_root):
     entries, problems = audit_module.load_exceptions(repo_root / audit_module.DEFAULT_EXCEPTIONS)
     assert problems == []
-    today = dt.datetime.now(dt.timezone.utc).date()
+    today = dt.datetime.now(dt.UTC).date()
     for entry in entries:
         assert audit_module.validate_exception(entry, today) == [], entry

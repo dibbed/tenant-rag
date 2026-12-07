@@ -67,9 +67,9 @@ The Security Regression Suite (section 5) is `tests/security` together with the 
 
 ### Run Full Repository Suite (Recommended for Pre-Commit Checks)
 ```powershell
-$env:CUDA_VISIBLE_DEVICES = ""; $env:TORCH_DEVICE = "cpu"; .\venv\Scripts\pytest.exe -o addopts='' -q
+$env:CUDA_VISIBLE_DEVICES = ""; $env:TORCH_DEVICE = "cpu"; .\.venv\Scripts\python.exe scripts/verification/run_suite.py full
 ```
-*Historical baseline before the security dependency update* (Verification Pipeline, Python 3.10, 3.11 and 3.12): **1046 passed, 4 skipped, 0 failed**.
+Current pass/skip counts and CI artifacts are published dynamically by the [Verification Pipeline](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml) on Python `3.11` and `3.12` and logged in [`execution-log.md`](reviews/tenant-rag-hardening/execution-log.md).
 
 ### Run Security & Multi-Tenant Authorization Tests
 ```powershell

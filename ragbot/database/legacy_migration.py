@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import sqlite3
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
@@ -96,7 +96,7 @@ def normalize_legacy_datetime(
                 f"{field_name} contains a naive timestamp; provide --source-timezone"
             )
         parsed = parsed.replace(tzinfo=zone)
-    return parsed.astimezone(timezone.utc)
+    return parsed.astimezone(UTC)
 
 
 def _readonly_connection(path: Path) -> sqlite3.Connection:
@@ -173,7 +173,7 @@ def _normalize_usage(
     payload["date"] = datetime.combine(
         parsed.date(),
         datetime.min.time(),
-        tzinfo=timezone.utc,
+        tzinfo=UTC,
     )
     return TenantUsage.model_validate(payload)
 

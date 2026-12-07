@@ -187,7 +187,7 @@ class CircuitBreaker:
             await self._on_success()
             return result
 
-        except asyncio.TimeoutError as e:
+        except TimeoutError as e:
             await self._on_failure()
             raise RAGError(
                 f"Circuit breaker '{self.name}' timeout", details=str(e)
@@ -362,7 +362,7 @@ class RetryHandler:
 
                 return result
 
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 last_error = e
 
                 # Create error context

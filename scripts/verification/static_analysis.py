@@ -286,10 +286,8 @@ def print_report(report: dict[str, Any]) -> None:
 
 def print_pins(tools: list[str], root: Path = ROOT) -> int:
     """Print the pinned requirement of each tool from the dev extra of pyproject.toml."""
-    if sys.version_info >= (3, 11):
-        import tomllib
-    else:  # Python 3.10: tomli is installed with pytest
-        import tomli as tomllib
+    import tomllib
+
     data = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
     dev = data.get("project", {}).get("optional-dependencies", {}).get("dev", [])
     for tool in tools:

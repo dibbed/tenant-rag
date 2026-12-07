@@ -494,7 +494,7 @@ class LogAggregator:
 
                 await asyncio.sleep(30)  # Check every 30 seconds
 
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.error(f"Error in real-time log monitoring: {e}")
                 await asyncio.sleep(60)  # Wait longer on error
 

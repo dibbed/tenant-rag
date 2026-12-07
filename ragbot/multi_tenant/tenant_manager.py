@@ -3,7 +3,7 @@
 import asyncio
 import uuid
 from dataclasses import asdict, replace
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from ragbot.database.engine import DatabaseRuntime
@@ -115,7 +115,7 @@ class TenantManager:
     ) -> TenantConfig:
         tenant_id = tenant_id or str(uuid.uuid4())
         base_config = DEFAULT_TIER_CONFIGS[tier]
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
 
         expires_at = None
         if plan == TenantPlan.TRIAL:
@@ -194,7 +194,7 @@ class TenantManager:
             current = tenant_from_records(tenant_record, quota_record)
             payload = current.model_dump()
             payload.update(merged_updates)
-            payload["updated_at"] = datetime.now(timezone.utc)
+            payload["updated_at"] = datetime.now(UTC)
             updated = TenantConfig.model_validate(payload)
             apply_tenant_to_records(updated, tenant_record, quota_record)
 
@@ -218,7 +218,7 @@ class TenantManager:
         action: str,
         details: dict[str, Any],
     ) -> bool:
-        now = datetime.now(timezone.utc)
+        now = datetime.now(UTC)
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
             tenant_record = await TenantRepository(session).get(tenant_id)
@@ -248,7 +248,7 @@ class TenantManager:
         return bool(deleted)
 
     async def _pg_get_tenant_usage(self, tenant_id: str) -> TenantUsage:
-        today = datetime.now(timezone.utc).date()
+        today = datetime.now(UTC).date()
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
             record = await UsageRepository(session).get(tenant_id, today)
@@ -258,7 +258,7 @@ class TenantManager:
                 date=datetime.combine(
                     today,
                     datetime.min.time(),
-                    tzinfo=timezone.utc,
+                    tzinfo=UTC,
                 ),
             )
         return usage_from_record(record)
@@ -269,7 +269,7 @@ class TenantManager:
         operation: str,
         metadata: dict[str, Any] | None,
     ) -> None:
-        today = datetime.now(timezone.utc).date()
+        today = datetime.now(UTC).date()
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
             if await TenantRepository(session).get(tenant_id) is None:
@@ -301,7 +301,7 @@ class TenantManager:
             details=details,
             success=success,
             error_message=error_message,
-            timestamp=datetime.now(timezone.utc),
+            timestamp=datetime.now(UTC),
         )
         record = audit_to_record(audit)
         if session is not None:
@@ -380,7 +380,7 @@ class TenantManager:
     async def _pg_get_tenant_analytics(
         self, tenant_id: str, days: int
     ) -> dict[str, Any]:
-        end_date = datetime.now(timezone.utc).date()
+        end_date = datetime.now(UTC).date()
         start_date = end_date - timedelta(days=days)
 
         async with self._begin_postgres() as session:
@@ -595,7 +595,7 @@ class TenantManager:
         if operation not in {"query", "document", "storage"}:
             return True
 
-        today = datetime.now(timezone.utc).date()
+        today = datetime.now(UTC).date()
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
             tenant = await TenantRepository(session).get(tenant_id)
@@ -630,7 +630,7 @@ class TenantManager:
                             action="limit_exceeded",
                             resource=resource,
                             details={"limit": limit, "usage": current},
-                            timestamp=datetime.now(timezone.utc),
+                            timestamp=datetime.now(UTC),
                         )
                     )
                 )
@@ -658,7 +658,7 @@ class TenantManager:
             await set_tenant_context(session, tenant_id)
             await UsageRepository(session).finalize(
                 tenant_id=tenant_id,
-                usage_date=datetime.now(timezone.utc).date(),
+                usage_date=datetime.now(UTC).date(),
                 operation=operation,
                 metadata=metadata,
             )
@@ -672,7 +672,7 @@ class TenantManager:
             await set_tenant_context(session, tenant_id)
             await UsageRepository(session).release(
                 tenant_id=tenant_id,
-                usage_date=datetime.now(timezone.utc).date(),
+                usage_date=datetime.now(UTC).date(),
                 operation=operation,
             )
 

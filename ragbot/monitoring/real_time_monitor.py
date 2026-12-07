@@ -100,7 +100,7 @@ class RealTimeMonitor:
                 if len(self.metrics_history) > 1000:
                     self.metrics_history = self.metrics_history[-500:]
                 await asyncio.sleep(self.check_interval)
-            except Exception as exc:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as exc:
                 print(f"❌ Error in monitoring loop: {exc}")
                 await asyncio.sleep(self.check_interval)
 
@@ -109,7 +109,7 @@ class RealTimeMonitor:
             try:
                 await self._check_alerts()
                 await asyncio.sleep(30)
-            except Exception as exc:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as exc:
                 print(f"❌ Error in alert check loop: {exc}")
                 await asyncio.sleep(30)
 

@@ -15,16 +15,32 @@ from pathlib import Path
 from ragbot.outputs.logger import logger
 
 
+def resolve_env_template(project_root: Path, filename: str = "env.example") -> Path:
+    """Resolve an environment template from checkout root or packaged config data."""
+    candidates = (
+        project_root / filename,
+        project_root / f".{filename}",
+        Path.cwd() / filename,
+        Path.cwd() / f".{filename}",
+        Path(__file__).with_name(filename),
+    )
+    for candidate in candidates:
+        if candidate.exists():
+            return candidate
+    return candidates[-1]
+
+
 class ConfigurationSetup:
     """Utility for setting up configuration files."""
 
     def __init__(self) -> None:
-        self.project_root = Path(__file__).parent.parent.parent
+        source_root = Path(__file__).parent.parent.parent
+        self.project_root = source_root if (source_root / "pyproject.toml").exists() else Path.cwd()
         self.env_templates = {
-            "development": self.project_root / ".env.development",
-            "production": self.project_root / ".env.production",
-            "testing": self.project_root / ".env.testing",
-            "example": self.project_root / ".env.example",
+            "development": resolve_env_template(self.project_root, "env.development"),
+            "production": resolve_env_template(self.project_root, "env.production"),
+            "testing": resolve_env_template(self.project_root, "env.testing"),
+            "example": resolve_env_template(self.project_root, "env.example"),
         }
         self.target_env = self.project_root / ".env"
 
@@ -222,7 +238,7 @@ class ConfigurationSetup:
             try:
                 directory.mkdir(parents=True, exist_ok=True)
                 logger.info(f"Created directory: {directory}")
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.error(f"Failed to create directory {directory}: {e!s}")
 
     def check_dependencies(self) -> dict[str, bool]:
@@ -248,7 +264,7 @@ class ConfigurationSetup:
                 __import__(package.replace("-", "_"))
                 results[package] = True
                 logger.info(f"✅ {package}: {description}")
-            except ImportError:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except ImportError:
                 results[package] = False
                 logger.error(f"❌ {package}: {description} - NOT INSTALLED")
 

@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from contextlib import AbstractAsyncContextManager
-from datetime import timezone
+from datetime import UTC
 from typing import Any
 from unittest.mock import AsyncMock, MagicMock
 
@@ -78,7 +78,7 @@ async def test_create_tenant_stages_tenant_quota_and_audit_in_one_transaction() 
 
     assert tenant.tenant_id == "tenant_pg"
     assert tenant.created_at.tzinfo is not None
-    assert tenant.created_at.utcoffset() == timezone.utc.utcoffset(tenant.created_at)
+    assert tenant.created_at.utcoffset() == UTC.utcoffset(tenant.created_at)
     assert len(factory.contexts) == 1
     assert factory.contexts[0].exited is True
     added = [call.args[0] for call in session.add.call_args_list]
@@ -258,7 +258,7 @@ async def test_postgres_release_usage_compensates_failed_query() -> None:
 
 @pytest.mark.asyncio
 async def test_postgres_manager_lists_users_without_process_local_dicts() -> None:
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from ragbot.database.models import TenantUserRecord
 
@@ -273,7 +273,7 @@ async def test_postgres_manager_lists_users_without_process_local_dicts() -> Non
             role="user",
             permissions=[],
             is_active=True,
-            created_at=datetime.now(timezone.utc),
+            created_at=datetime.now(UTC),
         )
     ]
     session.scalars.return_value = result
@@ -312,8 +312,8 @@ async def test_postgres_manager_lists_usage_for_date_range() -> None:
 
     usage = await manager.list_tenant_usage(
         "tenant_a",
-        start_date=datetime(2026, 9, 29, tzinfo=timezone.utc),
-        end_date=datetime(2026, 9, 29, 23, 59, tzinfo=timezone.utc),
+        start_date=datetime(2026, 9, 29, tzinfo=UTC),
+        end_date=datetime(2026, 9, 29, 23, 59, tzinfo=UTC),
     )
 
     assert len(usage) == 1

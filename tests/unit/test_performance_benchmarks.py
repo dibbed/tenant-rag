@@ -36,7 +36,16 @@ REPO_ROOT = Path(__file__).resolve().parents[2]
 )
 def test_lightweight_entrypoints_skip_heavy_ml_imports(statement: str) -> None:
     """Importing DB, settings, or CLI parser must not eagerly import PyTorch/SentenceTransformers."""
-    env = {**os.environ, "CUDA_VISIBLE_DEVICES": "", "TORCH_DEVICE": "cpu", "PYTHONPATH": str(REPO_ROOT)}
+    env = {
+        **{
+            key: value
+            for key, value in os.environ.items()
+            if not key.startswith("COV_CORE_")
+        },
+        "CUDA_VISIBLE_DEVICES": "",
+        "TORCH_DEVICE": "cpu",
+        "PYTHONPATH": str(REPO_ROOT),
+    }
     proc = subprocess.run(
         [sys.executable, "-c", statement],
         cwd=str(REPO_ROOT),

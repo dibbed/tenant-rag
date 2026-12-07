@@ -55,7 +55,7 @@ class MemoryCache(BaseCache):
             try:
                 await asyncio.sleep(self.cleanup_interval)
                 await self._cleanup_expired()
-            except asyncio.CancelledError:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except asyncio.CancelledError:
                 break
             except Exception as e:
                 logger.error(f"Error in cache cleanup: {e!s}")

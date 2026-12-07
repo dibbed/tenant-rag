@@ -669,7 +669,7 @@ class BaseVectorStore(ABC):
                 doc = await self.get_document(doc_id)
                 if doc:
                     documents.append(doc)
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.warning(f"Failed to retrieve document {doc_id}: {e}")
                 continue
 

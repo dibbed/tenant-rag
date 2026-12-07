@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from dataclasses import asdict
-from datetime import datetime, time, timezone
+from datetime import UTC, datetime, time
 
 from ragbot.multi_tenant.models import (
     TenantApiKey,
@@ -188,7 +188,7 @@ def api_key_from_record(api_key: TenantApiKeyRecord) -> TenantApiKey:
 def usage_from_record(usage: TenantUsageRecord) -> TenantUsage:
     return TenantUsage(
         tenant_id=usage.tenant_id,
-        date=datetime.combine(usage.usage_date, time.min, tzinfo=timezone.utc),
+        date=datetime.combine(usage.usage_date, time.min, tzinfo=UTC),
         documents_count=usage.documents_count,
         queries_count=usage.queries_count,
         storage_used_gb=usage.storage_used_gb,

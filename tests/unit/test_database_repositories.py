@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
@@ -92,7 +92,7 @@ async def test_session_bootstrap_uses_hashed_token_lookup() -> None:
 
 @pytest.mark.asyncio
 async def test_admin_cleanup_uses_narrow_security_definer_functions() -> None:
-    before = datetime(2026, 9, 30, tzinfo=timezone.utc)
+    before = datetime(2026, 9, 30, tzinfo=UTC)
     session = AsyncMock(spec=AsyncSession)
     session.scalar.side_effect = [3, 4]
 
@@ -167,7 +167,7 @@ def test_expired_api_key_cleanup_is_update_not_delete() -> None:
     from ragbot.database.repositories import ApiKeyRepository
 
     statement = ApiKeyRepository.deactivate_expired_statement(
-        datetime(2026, 9, 29, tzinfo=timezone.utc)
+        datetime(2026, 9, 29, tzinfo=UTC)
     )
     compiled = str(statement.compile(compile_kwargs={"literal_binds": True}))
 

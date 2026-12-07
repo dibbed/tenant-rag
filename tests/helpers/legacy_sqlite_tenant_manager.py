@@ -145,7 +145,7 @@ class LegacySQLiteTenantManager(TenantManager):
                     self.tenant_usage.setdefault(tenant_id, [])
                     self.tenant_policies.setdefault(tenant_id, [])
                     self.tenant_audit_logs.setdefault(tenant_id, [])
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(f"Failed to load persisted tenant {tenant_id}: {e}")
 
             cursor.execute("SELECT tenant_id, user_json FROM tenant_users")
@@ -153,7 +153,7 @@ class LegacySQLiteTenantManager(TenantManager):
                 try:
                     user = TenantUser.model_validate_json(u_json)
                     self.tenant_users.setdefault(tid, []).append(user)
-                except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+                except Exception as e:
                     logger.error(f"Failed to load tenant user for {tid}: {e}")
         except Exception as e:
             logger.error(f"Error loading persisted tenant data: {e}")

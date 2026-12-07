@@ -240,7 +240,7 @@ class PluginLoader:
                 plugin = await self.load_plugin(str(candidate))
                 if plugin:
                     loaded_plugins.append(plugin)
-            except Exception as e:  # noqa: PERF203 - intentional per-iteration fault isolation
+            except Exception as e:
                 logger.warning(f"Skipping {candidate}: {e}")
 
         logger.info(f"Loaded {len(loaded_plugins)} plugins from {directory_path}")

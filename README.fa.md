@@ -4,7 +4,7 @@
 
 [![CI](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml/badge.svg)](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml)
 [![Python](https://img.shields.io/badge/Python-3.11.5%2B%20%7C%203.12-blue.svg)](https://www.python.org/)
-[![FastAPI](https://img.shields.io/badge/FastAPI-0.111+-009688.svg)](https://fastapi.tiangolo.com/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-0.141+-009688.svg)](https://fastapi.tiangolo.com/)
 [![License](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 نسخه‌های پشتیبانی‌شده پایتون: 3.11.5 تا 3.12. پشتیبانی از 3.10 به دلیل به‌روزرسانی امنیتی وابستگی‌ها پایان یافته است.
@@ -13,6 +13,25 @@
 
 > [!NOTE]
 > **English Documentation**: مستندات انگلیسی به همراه جزئیات معماری در فایل [README.md](README.md) در دسترس است.
+
+---
+
+![تصویر معرفی TenantRAG](docs/media/social-preview.png)
+
+## چه زمانی این ابزار کاربرد دارد؟
+
+- هدایت هر درخواست به مخزن برداری و کش معنایی اختصاصی همان مستأجر و احراز هویت با کلیدهای API هش‌شده (`scrypt`).
+- ترکیب بازیابی BM25 و برداری با نرمال‌سازی دوزبانه (فارسی/انگلیسی)، ادغام RRF و رتبه‌بندی مجدد اختیاری.
+- بازتولید [ارزیابی آفلاین ۱۶۰ پرسشی](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md) و بررسی [پیکره ارزیابی](evals/README.md).
+
+| راهبرد روی مجموعه held-out (۶۰ پرسش) | Recall@5 | Citation F1 | p95 گزارش‌شده (ms) |
+| --- | ---: | ---: | ---: |
+| BM25 | 0.9851 | 0.8761 | 1.496 |
+| Dense | 0.8958 | 0.8261 | 4.541 |
+| Hybrid | 0.9851 | 0.8761 | 5.237 |
+| Hybrid + reranking | 0.9851 | 0.8761 | 13.395 |
+
+اعداد بالا با امبدر دترمینستیک آفلاین و امتیازدهی محلی گزارش شده‌اند و به معنی کیفیت مدل برخط، تأخیر تولید یا معیار مستقل خارجی نیستند. [جزئیات روش‌شناسی و محدودیت‌ها](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md).
 
 ---
 
@@ -34,7 +53,7 @@ source venv/bin/activate
 
 # نصب وابستگی‌ها
 pip install -r requirements.txt
-pip install -e .
+pip install -e . --no-deps
 
 # تنظیم فایل متغیرهای محیطی
 cp env.example .env
@@ -216,7 +235,7 @@ flowchart TD
 | `POST` | `/api/v1/documents/text` | ثبت متن خام در ایندکس مستأجر | بله (`X-API-Key`, `X-Tenant-ID`) |
 | `POST` | `/api/v1/documents/upload` | بارگذاری فایل سند (PDF, DOCX, XLSX و ...) | بله (`X-API-Key`, `X-Tenant-ID`) |
 | `POST` | `/api/v1/documents/url` | استخراج و ایندکس محتوا از نشانی وب | بله (`X-API-Key`, `X-Tenant-ID`) |
-| `POST` | `/api/v1/documents/reset` | پاک‌سازی ایندکس‌ها و کش مستأجر | بله (نقش ادمین) |
+| `POST` | `/api/v1/documents/reset` | پاک‌سازی ایندکس‌ها و کش مستأجر (بدون بدنه) | بله (`super_admin`، `admin` همان مستأجر، یا مجوز `delete_documents`) |
 
 ---
 
@@ -251,19 +270,16 @@ tenantrag query --question "مفاد سیاست چیست؟" --tenant-id org_alph
 
 ## 📊 بنچمارک‌های تجدیدپذیر
 
-اسکریپت‌های سنجش عملکرد در پوشه `benchmarks/` قرار دارند تا بتوانید کارایی واقعی سامانه را بر روی سخت‌افزار خود اندازه‌گیری کنید:
+مجموعه بنچمارک جامع و تکرارپذیر در پوشه `benchmarks/` همراه با گزارش [performance-report.md](docs/reviews/tenant-rag-hardening/performance-report.md) در دسترس است:
 
 ```bash
-# سنجش زمان پاسخ کش معنایی (Hit در برابر Miss)
+# اجرای کامل بنچمارک‌ها (شروع سرد، مقیاس ۱..۱۰۰۰ مستأجر، تزریق خطا، کش و پروفایل)
+python -m benchmarks.run_benchmarks --output benchmarks/results_latest.json
+
+# اسکریپت‌های سنجش مجزا
 python benchmarks/bench_cache.py --iterations 50
-
-# پروفایل ردپای حافظه رم پردازه (RSS)
 python benchmarks/bench_memory.py --chunks 1000
-
-# آزمایش همزمانی درخواست‌ها روی مستأجران مختلف
 python benchmarks/bench_concurrency.py --concurrency 10 --tenants 3 --ops 10
-
-# سنجش سرعت ایندکس اسناد در پایگاه برداری
 python benchmarks/bench_ingest.py --backend faiss --chunks 500
 ```
 
@@ -280,13 +296,7 @@ $env:TORCH_DEVICE = "cpu"
 pytest -q
 ```
 
-**وضعیت تأییدشده تست‌ها:**
-```text
-Historical baseline (before the dependency security update): 1036 passed, 11 skipped, 0 failed (Python 3.10, 3.11 and 3.12)
-Security Regression Suite: 345 passed, 0 skipped, 0 failed
-```
-
-پایپ‌لاین `Verification Pipeline` روی pull request و push به `main` اجرا می‌شود. تمامی ابزارهای تحلیل ایستای کد (Ruff، MyPy و یافته‌های HIGH/MEDIUM ابزار Bandit) بلاک‌کننده هستند. جزئیات در `docs/features/security-verification-pipeline/README.md` آمده است.
+وضعیت زنده اجرای تست‌ها و تحلیل ایستا از طریق نشانگر [Verification Pipeline](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml) روی پایتون `3.11` و `3.12` در دسترس است (شامل تست‌های کامل و امنیتی، پایگاه داده واقعی PostgreSQL 17، ممیزی وابستگی‌ها، اسکن اسرار، SBOM، ساخت کانتینر و کنترل‌های مسدودکننده Ruff، MyPy، Bandit و ارزیابی RAG). گزارش اجرای محلی و CI در [execution-log.md](docs/reviews/tenant-rag-hardening/execution-log.md) و [evidence-index.md](docs/reviews/tenant-rag-hardening/evidence-index.md) ثبت شده است. جزئیات در [docs/features/security-verification-pipeline/README.md](docs/features/security-verification-pipeline/README.md).
 
 ---
 
@@ -317,6 +327,10 @@ curl http://localhost:8000/api/v1/health
 - 💡 [نمونه‌های کاربردی](docs/EXAMPLES.md)
 - ❓ [پرسش‌های متداول (FAQ)](docs/FAQ.md)
 - 📜 [تاریخچه تغییرات](CHANGELOG.md)
+- 📊 [گزارش کارایی و بهینه‌سازی](docs/reviews/tenant-rag-hardening/performance-report.md)
+- 🧪 [گزارش ارزیابی دوزبانه RAG](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md)
+- 🚀 [نقطه شروع و محدودیت‌ها](docs/START_HERE.md)
+- 🗂️ [آرشیو مستندات تاریخی](docs/legacy/README.md)
 
 ---
 
