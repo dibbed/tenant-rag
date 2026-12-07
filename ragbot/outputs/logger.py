@@ -8,6 +8,7 @@ structured formats, and multiple output targets for production use.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from typing import TYPE_CHECKING, Any
 
@@ -17,6 +18,29 @@ if TYPE_CHECKING:
     import loguru
 
 from ragbot.configs.settings import settings
+
+_SECRET_REDACTION_PATTERNS: tuple[tuple[re.Pattern[str], str], ...] = (
+    (re.compile(r"(Bearer\s+)[A-Za-z0-9._\-=+/]+", re.IGNORECASE), r"\1[REDACTED]"),
+    (re.compile(r"\brgb_[A-Za-z0-9_-]+_[A-Za-z0-9_-]+\b"), "rgb_[REDACTED]"),
+    (re.compile(r"\brgb_[A-Za-z0-9_-]{8,}\b"), "rgb_[REDACTED]"),
+    (re.compile(r"\bsk-(?:or-v1-|ant-|proj-)?[A-Za-z0-9_-]{12,}\b"), "sk-[REDACTED]"),
+    (re.compile(r"([a-zA-Z][a-zA-Z0-9+.-]*://[^:/@\s]+:)[^@\s/]+(@)"), r"\1***\2"),
+    (
+        re.compile(
+            r"((?:password|passwd|api_key|apikey|secret|token|authorization)\s*[=:]\s*)([^\s,;'\"]+)",
+            re.IGNORECASE,
+        ),
+        r"\1[REDACTED]",
+    ),
+)
+
+
+def redact_sensitive_text(text: str) -> str:
+    """Mask bearer tokens, API keys, passwords, and DB/Redis URLs in logs."""
+    result = text
+    for pattern, replacement in _SECRET_REDACTION_PATTERNS:
+        result = pattern.sub(replacement, result)
+    return result
 
 
 class StructuredLogger:
@@ -48,7 +72,7 @@ class StructuredLogger:
             ),
             colorize=True,
             backtrace=True,
-            diagnose=True,
+            diagnose=False,
             filter=self._add_caller_info,
         )
 
@@ -66,6 +90,7 @@ class StructuredLogger:
                 compression="gz",
                 encoding="utf-8",
                 serialize=False,  # Keep human-readable format
+                diagnose=False,
                 filter=self._add_caller_info,
             )
 
@@ -80,13 +105,22 @@ class StructuredLogger:
                 compression="gz",
                 encoding="utf-8",
                 serialize=True,  # Use loguru's built-in JSON serialization
+                diagnose=False,
                 filter=self._add_caller_info,
             )
 
     def _add_caller_info(self, record: loguru.Record) -> bool:
-        """Add caller information to log record."""
+        """Add caller information and redact sensitive patterns on every record."""
         import inspect
         import os
+
+        if isinstance(record.get("message"), str):
+            record["message"] = redact_sensitive_text(record["message"])
+        extra = record.get("extra")
+        if isinstance(extra, dict):
+            for key, value in list(extra.items()):
+                if isinstance(value, str):
+                    extra[key] = redact_sensitive_text(value)
 
         # Get the caller frame (skip logger methods)
         frame = inspect.currentframe()

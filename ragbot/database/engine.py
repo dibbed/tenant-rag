@@ -38,6 +38,10 @@ class DatabaseRuntime:
         echo: bool = False,
         pool_size: int = 5,
         max_overflow: int = 10,
+        pool_timeout: float = 10.0,
+        pool_recycle: int = 1800,
+        connect_timeout: float = 10.0,
+        command_timeout: float = 30.0,
     ) -> None:
         normalized_url = normalize_async_postgres_url(url)
         self.engine: AsyncEngine = create_async_engine(
@@ -45,7 +49,13 @@ class DatabaseRuntime:
             echo=echo,
             pool_size=pool_size,
             max_overflow=max_overflow,
+            pool_timeout=pool_timeout,
+            pool_recycle=pool_recycle,
             pool_pre_ping=True,
+            connect_args={
+                "timeout": connect_timeout,
+                "command_timeout": command_timeout,
+            },
         )
         self.session_factory = async_sessionmaker(
             bind=self.engine,

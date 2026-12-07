@@ -6,9 +6,8 @@ from web URLs with proper error handling and content sanitization.
 """
 
 import asyncio
-import re
 from typing import Any
-from urllib.parse import urljoin, urlparse
+from urllib.parse import urljoin
 
 try:
     import aiohttp
@@ -32,9 +31,13 @@ from ragbot.rag.exceptions import DocumentProcessingError
 from ragbot.rag.loaders.base import BaseLoader, Document
 from ragbot.rag.loaders.url_guard import (
     MAX_REDIRECTS,
+    MAX_RESPONSE_BYTES,
     REDIRECT_STATUSES,
+    UnsafeURLError,
     build_safe_connector,
+    read_limited_response_text,
     resolve_redirect_target,
+    sanitize_headers_for_redirect,
     validate_url_target,
 )
 
@@ -152,20 +155,10 @@ class URLLoader(BaseLoader):
             return False
 
         try:
-            parsed = urlparse(source)
-
-            # Check if URL has scheme and netloc
-            if not parsed.scheme or not parsed.netloc:
-                return False
-
-            # Check if scheme is supported
-            if parsed.scheme not in ["http", "https"]:
-                return False
-
-            # Basic domain validation
-            host = parsed.netloc.split(":")[0]
-            return re.match(r"^[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$", host) is not None
-
+            validate_url_target(source)
+            return True
+        except UnsafeURLError:
+            return False
         except Exception:
             return False
 
@@ -209,19 +202,23 @@ class URLLoader(BaseLoader):
             # redirects manually and validate every hop, and resolve host names with a
             # resolver that rejects internal addresses. See url_guard.py.
             validate_url_target(source)
-            async with aiohttp.ClientSession(
-                headers=headers, connector=build_safe_connector()
-            ) as session:
+            max_bytes = int(getattr(self, "max_content_length", 0) or MAX_RESPONSE_BYTES)
+            request_cookies = kwargs.get("cookies") or self._cookies_from_settings()
+            request_headers = dict(headers) if headers else None
+            async with aiohttp.ClientSession(connector=build_safe_connector()) as session:
                 attempt = 0
                 redirects = 0
+                retries_and_redirects = 0
+                max_iterations = MAX_REDIRECTS + max(0, int(self.max_retries)) + 2
                 current_url = source
-                while True:
+                while retries_and_redirects < max_iterations:
+                    retries_and_redirects += 1
                     async with session.get(
                         current_url,
-                        headers=headers,
+                        headers=request_headers,
                         timeout=aiohttp.ClientTimeout(total=self.timeout),
                         allow_redirects=False,
-                        cookies=kwargs.get("cookies") or self._cookies_from_settings(),
+                        cookies=request_cookies,
                     ) as response:
                         if self.follow_redirects and response.status in REDIRECT_STATUSES:
                             location = response.headers.get("Location")
@@ -238,7 +235,11 @@ class URLLoader(BaseLoader):
                                     document_type="url",
                                     source=source,
                                 )
-                            current_url = resolve_redirect_target(current_url, location)
+                            next_url = resolve_redirect_target(current_url, location)
+                            request_headers, request_cookies = sanitize_headers_for_redirect(
+                                current_url, next_url, request_headers, request_cookies
+                            )
+                            current_url = next_url
                             continue
                         # Retry only on transient server errors
                         if (
@@ -258,9 +259,17 @@ class URLLoader(BaseLoader):
                         content_type = (
                             response.headers.get("content-type") or ""
                         ).lower()
-                        # Read content
-                        content = await response.text()
+                        # Read bounded decompressed content & validate content-type
+                        content = await read_limited_response_text(
+                            response, max_bytes=max_bytes, source=current_url
+                        )
                         break
+                else:
+                    raise DocumentProcessingError(
+                        f"Exceeded maximum HTTP hops for URL: {source}",
+                        document_type="url",
+                        source=source,
+                    )
 
             # Parse HTML/text content
             soup = BeautifulSoup(content, "html.parser")

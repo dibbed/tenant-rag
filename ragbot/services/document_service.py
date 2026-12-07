@@ -23,6 +23,7 @@ from ragbot.rag.embeddings.base import BaseEmbedder
 from ragbot.rag.exceptions import DocumentProcessingError
 from ragbot.rag.loaders.advanced_loaders import AdvancedDocumentLoader
 from ragbot.rag.loaders.base import BaseLoader
+from ragbot.rag.loaders.url_guard import UnsafeURLError, validate_url_target
 from ragbot.rag.store.base import BaseVectorStore
 
 
@@ -239,15 +240,15 @@ class DocumentService:
                 if file_size == 0:
                     security_check["issues"].append("Empty file")
 
-                # Check for suspicious file names
-                suspicious_patterns = ["../", "..\\", "<script", "javascript:"]
+                # Security checks for file names and path traversal
+                suspicious_patterns = ["../", "..\\", "<script", "javascript:", "\x00"]
                 filename = os.path.basename(source)
-                for pattern in suspicious_patterns:
-                    if pattern in filename.lower():
-                        security_check["issues"].append(
-                            f"Suspicious filename pattern: {pattern}"
-                        )
-                        security_check["passed"] = False
+                if ".." in Path(source).parts or any(
+                    pattern in source.lower() if pattern in {"../", "..\\", "\x00"} else pattern in filename.lower()
+                    for pattern in suspicious_patterns
+                ):
+                    security_check["issues"].append("Unsafe file path or filename pattern")
+                    security_check["passed"] = False
 
             elif source_type == "url":
                 # URL validation
@@ -259,10 +260,13 @@ class DocumentService:
                 if not parsed_url.netloc:
                     errors.append("Invalid URL: missing domain")
 
-                # Security checks for URLs
-                suspicious_domains = ["localhost", "127.0.0.1", "0.0.0.0"]  # nosec B104 - deny-list value, not a bind address
-                if parsed_url.netloc.lower() in suspicious_domains:
-                    warnings.append(f"Potentially unsafe domain: {parsed_url.netloc}")
+                # Security checks for URLs via strict SSRF guard
+                try:
+                    validate_url_target(source)
+                except UnsafeURLError as url_err:
+                    errors.append(f"Unsafe URL blocked: {url_err}")
+                    security_check["issues"].append(str(url_err))
+                    security_check["passed"] = False
 
                 file_info = {
                     "url": source,

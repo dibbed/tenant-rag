@@ -305,7 +305,7 @@ class TenantAuth:
                 return False, None
 
             expires_at = record.get("expires_at")
-            if expires_at is None or now > expires_at:
+            if expires_at is None or now >= expires_at:
                 return False, None
 
             tenant_id = record.get("tenant_id")
@@ -451,7 +451,7 @@ class TenantAuth:
             )
 
         self._verified_key_cache[key_id] = (
-            hashlib.sha256(raw_key.encode("utf-8")).hexdigest(),
+            self._cache_digest(raw_key, key_hash),
             time.monotonic() + VERIFIED_KEY_CACHE_TTL_SECONDS,
         )
         return True, raw_key, None
@@ -547,10 +547,30 @@ class TenantAuth:
             if record is None or record.tenant_id != tenant_id:
                 return False
             old_role = record.role
-            record.role = new_role.value
-            record.permissions = [
+            try:
+                old_role_enum = UserRole(old_role)
+                old_role_perms = {
+                    permission.value for permission in ROLE_PERMISSIONS.get(old_role_enum, [])
+                }
+            except ValueError:
+                old_role_perms = set()
+            new_role_perms = [
                 permission.value for permission in ROLE_PERMISSIONS.get(new_role, [])
             ]
+            record.role = new_role.value
+            record.permissions = new_role_perms
+            dropped_perms = old_role_perms - set(new_role_perms)
+            role_now = datetime.now(timezone.utc)
+            await SessionRepository(session).revoke_for_user(tenant_id, user_id, role_now)
+            if dropped_perms:
+                user_keys = await ApiKeyRepository(session).list_for_user(tenant_id, user_id)
+                for key_record in user_keys:
+                    if key_record.is_active and key_record.permissions:
+                        key_record.permissions = [
+                            perm
+                            for perm in key_record.permissions
+                            if perm not in dropped_perms
+                        ]
             await AuditRepository(session).add(
                 audit_to_record(
                     TenantAuditLog(
@@ -586,6 +606,11 @@ class TenantAuth:
             await SessionRepository(session).revoke_for_user(
                 tenant_id, user_id, now
             )
+            revoked_key_ids = await ApiKeyRepository(session).revoke_for_user(
+                tenant_id, user_id
+            )
+            for key_id in revoked_key_ids:
+                self._verified_key_cache.pop(key_id, None)
             await AuditRepository(session).add(
                 audit_to_record(
                     TenantAuditLog(
@@ -783,11 +808,16 @@ class TenantAuth:
         except Exception:
             return False
 
+    @staticmethod
+    def _cache_digest(raw_key: str, stored_hash: str) -> str:
+        """Bind cached scrypt verification to both the raw key and stored hash."""
+        return hashlib.sha256(f"{raw_key}\n{stored_hash}".encode()).hexdigest()
+
     async def _verify_key_secret(
         self, key_id: str, raw_key: str, stored_hash: str
     ) -> bool:
         """Verify a raw key against its scrypt hash, with a short-lived cache."""
-        digest = hashlib.sha256(raw_key.encode("utf-8")).hexdigest()
+        digest = self._cache_digest(raw_key, stored_hash)
         now = time.monotonic()
         cached = self._verified_key_cache.get(key_id)
         if (
@@ -806,6 +836,8 @@ class TenantAuth:
                 digest,
                 now + VERIFIED_KEY_CACHE_TTL_SECONDS,
             )
+        else:
+            self._verified_key_cache.pop(key_id, None)
         return verified
 
     async def _resolve_api_key(
@@ -834,10 +866,12 @@ class TenantAuth:
                 else self._load_api_key_record(parsed.key_id)
             )
             if record is None:
+                self._verified_key_cache.pop(parsed.key_id, None)
                 return False, None, None, "Invalid API key"
 
             stored_hash = record.get("key_hash")
             if not isinstance(stored_hash, str) or not is_scrypt_hash(stored_hash):
+                self._verified_key_cache.pop(parsed.key_id, None)
                 # The stored record still uses the legacy scheme.
                 return False, None, None, LEGACY_API_KEY_ERROR
 
@@ -852,11 +886,13 @@ class TenantAuth:
             expires_at = record.get("expires_at")
             if expires_at:
                 now = datetime.now(expires_at.tzinfo) if expires_at.tzinfo else datetime.now()
-                if now > expires_at:
+                if now >= expires_at:
+                    self._verified_key_cache.pop(parsed.key_id, None)
                     return False, None, None, "API key expired"
 
             actual_tenant_id = record.get("tenant_id")
             if not isinstance(actual_tenant_id, str):
+                self._verified_key_cache.pop(parsed.key_id, None)
                 return False, None, None, "Invalid API key"
             if tenant_id and actual_tenant_id != tenant_id:
                 return False, None, None, "API key not valid for this tenant"
@@ -864,36 +900,57 @@ class TenantAuth:
             if self.tenant_manager and hasattr(self.tenant_manager, "get_tenant"):
                 t_cfg = await self.tenant_manager.get_tenant(actual_tenant_id)
                 if not t_cfg:
+                    self._verified_key_cache.pop(parsed.key_id, None)
                     return False, None, None, "Tenant does not exist"
 
             key_permissions = list(record.get("permissions") or [])
+            user: TenantUser | None
             if self._uses_postgres:
                 user = await self._pg_key_user_and_touch(record)
+                if user is None:
+                    self._verified_key_cache.pop(parsed.key_id, None)
+                    return False, None, None, "User account is inactive or not found"
             else:
+                tenant_users_map = (
+                    getattr(self.tenant_manager, "tenant_users", None)
+                    if self.tenant_manager is not None
+                    else None
+                )
+                has_user_store = isinstance(tenant_users_map, dict)
                 tenant_users = (
-                    getattr(self.tenant_manager, "tenant_users", {}).get(actual_tenant_id, [])
-                    if self.tenant_manager
+                    tenant_users_map.get(actual_tenant_id, [])
+                    if isinstance(tenant_users_map, dict)
                     else []
                 )
-                user = next(
-                    (
-                        u
-                        for u in tenant_users
-                        if u.user_id == record.get("user_id") and u.is_active
-                    ),
+                matched_user = next(
+                    (u for u in tenant_users if u.user_id == record.get("user_id")),
                     None,
                 )
-            if not user:
-                key_name = record.get("name") or "api"
-                user = TenantUser(
-                    user_id=record.get("user_id") or f"usr_{parsed.key_id[:8]}",
-                    tenant_id=actual_tenant_id,
-                    username=f"api_{key_name}",
-                    email=f"{key_name}@{actual_tenant_id}.local",
-                    role="api_user",
-                    permissions=key_permissions,
-                    is_active=True,
-                )
+                if matched_user is not None:
+                    if not matched_user.is_active:
+                        self._verified_key_cache.pop(parsed.key_id, None)
+                        return False, None, None, "User account is inactive"
+                    user = matched_user
+                elif (
+                    has_user_store
+                    and record.get("user_id")
+                    and hasattr(self.tenant_manager, "save_user")
+                ):
+                    self._verified_key_cache.pop(parsed.key_id, None)
+                    return False, None, None, "User account not found"
+                else:
+                    key_name = record.get("name") or "api"
+                    user = TenantUser(
+                        user_id=record.get("user_id") or f"usr_{parsed.key_id[:8]}",
+                        tenant_id=actual_tenant_id,
+                        username=f"api_{key_name}",
+                        email=f"{key_name}@{actual_tenant_id}.local",
+                        role="api_user",
+                        permissions=key_permissions,
+                        is_active=True,
+                    )
+
+            assert user is not None
 
             if (
                 not await self.has_permission(user, Permission.API_ACCESS)
@@ -1035,10 +1092,49 @@ class TenantAuth:
                 return False
 
             old_role = user.role
-            user.role = new_role.value
-            user.permissions = [
+            try:
+                old_role_enum = UserRole(old_role)
+                old_role_perms = {
+                    permission.value for permission in ROLE_PERMISSIONS.get(old_role_enum, [])
+                }
+            except ValueError:
+                old_role_perms = set()
+            new_role_perms = [
                 permission.value for permission in ROLE_PERMISSIONS.get(new_role, [])
             ]
+            user.role = new_role.value
+            user.permissions = new_role_perms
+            if hasattr(manager, "save_user"):
+                manager.save_user(user)
+
+            # Revoke active sessions and prune dropped permissions from user API keys
+            await self._revoke_user_sessions(user_id)
+            dropped_perms = old_role_perms - set(new_role_perms)
+            if dropped_perms:
+                if hasattr(manager, "list_api_keys") and hasattr(manager, "save_api_key"):
+                    for key_obj in manager.list_api_keys(tenant_id):
+                        if (
+                            key_obj.user_id == user_id
+                            and key_obj.is_active
+                            and key_obj.permissions
+                        ):
+                            key_obj.permissions = [
+                                perm
+                                for perm in key_obj.permissions
+                                if perm not in dropped_perms
+                            ]
+                            manager.save_api_key(key_obj)
+                for info in self.api_keys.values():
+                    if (
+                        info.get("tenant_id") == tenant_id
+                        and info.get("user_id") == user_id
+                        and info.get("permissions")
+                    ):
+                        info["permissions"] = [
+                            perm
+                            for perm in info["permissions"]
+                            if perm not in dropped_perms
+                        ]
 
             # ثبت audit log
             await manager._log_audit(
@@ -1088,9 +1184,22 @@ class TenantAuth:
                 return False
 
             user.is_active = False
+            if hasattr(manager, "save_user"):
+                manager.save_user(user)
 
             # حذف session های فعال
             await self._revoke_user_sessions(user_id)
+
+            # Revoke active API keys belonging to the deactivated user
+            if hasattr(manager, "list_api_keys") and hasattr(manager, "revoke_api_key"):
+                for key_obj in manager.list_api_keys(tenant_id):
+                    if key_obj.user_id == user_id and key_obj.is_active:
+                        manager.revoke_api_key(key_obj.key_id, tenant_id=tenant_id)
+                        self._verified_key_cache.pop(key_obj.key_id, None)
+            for key_id, info in list(self.api_keys.items()):
+                if info.get("tenant_id") == tenant_id and info.get("user_id") == user_id:
+                    info["is_active"] = False
+                    self._verified_key_cache.pop(key_id, None)
 
             # ثبت audit log
             await manager._log_audit(
@@ -1278,7 +1387,7 @@ class TenantAuth:
 
             # The key was just hashed; skip a second scrypt run on first use.
             self._verified_key_cache[key_id] = (
-                hashlib.sha256(raw_key.encode("utf-8")).hexdigest(),
+                self._cache_digest(raw_key, key_hash),
                 time.monotonic() + VERIFIED_KEY_CACHE_TTL_SECONDS,
             )
 
@@ -1506,12 +1615,12 @@ class TenantAuth:
             session_info = self.user_sessions[session_token]
 
             # بررسی انقضا
-            if (
-                session_info.get("expires_at")
-                and datetime.now() > session_info["expires_at"]
-            ):
-                del self.user_sessions[session_token]
-                return False, None
+            expires_at = session_info.get("expires_at")
+            if expires_at is not None:
+                now = datetime.now(expires_at.tzinfo) if expires_at.tzinfo else datetime.now()
+                if now >= expires_at:
+                    del self.user_sessions[session_token]
+                    return False, None
 
             # دریافت کاربر
             tenant_id = session_info["tenant_id"]

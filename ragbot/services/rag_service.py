@@ -7,6 +7,7 @@ including document ingestion, query processing, and health monitoring.
 
 import asyncio
 import contextlib
+import hashlib
 import shutil
 import time
 from dataclasses import dataclass, field
@@ -16,7 +17,7 @@ from typing import Any
 from ragbot.analytics import AnalyticsDashboard
 from ragbot.configs.settings import settings
 from ragbot.multi_tenant import TenantAnalytics, TenantAuth, TenantManager
-from ragbot.multi_tenant.isolation import validate_tenant_id
+from ragbot.multi_tenant.isolation import safe_resolve_under, validate_tenant_id
 from ragbot.multi_tenant.models import TenantPlan, TenantStatus, TenantTier
 from ragbot.outputs.logger import logger
 from ragbot.plugins import (
@@ -344,7 +345,9 @@ class RAGService:
             base_store_path = Path(
                 getattr(cfg, "store_path", None) or str(settings.store_path)
             )
-            tenant_store_path = str(base_store_path / "tenants" / tenant_id)
+            tenant_store_path = str(
+                safe_resolve_under(base_store_path / "tenants", tenant_id)
+            )
             base_kwargs.update(
                 {
                     "store_path": tenant_store_path,
@@ -357,11 +360,15 @@ class RAGService:
             )
         elif provider in ("chroma", "chromadb"):
             default_chroma_path = str(settings.store_path / "chroma")
+            base_chroma_path = Path(
+                getattr(cfg, "chroma_persist_directory", default_chroma_path)
+            )
+            tenant_chroma_path = str(
+                safe_resolve_under(base_chroma_path / "tenants", tenant_id)
+            )
             base_kwargs.update(
                 {
-                    "persist_directory": getattr(
-                        cfg, "chroma_persist_directory", default_chroma_path
-                    ),
+                    "persist_directory": tenant_chroma_path,
                     "collection_name": f"tenant_{tenant_id}",
                     "distance_function": getattr(
                         cfg, "chroma_distance_function", "cosine"
@@ -370,10 +377,16 @@ class RAGService:
             )
         elif provider == "qdrant":
             default_qdrant_path = str(settings.store_path / "qdrant")
+            raw_qdrant_path = getattr(cfg, "qdrant_path", default_qdrant_path)
+            tenant_qdrant_path = (
+                str(safe_resolve_under(Path(raw_qdrant_path) / "tenants", tenant_id))
+                if raw_qdrant_path
+                else None
+            )
             base_kwargs.update(
                 {
                     "url": getattr(cfg, "qdrant_url", "http://localhost:6333"),
-                    "path": getattr(cfg, "qdrant_path", default_qdrant_path),
+                    "path": tenant_qdrant_path,
                     "collection_name": f"tenant_{tenant_id}",
                     "vector_size": getattr(cfg, "qdrant_vector_size", 1536),
                     "timeout": getattr(cfg, "qdrant_timeout", 30),
@@ -1462,7 +1475,10 @@ class RAGService:
         except Exception:
             pass
         logger.info(
-            f"Processing query: {question[:100]}... (lang: {lang})", trace_id=trace_id
+            "Processing query",
+            trace_id=trace_id,
+            language=lang,
+            question_length=len(question),
         )
 
         # Use settings defaults if not provided
@@ -1714,46 +1730,53 @@ class RAGService:
                 except Exception as e:
                     logger.warning(f"Failed to record performance metrics: {e}")
 
+            # Defense in depth (SEC-11): ensure chunks/citations/sources belong strictly to requested tenant
+            scoped_chunks = [
+                ch
+                for ch in (retrieved_chunks or [])
+                if not tenant_id
+                or getattr(ch, "metadata", None) is None
+                or ch.metadata.get("tenant_id") in (None, tenant_id)
+            ]
+
             # Extract sources
             sources = []
-            if retrieved_chunks:
-                for chunk in retrieved_chunks:
-                    source = chunk.metadata.get("source")
-                    if source and source not in sources:
-                        sources.append(source)
+            for chunk in scoped_chunks:
+                source = chunk.metadata.get("source")
+                if source and source not in sources:
+                    sources.append(source)
 
             # Calculate confidence score based on number of relevant chunks found
             confidence_score = (
-                min(1.0, len(retrieved_chunks) / top_k) if retrieved_chunks else 0.0
+                min(1.0, len(scoped_chunks) / top_k) if scoped_chunks else 0.0
             )
 
             # Build citations/grounding metadata from retrieved chunks
             citations: list[dict[str, Any]] = []
             try:
-                if retrieved_chunks:
-                    for ch in retrieved_chunks[: top_k or len(retrieved_chunks)]:
-                        meta = getattr(ch, "metadata", {}) or {}
-                        citations.append(
-                            {
-                                "source": meta.get("source")
-                                or meta.get("source_path")
-                                or meta.get("file_name"),
-                                "page": meta.get("page"),
-                                "slide": meta.get("slide"),
-                                "span": {
-                                    "start": getattr(ch, "start_index", None)
-                                    or meta.get("start_index"),
-                                    "end": getattr(ch, "end_index", None)
-                                    or meta.get("end_index"),
-                                },
-                                "score": getattr(ch, "score", None),
-                                "chunk_id": meta.get("chunk_id"),
-                                "document_id": meta.get("document_id"),
-                                "structure": meta.get("structure_type")
-                                or meta.get("chunk_type"),
-                                "heading_level": meta.get("level"),
-                            }
-                        )
+                for ch in scoped_chunks[: top_k or len(scoped_chunks)]:
+                    meta = getattr(ch, "metadata", {}) or {}
+                    citations.append(
+                        {
+                            "source": meta.get("source")
+                            or meta.get("source_path")
+                            or meta.get("file_name"),
+                            "page": meta.get("page"),
+                            "slide": meta.get("slide"),
+                            "span": {
+                                "start": getattr(ch, "start_index", None)
+                                or meta.get("start_index"),
+                                "end": getattr(ch, "end_index", None)
+                                or meta.get("end_index"),
+                            },
+                            "score": getattr(ch, "score", None),
+                            "chunk_id": meta.get("chunk_id"),
+                            "document_id": meta.get("document_id"),
+                            "structure": meta.get("structure_type")
+                            or meta.get("chunk_type"),
+                            "heading_level": meta.get("level"),
+                        }
+                    )
             except Exception:
                 citations = []
 
@@ -1782,13 +1805,13 @@ class RAGService:
                 processing_time=processing_time,
                 language=lang,
                 retrieved_chunks=[
-                    chunk.content[:100] + "..." for chunk in retrieved_chunks[:3]
+                    chunk.content[:100] + "..." for chunk in scoped_chunks[:3]
                 ]
-                if retrieved_chunks
+                if scoped_chunks
                 else [],
                 metadata={
                     "question": question,
-                    "retrieved_count": len(retrieved_chunks),
+                    "retrieved_count": len(scoped_chunks),
                     "top_k": top_k,
                     "similarity_threshold": similarity_threshold,
                     "citations": citations,
@@ -1809,7 +1832,7 @@ class RAGService:
                             "timestamp": time.time(),
                             "top_k": top_k,
                             "similarity_threshold": similarity_threshold,
-                            "retrieved_count": len(retrieved_chunks),
+                            "retrieved_count": len(scoped_chunks),
                         },
                         confidence_score=confidence_score,
                         tenant_id=tenant_id,
@@ -1819,13 +1842,16 @@ class RAGService:
                     logger.warning(f"Failed to cache answer: {e}")
                     self.component_error_counts["semantic_cache"] += 1
 
-            # Track tenant usage
+            # Track tenant usage without storing raw plaintext queries in audit logs
             if tenant_id and self.tenant_manager:
                 await self.tenant_manager.finalize_tenant_usage(
                     tenant_id,
                     "query",
                     metadata={
-                        "question": question[:100],
+                        "question_hash": hashlib.sha256(
+                            question.encode("utf-8")
+                        ).hexdigest()[:12],
+                        "question_length": len(question),
                         "confidence": confidence_score,
                     },
                 )
@@ -1873,7 +1899,7 @@ class RAGService:
                 log_pydantic_error(
                     e,
                     context="rag_service_query_documents",
-                    question=question[:100],
+                    question_length=len(question),
                     language=lang,
                     processing_time=processing_time,
                 )
@@ -1881,7 +1907,7 @@ class RAGService:
                 logger.error_with_traceback(
                     error_msg,
                     exc_info=True,
-                    question=question[:100],
+                    question_length=len(question),
                     language=lang,
                     processing_time=processing_time,
                     error_type=type(e).__name__,
@@ -2341,6 +2367,16 @@ class RAGService:
                             f"Failed to clear semantic cache for tenant {tenant_id}: {cache_err}"
                         )
 
+                try:
+                    from ragbot.caching.cache_manager import cache_manager
+
+                    if getattr(cache_manager, "_initialized", False):
+                        await cache_manager.clear_tenant_cache(tenant_id)
+                except Exception as cache_err:
+                    logger.warning(
+                        f"Failed to clear L1/L2 cache for tenant {tenant_id}: {cache_err}"
+                    )
+
                 return True
 
             logger.info("Resetting default vector store and associated caches")
@@ -2561,6 +2597,7 @@ class RAGService:
         source_type: str | None = None,
         max_concurrency: int = 4,
         metadata: dict[str, Any] | None = None,
+        tenant_id: str | None = None,
     ) -> dict[str, Any]:
         """Batch-ingest multiple sources with optional directory scan.
 
@@ -2572,11 +2609,15 @@ class RAGService:
             source_type: Force source type (pdf|url|text); auto-detect if None
             max_concurrency: Max concurrent ingests
             metadata: Optional metadata applied to all items
+            tenant_id: Optional tenant ID for tenant-scoped ingestion
 
         Returns:
             Summary dict with per-item results
         """
         from pathlib import Path
+
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
 
         started = time.time()
 
@@ -2622,7 +2663,9 @@ class RAGService:
             async with sem:
                 try:
                     st = source_type or self._detect_source_type(src)
-                    res = await self.ingest_document(src, st, metadata)
+                    res = await self.ingest_document(
+                        src, st, metadata, tenant_id=tenant_id
+                    )
                     results.append(res)
                 except Exception as e:  # Safety net
                     results.append(

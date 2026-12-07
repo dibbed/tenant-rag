@@ -22,8 +22,13 @@ from ragbot.api.schemas.documents import (
 )
 from ragbot.caching.cache_manager import cache_manager
 from ragbot.configs.settings import settings
+from ragbot.multi_tenant.isolation import sanitize_upload_filename
 from ragbot.outputs.logger import logger
-from ragbot.rag.exceptions import DocumentProcessingError, VectorStoreError
+from ragbot.rag.exceptions import (
+    DocumentProcessingError,
+    TenantStorageError,
+    VectorStoreError,
+)
 from ragbot.rag.loaders.url_guard import UnsafeURLError, validate_url_target
 
 if TYPE_CHECKING:
@@ -50,7 +55,7 @@ async def upload_document(
     Validates file size and format, saves to a temporary location for ingestion,
     and guarantees reliable temporary file cleanup on both success and failure.
     """
-    filename = Path(file.filename or "upload.bin").name
+    filename = sanitize_upload_filename(file.filename)
     suffix = Path(filename).suffix.lower()
     ext = suffix.lstrip(".")
 
@@ -125,13 +130,13 @@ async def upload_document(
                 detail="Document processing failed: content unprocessable or invalid",
             )
 
-        # Record metrics best-effort
+        # Record metrics best-effort (pseudonymized per-tenant; avoid logging sensitive filenames)
         try:
             await integration_service.track_user_action(
-                user_id="api_user",
+                user_id=f"tenant:{tenant_id}" if tenant_id else "api_user",
                 action="upload_document",
                 metadata={
-                    "filename": filename,
+                    "file_ext": ext or "unknown",
                     "chunks_created": result.chunks_created,
                     "processing_time": result.processing_time,
                     "tenant_id": tenant_id,
@@ -155,7 +160,19 @@ async def upload_document(
             metadata=resp_metadata,
         )
 
+    except TenantStorageError:
+        logger.error("Tenant storage unavailable during document upload", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Tenant storage is unavailable",
+        ) from None
     except (DocumentProcessingError, ValueError) as exc:
+        if isinstance(exc.__cause__, TenantStorageError):
+            logger.error("Tenant storage unavailable during document upload", exc_info=True)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Tenant storage is unavailable",
+            ) from None
         logger.error(f"Document processing error for {filename}: {exc}")
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
@@ -239,11 +256,12 @@ async def ingest_text(
 
         try:
             await integration_service.track_user_action(
-                user_id="api_user",
+                user_id=f"tenant:{tenant_id}" if tenant_id else "api_user",
                 action="ingest_text",
                 metadata={
                     "text_length": len(text),
                     "chunks_created": result.chunks_created,
+                    "tenant_id": tenant_id,
                 },
             )
             await integration_service.record_document_type("text")
@@ -263,7 +281,19 @@ async def ingest_text(
             metadata=resp_metadata,
         )
 
+    except TenantStorageError:
+        logger.error("Tenant storage unavailable during text ingestion", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Tenant storage is unavailable",
+        ) from None
     except DocumentProcessingError as exc:
+        if isinstance(exc.__cause__, TenantStorageError):
+            logger.error("Tenant storage unavailable during text ingestion", exc_info=True)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Tenant storage is unavailable",
+            ) from None
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Text processing failed: invalid or unprocessable content",
@@ -319,17 +349,20 @@ async def ingest_url(
         )
 
         if not result.success:
+            logger.warning(f"URL ingestion failed: {result.error_message}")
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-                detail=result.error_message or "URL ingestion failed",
+                detail="URL document processing failed",
             )
 
         try:
+            from urllib.parse import urlsplit
+
             await integration_service.track_user_action(
-                user_id="api_user",
+                user_id=f"tenant:{tenant_id}" if tenant_id else "api_user",
                 action="ingest_url",
                 metadata={
-                    "url": url,
+                    "url_host": urlsplit(url).hostname,
                     "chunks_created": result.chunks_created,
                     "tenant_id": tenant_id,
                 },
@@ -347,7 +380,19 @@ async def ingest_url(
             metadata=result.metadata,
         )
 
+    except TenantStorageError:
+        logger.error("Tenant storage unavailable during URL ingestion", exc_info=True)
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Tenant storage is unavailable",
+        ) from None
     except DocumentProcessingError as exc:
+        if isinstance(exc.__cause__, TenantStorageError):
+            logger.error("Tenant storage unavailable during URL ingestion", exc_info=True)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Tenant storage is unavailable",
+            ) from None
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="URL document processing failed",
@@ -378,22 +423,28 @@ async def reset_store(
         success = await rag_service.reset_store(tenant_id=tenant_id)
 
         cache_cleared = True
-        # If not tenant-specific reset, also wipe shared global caches
-        if not tenant_id:
+        int_cache = getattr(integration_service, "components", {}).get("cache")
+        if tenant_id:
             try:
-                # Clear active IntegrationService cache component if present
-                int_cache = getattr(integration_service, "components", {}).get("cache")
+                if int_cache is not None and hasattr(int_cache, "clear_tenant_cache"):
+                    await int_cache.clear_tenant_cache(tenant_id)
+                await cache_manager.clear_tenant_cache(tenant_id)
+            except Exception as cache_err:
+                logger.warning(f"Tenant cache clear during reset partially failed: {cache_err}")
+                cache_cleared = False
+        else:
+            # Wipe shared global caches on explicit global reset
+            try:
                 if int_cache is not None:
                     if hasattr(int_cache, "clear"):
                         await int_cache.clear()
                     if hasattr(int_cache, "clear_semantic_cache"):
                         await int_cache.clear_semantic_cache()
 
-                # Clear global cache_manager singleton
                 await cache_manager.initialize()
                 l12_ok = await cache_manager.clear()
                 _sem_ok = await cache_manager.clear_semantic_cache()
-                cache_cleared = bool(l12_ok and (True))
+                cache_cleared = bool(l12_ok)
             except Exception as cache_err:
                 logger.warning(f"Cache clear during reset partially failed: {cache_err}")
                 cache_cleared = False

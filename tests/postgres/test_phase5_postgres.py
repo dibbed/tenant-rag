@@ -958,3 +958,140 @@ async def test_sqlite_migration_refuses_nonempty_target() -> None:
             await runtime.dispose()
     finally:
         await engine.dispose()
+
+
+@pytest.mark.asyncio
+async def test_pg_deactivated_user_api_key_and_role_downgrade() -> None:
+    """Real PG (SEC-01 / SEC-08): role downgrade and user deactivation invalidate keys & sessions across workers."""
+    from ragbot.configs.settings import DatabaseSettings, MultiTenantSettings, Settings
+    from ragbot.multi_tenant.models import TenantPlan, TenantTier
+    from ragbot.multi_tenant.tenant_auth import Permission, TenantAuth, UserRole
+    from ragbot.multi_tenant.tenant_manager import TenantManager
+
+    cfg = Settings(
+        database=DatabaseSettings(url=normalize_async_postgres_url(OWNER_URL)),
+        multi_tenant=MultiTenantSettings(enabled=True, default_tier="enterprise"),
+    )
+    mgr = TenantManager(cfg)
+    auth = TenantAuth(mgr)
+    auth_worker2 = TenantAuth(mgr)
+    tenant_id = f"tenant_{uuid.uuid4().hex[:16]}"
+    try:
+        await mgr.create_tenant(
+            name="PG Auth Hardening",
+            tenant_id=tenant_id,
+            tier=TenantTier.ENTERPRISE,
+            plan=TenantPlan.TRIAL,
+        )
+        ok_u, user, err_u = await auth.create_user(
+            tenant_id=tenant_id,
+            username="pgadmin",
+            email=f"{tenant_id}@example.test",
+            password="Str0ng-Passw0rd!",
+            role=UserRole.ADMIN,
+        )
+        assert ok_u and user is not None, err_u
+        ok_k, raw_key, err_k = await auth.create_api_key(
+            tenant_id=tenant_id,
+            user_id=user.user_id,
+            name="admin_pg_key",
+        )
+        assert ok_k and raw_key is not None, err_k
+        ok_l, _u2, session_tok = await auth.authenticate_user(
+            tenant_id, "pgadmin", "Str0ng-Passw0rd!"
+        )
+        assert ok_l and session_tok is not None
+
+        # Downgrade ADMIN -> MANAGER: session revoked & admin-only key perms pruned
+        assert await auth.update_user_role(tenant_id, user.user_id, UserRole.MANAGER, "root") is True
+        ok_s, _ = await auth_worker2.validate_session(session_tok)
+        assert ok_s is False
+
+        ok_a, p_down, err_a = await auth_worker2.authenticate_principal(raw_key)
+        assert ok_a and p_down is not None, err_a
+        assert p_down.role == UserRole.MANAGER.value
+        assert Permission.DELETE_DOCUMENTS.value not in p_down.permissions
+        assert Permission.MANAGE_TENANT.value not in p_down.permissions
+
+        # Deactivate user -> key must fail closed immediately across workers even with warm cache
+        assert await auth.deactivate_user(tenant_id, user.user_id, "root") is True
+        ok_after1, p_after1, _ = await auth.authenticate_principal(raw_key)
+        ok_after2, p_after2, _ = await auth_worker2.authenticate_principal(raw_key)
+        assert ok_after1 is False and p_after1 is None
+        assert ok_after2 is False and p_after2 is None
+    finally:
+        if mgr._database_runtime is not None:
+            await mgr._database_runtime.dispose()
+
+
+@pytest.mark.asyncio
+async def test_pg_connection_pool_reuse_and_rollback_context_isolation() -> None:
+    """Real PG (SEC-03 / SEC-04): pooled connections never leak SET LOCAL tenant context across rollback or concurrency."""
+    import asyncio
+
+    from ragbot.database.engine import DatabaseRuntime
+    from ragbot.database.tenant_context import set_tenant_context
+
+    seed_engine = _engine()
+    tenant_a = f"tenant_{uuid.uuid4().hex[:16]}"
+    tenant_b = f"tenant_{uuid.uuid4().hex[:16]}"
+    await _provision_runtime_role(seed_engine)
+    await _seed_tenant(seed_engine, tenant_a, "Pool Tenant A")
+    await _seed_tenant(seed_engine, tenant_b, "Pool Tenant B")
+    await seed_engine.dispose()
+
+    runtime = DatabaseRuntime(OWNER_URL, pool_size=1, max_overflow=0)
+    try:
+        # 1. Tx sets tenant_a on the single pooled connection and fails mid-transaction
+        with pytest.raises(RuntimeError, match="boom"):
+            async with runtime.session_factory.begin() as session:
+                await session.execute(text(f"SET LOCAL ROLE {RUNTIME_ROLE}"))
+                await set_tenant_context(session, tenant_a)
+                visible = (
+                    await session.execute(
+                        text("SELECT tenant_id FROM public.tenants WHERE tenant_id = :t"),
+                        {"t": tenant_a},
+                    )
+                ).scalars().all()
+                assert visible == [tenant_a]
+                raise RuntimeError("boom")
+
+        # 2. Next tx reuses the EXACT same single pooled connection without tenant_a context
+        async with runtime.session_factory.begin() as session:
+            await session.execute(text(f"SET LOCAL ROLE {RUNTIME_ROLE}"))
+            leaked_setting = await session.scalar(
+                text("SELECT pg_catalog.current_setting('app.tenant_id', true)")
+            )
+            assert not leaked_setting
+            rows = (
+                await session.execute(
+                    text("SELECT tenant_id FROM public.tenants WHERE tenant_id = :t"),
+                    {"t": tenant_a},
+                )
+            ).scalars().all()
+            assert rows == []
+    finally:
+        await runtime.dispose()
+
+    # 3. Concurrent interleaved requests across tenant_a & tenant_b on small pool
+    concurrent_runtime = DatabaseRuntime(OWNER_URL, pool_size=2, max_overflow=0)
+    try:
+        async def _query_as(tid: str) -> list[str]:
+            async with concurrent_runtime.session_factory.begin() as session:
+                await session.execute(text(f"SET LOCAL ROLE {RUNTIME_ROLE}"))
+                await set_tenant_context(session, tid)
+                await asyncio.sleep(0.01)
+                res = await session.execute(
+                    text("SELECT tenant_id FROM public.tenants WHERE tenant_id IN (:a, :b)"),
+                    {"a": tenant_a, "b": tenant_b},
+                )
+                return list(res.scalars().all())
+
+        results = await asyncio.gather(
+            *([_query_as(tenant_a), _query_as(tenant_b)] * 4)
+        )
+        for idx, row_list in enumerate(results):
+            expected = tenant_a if idx % 2 == 0 else tenant_b
+            assert row_list == [expected]
+    finally:
+        await concurrent_runtime.dispose()

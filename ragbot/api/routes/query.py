@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import contextlib
+import hashlib
 import time
 from typing import TYPE_CHECKING
 
@@ -56,13 +57,16 @@ async def query_documents(
 
         processing_time = time.time() - start_time
 
-        # Track user action best-effort without blocking
+        # Track user action best-effort without leaking plaintext queries across tenants
         with contextlib.suppress(Exception):
+            query_digest = hashlib.sha256(payload.question.encode("utf-8")).hexdigest()[:12]
             await integration_service.track_user_action(
-                user_id="api_user",
+                user_id=f"tenant:{tenant_id}" if tenant_id else "api_user",
                 action="query",
                 metadata={
-                    "query": payload.question[:100],
+                    "query_hash": query_digest,
+                    "query_length": len(payload.question),
+                    "tenant_id": tenant_id,
                     "processing_time": processing_time,
                     "confidence_score": getattr(result, "confidence_score", None),
                     "sources_count": len(result.sources) if result.sources else 0,

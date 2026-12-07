@@ -6,12 +6,14 @@ encryption, compression, and integrity verification.
 """
 
 import hashlib
+import hmac
 import json
 import os
 import shutil
 import sqlite3
 import tarfile
 import time
+import uuid
 from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -21,6 +23,11 @@ from pathlib import Path, PurePosixPath
 from typing import Any
 
 from ragbot.configs.settings import settings
+from ragbot.multi_tenant.isolation import (
+    safe_resolve_under,
+    sanitize_upload_filename,
+    validate_tenant_id,
+)
 from ragbot.outputs.logger import logger
 from ragbot.security.encryption import EncryptionAlgorithm, EncryptionManager
 from ragbot.security.key_manager import KeyManager, KeyType
@@ -185,29 +192,37 @@ class SecureBackupManager:
         backup_type: BackupType = BackupType.FULL,
         compression: bool = True,
         verify_after: bool = True,
+        tenant_id: str | None = None,
     ) -> BackupResult:
         """
-        Create encrypted backup of vector stores
+        Create encrypted backup of vector stores.
 
-        Args:
-            vector_stores: List of vector stores to backup
-            backup_name: Custom backup name
-            backup_type: Type of backup
-            compression: Enable compression
-            verify_after: Verify backup after creation
-
-        Returns:
-            Backup result with operation details
+        When ``tenant_id`` is provided, the backup is validated, placed under
+        the tenant's dedicated backup directory, tagged with ``tenant_id`` in
+        both metadata and the encrypted archive manifest, and bound to a
+        tenant-isolated encryption key.
         """
         backup_id = self._generate_backup_id()
 
         try:
-            # Create backup filename
+            if tenant_id is not None:
+                validate_tenant_id(tenant_id)
+
+            target_dir = (
+                safe_resolve_under(self.backup_dir / "tenants", tenant_id)
+                if tenant_id is not None
+                else self.backup_dir
+            )
+            target_dir.mkdir(parents=True, exist_ok=True)
+
+            # Create sanitized backup filename
             if backup_name:
+                safe_name = sanitize_upload_filename(backup_name, default="backup")
+                stem = safe_name.split(".")[0] or "backup"
                 backup_filename = (
-                    f"{backup_name}_{backup_id}.tar.gz"
+                    f"{stem}_{backup_id}.tar.gz"
                     if compression
-                    else f"{backup_name}_{backup_id}.tar"
+                    else f"{stem}_{backup_id}.tar"
                 )
             else:
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -217,18 +232,26 @@ class SecureBackupManager:
                     else f"backup_{timestamp}_{backup_id}.tar"
                 )
 
-            backup_path = self.backup_dir / backup_filename
+            backup_path = safe_resolve_under(target_dir, backup_filename)
 
-            # Get encryption key
-            encryption_key = await self.key_manager.retrieve_key("backup_key")
-            if not encryption_key:
-                encryption_key = await self.key_manager.generate_key(
-                    KeyType.BACKUP, algorithm="AES-256-GCM"
-                )
+            # Tenant backups receive a dedicated key never shared across tenants.
+            if tenant_id is not None:
+                encryption_key = await self._get_or_create_tenant_key(tenant_id)
+            else:
+                encryption_key = await self.key_manager.retrieve_key("backup_key")
+                if not encryption_key:
+                    encryption_key = await self.key_manager.generate_key(
+                        KeyType.BACKUP, algorithm="AES-256-GCM"
+                    )
 
-            # Create encrypted backup archive
+            # Create encrypted backup archive with embedded signed manifest
             await self._create_encrypted_backup_archive(
-                vector_stores, backup_path, encryption_key, compression
+                vector_stores,
+                backup_path,
+                encryption_key,
+                compression,
+                backup_id=backup_id,
+                tenant_id=tenant_id,
             )
 
             # Calculate statistics
@@ -237,7 +260,13 @@ class SecureBackupManager:
             # Record metadata
             b_type = backup_type.value if hasattr(backup_type, "value") else str(backup_type)
             await self._record_backup_metadata(
-                backup_id, backup_path, encryption_key.key_id, vector_stores, file_size, backup_type=b_type
+                backup_id,
+                backup_path,
+                encryption_key.key_id,
+                vector_stores,
+                file_size,
+                backup_type=b_type,
+                tenant_id=tenant_id,
             )
 
             # Verify backup
@@ -280,27 +309,44 @@ class SecureBackupManager:
                 errors=[str(e)],
             )
 
+    async def _get_or_create_tenant_key(self, tenant_id: str) -> Any:
+        """Return an existing active backup key for ``tenant_id`` or create a new one."""
+        with self._get_connection() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT encryption_key_id FROM backup_metadata
+                WHERE tenant_id = ?
+                ORDER BY created_at DESC LIMIT 1
+                """,
+                (tenant_id,),
+            )
+            row = cursor.fetchone()
+        if row and row[0]:
+            existing = await self.key_manager.retrieve_key(row[0])
+            if existing is not None:
+                return existing
+        return await self.key_manager.generate_key(
+            KeyType.BACKUP, algorithm="AES-256-GCM"
+        )
+
     async def restore_from_backup(
         self,
         backup_path: str,
         target_stores: list[Any] | None = None,
         verify_before: bool = True,
+        tenant_id: str | None = None,
     ) -> RestoreResult:
         """
-        Restore vector stores from encrypted backup
-
-        Args:
-            backup_path: Path to backup file
-            target_stores: Target vector stores for restoration
-            verify_before: Verify backup before restoration
-
-        Returns:
-            Restore result with operation details
+        Restore vector stores from encrypted backup with strict tenant & integrity checks.
         """
         start_time = time.time()
         restore_id = self._generate_restore_id()
 
         try:
+            if tenant_id is not None:
+                validate_tenant_id(tenant_id)
+
             backup_file = Path(backup_path)
             if not backup_file.exists():
                 raise FileNotFoundError(f"Backup file not found: {backup_path}")
@@ -313,10 +359,16 @@ class SecureBackupManager:
                         f"Backup verification failed: {verification_result.errors}"
                     )
 
-            # Get backup metadata
-            backup_metadata = await self._get_backup_metadata(backup_file.name)
+            # Exact metadata lookup (path-resolved or exact filename, never substring LIKE)
+            backup_metadata = await self._get_backup_metadata(str(backup_file))
             if not backup_metadata:
                 raise ValueError("Backup metadata not found")
+
+            expected_tenant = backup_metadata.get("tenant_id")
+            if expected_tenant != tenant_id:
+                raise ValueError(
+                    "Backup tenant mismatch: refusing cross-tenant restore"
+                )
 
             # Get encryption key
             encryption_key = await self.key_manager.retrieve_key(
@@ -328,8 +380,12 @@ class SecureBackupManager:
                 )
 
             # Restore from backup
-            restored_stores = await self._restore_from_archive(
-                backup_file, encryption_key, target_stores
+            restored_stores, restored_documents = await self._restore_from_archive_with_counts(
+                backup_file,
+                encryption_key,
+                target_stores,
+                expected_backup_id=backup_metadata.get("backup_id"),
+                expected_tenant_id=expected_tenant,
             )
 
             restore_time = time.time() - start_time
@@ -341,13 +397,14 @@ class SecureBackupManager:
                 restored_stores,
                 restore_time,
                 backup_id=backup_metadata.get("backup_id", ""),
+                tenant_id=tenant_id,
             )
 
             return RestoreResult(
                 restore_id=restore_id,
                 status="completed",
                 restored_stores=restored_stores,
-                restored_documents=0,  # Should be calculated during restoration
+                restored_documents=restored_documents,
                 restore_time=restore_time,
             )
 
@@ -429,26 +486,33 @@ class SecureBackupManager:
                 errors=[str(e)],
             )
 
-    async def list_backups(self, limit: int = 50) -> list[dict[str, Any]]:
-        """
-        List available backups
-
-        Args:
-            limit: Maximum number of backups to return
-
-        Returns:
-            List of backup information dictionaries
-        """
+    async def list_backups(
+        self, limit: int = 50, tenant_id: str | None = None
+    ) -> list[dict[str, Any]]:
+        """List available backups, optionally filtered to a single ``tenant_id``."""
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
         with self._get_connection() as conn:
             cursor = conn.cursor()
-            cursor.execute(
-                """
-                SELECT * FROM backup_metadata
-                ORDER BY created_at DESC
-                LIMIT ?
-            """,
-                (limit,),
-            )
+            if tenant_id is not None:
+                cursor.execute(
+                    """
+                    SELECT * FROM backup_metadata
+                    WHERE tenant_id = ?
+                    ORDER BY created_at DESC
+                    LIMIT ?
+                """,
+                    (tenant_id, limit),
+                )
+            else:
+                cursor.execute(
+                    """
+                    SELECT * FROM backup_metadata
+                    ORDER BY created_at DESC
+                    LIMIT ?
+                """,
+                    (limit,),
+                )
 
             rows = cursor.fetchall()
             columns = [description[0] for description in cursor.description]
@@ -508,35 +572,53 @@ class SecureBackupManager:
         backup_path: Path,
         encryption_key: Any,
         compression: bool,
+        *,
+        backup_id: str = "",
+        tenant_id: str | None = None,
     ) -> None:
         """Create encrypted backup archive"""
-        temp_backup_dir = self.temp_dir / f"backup_{int(time.time())}"
-        temp_backup_dir.mkdir(exist_ok=True)
+        temp_backup_dir = self.temp_dir / f"backup_{uuid.uuid4().hex}"
+        temp_backup_dir.mkdir(parents=True, exist_ok=True)
 
         try:
+            document_counts: dict[str, int] = {}
             # Export data from each vector store
             for store in vector_stores:
                 store_type = store.get_store_type()
-                store_backup_dir = temp_backup_dir / store_type
+                store_backup_dir = safe_resolve_under(temp_backup_dir, store_type)
                 store_backup_dir.mkdir(exist_ok=True)
 
                 # Export documents
                 documents = await store.get_all_documents()
                 documents_file = store_backup_dir / "documents.json"
 
-                with open(documents_file, "w") as f:
+                with open(documents_file, "w", encoding="utf-8") as f:
                     json.dump([doc.to_dict() for doc in documents], f, indent=2)
 
+                document_counts[store_type] = len(documents)
                 # Export metadata
                 metadata = {
                     "store_type": store_type,
                     "document_count": len(documents),
+                    "tenant_id": tenant_id,
                     "exported_at": datetime.now().isoformat(),
                 }
 
                 metadata_file = store_backup_dir / "metadata.json"
-                with open(metadata_file, "w") as f:
+                with open(metadata_file, "w", encoding="utf-8") as f:
                     json.dump(metadata, f, indent=2)
+
+            manifest = {
+                "backup_id": backup_id,
+                "tenant_id": tenant_id,
+                "encryption_key_id": getattr(encryption_key, "key_id", ""),
+                "vector_stores": list(document_counts.keys()),
+                "document_counts": document_counts,
+                "created_at": datetime.now().isoformat(),
+            }
+            manifest_file = temp_backup_dir / "manifest.json"
+            with open(manifest_file, "w", encoding="utf-8") as f:
+                json.dump(manifest, f, indent=2)
 
             # Create archive
             mode = "w:gz" if compression else "w"
@@ -557,12 +639,27 @@ class SecureBackupManager:
         encryption_key: Any,
         target_stores: list[Any] | None,
     ) -> list[str]:
-        """Restore from backup archive"""
-        # Decrypt backup file
+        """Restore from backup archive (backward-compatible wrapper)."""
+        stores, _count = await self._restore_from_archive_with_counts(
+            backup_file, encryption_key, target_stores
+        )
+        return stores
+
+    async def _restore_from_archive_with_counts(
+        self,
+        backup_file: Path,
+        encryption_key: Any,
+        target_stores: list[Any] | None,
+        *,
+        expected_backup_id: str | None = None,
+        expected_tenant_id: str | None = None,
+    ) -> tuple[list[str], int]:
+        """Restore from backup archive with manifest validation and document counts."""
+        # Decrypt backup file (always enforces HMAC signature before decrypting)
         decrypted_backup = await self._decrypt_backup_file(backup_file, encryption_key)
 
-        temp_restore_dir = self.temp_dir / f"restore_{int(time.time())}"
-        temp_restore_dir.mkdir(exist_ok=True)
+        temp_restore_dir = self.temp_dir / f"restore_{uuid.uuid4().hex}"
+        temp_restore_dir.mkdir(parents=True, exist_ok=True)
 
         try:
             # Extract only validated regular files/directories. Links, devices,
@@ -570,9 +667,30 @@ class SecureBackupManager:
             with tarfile.open(decrypted_backup, "r:*") as tar:
                 _extract_tar_safely(tar, temp_restore_dir)
 
-            # Restore each store
-            restored_stores = []
+            restored_stores: list[str] = []
+            restored_documents = 0
             backup_dir = temp_restore_dir / "backup"
+
+            manifest_path = backup_dir / "manifest.json"
+            if manifest_path.exists():
+                with open(manifest_path, encoding="utf-8") as f:
+                    manifest = json.load(f)
+                if (
+                    expected_tenant_id is not None
+                    and manifest.get("tenant_id") != expected_tenant_id
+                ) or (
+                    manifest.get("tenant_id") is not None
+                    and expected_tenant_id != manifest.get("tenant_id")
+                ):
+                    raise ValueError(
+                        "Backup manifest tenant mismatch: refusing cross-tenant restore"
+                    )
+                if (
+                    expected_backup_id
+                    and manifest.get("backup_id")
+                    and manifest.get("backup_id") != expected_backup_id
+                ):
+                    raise ValueError("Backup manifest ID mismatch")
 
             if backup_dir.exists():
                 for store_dir in backup_dir.iterdir():
@@ -588,13 +706,11 @@ class SecureBackupManager:
                                     break
 
                         if target_store:
-                            # Restore documents
                             documents_file = store_dir / "documents.json"
                             if documents_file.exists():
-                                with open(documents_file) as f:
+                                with open(documents_file, encoding="utf-8") as f:
                                     documents_data = json.load(f)
 
-                                # Convert back to VectorDocument objects
                                 from ragbot.rag.store.base import VectorDocument
 
                                 documents = [
@@ -602,14 +718,13 @@ class SecureBackupManager:
                                     for doc in documents_data
                                 ]
 
-                                # Add documents to store
                                 await target_store.add_documents(documents)
                                 restored_stores.append(store_type)
+                                restored_documents += len(documents)
 
-            return restored_stores
+            return restored_stores, restored_documents
 
         finally:
-            # Cleanup
             if temp_restore_dir.exists():
                 shutil.rmtree(temp_restore_dir)
             if decrypted_backup.exists():
@@ -647,13 +762,20 @@ class SecureBackupManager:
     async def _decrypt_backup_file(
         self, backup_path: Path, encryption_key: Any
     ) -> Path:
-        """Decrypt backup file"""
-        # Read encrypted backup
+        """Verify HMAC signature unconditionally and decrypt backup file."""
         with open(backup_path, "rb") as f:
             full_data = f.read()
 
-        # Strip signature if present
-        payload = full_data[:-32] if len(full_data) > 32 else full_data
+        if len(full_data) <= 32:
+            raise ValueError("Backup file is corrupted or missing HMAC signature")
+
+        payload = full_data[:-32]
+        signature = full_data[-32:]
+        expected_mac = hmac.new(
+            encryption_key.key_data, payload, hashlib.sha256
+        ).digest()
+        if not hmac.compare_digest(expected_mac, signature):
+            raise ValueError("Backup HMAC verification failed")
 
         # Decrypt data
         is_aes_gcm = (
@@ -672,8 +794,10 @@ class SecureBackupManager:
                 payload, encryption_key
             )
 
-        # Write decrypted backup
-        decrypted_backup_path = self.temp_dir / f"decrypted_{backup_path.name}"
+        # Write decrypted backup to unique temp filename
+        decrypted_backup_path = (
+            self.temp_dir / f"decrypted_{uuid.uuid4().hex}_{backup_path.name}"
+        )
         with open(decrypted_backup_path, "wb") as f:
             f.write(decrypted_data)
 
@@ -725,6 +849,7 @@ class SecureBackupManager:
                     checksum TEXT,
                     compression_ratio REAL,
                     vector_stores TEXT,
+                    tenant_id TEXT,
                     created_at TEXT NOT NULL,
                     status TEXT DEFAULT 'completed'
                 )
@@ -738,10 +863,17 @@ class SecureBackupManager:
                     backup_path TEXT NOT NULL,
                     restored_stores TEXT,
                     restore_time REAL,
+                    tenant_id TEXT,
                     created_at TEXT NOT NULL,
                     status TEXT DEFAULT 'completed'
                 )
             """)
+
+            for table_name in ("backup_metadata", "restore_operations"):
+                cursor.execute(f"PRAGMA table_info({table_name})")
+                cols = {row[1] for row in cursor.fetchall()}
+                if "tenant_id" not in cols:
+                    cursor.execute(f"ALTER TABLE {table_name} ADD COLUMN tenant_id TEXT")
 
             conn.commit()
 
@@ -753,6 +885,7 @@ class SecureBackupManager:
         vector_stores: list[Any],
         file_size: int,
         backup_type: str = "full",
+        tenant_id: str | None = None,
     ) -> None:
         """Record backup metadata in database"""
         # Calculate checksum
@@ -764,8 +897,8 @@ class SecureBackupManager:
                 """
                 INSERT INTO backup_metadata (
                     backup_id, backup_path, backup_type, encryption_key_id, file_size,
-                    checksum, vector_stores, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                    checksum, vector_stores, tenant_id, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
                 (
                     backup_id,
@@ -775,31 +908,43 @@ class SecureBackupManager:
                     file_size,
                     checksum,
                     json.dumps([store.get_store_type() for store in vector_stores]),
+                    tenant_id,
                     datetime.now().isoformat(),
                 ),
             )
             conn.commit()
 
     async def _get_backup_metadata(
-        self, backup_filename: str
+        self, backup_filename_or_path: str
     ) -> dict[str, Any] | None:
-        """Get backup metadata by filename"""
+        """Get backup metadata by exact resolved path or exact filename."""
+        target = Path(backup_filename_or_path)
+        target_name = target.name
+        target_resolved = (
+            str(target.resolve()) if target.exists() else str(target)
+        )
         with self._get_connection() as conn:
             cursor = conn.cursor()
             cursor.execute(
                 """
                 SELECT * FROM backup_metadata
-                WHERE backup_path LIKE ?
-            """,
-                (f"%{backup_filename}",),
+                WHERE backup_path = ? OR backup_path = ?
+                ORDER BY created_at DESC LIMIT 1
+                """,
+                (str(target), target_resolved),
             )
-
             row = cursor.fetchone()
-            if not row:
-                return None
-
             columns = [description[0] for description in cursor.description]
-            return dict(zip(columns, row, strict=False))
+            if row:
+                return dict(zip(columns, row, strict=False))
+
+            # Fallback: exact basename match across recorded backups (avoids LIKE wildcard/suffix collision)
+            cursor.execute("SELECT * FROM backup_metadata ORDER BY created_at DESC")
+            for candidate_row in cursor.fetchall():
+                record = dict(zip(columns, candidate_row, strict=False))
+                if Path(record["backup_path"]).name == target_name:
+                    return record
+            return None
 
     async def _get_backup_metadata_by_id(
         self, backup_id: str
@@ -828,6 +973,7 @@ class SecureBackupManager:
         restored_stores: list[str],
         restore_time: float,
         backup_id: str = "",
+        tenant_id: str | None = None,
     ) -> None:
         """Log restore operation in database"""
         with self._get_connection() as conn:
@@ -836,8 +982,8 @@ class SecureBackupManager:
                 """
                 INSERT INTO restore_operations (
                     restore_id, backup_id, backup_path, restored_stores,
-                    restore_time, created_at
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    restore_time, tenant_id, created_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
             """,
                 (
                     restore_id,
@@ -845,6 +991,7 @@ class SecureBackupManager:
                     backup_path,
                     json.dumps(restored_stores),
                     restore_time,
+                    tenant_id,
                     datetime.now().isoformat(),
                 ),
             )
@@ -861,8 +1008,8 @@ class SecureBackupManager:
             True if signature is valid, False otherwise
         """
         try:
-            # Get backup metadata to find encryption key
-            backup_metadata = await self._get_backup_metadata(backup_file.name)
+            # Get backup metadata by full path first (exact match), then exact filename
+            backup_metadata = await self._get_backup_metadata(str(backup_file))
             if not backup_metadata:
                 logger.warning(f"No metadata found for backup {backup_file.name}")
                 return False

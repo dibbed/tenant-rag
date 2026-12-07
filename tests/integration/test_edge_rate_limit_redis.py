@@ -133,3 +133,59 @@ async def test_two_application_instances_share_one_counter(monkeypatch):
         for app in apps:
             await app.state.rate_limiter.aclose()
     assert codes == [200, 200, 200, 429]
+
+
+async def test_redis_cache_manager_tenant_isolation_and_scoped_clear(monkeypatch):
+    """Real Redis L2 cache must isolate query namespaces per tenant and preserve unrelated keys."""
+    from ragbot.caching.cache_manager import CacheManager
+    from ragbot.caching.redis_cache import RedisCache
+    from ragbot.configs.settings import settings
+
+    client = _redis_client()
+    await client.flushdb()
+    sentinel_key = "rl:rate_limit:sentinel"
+    await client.set(sentinel_key, b"keep-me", ex=60)
+    await client.aclose()
+
+    monkeypatch.setattr(settings, "enable_redis", True)
+    monkeypatch.setattr(settings.redis, "url", REDIS_URL)
+    cm = CacheManager()
+    cm._l2_cache = RedisCache(redis_url=REDIS_URL)
+    cm.config.l2_enabled = True
+    cm._initialized = True
+    try:
+        await cm.cache_query_result(
+            "Shared question?", "en", "openrouter", {"answer": "alpha"}, tenant_id="tenant_a"
+        )
+        await cm.cache_query_result(
+            "Shared question?", "en", "openrouter", {"answer": "beta"}, tenant_id="tenant_b"
+        )
+        # Simulate another worker without L1 cache reading solely from Redis L2
+        if cm._l1_cache is not None:
+            await cm._l1_cache.clear()
+
+        assert await cm.get_cached_query_result(
+            "Shared question?", "en", "openrouter", tenant_id="tenant_a"
+        ) == {"answer": "alpha"}
+        assert await cm.get_cached_query_result(
+            "Shared question?", "en", "openrouter", tenant_id="tenant_b"
+        ) == {"answer": "beta"}
+
+        await cm.clear_tenant_cache("tenant_a")
+        assert (
+            await cm.get_cached_query_result(
+                "Shared question?", "en", "openrouter", tenant_id="tenant_a"
+            )
+            is None
+        )
+        assert await cm.get_cached_query_result(
+            "Shared question?", "en", "openrouter", tenant_id="tenant_b"
+        ) == {"answer": "beta"}
+
+        check_client = _redis_client()
+        try:
+            assert await check_client.get(sentinel_key) == b"keep-me"
+        finally:
+            await check_client.aclose()
+    finally:
+        await cm.close()

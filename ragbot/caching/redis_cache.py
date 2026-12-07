@@ -10,10 +10,30 @@ from __future__ import annotations
 import json
 import math
 from typing import TYPE_CHECKING, Any
+from urllib.parse import urlsplit, urlunsplit
 
 from ragbot.caching.base import BaseCache
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
+
+
+def _mask_redis_url(url: str) -> str:
+    """Return a log-safe URL with any embedded password/userinfo hidden."""
+    try:
+        parts = urlsplit(url)
+    except ValueError:
+        return "<invalid-redis-url>"
+    if parts.username is None and parts.password is None:
+        return url
+    host = parts.hostname or ""
+    if ":" in host and not host.startswith("["):
+        host = f"[{host}]"
+    netloc = f"{host}:{parts.port}" if parts.port else host
+    if parts.username:
+        netloc = f"{parts.username}:***@{netloc}"
+    elif parts.password:
+        netloc = f":***@{netloc}"
+    return urlunsplit((parts.scheme, netloc, parts.path, parts.query, ""))
 
 if TYPE_CHECKING:
     from redis.asyncio import ConnectionPool, Redis
@@ -48,7 +68,9 @@ class RedisCache(BaseCache):
         self._redis: Redis | None = None
         self._connection_pool: ConnectionPool | None = None
 
-        logger.info(f"RedisCache initialized with URL={self.redis_url}, serialization={serialization}")
+        logger.info(
+            f"RedisCache initialized with URL={_mask_redis_url(self.redis_url)}, serialization={serialization}"
+        )
 
     async def _get_redis(self) -> Redis:
         """Get Redis connection, creating it if necessary."""
@@ -246,16 +268,39 @@ class RedisCache(BaseCache):
             self._record_error()
             return False
 
-    async def clear(self) -> bool:
+    async def clear_namespace(self, pattern: str) -> int:
+        """Delete only Redis keys matching ``pattern`` via non-blocking SCAN."""
+        deleted = 0
+        try:
+            redis = await self._get_redis()
+            batch: list[Any] = []
+            async for key in redis.scan_iter(match=pattern, count=200):
+                batch.append(key)
+                if len(batch) >= 200:
+                    deleted += int(await redis.delete(*batch) or 0)
+                    batch.clear()
+            if batch:
+                deleted += int(await redis.delete(*batch) or 0)
+            return deleted
+        except Exception as e:
+            logger.error(f"Error clearing Redis namespace {pattern}: {e!s}")
+            self._record_error()
+            return deleted
+
+    async def clear(self, *, flush_all: bool = False) -> bool:
         """
-        Clear all cached values.
+        Clear cached entries safely without wiping unrelated keys (e.g. rate limits).
 
         Returns:
             True if successful, False otherwise
         """
         try:
             redis = await self._get_redis()
-            await redis.flushdb()
+            if flush_all:
+                await redis.flushdb()
+            else:
+                for prefix in ("query:*", "emb:*", "ragbot:*", "semantic:*", "tenant:*"):
+                    await self.clear_namespace(prefix)
             logger.info("Redis cache cleared")
             return True
 

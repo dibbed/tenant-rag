@@ -104,9 +104,14 @@ async def cmd_performance(_args: argparse.Namespace) -> int:
     return 0
 
 
-async def cmd_reset(_args: argparse.Namespace) -> int:
+async def cmd_reset(args: argparse.Namespace) -> int:
     rag = await _get_rag_service()
-    ok = await rag.reset_store()
+    tenant_id = getattr(args, "tenant_id", None)
+    ok = (
+        await rag.reset_store(tenant_id=tenant_id)
+        if tenant_id is not None
+        else await rag.reset_store()
+    )
     print("reset:", "success" if ok else "failed")
     return 0 if ok else 1
 
@@ -189,14 +194,18 @@ async def cmd_batch_ingest(args: argparse.Namespace) -> int:
             patterns.append("*.txt")
         if getattr(args, "include_docx", False):
             patterns.append("*.docx")
-    summary = await rag.batch_ingest(
-        sources=args.sources,
-        directory=args.dir,
-        patterns=patterns,
-        recursive=not args.no_recursive,
-        source_type=args.type,
-        max_concurrency=args.max_concurrency,
-    )
+    tenant_id = getattr(args, "tenant_id", None)
+    batch_kwargs: dict[str, Any] = {
+        "sources": args.sources,
+        "directory": args.dir,
+        "patterns": patterns,
+        "recursive": not args.no_recursive,
+        "source_type": args.type,
+        "max_concurrency": args.max_concurrency,
+    }
+    if tenant_id is not None:
+        batch_kwargs["tenant_id"] = tenant_id
+    summary = await rag.batch_ingest(**batch_kwargs)
     print("total:", summary["total"])
     print("succeeded:", summary["succeeded"])
     print("failed:", summary["failed"])
@@ -524,7 +533,20 @@ def _build_legacy_parser() -> argparse.ArgumentParser:
 async def cmd_security(args: argparse.Namespace) -> int:
     """Security management commands"""
     try:
-        if args.list_keys:
+        action = getattr(args, "action", None)
+        if action is None:
+            if getattr(args, "list_keys", False):
+                action = "list-keys"
+            elif getattr(args, "rotate_keys", False):
+                action = "rotate-keys"
+            elif getattr(args, "backup", False):
+                action = "backup"
+            elif getattr(args, "restore", None):
+                action = "restore"
+
+        tenant_id = getattr(args, "tenant_id", None)
+
+        if action == "list-keys":
             key_manager = KeyManager()
             keys = await key_manager.list_keys()
             print("Encryption Keys:")
@@ -532,7 +554,7 @@ async def cmd_security(args: argparse.Namespace) -> int:
                 print(f"  - {key['key_id']}: {key['algorithm']} ({key['status']})")
             return 0
 
-        elif args.rotate_keys:
+        elif action == "rotate-keys":
             encryption_manager = EncryptionManager()
             rotation_result = await encryption_manager.rotate_encryption_keys()
             if rotation_result.success:
@@ -545,23 +567,53 @@ async def cmd_security(args: argparse.Namespace) -> int:
                 print(f"Key rotation failed: {rotation_result.errors}")
                 return 1
 
-        elif args.backup:
+        elif action == "backup":
             rag = await _get_rag_service()
-            backup_manager = SecureBackupManager()
-            backup_result = await backup_manager.create_encrypted_backup(
-                [rag.vector_store]
+            target_store = (
+                rag.get_vector_store(tenant_id)
+                if tenant_id is not None
+                else rag.vector_store
             )
-            if backup_result.status.value == "completed":
+            if target_store is None:
+                print("Target vector store unavailable for backup")
+                return 1
+            backup_manager = SecureBackupManager()
+            backup_kwargs: dict[str, Any] = {}
+            if tenant_id is not None:
+                backup_kwargs["tenant_id"] = tenant_id
+            backup_result = await backup_manager.create_encrypted_backup(
+                [target_store], **backup_kwargs
+            )
+            status_val = getattr(backup_result.status, "value", str(backup_result.status))
+            if status_val in {"completed", "verified"}:
                 print(f"Backup created: {backup_result.backup_id}")
                 return 0
             else:
                 print(f"Backup failed: {backup_result.errors}")
                 return 1
 
-        elif args.restore:
+        elif action == "restore":
+            restore_target = getattr(args, "backup_path", None) or getattr(
+                args, "restore", None
+            )
+            if not restore_target or isinstance(restore_target, bool):
+                print("Backup path is required for restore (--backup-path)")
+                return 2
             backup_manager = SecureBackupManager()
-            restore_result = await backup_manager.restore_from_backup(args.restore)
-            if restore_result.status == "completed":
+            restore_kwargs: dict[str, Any] = {}
+            if tenant_id is not None:
+                rag = await _get_rag_service()
+                target_store = rag.get_vector_store(tenant_id)
+                if target_store is None:
+                    print("Target vector store unavailable for restore")
+                    return 1
+                restore_kwargs["target_stores"] = [target_store]
+                restore_kwargs["tenant_id"] = tenant_id
+            restore_result = await backup_manager.restore_from_backup(
+                str(restore_target), **restore_kwargs
+            )
+            status_val = getattr(restore_result.status, "value", str(restore_result.status))
+            if status_val == "completed":
                 print(f"Restore completed: {restore_result.restore_id}")
                 return 0
             else:
@@ -639,6 +691,7 @@ def _build_parser() -> argparse.ArgumentParser:
 
     # Reset command
     parser_reset = subparsers.add_parser("reset", help="Reset vector store")
+    parser_reset.add_argument("--tenant-id", help="Tenant ID for tenant-scoped reset")
     parser_reset.set_defaults(func=cmd_reset, cmd="reset")
 
     # Query command
@@ -690,6 +743,9 @@ def _build_parser() -> argparse.ArgumentParser:
         "--max-concurrency", type=int, default=4, help="Maximum concurrent ingestions"
     )
     parser_ingest_batch.add_argument(
+        "--tenant-id", help="Tenant ID for tenant-scoped batch ingestion"
+    )
+    parser_ingest_batch.add_argument(
         "sources", nargs="*", default=[], help="Individual file sources to ingest"
     )
     parser_ingest_batch.set_defaults(func=cmd_batch_ingest, cmd="batch-ingest")
@@ -697,9 +753,14 @@ def _build_parser() -> argparse.ArgumentParser:
     # Security command
     parser_security = subparsers.add_parser("security", help="Security operations")
     parser_security.add_argument(
-        "action", choices=["backup", "restore", "rotate-keys"], help="Security action"
+        "action",
+        choices=["backup", "restore", "rotate-keys", "list-keys"],
+        help="Security action",
     )
     parser_security.add_argument("--backup-path", help="Backup file path (for restore)")
+    parser_security.add_argument(
+        "--tenant-id", help="Tenant ID for tenant-scoped backup/restore"
+    )
     parser_security.set_defaults(func=cmd_security, cmd="security")
 
     # Query Advanced command
