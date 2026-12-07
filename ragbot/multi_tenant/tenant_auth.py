@@ -407,6 +407,7 @@ class TenantAuth:
                         created_at=now,
                     )
                     await users.add(user_to_record(owner))
+                    await session.flush()
 
             assert owner is not None
             if (

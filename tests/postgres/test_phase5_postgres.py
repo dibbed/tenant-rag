@@ -7,6 +7,7 @@ before executing this module.
 
 from __future__ import annotations
 
+import contextlib
 import os
 import uuid
 from datetime import UTC
@@ -1096,3 +1097,42 @@ async def test_pg_connection_pool_reuse_and_rollback_context_isolation() -> None
             assert row_list == [expected]
     finally:
         await concurrent_runtime.dispose()
+
+
+@pytest.mark.asyncio
+async def test_pg_create_api_key_without_user_flushes_auto_owner() -> None:
+    """Creating an initial API key with user_id=None must flush the auto-owner user before key insert."""
+    from ragbot.configs.settings import DatabaseSettings, MultiTenantSettings, Settings
+    from ragbot.multi_tenant.models import TenantPlan, TenantTier
+    from ragbot.multi_tenant.tenant_auth import TenantAuth
+    from ragbot.multi_tenant.tenant_manager import TenantManager
+
+    cfg = Settings(
+        database=DatabaseSettings(url=normalize_async_postgres_url(OWNER_URL)),
+        multi_tenant=MultiTenantSettings(enabled=True, default_tier="free"),
+    )
+    mgr = TenantManager(cfg)
+    auth = TenantAuth(mgr)
+    tenant_id = f"tenant_{uuid.uuid4().hex[:16]}"
+    try:
+        await mgr.create_tenant(
+            name="PG Auto Owner Key Flush",
+            tenant_id=tenant_id,
+            tier=TenantTier.FREE,
+            plan=TenantPlan.TRIAL,
+        )
+        ok_key, raw_key, err = await auth.create_api_key(
+            tenant_id=tenant_id,
+            user_id=None,
+            name="initial-auto-owner",
+        )
+        assert ok_key is True, err
+        assert raw_key is not None
+        ok_auth, principal, auth_err = await auth.authenticate_principal(raw_key)
+        assert ok_auth is True and principal is not None, auth_err
+        assert principal.tenant_id == tenant_id
+        assert principal.role == "admin"
+    finally:
+        with contextlib.suppress(Exception):
+            await mgr.delete_tenant(tenant_id)
+        await mgr.aclose()
