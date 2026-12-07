@@ -2,7 +2,7 @@
 """Verification Summary (AC-MTS-CI-001.3): one table with every check of a pipeline run.
 
     python scripts/verification/summary.py --reports DIR [--needs-env NAME]
-        [--python-versions 3.10,3.11,3.12] [--output FILE] [--allow-missing]
+        [--python-versions 3.11,3.12] [--output FILE] [--allow-missing]
 
 Reads the JSON reports that run_suite.py, static_analysis.py,
 dependency_audit.py and container_check.py wrote into DIR, and writes a
@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-DEFAULT_VERSIONS = ("3.10", "3.11", "3.12")
+DEFAULT_VERSIONS = ("3.11", "3.12")
 STATIC_TOOLS = (
     ("ruff", "Style check (Ruff)"),
     ("mypy", "Type check (MyPy)"),

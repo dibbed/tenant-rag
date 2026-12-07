@@ -47,11 +47,11 @@ check_requirements() {
         exit 1
     fi
     
-    python_version=$(python3 --version | cut -d' ' -f2 | cut -d'.' -f1,2)
-    required_version="3.10"
+    python_version=$(python3 --version | cut -d' ' -f2 | cut -d'.' -f1,2,3)
+    required_version="3.11.5"
     
-    if ! python3 -c "import sys; exit(0 if sys.version_info >= (3, 10) else 1)"; then
-        log_error "Python 3.10+ is required, found $python_version"
+    if ! python3 -c "import sys; exit(0 if (3, 11, 5) <= sys.version_info < (3, 13) else 1)"; then
+        log_error "Python 3.11.5 through 3.12 is required, found $python_version"
         exit 1
     fi
     

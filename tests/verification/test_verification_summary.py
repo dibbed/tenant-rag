@@ -10,7 +10,7 @@ import pytest
 if TYPE_CHECKING:
     from pathlib import Path
 
-VERSIONS = ("3.10", "3.11", "3.12")
+VERSIONS = ("3.11", "3.12")
 MANIFEST = {
     "path": "tests/security/suite_manifest.json",
     "paths": ["tests/security"],
@@ -157,7 +157,7 @@ def test_every_check_is_listed_and_the_gate_passes(summary, reports):
     assert code == 0
     assert "**Result: PASSED.**" in markdown
     for title in (
-        "Tests (Python 3.10)",
+        "Tests (Python 3.11)",
         "Tests (Python 3.12)",
         "Security Regression Suite (Python 3.11)",
         "Style check (Ruff)",

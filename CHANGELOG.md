@@ -2,6 +2,12 @@
 
 All notable changes to the RAGBot project are documented in this file.
 
+## Unreleased
+
+- Security: raise the minimum Python version to 3.11.5 because fixed upstream dependency releases no longer support 3.10. Update CI and installation documentation accordingly. Upgrade vulnerable runtime dependencies and regenerate the locked requirements; do not waive audit findings.
+
+- Add manual OIDC PyPI publishing with wheel/sdist checks, clean installation checks on Python 3.11–3.12 and exact-commit CI gating. See [publishing instructions](docs/PUBLISHING.md).
+
 ## 2026-09-26: Security Verification Pipeline
 
 - **Verification Pipeline**: `.github/workflows/ci.yml` runs the full test suite and a separate Security Regression Suite on Python 3.10, 3.11 and 3.12, a Dependency Vulnerability Check (pip-audit with the OSV database), a Container Build Check and report-only Ruff, MyPy and Bandit checks, and writes a Verification Summary for every run. Details: `docs/features/security-verification-pipeline/README.md`.

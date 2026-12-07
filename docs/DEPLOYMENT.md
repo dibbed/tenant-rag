@@ -31,7 +31,7 @@ This guide covers deploying the RAGBot API backend across development, staging, 
 ## 2. Server Prerequisites & Environment
 
 - **Operating System**: Linux (Ubuntu 22.04+ recommended) or Windows Server
-- **Python**: 3.10, 3.11, or 3.12
+- **Python**: 3.11.5 through 3.12
 - **Memory**:
   - Minimum: 4 GB RAM (with SentenceTransformers e5-small-v2 on CPU)
   - Recommended: 8 GB+ RAM for high-concurrency ingestion and vector search

@@ -1,0 +1,162 @@
+name: PyPI package verification and publishing
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish.yml'
+      - 'pyproject.toml'
+      - 'ragbot/**'
+      - 'MANIFEST.in'
+      - 'README.md'
+      - 'LICENSE'
+      - 'uv.lock'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Publish the verified version to production PyPI (irreversible version upload)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pypi-package-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Build source distribution and wheel
+        run: |
+          python -m pip install build twine
+          python -m build
+          python -m twine check --strict dist/*
+      - name: Check distribution contents and record checksums
+        run: |
+          python - <<'PY'
+          import hashlib
+          import pathlib
+          import tarfile
+          import zipfile
+          files = sorted(pathlib.Path("dist").iterdir())
+          assert len(files) == 2, files
+          for p in files:
+              if p.suffix == ".whl":
+                  with zipfile.ZipFile(p) as archive:
+                      names = archive.namelist()
+                  assert "ragbot/cli.py" in names
+                  assert any(n.endswith(".dist-info/entry_points.txt") for n in names)
+              elif p.name.endswith(".tar.gz"):
+                  with tarfile.open(p) as archive:
+                      names = archive.getnames()
+                  assert any(n.endswith("/pyproject.toml") for n in names)
+                  assert any(n.endswith("/ragbot/cli.py") for n in names)
+              else:
+                  raise RuntimeError(f"Unexpected distribution: {p}")
+              for name in names:
+                  parts = pathlib.PurePosixPath(name).parts
+                  assert not any(part == ".git" or part.startswith(".env") or part.endswith((".pem", ".key", ".sqlite", ".sqlite3", ".db")) for part in parts), name
+              print(f"{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.name}")
+          PY
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: python-distributions
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  smoke:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12']
+        distribution: [wheel, sdist]
+    env:
+      CUDA_VISIBLE_DEVICES: ''
+      TORCH_DEVICE: cpu
+      PIP_DISABLE_PIP_VERSION_CHECK: '1'
+    steps:
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: ${{ matrix.python }}
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: python-distributions
+          path: dist
+      - name: Install distribution in a clean environment
+        env:
+          DIST_KIND: ${{ matrix.distribution }}
+        run: |
+          python -m pip install 'uv==0.12.19'
+          uv venv "$RUNNER_TEMP/package-smoke"
+          if [ "$DIST_KIND" = wheel ]; then
+            artifact=(dist/*.whl)
+          else
+            artifact=(dist/*.tar.gz)
+          fi
+          uv pip install --python "$RUNNER_TEMP/package-smoke/bin/python" "${artifact[0]}"
+          uv pip check --python "$RUNNER_TEMP/package-smoke/bin/python"
+      - name: Verify installed metadata, import and CLI outside checkout
+        run: |
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/package-smoke/bin/python" - <<'PY'
+          import importlib.metadata as md
+          import ragbot
+          assert md.version("tenant-rag") == ragbot.__version__
+          assert any(ep.name == "tenantrag" for ep in md.distribution("tenant-rag").entry_points)
+          PY
+          "$RUNNER_TEMP/package-smoke/bin/tenantrag" --help
+          "$RUNNER_TEMP/package-smoke/bin/tenant-rag" --help
+
+  release-gate:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: [build, smoke]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - name: Require successful verification pipeline for this exact commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: |
+          result="$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?head_sha=$SHA&branch=main&event=push&per_page=1" --jq '.workflow_runs[0].conclusion // "missing"')"
+          if [ "$result" != success ]; then
+            echo "Verification Pipeline has not succeeded for $SHA (result: $result)"
+            exit 1
+          fi
+
+  publish:
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'
+    needs: [build, smoke, release-gate]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/tenant-rag/
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+        with:
+          name: python-distributions
+          path: dist
+      - name: Publish distributions using Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

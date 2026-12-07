@@ -3,8 +3,8 @@
 # Documentation: docs/features/security-verification-pipeline/README.md
 #
 # Blocking Checks (required status checks of main):
-#   Tests (Python 3.10), Tests (Python 3.11), Tests (Python 3.12)
-#   Security Regression Suite (Python 3.10), (Python 3.11), (Python 3.12)
+#   Tests (Python 3.11), Tests (Python 3.12)
+#   Security Regression Suite (Python 3.11), (Python 3.12)
 #   PostgreSQL Verification
 #   Static Analysis (ruff, blocking), (mypy, blocking), (bandit, blocking)
 #   Dependency Vulnerability Check (includes lock drift validation)
@@ -44,7 +44,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.11", "3.12"]
     services:
       redis:
         image: redis:7-alpine
@@ -91,7 +91,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python-version: ["3.10", "3.11", "3.12"]
+        python-version: ["3.11", "3.12"]
     services:
       redis:
         image: redis:7-alpine
@@ -424,5 +424,5 @@ jobs:
           python scripts/verification/summary.py
           --reports "$REPORTS_DIR"
           --needs-env NEEDS_JSON
-          --python-versions 3.10,3.11,3.12
+          --python-versions 3.11,3.12
           --output "$RUNNER_TEMP/verification-summary.md"
