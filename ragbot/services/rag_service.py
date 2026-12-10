@@ -2775,7 +2775,8 @@ class RAGService:
         return {
             "index_version": index_version,
             "embedding_model": emb_model,
-            "prompt_version": "v2_untrusted_boundary",
+            # Entries produced before pre-generation ownership filtering are stale.
+            "prompt_version": "v3_tenant_context_boundary",
             "retrieval_strategy": "advanced" if has_retriever else "basic",
         }
 

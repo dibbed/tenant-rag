@@ -451,25 +451,21 @@ class SemanticCache:
 
             if (
                 index_version is not None
-                and cache_entry.index_version is not None
                 and cache_entry.index_version != index_version
             ):
                 continue
             if (
                 embedding_model is not None
-                and cache_entry.embedding_model is not None
                 and cache_entry.embedding_model != embedding_model
             ):
                 continue
             if (
                 prompt_version is not None
-                and cache_entry.prompt_version is not None
                 and cache_entry.prompt_version != prompt_version
             ):
                 continue
             if (
                 retrieval_strategy is not None
-                and cache_entry.retrieval_strategy is not None
                 and cache_entry.retrieval_strategy != retrieval_strategy
             ):
                 continue
