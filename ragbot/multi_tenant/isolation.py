@@ -68,6 +68,8 @@ def sanitize_upload_filename(raw_name: object, default: str = "upload.bin") -> s
     if not candidate or candidate in {".", ".."}:
         return default
     candidate = re.sub(r'[<>:"|?*]', "_", candidate)
+    # Collapse adjacent dots after Unicode normalization and character filtering.
+    candidate = re.sub(r"\.{2,}", ".", candidate)
     stem, dot, ext = candidate.partition(".")
     if not stem or stem.upper() in RESERVED_WINDOWS_NAMES:
         stem = f"_{stem}" if stem else "upload"
