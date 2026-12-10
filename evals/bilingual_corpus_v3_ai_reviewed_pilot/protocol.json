@@ -1,0 +1,57 @@
+{
+  "strategies": [
+    "bm25",
+    "dense_e5",
+    "rrf_e5",
+    "rank_linear_e5_0.9"
+  ],
+  "single_window": 20,
+  "hybrid_window_per_arm": 10,
+  "top_k": 5,
+  "rank_constant": 60,
+  "sparse_weight": 0.9,
+  "normalization": "rank",
+  "embedding_model": "intfloat/multilingual-e5-small",
+  "embedding_revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "rerankers": {
+    "mmarco": {
+      "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "revision": "1427fd652930e4ba29e8149678df786c240d8825"
+    },
+    "horizon": {
+      "model": "Horizon-Labs/multilingual-reranker-small",
+      "revision": "ab6e3ce89956cd33d919807137848b90a5cce77d"
+    }
+  },
+  "rerank_source": "rrf_e5",
+  "rerank_window": 10,
+  "rerank_mode": "rank_only_no_threshold",
+  "rerank_max_length": 512,
+  "seed": 20261210,
+  "bootstrap_samples": 2000,
+  "primary_cluster": "dependency_group",
+  "split_policy": "Documents and questions physically separate per proposed split; per-tenant stores.",
+  "generator_model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "generator_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "generator_max_new_tokens": 64,
+  "generator_contexts": [
+    "bm25",
+    "rrf_e5",
+    "oracle"
+  ],
+  "generator_dev_query_ids": [
+    "v3_sso_provisioning_01",
+    "v3_sso_provisioning_02",
+    "v3_access_review_08",
+    "v3_audit_export_08",
+    "v3_invoice_proration_06",
+    "v3_maintenance_window_06",
+    "v3_api_idempotency_09",
+    "v3_audit_export_09",
+    "v3_file_quarantine_10",
+    "v3_ocr_ingestion_03",
+    "v3_sso_provisioning_10",
+    "v3_api_idempotency_05"
+  ],
+  "selection_note": "Fixed existing development configurations and a small purposive generator feasibility sample; no pilot-result tuning."
+}

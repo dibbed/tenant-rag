@@ -1,0 +1,4153 @@
+{
+  "packet_sha256": "b859a5b7f76bbdda404ce287f8acccc17207e8dd8f70589a8d9b706f6daf71d4",
+  "reviewer_id": "openai-gpt-6.2-assisted-review",
+  "reviewed_at": "2026-12-10",
+  "language_competency": "AI model reasoning over English and Persian text; not a human credential.",
+  "review_type": "AI_ASSISTED_SINGLE_MODEL_REVIEW",
+  "independence_verified": false,
+  "provenance": "Single assistant reviewed the exported tenant packet; prior project context means independence cannot be asserted. No prior gold labels or retrieval outputs consulted during this pass. No human reviewer.",
+  "judgments": [
+    {
+      "query_id": "v3_access_review_01",
+      "answerable": true,
+      "answer": "Every 90 days.",
+      "required_passages": [
+        "v3_access_review_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_a_p1": 3,
+        "v3_access_review_b_p1": 0,
+        "v3_access_review_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_access_review_a_p1. Supported answer: Every 90 days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_access_review_02",
+      "answerable": true,
+      "answer": "۶ روز پس از سررسید.",
+      "required_passages": [
+        "v3_access_review_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_a_p1": 3,
+        "v3_access_review_b_p1": 0,
+        "v3_access_review_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_access_review_a_p1. Supported answer: ۶ روز پس از سررسید.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_access_review_03",
+      "answerable": true,
+      "answer": "It must have a designated owner.",
+      "required_passages": [
+        "v3_access_review_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_a_p1": 0,
+        "v3_access_review_b_p1": 3,
+        "v3_access_review_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_access_review_b_p1. Supported answer: It must have a designated owner.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_access_review_04",
+      "answerable": true,
+      "answer": "در دفتر ثبت تغییر دسترسی.",
+      "required_passages": [
+        "v3_access_review_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_a_p1": 0,
+        "v3_access_review_b_p1": 3,
+        "v3_access_review_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_access_review_b_p1. Supported answer: در دفتر ثبت تغییر دسترسی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_access_review_05",
+      "answerable": true,
+      "answer": "خیر؛ تمدید نیازمند تأیید مستقل است.",
+      "required_passages": [
+        "v3_access_review_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_a_p1": 0,
+        "v3_access_review_b_p1": 3,
+        "v3_access_review_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_access_review_b_p1. Supported answer: خیر؛ تمدید نیازمند تأیید مستقل است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_access_review_06",
+      "answerable": true,
+      "answer": "The review grace period is 6 days; the temporary exception lasts at most 11 days.",
+      "required_passages": [
+        "v3_access_review_a_p1",
+        "v3_access_review_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_a_p1": 2,
+        "v3_access_review_b_p1": 2,
+        "v3_access_review_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_access_review_a_p1, v3_access_review_b_p1. Supported answer: The review grace period is 6 days; the temporary exception lasts at most 11 days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_access_review_07",
+      "answerable": true,
+      "answer": "۱۸۰ روز، طبق سیاست بازنشسته.",
+      "required_passages": [
+        "v3_access_review_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_a_p1": 0,
+        "v3_access_review_b_p1": 0,
+        "v3_access_review_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_access_review_c_p1. Supported answer: ۱۸۰ روز، طبق سیاست بازنشسته.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_access_review_09",
+      "answerable": false,
+      "answer": "واحد سازمانی تأییدکننده مستقل مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_a_p1": 0,
+        "v3_access_review_b_p1": 0,
+        "v3_access_review_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. واحد سازمانی تأییدکننده مستقل مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_access_review_10",
+      "answerable": true,
+      "answer": "No; the person under review cannot approve their own access.",
+      "required_passages": [
+        "v3_access_review_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_a_p1": 3,
+        "v3_access_review_b_p1": 0,
+        "v3_access_review_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_access_review_a_p1. Supported answer: No; the person under review cannot approve their own access.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_01",
+      "answerable": true,
+      "answer": "Tenant, HTTP method and canonical resource path.",
+      "required_passages": [
+        "v3_api_idempotency_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_a_p1": 3,
+        "v3_api_idempotency_b_p1": 0,
+        "v3_api_idempotency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_idempotency_a_p1. Supported answer: Tenant, HTTP method and canonical resource path.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_02",
+      "answerable": true,
+      "answer": "۳۶ ساعت.",
+      "required_passages": [
+        "v3_api_idempotency_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_a_p1": 3,
+        "v3_api_idempotency_b_p1": 0,
+        "v3_api_idempotency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_idempotency_a_p1. Supported answer: ۳۶ ساعت.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_03",
+      "answerable": true,
+      "answer": "No; a temporary 503 response is not stored.",
+      "required_passages": [
+        "v3_api_idempotency_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_a_p1": 0,
+        "v3_api_idempotency_b_p1": 3,
+        "v3_api_idempotency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_idempotency_b_p1. Supported answer: No; a temporary 503 response is not stored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_04",
+      "answerable": true,
+      "answer": "نتیجه موفق حتی پس از قطع اتصال مشتری ذخیره می‌شود.",
+      "required_passages": [
+        "v3_api_idempotency_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_a_p1": 0,
+        "v3_api_idempotency_b_p1": 3,
+        "v3_api_idempotency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_idempotency_b_p1. Supported answer: نتیجه موفق حتی پس از قطع اتصال مشتری ذخیره می‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_05",
+      "answerable": true,
+      "answer": "HTTP 409.",
+      "required_passages": [
+        "v3_api_idempotency_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_a_p1": 3,
+        "v3_api_idempotency_b_p1": 0,
+        "v3_api_idempotency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_idempotency_a_p1. Supported answer: HTTP 409.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_06",
+      "answerable": true,
+      "answer": "Conflicting reused key: HTTP 409; whitespace-only key: HTTP 400.",
+      "required_passages": [
+        "v3_api_idempotency_a_p1",
+        "v3_api_idempotency_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_a_p1": 2,
+        "v3_api_idempotency_b_p1": 2,
+        "v3_api_idempotency_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_api_idempotency_a_p1, v3_api_idempotency_b_p1. Supported answer: Conflicting reused key: HTTP 409; whitespace-only key: HTTP 400.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_07",
+      "answerable": true,
+      "answer": "کلید در راهنمای بازنشسته بین مسیرها مشترک بود.",
+      "required_passages": [
+        "v3_api_idempotency_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_a_p1": 0,
+        "v3_api_idempotency_b_p1": 0,
+        "v3_api_idempotency_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_api_idempotency_c_p1. Supported answer: کلید در راهنمای بازنشسته بین مسیرها مشترک بود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_09",
+      "answerable": false,
+      "answer": "حداکثر طول کلید مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_a_p1": 0,
+        "v3_api_idempotency_b_p1": 0,
+        "v3_api_idempotency_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. حداکثر طول کلید مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_10",
+      "answerable": true,
+      "answer": "No; HTTP method is part of the namespace.",
+      "required_passages": [
+        "v3_api_idempotency_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_a_p1": 3,
+        "v3_api_idempotency_b_p1": 0,
+        "v3_api_idempotency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_idempotency_a_p1. Supported answer: No; HTTP method is part of the namespace.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_01",
+      "answerable": true,
+      "answer": "No; additive response fields do not require a new major version.",
+      "required_passages": [
+        "v3_api_versioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_a_p1": 3,
+        "v3_api_versioning_b_p1": 0,
+        "v3_api_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_versioning_a_p1. Supported answer: No; additive response fields do not require a new major version.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_02",
+      "answerable": true,
+      "answer": "۱۸۰ روز از اعلام پایان نسخه.",
+      "required_passages": [
+        "v3_api_versioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_a_p1": 3,
+        "v3_api_versioning_b_p1": 0,
+        "v3_api_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_versioning_a_p1. Supported answer: ۱۸۰ روز از اعلام پایان نسخه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_03",
+      "answerable": true,
+      "answer": "The exact cutoff date and the migration path.",
+      "required_passages": [
+        "v3_api_versioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_a_p1": 0,
+        "v3_api_versioning_b_p1": 3,
+        "v3_api_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_versioning_b_p1. Supported answer: The exact cutoff date and the migration path.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_04",
+      "answerable": true,
+      "answer": "۹۰ روز پس از پایان نسخه.",
+      "required_passages": [
+        "v3_api_versioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_a_p1": 0,
+        "v3_api_versioning_b_p1": 3,
+        "v3_api_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_versioning_b_p1. Supported answer: ۹۰ روز پس از پایان نسخه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_05",
+      "answerable": true,
+      "answer": "خیر؛ نسخه preview تعهد سازگاری ندارد.",
+      "required_passages": [
+        "v3_api_versioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_a_p1": 0,
+        "v3_api_versioning_b_p1": 3,
+        "v3_api_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_versioning_b_p1. Supported answer: خیر؛ نسخه preview تعهد سازگاری ندارد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_06",
+      "answerable": true,
+      "answer": "The API remains callable 180 days from notice; SDK downloads remain available for 90 days after cutoff.",
+      "required_passages": [
+        "v3_api_versioning_a_p1",
+        "v3_api_versioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_a_p1": 2,
+        "v3_api_versioning_b_p1": 2,
+        "v3_api_versioning_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_api_versioning_a_p1, v3_api_versioning_b_p1. Supported answer: The API remains callable 180 days from notice; SDK downloads remain available for 90 days after cutoff.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_07",
+      "answerable": true,
+      "answer": "۶۰ روز، طبق راهنمای بازنشسته.",
+      "required_passages": [
+        "v3_api_versioning_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_a_p1": 0,
+        "v3_api_versioning_b_p1": 0,
+        "v3_api_versioning_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_api_versioning_c_p1. Supported answer: ۶۰ روز، طبق راهنمای بازنشسته.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_09",
+      "answerable": false,
+      "answer": "تاریخ انتشار نسخه بعدی مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_a_p1": 0,
+        "v3_api_versioning_b_p1": 0,
+        "v3_api_versioning_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. تاریخ انتشار نسخه بعدی مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_10",
+      "answerable": true,
+      "answer": "Yes; removing an existing required request field is breaking.",
+      "required_passages": [
+        "v3_api_versioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_a_p1": 3,
+        "v3_api_versioning_b_p1": 0,
+        "v3_api_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_api_versioning_a_p1. Supported answer: Yes; removing an existing required request field is breaking.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_attachment_preview_01",
+      "answerable": true,
+      "answer": "۲۸ دقیقه.",
+      "required_passages": [
+        "v3_attachment_preview_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_a_p1": 3,
+        "v3_attachment_preview_b_p1": 0,
+        "v3_attachment_preview_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_attachment_preview_a_p1. Supported answer: ۲۸ دقیقه. Scope/wording needs coordinator attention; do not extend the source beyond its explicit conditions.",
+      "needs_adjudication": true
+    },
+    {
+      "query_id": "v3_attachment_preview_02",
+      "answerable": true,
+      "answer": "Yes, if authorized; an unsupported format has no preview.",
+      "required_passages": [
+        "v3_attachment_preview_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_a_p1": 3,
+        "v3_attachment_preview_b_p1": 0,
+        "v3_attachment_preview_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_attachment_preview_a_p1. Supported answer: Yes, if authorized; an unsupported format has no preview.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_attachment_preview_03",
+      "answerable": true,
+      "answer": "Up to 4 minutes after upload.",
+      "required_passages": [
+        "v3_attachment_preview_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_a_p1": 0,
+        "v3_attachment_preview_b_p1": 3,
+        "v3_attachment_preview_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_attachment_preview_b_p1. Supported answer: Up to 4 minutes after upload.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_attachment_preview_04",
+      "answerable": true,
+      "answer": "شناسه کاربر.",
+      "required_passages": [
+        "v3_attachment_preview_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_a_p1": 0,
+        "v3_attachment_preview_b_p1": 3,
+        "v3_attachment_preview_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_attachment_preview_b_p1. Supported answer: شناسه کاربر.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_attachment_preview_05",
+      "answerable": true,
+      "answer": "خیر؛ پس از حذف فایل، لینک پیش‌نمایش بی‌اعتبار است.",
+      "required_passages": [
+        "v3_attachment_preview_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_a_p1": 0,
+        "v3_attachment_preview_b_p1": 3,
+        "v3_attachment_preview_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_attachment_preview_b_p1. Supported answer: خیر؛ پس از حذف فایل، لینک پیش‌نمایش بی‌اعتبار است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_attachment_preview_06",
+      "answerable": true,
+      "answer": "۲۴ ساعت، در نسخه منسوخ.",
+      "required_passages": [
+        "v3_attachment_preview_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_a_p1": 0,
+        "v3_attachment_preview_b_p1": 0,
+        "v3_attachment_preview_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_attachment_preview_c_p1. Supported answer: ۲۴ ساعت، در نسخه منسوخ.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_attachment_preview_07",
+      "answerable": true,
+      "answer": "Supported image and PDF types.",
+      "required_passages": [
+        "v3_attachment_preview_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_a_p1": 3,
+        "v3_attachment_preview_b_p1": 0,
+        "v3_attachment_preview_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_attachment_preview_a_p1. Supported answer: Supported image and PDF types.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_attachment_preview_09",
+      "answerable": false,
+      "answer": "حداکثر رزولوشن پیش‌نمایش ذکر نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_a_p1": 0,
+        "v3_attachment_preview_b_p1": 0,
+        "v3_attachment_preview_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. حداکثر رزولوشن پیش‌نمایش ذکر نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_attachment_preview_10",
+      "answerable": true,
+      "answer": "خیر؛ لینک به نشست بیننده وابسته است.",
+      "required_passages": [
+        "v3_attachment_preview_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_a_p1": 3,
+        "v3_attachment_preview_b_p1": 0,
+        "v3_attachment_preview_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_attachment_preview_a_p1. Supported answer: خیر؛ لینک به نشست بیننده وابسته است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_01",
+      "answerable": true,
+      "answer": "By monotonic sequence number, not wall-clock timestamp.",
+      "required_passages": [
+        "v3_audit_export_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_a_p1": 3,
+        "v3_audit_export_b_p1": 0,
+        "v3_audit_export_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_audit_export_a_p1. Supported answer: By monotonic sequence number, not wall-clock timestamp.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_02",
+      "answerable": true,
+      "answer": "شناسه تغییرناپذیر عامل، نه نام نمایشی.",
+      "required_passages": [
+        "v3_audit_export_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_a_p1": 3,
+        "v3_audit_export_b_p1": 0,
+        "v3_audit_export_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_audit_export_a_p1. Supported answer: شناسه تغییرناپذیر عامل، نه نام نمایشی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_03",
+      "answerable": true,
+      "answer": "At most 31 days.",
+      "required_passages": [
+        "v3_audit_export_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_a_p1": 0,
+        "v3_audit_export_b_p1": 3,
+        "v3_audit_export_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_audit_export_b_p1. Supported answer: At most 31 days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_04",
+      "answerable": true,
+      "answer": "خیر؛ شناسه رخداد باقی می‌ماند.",
+      "required_passages": [
+        "v3_audit_export_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_a_p1": 0,
+        "v3_audit_export_b_p1": 3,
+        "v3_audit_export_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_audit_export_b_p1. Supported answer: خیر؛ شناسه رخداد باقی می‌ماند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_05",
+      "answerable": true,
+      "answer": "۱۸۰ روز.",
+      "required_passages": [
+        "v3_audit_export_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_a_p1": 0,
+        "v3_audit_export_b_p1": 3,
+        "v3_audit_export_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_audit_export_b_p1. Supported answer: ۱۸۰ روز.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_06",
+      "answerable": true,
+      "answer": "The event identifier is retained even when the sensitive description is masked.",
+      "required_passages": [
+        "v3_audit_export_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_a_p1": 0,
+        "v3_audit_export_b_p1": 3,
+        "v3_audit_export_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_audit_export_b_p1. Supported answer: The event identifier is retained even when the sensitive description is masked.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_07",
+      "answerable": true,
+      "answer": "بر اساس زمان رخداد.",
+      "required_passages": [
+        "v3_audit_export_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_a_p1": 0,
+        "v3_audit_export_b_p1": 0,
+        "v3_audit_export_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_audit_export_c_p1. Supported answer: بر اساس زمان رخداد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_10",
+      "answerable": true,
+      "answer": "UTC.",
+      "required_passages": [
+        "v3_audit_export_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_a_p1": 3,
+        "v3_audit_export_b_p1": 0,
+        "v3_audit_export_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_audit_export_a_p1. Supported answer: UTC.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_01",
+      "answerable": true,
+      "answer": "Prompt revision and retrieval strategy.",
+      "required_passages": [
+        "v3_cache_versioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_a_p1": 3,
+        "v3_cache_versioning_b_p1": 0,
+        "v3_cache_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_cache_versioning_a_p1. Supported answer: Prompt revision and retrieval strategy.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_02",
+      "answerable": true,
+      "answer": "۱۹ دقیقه پس از درج، مستقل از آخرین دسترسی.",
+      "required_passages": [
+        "v3_cache_versioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_a_p1": 3,
+        "v3_cache_versioning_b_p1": 0,
+        "v3_cache_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_cache_versioning_a_p1. Supported answer: ۱۹ دقیقه پس از درج، مستقل از آخرین دسترسی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_03",
+      "answerable": true,
+      "answer": "خیر؛ پاسخ با ارجاع حذف‌شده قابل استفاده مجدد نیست.",
+      "required_passages": [
+        "v3_cache_versioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_a_p1": 0,
+        "v3_cache_versioning_b_p1": 3,
+        "v3_cache_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_cache_versioning_b_p1. Supported answer: خیر؛ پاسخ با ارجاع حذف‌شده قابل استفاده مجدد نیست.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_04",
+      "answerable": true,
+      "answer": "The original retrieval path, without transferring the result to another tenant.",
+      "required_passages": [
+        "v3_cache_versioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_a_p1": 0,
+        "v3_cache_versioning_b_p1": 3,
+        "v3_cache_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_cache_versioning_b_p1. Supported answer: The original retrieval path, without transferring the result to another tenant.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_05",
+      "answerable": true,
+      "answer": "تغییر نسل ایندکس باعث cache miss می‌شود.",
+      "required_passages": [
+        "v3_cache_versioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_a_p1": 3,
+        "v3_cache_versioning_b_p1": 0,
+        "v3_cache_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_cache_versioning_a_p1. Supported answer: تغییر نسل ایندکس باعث cache miss می‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_06",
+      "answerable": true,
+      "answer": "The retired cache refreshed expiration on each hit.",
+      "required_passages": [
+        "v3_cache_versioning_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_a_p1": 0,
+        "v3_cache_versioning_b_p1": 0,
+        "v3_cache_versioning_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_cache_versioning_c_p1. Supported answer: The retired cache refreshed expiration on each hit.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_07",
+      "answerable": true,
+      "answer": "خیر؛ تغییر روش بازیابی باعث miss می‌شود.",
+      "required_passages": [
+        "v3_cache_versioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_a_p1": 3,
+        "v3_cache_versioning_b_p1": 0,
+        "v3_cache_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_cache_versioning_a_p1. Supported answer: خیر؛ تغییر روش بازیابی باعث miss می‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_09",
+      "answerable": false,
+      "answer": "The maximum number of cached answers is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_a_p1": 0,
+        "v3_cache_versioning_b_p1": 0,
+        "v3_cache_versioning_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. The maximum number of cached answers is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_10",
+      "answerable": true,
+      "answer": "A prompt revision forces a cache miss.",
+      "required_passages": [
+        "v3_cache_versioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_a_p1": 3,
+        "v3_cache_versioning_b_p1": 0,
+        "v3_cache_versioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_cache_versioning_a_p1. Supported answer: A prompt revision forces a cache miss.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_01",
+      "answerable": true,
+      "answer": "حداکثر ۱۱ دقیقه.",
+      "required_passages": [
+        "v3_consent_revocation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_a_p1": 3,
+        "v3_consent_revocation_b_p1": 0,
+        "v3_consent_revocation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_consent_revocation_a_p1. Supported answer: حداکثر ۱۱ دقیقه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_02",
+      "answerable": true,
+      "answer": "No; previously exported aggregate reports are not automatically deleted.",
+      "required_passages": [
+        "v3_consent_revocation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_a_p1": 3,
+        "v3_consent_revocation_b_p1": 0,
+        "v3_consent_revocation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_consent_revocation_a_p1. Supported answer: No; previously exported aggregate reports are not automatically deleted.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_03",
+      "answerable": true,
+      "answer": "جمع‌آوری جدید ظرف ۱۱ دقیقه متوقف می‌شود؛ پردازشگر پایین‌دستی ظرف ۲ ساعت باید لغو را دریافت کند.",
+      "required_passages": [
+        "v3_consent_revocation_a_p1",
+        "v3_consent_revocation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_a_p1": 2,
+        "v3_consent_revocation_b_p1": 2,
+        "v3_consent_revocation_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_consent_revocation_a_p1, v3_consent_revocation_b_p1. Supported answer: جمع‌آوری جدید ظرف ۱۱ دقیقه متوقف می‌شود؛ پردازشگر پایین‌دستی ظرف ۲ ساعت باید لغو را دریافت کند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_04",
+      "answerable": true,
+      "answer": "The consent ID remains in the event ledger.",
+      "required_passages": [
+        "v3_consent_revocation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_a_p1": 0,
+        "v3_consent_revocation_b_p1": 3,
+        "v3_consent_revocation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_consent_revocation_b_p1. Supported answer: The consent ID remains in the event ledger.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_05",
+      "answerable": true,
+      "answer": "خیر؛ رضایت بازگردانده‌شده به گذشته تسری ندارد.",
+      "required_passages": [
+        "v3_consent_revocation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_a_p1": 0,
+        "v3_consent_revocation_b_p1": 3,
+        "v3_consent_revocation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_consent_revocation_b_p1. Supported answer: خیر؛ رضایت بازگردانده‌شده به گذشته تسری ندارد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_06",
+      "answerable": true,
+      "answer": "Yes; the unadopted draft proposed one combined consent.",
+      "required_passages": [
+        "v3_consent_revocation_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_a_p1": 0,
+        "v3_consent_revocation_b_p1": 0,
+        "v3_consent_revocation_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_consent_revocation_c_p1. Supported answer: Yes; the unadopted draft proposed one combined consent.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_07",
+      "answerable": true,
+      "answer": "خیر؛ رضایت پیام‌های سرویس و تحلیل اختیاری جداست.",
+      "required_passages": [
+        "v3_consent_revocation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_a_p1": 3,
+        "v3_consent_revocation_b_p1": 0,
+        "v3_consent_revocation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_consent_revocation_a_p1. Supported answer: خیر؛ رضایت پیام‌های سرویس و تحلیل اختیاری جداست.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_09",
+      "answerable": false,
+      "answer": "مدت اعتبار رضایت مشخص نشده و مرجع ضمیر نیز مبهم است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_a_p1": 0,
+        "v3_consent_revocation_b_p1": 0,
+        "v3_consent_revocation_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. مدت اعتبار رضایت مشخص نشده و مرجع ضمیر نیز مبهم است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_10",
+      "answerable": true,
+      "answer": "رسید لغو به کاربر نمایش داده می‌شود؛ محل دقیق رابط کاربری ذکر نشده است.",
+      "required_passages": [
+        "v3_consent_revocation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_a_p1": 0,
+        "v3_consent_revocation_b_p1": 3,
+        "v3_consent_revocation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_consent_revocation_b_p1. Supported answer: رسید لغو به کاربر نمایش داده می‌شود؛ محل دقیق رابط کاربری ذکر نشده است. Scope/wording needs coordinator attention; do not extend the source beyond its explicit conditions.",
+      "needs_adjudication": true
+    },
+    {
+      "query_id": "v3_credential_scopes_01",
+      "answerable": true,
+      "answer": "No; ingest:documents does not permit reading existing documents.",
+      "required_passages": [
+        "v3_credential_scopes_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_a_p1": 3,
+        "v3_credential_scopes_b_p1": 0,
+        "v3_credential_scopes_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_credential_scopes_a_p1. Supported answer: No; ingest:documents does not permit reading existing documents.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_credential_scopes_02",
+      "answerable": true,
+      "answer": "حداکثر ۸۰ روز.",
+      "required_passages": [
+        "v3_credential_scopes_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_a_p1": 0,
+        "v3_credential_scopes_b_p1": 3,
+        "v3_credential_scopes_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_credential_scopes_b_p1. Supported answer: حداکثر ۸۰ روز.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_credential_scopes_03",
+      "answerable": true,
+      "answer": "خیر؛ تغییر محدوده نیازمند صدور کلید جدید است.",
+      "required_passages": [
+        "v3_credential_scopes_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_a_p1": 0,
+        "v3_credential_scopes_b_p1": 3,
+        "v3_credential_scopes_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_credential_scopes_b_p1. Supported answer: خیر؛ تغییر محدوده نیازمند صدور کلید جدید است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_credential_scopes_04",
+      "answerable": true,
+      "answer": "خیر؛ کلید قبلی تا لغو یا انقضا فعال می‌ماند.",
+      "required_passages": [
+        "v3_credential_scopes_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_a_p1": 0,
+        "v3_credential_scopes_b_p1": 3,
+        "v3_credential_scopes_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_credential_scopes_b_p1. Supported answer: خیر؛ کلید قبلی تا لغو یا انقضا فعال می‌ماند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_credential_scopes_05",
+      "answerable": true,
+      "answer": "It is denied.",
+      "required_passages": [
+        "v3_credential_scopes_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_a_p1": 3,
+        "v3_credential_scopes_b_p1": 0,
+        "v3_credential_scopes_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_credential_scopes_a_p1. Supported answer: It is denied.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_credential_scopes_06",
+      "answerable": true,
+      "answer": "مجوز خواندن به‌طور ضمنی.",
+      "required_passages": [
+        "v3_credential_scopes_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_a_p1": 0,
+        "v3_credential_scopes_b_p1": 0,
+        "v3_credential_scopes_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_credential_scopes_c_p1. Supported answer: مجوز خواندن به‌طور ضمنی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_credential_scopes_07",
+      "answerable": true,
+      "answer": "No; a revoked key must not be reactivated.",
+      "required_passages": [
+        "v3_credential_scopes_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_a_p1": 0,
+        "v3_credential_scopes_b_p1": 3,
+        "v3_credential_scopes_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_credential_scopes_b_p1. Supported answer: No; a revoked key must not be reactivated.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_credential_scopes_10",
+      "answerable": true,
+      "answer": "هر دو scope یعنی read:documents و ingest:documents.",
+      "required_passages": [
+        "v3_credential_scopes_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_a_p1": 3,
+        "v3_credential_scopes_b_p1": 0,
+        "v3_credential_scopes_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_credential_scopes_a_p1. Supported answer: هر دو scope یعنی read:documents و ingest:documents.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_01",
+      "answerable": true,
+      "answer": "Viewer ID and a timestamp.",
+      "required_passages": [
+        "v3_document_watermark_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_a_p1": 3,
+        "v3_document_watermark_b_p1": 0,
+        "v3_document_watermark_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_document_watermark_a_p1. Supported answer: Viewer ID and a timestamp.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_02",
+      "answerable": true,
+      "answer": "خیر؛ واترمارک در زمان رندر افزوده می‌شود و اصل ذخیره‌شده را تغییر نمی‌دهد.",
+      "required_passages": [
+        "v3_document_watermark_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_a_p1": 3,
+        "v3_document_watermark_b_p1": 0,
+        "v3_document_watermark_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_document_watermark_a_p1. Supported answer: خیر؛ واترمارک در زمان رندر افزوده می‌شود و اصل ذخیره‌شده را تغییر نمی‌دهد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_03",
+      "answerable": true,
+      "answer": "65 minutes.",
+      "required_passages": [
+        "v3_document_watermark_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_a_p1": 0,
+        "v3_document_watermark_b_p1": 3,
+        "v3_document_watermark_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_document_watermark_b_p1. Supported answer: 65 minutes.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_04",
+      "answerable": true,
+      "answer": "خیر؛ برای سند عمومی واترمارک اجباری نیست.",
+      "required_passages": [
+        "v3_document_watermark_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_a_p1": 0,
+        "v3_document_watermark_b_p1": 3,
+        "v3_document_watermark_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_document_watermark_b_p1. Supported answer: خیر؛ برای سند عمومی واترمارک اجباری نیست.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_05",
+      "answerable": true,
+      "answer": "خیر؛ با تغییر سطح محرمانگی رندر قبلی بی‌اعتبار می‌شود.",
+      "required_passages": [
+        "v3_document_watermark_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_a_p1": 0,
+        "v3_document_watermark_b_p1": 3,
+        "v3_document_watermark_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_document_watermark_b_p1. Supported answer: خیر؛ با تغییر سطح محرمانگی رندر قبلی بی‌اعتبار می‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_06",
+      "answerable": true,
+      "answer": "نام ثابت فضای کاری را به اصل سند اضافه می‌کرد.",
+      "required_passages": [
+        "v3_document_watermark_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_a_p1": 0,
+        "v3_document_watermark_b_p1": 0,
+        "v3_document_watermark_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_document_watermark_c_p1. Supported answer: نام ثابت فضای کاری را به اصل سند اضافه می‌کرد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_07",
+      "answerable": true,
+      "answer": "The data owner.",
+      "required_passages": [
+        "v3_document_watermark_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_a_p1": 3,
+        "v3_document_watermark_b_p1": 0,
+        "v3_document_watermark_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_document_watermark_a_p1. Supported answer: The data owner.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_10",
+      "answerable": true,
+      "answer": "خیر؛ تغییر سطح محرمانگی رندر قبلی را بی‌اعتبار می‌کند.",
+      "required_passages": [
+        "v3_document_watermark_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_a_p1": 0,
+        "v3_document_watermark_b_p1": 3,
+        "v3_document_watermark_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_document_watermark_b_p1. Supported answer: خیر؛ تغییر سطح محرمانگی رندر قبلی را بی‌اعتبار می‌کند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_01",
+      "answerable": true,
+      "answer": "No; document data keys are unique per object.",
+      "required_passages": [
+        "v3_encryption_rotation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_a_p1": 3,
+        "v3_encryption_rotation_b_p1": 0,
+        "v3_encryption_rotation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_encryption_rotation_a_p1. Supported answer: No; document data keys are unique per object. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_02",
+      "answerable": true,
+      "answer": "۱۲۰ روز.",
+      "required_passages": [
+        "v3_encryption_rotation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_a_p1": 3,
+        "v3_encryption_rotation_b_p1": 0,
+        "v3_encryption_rotation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_encryption_rotation_a_p1. Supported answer: ۱۲۰ روز. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_03",
+      "answerable": true,
+      "answer": "eu-north.",
+      "required_passages": [
+        "v3_encryption_rotation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_a_p1": 0,
+        "v3_encryption_rotation_b_p1": 3,
+        "v3_encryption_rotation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_encryption_rotation_b_p1. Supported answer: eu-north. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_04",
+      "answerable": true,
+      "answer": "تأیید مدیر امنیت.",
+      "required_passages": [
+        "v3_encryption_rotation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_a_p1": 0,
+        "v3_encryption_rotation_b_p1": 3,
+        "v3_encryption_rotation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_encryption_rotation_b_p1. Supported answer: تأیید مدیر امنیت. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_05",
+      "answerable": true,
+      "answer": "۲۷۰ روز.",
+      "required_passages": [
+        "v3_encryption_rotation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_a_p1": 0,
+        "v3_encryption_rotation_b_p1": 3,
+        "v3_encryption_rotation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_encryption_rotation_b_p1. Supported answer: ۲۷۰ روز. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_06",
+      "answerable": true,
+      "answer": "Wrapping keys rotate every 45 days; rotation audit evidence is retained for 270 days.",
+      "required_passages": [
+        "v3_encryption_rotation_a_p1",
+        "v3_encryption_rotation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_a_p1": 2,
+        "v3_encryption_rotation_b_p1": 2,
+        "v3_encryption_rotation_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_encryption_rotation_a_p1, v3_encryption_rotation_b_p1. Supported answer: Wrapping keys rotate every 45 days; rotation audit evidence is retained for 270 days. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_07",
+      "answerable": true,
+      "answer": "خیر؛ چرخش کلید پوششی محتوای ذخیره‌شده را دوباره رمز نمی‌کند.",
+      "required_passages": [
+        "v3_encryption_rotation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_a_p1": 3,
+        "v3_encryption_rotation_b_p1": 0,
+        "v3_encryption_rotation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_encryption_rotation_a_p1. Supported answer: خیر؛ چرخش کلید پوششی محتوای ذخیره‌شده را دوباره رمز نمی‌کند. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_09",
+      "answerable": false,
+      "answer": "طول کلید داده به بیت مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_a_p1": 0,
+        "v3_encryption_rotation_b_p1": 0,
+        "v3_encryption_rotation_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. طول کلید داده به بیت مشخص نشده است. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_10",
+      "answerable": true,
+      "answer": "Every 45 days.",
+      "required_passages": [
+        "v3_encryption_rotation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_a_p1": 3,
+        "v3_encryption_rotation_b_p1": 0,
+        "v3_encryption_rotation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_encryption_rotation_a_p1. Supported answer: Every 45 days. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_01",
+      "answerable": true,
+      "answer": "Requests above 2 GiB.",
+      "required_passages": [
+        "v3_export_delivery_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_a_p1": 3,
+        "v3_export_delivery_b_p1": 0,
+        "v3_export_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_export_delivery_a_p1. Supported answer: Requests above 2 GiB.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_02",
+      "answerable": true,
+      "answer": "SHA-256.",
+      "required_passages": [
+        "v3_export_delivery_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_a_p1": 3,
+        "v3_export_delivery_b_p1": 0,
+        "v3_export_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_export_delivery_a_p1. Supported answer: SHA-256.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_03",
+      "answerable": true,
+      "answer": "Malware scanning must finish.",
+      "required_passages": [
+        "v3_export_delivery_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_a_p1": 0,
+        "v3_export_delivery_b_p1": 3,
+        "v3_export_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_export_delivery_b_p1. Supported answer: Malware scanning must finish.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_04",
+      "answerable": true,
+      "answer": "۳۵ دقیقه پس از لغو.",
+      "required_passages": [
+        "v3_export_delivery_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_a_p1": 0,
+        "v3_export_delivery_b_p1": 3,
+        "v3_export_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_export_delivery_b_p1. Supported answer: ۳۵ دقیقه پس از لغو.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_05",
+      "answerable": true,
+      "answer": "خیر؛ مدیر فضای کاری حق دریافت لینک صادرشده برای کاربر دیگر را ندارد.",
+      "required_passages": [
+        "v3_export_delivery_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_a_p1": 0,
+        "v3_export_delivery_b_p1": 3,
+        "v3_export_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_export_delivery_b_p1. Supported answer: خیر؛ مدیر فضای کاری حق دریافت لینک صادرشده برای کاربر دیگر را ندارد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_06",
+      "answerable": true,
+      "answer": "Download links last 9 hours after issuance; canceled temporary parts are removed after 35 minutes.",
+      "required_passages": [
+        "v3_export_delivery_a_p1",
+        "v3_export_delivery_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_a_p1": 2,
+        "v3_export_delivery_b_p1": 2,
+        "v3_export_delivery_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_export_delivery_a_p1, v3_export_delivery_b_p1. Supported answer: Download links last 9 hours after issuance; canceled temporary parts are removed after 35 minutes.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_07",
+      "answerable": true,
+      "answer": "72 hours under the retired workflow.",
+      "required_passages": [
+        "v3_export_delivery_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_a_p1": 0,
+        "v3_export_delivery_b_p1": 0,
+        "v3_export_delivery_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_export_delivery_c_p1. Supported answer: 72 hours under the retired workflow.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_10",
+      "answerable": true,
+      "answer": "از لحظه صدور لینک.",
+      "required_passages": [
+        "v3_export_delivery_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_a_p1": 3,
+        "v3_export_delivery_b_p1": 0,
+        "v3_export_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_export_delivery_a_p1. Supported answer: از لحظه صدور لینک.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_01",
+      "answerable": true,
+      "answer": "No; files remain invisible to search during scanning.",
+      "required_passages": [
+        "v3_file_quarantine_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_a_p1": 3,
+        "v3_file_quarantine_b_p1": 0,
+        "v3_file_quarantine_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_file_quarantine_a_p1. Supported answer: No; files remain invisible to search during scanning. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_02",
+      "answerable": true,
+      "answer": "دو ارزیاب امنیت.",
+      "required_passages": [
+        "v3_file_quarantine_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_a_p1": 3,
+        "v3_file_quarantine_b_p1": 0,
+        "v3_file_quarantine_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_file_quarantine_a_p1. Supported answer: دو ارزیاب امنیت. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_03",
+      "answerable": true,
+      "answer": "72 hours.",
+      "required_passages": [
+        "v3_file_quarantine_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_a_p1": 0,
+        "v3_file_quarantine_b_p1": 3,
+        "v3_file_quarantine_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_file_quarantine_b_p1. Supported answer: 72 hours. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_04",
+      "answerable": true,
+      "answer": "خیر؛ محتوای متفاوت نیازمند بررسی جدید است.",
+      "required_passages": [
+        "v3_file_quarantine_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_a_p1": 0,
+        "v3_file_quarantine_b_p1": 3,
+        "v3_file_quarantine_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_file_quarantine_b_p1. Supported answer: خیر؛ محتوای متفاوت نیازمند بررسی جدید است. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_05",
+      "answerable": true,
+      "answer": "به هش دقیق محتوا، نه نام فایل.",
+      "required_passages": [
+        "v3_file_quarantine_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_a_p1": 3,
+        "v3_file_quarantine_b_p1": 0,
+        "v3_file_quarantine_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_file_quarantine_a_p1. Supported answer: به هش دقیق محتوا، نه نام فایل. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_06",
+      "answerable": true,
+      "answer": "No search visibility during scanning; the user sees quarantine status only, while detection details are restricted to security staff.",
+      "required_passages": [
+        "v3_file_quarantine_a_p1",
+        "v3_file_quarantine_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_a_p1": 2,
+        "v3_file_quarantine_b_p1": 2,
+        "v3_file_quarantine_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_file_quarantine_a_p1, v3_file_quarantine_b_p1. Supported answer: No search visibility during scanning; the user sees quarantine status only, while detection details are restricted to security staff. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_07",
+      "answerable": true,
+      "answer": "مالک فضای کاری، فقط در طرح آزمایشی قدیمی.",
+      "required_passages": [
+        "v3_file_quarantine_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_a_p1": 0,
+        "v3_file_quarantine_b_p1": 0,
+        "v3_file_quarantine_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_file_quarantine_c_p1. Supported answer: مالک فضای کاری، فقط در طرح آزمایشی قدیمی. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_10",
+      "answerable": true,
+      "answer": "Rejected content is never indexed.",
+      "required_passages": [
+        "v3_file_quarantine_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_a_p1": 3,
+        "v3_file_quarantine_b_p1": 0,
+        "v3_file_quarantine_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_file_quarantine_a_p1. Supported answer: Rejected content is never indexed. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_01",
+      "answerable": true,
+      "answer": "Within 12 minutes of confirmation.",
+      "required_passages": [
+        "v3_incident_status_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_a_p1": 3,
+        "v3_incident_status_b_p1": 0,
+        "v3_incident_status_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_incident_status_a_p1. Supported answer: Within 12 minutes of confirmation.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_02",
+      "answerable": true,
+      "answer": "هر ۲۵ دقیقه تا رفع موقت.",
+      "required_passages": [
+        "v3_incident_status_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_a_p1": 3,
+        "v3_incident_status_b_p1": 0,
+        "v3_incident_status_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_incident_status_a_p1. Supported answer: هر ۲۵ دقیقه تا رفع موقت.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_03",
+      "answerable": true,
+      "answer": "The incident owner.",
+      "required_passages": [
+        "v3_incident_status_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_a_p1": 0,
+        "v3_incident_status_b_p1": 3,
+        "v3_incident_status_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_incident_status_b_p1. Supported answer: The incident owner.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_04",
+      "answerable": true,
+      "answer": "اقدام پیشگیرانه.",
+      "required_passages": [
+        "v3_incident_status_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_a_p1": 0,
+        "v3_incident_status_b_p1": 3,
+        "v3_incident_status_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_incident_status_b_p1. Supported answer: اقدام پیشگیرانه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_05",
+      "answerable": true,
+      "answer": "خیر؛ علت ریشه‌ای تأییدنشده نباید اعلام قطعی شود.",
+      "required_passages": [
+        "v3_incident_status_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_a_p1": 3,
+        "v3_incident_status_b_p1": 0,
+        "v3_incident_status_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_incident_status_a_p1. Supported answer: خیر؛ علت ریشه‌ای تأییدنشده نباید اعلام قطعی شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_06",
+      "answerable": true,
+      "answer": "The initial public S1 notice is due within 12 minutes of confirmation; the final report reaches the service team within 3 business days.",
+      "required_passages": [
+        "v3_incident_status_a_p1",
+        "v3_incident_status_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_a_p1": 2,
+        "v3_incident_status_b_p1": 2,
+        "v3_incident_status_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_incident_status_a_p1, v3_incident_status_b_p1. Supported answer: The initial public S1 notice is due within 12 minutes of confirmation; the final report reaches the service team within 3 business days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_07",
+      "answerable": true,
+      "answer": "هر یک ساعت، در دستورالعمل بازنشسته.",
+      "required_passages": [
+        "v3_incident_status_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_a_p1": 0,
+        "v3_incident_status_b_p1": 0,
+        "v3_incident_status_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_incident_status_c_p1. Supported answer: هر یک ساعت، در دستورالعمل بازنشسته.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_09",
+      "answerable": false,
+      "answer": "The messaging provider is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_a_p1": 0,
+        "v3_incident_status_b_p1": 0,
+        "v3_incident_status_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. The messaging provider is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_10",
+      "answerable": true,
+      "answer": "By the end of the shift.",
+      "required_passages": [
+        "v3_incident_status_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_a_p1": 0,
+        "v3_incident_status_b_p1": 3,
+        "v3_incident_status_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_incident_status_b_p1. Supported answer: By the end of the shift.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_01",
+      "answerable": true,
+      "answer": "To both generations until the new index catches up.",
+      "required_passages": [
+        "v3_index_migration_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_a_p1": 3,
+        "v3_index_migration_b_p1": 0,
+        "v3_index_migration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_index_migration_a_p1. Supported answer: To both generations until the new index catches up.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_02",
+      "answerable": true,
+      "answer": "۲۵۰ سند.",
+      "required_passages": [
+        "v3_index_migration_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_a_p1": 3,
+        "v3_index_migration_b_p1": 0,
+        "v3_index_migration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_index_migration_a_p1. Supported answer: ۲۵۰ سند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_03",
+      "answerable": true,
+      "answer": "No; another tenant’s index must not be stopped.",
+      "required_passages": [
+        "v3_index_migration_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_a_p1": 0,
+        "v3_index_migration_b_p1": 3,
+        "v3_index_migration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_index_migration_b_p1. Supported answer: No; another tenant’s index must not be stopped.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_04",
+      "answerable": true,
+      "answer": "خیر؛ برگشت فقط در دوره نگهداری نسل قبلی مجاز است.",
+      "required_passages": [
+        "v3_index_migration_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_a_p1": 0,
+        "v3_index_migration_b_p1": 3,
+        "v3_index_migration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_index_migration_b_p1. Supported answer: خیر؛ برگشت فقط در دوره نگهداری نسل قبلی مجاز است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_05",
+      "answerable": true,
+      "answer": "۱۶ ساعت.",
+      "required_passages": [
+        "v3_index_migration_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_a_p1": 3,
+        "v3_index_migration_b_p1": 0,
+        "v3_index_migration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_index_migration_a_p1. Supported answer: ۱۶ ساعت.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_06",
+      "answerable": true,
+      "answer": "New writes go to both generations until catch-up; searches use only one generation.",
+      "required_passages": [
+        "v3_index_migration_a_p1",
+        "v3_index_migration_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_a_p1": 2,
+        "v3_index_migration_b_p1": 2,
+        "v3_index_migration_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_index_migration_a_p1, v3_index_migration_b_p1. Supported answer: New writes go to both generations until catch-up; searches use only one generation.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_07",
+      "answerable": true,
+      "answer": "2 hours in the retired protocol.",
+      "required_passages": [
+        "v3_index_migration_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_a_p1": 0,
+        "v3_index_migration_b_p1": 0,
+        "v3_index_migration_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_index_migration_c_p1. Supported answer: 2 hours in the retired protocol.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_10",
+      "answerable": true,
+      "answer": "خیر؛ تغییر نسل نیازمند صفر رخداد ورودی معلق است.",
+      "required_passages": [
+        "v3_index_migration_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_a_p1": 3,
+        "v3_index_migration_b_p1": 0,
+        "v3_index_migration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_index_migration_a_p1. Supported answer: خیر؛ تغییر نسل نیازمند صفر رخداد ورودی معلق است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_01",
+      "answerable": true,
+      "answer": "Remaining whole UTC days in the month.",
+      "required_passages": [
+        "v3_invoice_proration_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_a_p1": 3,
+        "v3_invoice_proration_b_p1": 0,
+        "v3_invoice_proration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_invoice_proration_a_p1. Supported answer: Remaining whole UTC days in the month.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_02",
+      "answerable": true,
+      "answer": "خیر؛ صندلی تعلیق‌شده تا حذف شدن همچنان مشمول هزینه است.",
+      "required_passages": [
+        "v3_invoice_proration_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_a_p1": 3,
+        "v3_invoice_proration_b_p1": 0,
+        "v3_invoice_proration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_invoice_proration_a_p1. Supported answer: خیر؛ صندلی تعلیق‌شده تا حذف شدن همچنان مشمول هزینه است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_03",
+      "answerable": true,
+      "answer": "Within 14 days after invoice issuance.",
+      "required_passages": [
+        "v3_invoice_proration_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_a_p1": 0,
+        "v3_invoice_proration_b_p1": 3,
+        "v3_invoice_proration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_invoice_proration_b_p1. Supported answer: Within 14 days after invoice issuance.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_04",
+      "answerable": true,
+      "answer": "مدیر مالی.",
+      "required_passages": [
+        "v3_invoice_proration_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_a_p1": 0,
+        "v3_invoice_proration_b_p1": 3,
+        "v3_invoice_proration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_invoice_proration_b_p1. Supported answer: مدیر مالی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_05",
+      "answerable": true,
+      "answer": "خیر؛ تخفیف سازمانی به اعتبار مالیاتی تسری ندارد.",
+      "required_passages": [
+        "v3_invoice_proration_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_a_p1": 0,
+        "v3_invoice_proration_b_p1": 3,
+        "v3_invoice_proration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_invoice_proration_b_p1. Supported answer: خیر؛ تخفیف سازمانی به اعتبار مالیاتی تسری ندارد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_06",
+      "answerable": true,
+      "answer": "Monthly additions are prorated for remaining whole UTC days; annual additions appear in the next quarterly invoice.",
+      "required_passages": [
+        "v3_invoice_proration_a_p1",
+        "v3_invoice_proration_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_a_p1": 2,
+        "v3_invoice_proration_b_p1": 2,
+        "v3_invoice_proration_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_invoice_proration_a_p1, v3_invoice_proration_b_p1. Supported answer: Monthly additions are prorated for remaining whole UTC days; annual additions appear in the next quarterly invoice.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_07",
+      "answerable": true,
+      "answer": "در تمدید بعدی، بدون اعتبار فوری.",
+      "required_passages": [
+        "v3_invoice_proration_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_a_p1": 3,
+        "v3_invoice_proration_b_p1": 0,
+        "v3_invoice_proration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_invoice_proration_a_p1. Supported answer: در تمدید بعدی، بدون اعتبار فوری.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_09",
+      "answerable": false,
+      "answer": "نرخ مالیات بر ارزش افزوده مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_a_p1": 0,
+        "v3_invoice_proration_b_p1": 0,
+        "v3_invoice_proration_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. نرخ مالیات بر ارزش افزوده مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_10",
+      "answerable": true,
+      "answer": "On the next quarterly invoice.",
+      "required_passages": [
+        "v3_invoice_proration_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_a_p1": 0,
+        "v3_invoice_proration_b_p1": 3,
+        "v3_invoice_proration_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_invoice_proration_b_p1. Supported answer: On the next quarterly invoice.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_01",
+      "answerable": true,
+      "answer": "The compliance officer alone.",
+      "required_passages": [
+        "v3_legal_hold_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_a_p1": 3,
+        "v3_legal_hold_b_p1": 0,
+        "v3_legal_hold_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_legal_hold_a_p1. Supported answer: The compliance officer alone. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_02",
+      "answerable": true,
+      "answer": "خیر؛ سند به برنامه نگهداری اولیه بازمی‌گردد و تاریخ ایجاد تغییر نمی‌کند.",
+      "required_passages": [
+        "v3_legal_hold_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_a_p1": 3,
+        "v3_legal_hold_b_p1": 0,
+        "v3_legal_hold_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_legal_hold_a_p1. Supported answer: خیر؛ سند به برنامه نگهداری اولیه بازمی‌گردد و تاریخ ایجاد تغییر نمی‌کند. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_03",
+      "answerable": true,
+      "answer": "It is hidden from the operations team; the legal preservation copy remains.",
+      "required_passages": [
+        "v3_legal_hold_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_a_p1": 0,
+        "v3_legal_hold_b_p1": 3,
+        "v3_legal_hold_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_legal_hold_b_p1. Supported answer: It is hidden from the operations team; the legal preservation copy remains. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_04",
+      "answerable": true,
+      "answer": "۵ روز کاری.",
+      "required_passages": [
+        "v3_legal_hold_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_a_p1": 0,
+        "v3_legal_hold_b_p1": 3,
+        "v3_legal_hold_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_legal_hold_b_p1. Supported answer: ۵ روز کاری. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_05",
+      "answerable": true,
+      "answer": "خیر؛ دستور حفظ مانع حذف دائمی توسط کار عادی نگهداری است.",
+      "required_passages": [
+        "v3_legal_hold_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_a_p1": 3,
+        "v3_legal_hold_b_p1": 0,
+        "v3_legal_hold_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_legal_hold_a_p1. Supported answer: خیر؛ دستور حفظ مانع حذف دائمی توسط کار عادی نگهداری است. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_06",
+      "answerable": true,
+      "answer": "The deletion request remains pending; held documents cannot be permanently erased by ordinary retention jobs.",
+      "required_passages": [
+        "v3_legal_hold_a_p1",
+        "v3_legal_hold_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_a_p1": 2,
+        "v3_legal_hold_b_p1": 2,
+        "v3_legal_hold_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_legal_hold_a_p1, v3_legal_hold_b_p1. Supported answer: The deletion request remains pending; held documents cannot be permanently erased by ordinary retention jobs. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_07",
+      "answerable": true,
+      "answer": "A workspace administrator, under the superseded FAQ.",
+      "required_passages": [
+        "v3_legal_hold_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_a_p1": 0,
+        "v3_legal_hold_b_p1": 0,
+        "v3_legal_hold_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_legal_hold_c_p1. Supported answer: A workspace administrator, under the superseded FAQ. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_10",
+      "answerable": true,
+      "answer": "فقط مسئول تطبیق.",
+      "required_passages": [
+        "v3_legal_hold_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_a_p1": 3,
+        "v3_legal_hold_b_p1": 0,
+        "v3_legal_hold_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_legal_hold_a_p1. Supported answer: فقط مسئول تطبیق. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_01",
+      "answerable": true,
+      "answer": "No; writes admitted before the fence may finish.",
+      "required_passages": [
+        "v3_maintenance_window_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_a_p1": 3,
+        "v3_maintenance_window_b_p1": 0,
+        "v3_maintenance_window_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_maintenance_window_a_p1. Supported answer: No; writes admitted before the fence may finish.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_02",
+      "answerable": true,
+      "answer": "حداکثر ۱۴ دقیقه.",
+      "required_passages": [
+        "v3_maintenance_window_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_a_p1": 3,
+        "v3_maintenance_window_b_p1": 0,
+        "v3_maintenance_window_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_maintenance_window_a_p1. Supported answer: حداکثر ۱۴ دقیقه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_03",
+      "answerable": true,
+      "answer": "کد ۵۰۳ قابل‌تکرار همراه Retry-After.",
+      "required_passages": [
+        "v3_maintenance_window_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_a_p1": 3,
+        "v3_maintenance_window_b_p1": 0,
+        "v3_maintenance_window_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_maintenance_window_a_p1. Supported answer: کد ۵۰۳ قابل‌تکرار همراه Retry-After.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_04",
+      "answerable": true,
+      "answer": "حداقل ۳۶ ساعت قبل.",
+      "required_passages": [
+        "v3_maintenance_window_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_a_p1": 0,
+        "v3_maintenance_window_b_p1": 3,
+        "v3_maintenance_window_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_maintenance_window_b_p1. Supported answer: حداقل ۳۶ ساعت قبل.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_05",
+      "answerable": true,
+      "answer": "The incident owner must declare an emergency.",
+      "required_passages": [
+        "v3_maintenance_window_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_a_p1": 0,
+        "v3_maintenance_window_b_p1": 3,
+        "v3_maintenance_window_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_maintenance_window_b_p1. Supported answer: The incident owner must declare an emergency.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_06",
+      "answerable": true,
+      "answer": "خواندن تا اعلام رخداد جداگانه برقرار می‌ماند؛ مسئول رخداد باید وضعیت اضطراری اعلام کند.",
+      "required_passages": [
+        "v3_maintenance_window_a_p1",
+        "v3_maintenance_window_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_a_p1": 2,
+        "v3_maintenance_window_b_p1": 2,
+        "v3_maintenance_window_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_maintenance_window_a_p1, v3_maintenance_window_b_p1. Supported answer: خواندن تا اعلام رخداد جداگانه برقرار می‌ماند؛ مسئول رخداد باید وضعیت اضطراری اعلام کند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_07",
+      "answerable": true,
+      "answer": "Both reads and writes stopped.",
+      "required_passages": [
+        "v3_maintenance_window_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_a_p1": 0,
+        "v3_maintenance_window_b_p1": 0,
+        "v3_maintenance_window_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_maintenance_window_c_p1. Supported answer: Both reads and writes stopped.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_09",
+      "answerable": false,
+      "answer": "تاریخ تعمیرات بعدی مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_a_p1": 0,
+        "v3_maintenance_window_b_p1": 0,
+        "v3_maintenance_window_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. تاریخ تعمیرات بعدی مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_10",
+      "answerable": true,
+      "answer": "Yes; cancellation requires a new notice.",
+      "required_passages": [
+        "v3_maintenance_window_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_a_p1": 0,
+        "v3_maintenance_window_b_p1": 3,
+        "v3_maintenance_window_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_maintenance_window_b_p1. Supported answer: Yes; cancellation requires a new notice.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_01",
+      "answerable": true,
+      "answer": "More than 70 non-whitespace characters.",
+      "required_passages": [
+        "v3_ocr_ingestion_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_a_p1": 3,
+        "v3_ocr_ingestion_b_p1": 0,
+        "v3_ocr_ingestion_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_ocr_ingestion_a_p1. Supported answer: More than 70 non-whitespace characters.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_02",
+      "answerable": true,
+      "answer": "کمتر از ۰٫۷۸.",
+      "required_passages": [
+        "v3_ocr_ingestion_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_a_p1": 3,
+        "v3_ocr_ingestion_b_p1": 0,
+        "v3_ocr_ingestion_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_ocr_ingestion_a_p1. Supported answer: کمتر از ۰٫۷۸.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_03",
+      "answerable": true,
+      "answer": "Its orientation is corrected before OCR.",
+      "required_passages": [
+        "v3_ocr_ingestion_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_a_p1": 0,
+        "v3_ocr_ingestion_b_p1": 3,
+        "v3_ocr_ingestion_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_ocr_ingestion_b_p1. Supported answer: Its orientation is corrected before OCR.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_04",
+      "answerable": true,
+      "answer": "برای استخراج ساختاری علامت‌گذاری می‌شود.",
+      "required_passages": [
+        "v3_ocr_ingestion_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_a_p1": 0,
+        "v3_ocr_ingestion_b_p1": 3,
+        "v3_ocr_ingestion_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_ocr_ingestion_b_p1. Supported answer: برای استخراج ساختاری علامت‌گذاری می‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_05",
+      "answerable": true,
+      "answer": "خیر؛ فایل رمزدار بدون رمز بازگشایی وارد صف نمی‌شود.",
+      "required_passages": [
+        "v3_ocr_ingestion_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_a_p1": 0,
+        "v3_ocr_ingestion_b_p1": 3,
+        "v3_ocr_ingestion_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_ocr_ingestion_b_p1. Supported answer: خیر؛ فایل رمزدار بدون رمز بازگشایی وارد صف نمی‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_06",
+      "answerable": true,
+      "answer": "A failed page does not discard successfully extracted pages; a table image is marked for structured extraction.",
+      "required_passages": [
+        "v3_ocr_ingestion_a_p1",
+        "v3_ocr_ingestion_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_a_p1": 2,
+        "v3_ocr_ingestion_b_p1": 2,
+        "v3_ocr_ingestion_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_ocr_ingestion_a_p1, v3_ocr_ingestion_b_p1. Supported answer: A failed page does not discard successfully extracted pages; a table image is marked for structured extraction.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_07",
+      "answerable": true,
+      "answer": "۰٫۶۰ در سیاست منسوخ.",
+      "required_passages": [
+        "v3_ocr_ingestion_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_a_p1": 0,
+        "v3_ocr_ingestion_b_p1": 0,
+        "v3_ocr_ingestion_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_ocr_ingestion_c_p1. Supported answer: ۰٫۶۰ در سیاست منسوخ.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_09",
+      "answerable": false,
+      "answer": "نام دقیق مدل OCR مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_a_p1": 0,
+        "v3_ocr_ingestion_b_p1": 0,
+        "v3_ocr_ingestion_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. نام دقیق مدل OCR مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_10",
+      "answerable": true,
+      "answer": "خیر؛ فارسی و انگلیسی هم‌زمان بررسی می‌شوند.",
+      "required_passages": [
+        "v3_ocr_ingestion_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_a_p1": 0,
+        "v3_ocr_ingestion_b_p1": 3,
+        "v3_ocr_ingestion_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_ocr_ingestion_b_p1. Supported answer: خیر؛ فارسی و انگلیسی هم‌زمان بررسی می‌شوند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_01",
+      "answerable": true,
+      "answer": "۳۲۰ ثانیه پس از تلاش ناموفق قبلی.",
+      "required_passages": [
+        "v3_queue_retry_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_a_p1": 3,
+        "v3_queue_retry_b_p1": 0,
+        "v3_queue_retry_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_queue_retry_a_p1. Supported answer: ۳۲۰ ثانیه پس از تلاش ناموفق قبلی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_02",
+      "answerable": true,
+      "answer": "خیر؛ خطای اعتبارسنجی تکرار نمی‌شود.",
+      "required_passages": [
+        "v3_queue_retry_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_a_p1": 3,
+        "v3_queue_retry_b_p1": 0,
+        "v3_queue_retry_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_queue_retry_a_p1. Supported answer: خیر؛ خطای اعتبارسنجی تکرار نمی‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_03",
+      "answerable": true,
+      "answer": "4 days.",
+      "required_passages": [
+        "v3_queue_retry_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_a_p1": 0,
+        "v3_queue_retry_b_p1": 3,
+        "v3_queue_retry_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_queue_retry_b_p1. Supported answer: 4 days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_04",
+      "answerable": true,
+      "answer": "ثبت علت.",
+      "required_passages": [
+        "v3_queue_retry_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_a_p1": 0,
+        "v3_queue_retry_b_p1": 3,
+        "v3_queue_retry_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_queue_retry_b_p1. Supported answer: ثبت علت.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_05",
+      "answerable": true,
+      "answer": "خیر؛ بازپخش همان شناسه عملیات تأییدشده رد می‌شود.",
+      "required_passages": [
+        "v3_queue_retry_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_a_p1": 0,
+        "v3_queue_retry_b_p1": 3,
+        "v3_queue_retry_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_queue_retry_b_p1. Supported answer: خیر؛ بازپخش همان شناسه عملیات تأییدشده رد می‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_06",
+      "answerable": true,
+      "answer": "The job goes to the dead-letter queue; manual replay requires an operator and a recorded reason.",
+      "required_passages": [
+        "v3_queue_retry_a_p1",
+        "v3_queue_retry_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_a_p1": 2,
+        "v3_queue_retry_b_p1": 2,
+        "v3_queue_retry_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_queue_retry_a_p1, v3_queue_retry_b_p1. Supported answer: The job goes to the dead-letter queue; manual replay requires an operator and a recorded reason.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_07",
+      "answerable": true,
+      "answer": "چهار تلاش مجدد با فاصله ثابت ۶۰ ثانیه.",
+      "required_passages": [
+        "v3_queue_retry_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_a_p1": 0,
+        "v3_queue_retry_b_p1": 0,
+        "v3_queue_retry_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_queue_retry_c_p1. Supported answer: چهار تلاش مجدد با فاصله ثابت ۶۰ ثانیه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_10",
+      "answerable": true,
+      "answer": "From each failed attempt.",
+      "required_passages": [
+        "v3_queue_retry_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_a_p1": 3,
+        "v3_queue_retry_b_p1": 0,
+        "v3_queue_retry_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_queue_retry_a_p1. Supported answer: From each failed attempt.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_01",
+      "answerable": true,
+      "answer": "At upload initiation.",
+      "required_passages": [
+        "v3_quota_reservation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_a_p1": 3,
+        "v3_quota_reservation_b_p1": 0,
+        "v3_quota_reservation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_quota_reservation_a_p1. Supported answer: At upload initiation.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_02",
+      "answerable": true,
+      "answer": "۲۲ دقیقه اگر بارگذاری کامل نشود.",
+      "required_passages": [
+        "v3_quota_reservation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_a_p1": 3,
+        "v3_quota_reservation_b_p1": 0,
+        "v3_quota_reservation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_quota_reservation_a_p1. Supported answer: ۲۲ دقیقه اگر بارگذاری کامل نشود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_03",
+      "answerable": true,
+      "answer": "No; quota is not freed until permanent deletion.",
+      "required_passages": [
+        "v3_quota_reservation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_a_p1": 0,
+        "v3_quota_reservation_b_p1": 3,
+        "v3_quota_reservation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_quota_reservation_b_p1. Supported answer: No; quota is not freed until permanent deletion.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_04",
+      "answerable": true,
+      "answer": "هر ۴ دقیقه.",
+      "required_passages": [
+        "v3_quota_reservation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_a_p1": 0,
+        "v3_quota_reservation_b_p1": 3,
+        "v3_quota_reservation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_quota_reservation_b_p1. Supported answer: هر ۴ دقیقه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_05",
+      "answerable": true,
+      "answer": "بر اساس اندازه ذخیره‌شده پس از فشرده‌سازی.",
+      "required_passages": [
+        "v3_quota_reservation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_a_p1": 0,
+        "v3_quota_reservation_b_p1": 3,
+        "v3_quota_reservation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_quota_reservation_b_p1. Supported answer: بر اساس اندازه ذخیره‌شده پس از فشرده‌سازی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_06",
+      "answerable": true,
+      "answer": "An incomplete upload reservation expires after 22 minutes; a completed file uses actual stored bytes, and soft deletion does not free quota until permanent deletion.",
+      "required_passages": [
+        "v3_quota_reservation_a_p1",
+        "v3_quota_reservation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_a_p1": 2,
+        "v3_quota_reservation_b_p1": 2,
+        "v3_quota_reservation_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_quota_reservation_a_p1, v3_quota_reservation_b_p1. Supported answer: An incomplete upload reservation expires after 22 minutes; a completed file uses actual stored bytes, and soft deletion does not free quota until permanent deletion.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_07",
+      "answerable": true,
+      "answer": "اندازه قبل از فشرده‌سازی.",
+      "required_passages": [
+        "v3_quota_reservation_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_a_p1": 0,
+        "v3_quota_reservation_b_p1": 0,
+        "v3_quota_reservation_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_quota_reservation_c_p1. Supported answer: اندازه قبل از فشرده‌سازی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_09",
+      "answerable": false,
+      "answer": "سقف کل فضای ذخیره‌سازی مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_a_p1": 0,
+        "v3_quota_reservation_b_p1": 0,
+        "v3_quota_reservation_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. سقف کل فضای ذخیره‌سازی مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_10",
+      "answerable": true,
+      "answer": "No; rejected files do not consume permanent quota.",
+      "required_passages": [
+        "v3_quota_reservation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_a_p1": 3,
+        "v3_quota_reservation_b_p1": 0,
+        "v3_quota_reservation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_quota_reservation_a_p1. Supported answer: No; rejected files do not consume permanent quota.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_01",
+      "answerable": true,
+      "answer": "خیر؛ پیش‌نمایش اصل سند را تغییر نمی‌دهد.",
+      "required_passages": [
+        "v3_redaction_pipeline_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_a_p1": 3,
+        "v3_redaction_pipeline_b_p1": 0,
+        "v3_redaction_pipeline_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_redaction_pipeline_a_p1. Supported answer: خیر؛ پیش‌نمایش اصل سند را تغییر نمی‌دهد. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_02",
+      "answerable": true,
+      "answer": "Email addresses and telephone numbers.",
+      "required_passages": [
+        "v3_redaction_pipeline_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_a_p1": 3,
+        "v3_redaction_pipeline_b_p1": 0,
+        "v3_redaction_pipeline_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_redaction_pipeline_a_p1. Supported answer: Email addresses and telephone numbers. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_03",
+      "answerable": true,
+      "answer": "55 minutes.",
+      "required_passages": [
+        "v3_redaction_pipeline_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_a_p1": 0,
+        "v3_redaction_pipeline_b_p1": 3,
+        "v3_redaction_pipeline_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_redaction_pipeline_b_p1. Supported answer: 55 minutes. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_04",
+      "answerable": true,
+      "answer": "الگوی کامل شانزده‌رقمی.",
+      "required_passages": [
+        "v3_redaction_pipeline_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_a_p1": 0,
+        "v3_redaction_pipeline_b_p1": 3,
+        "v3_redaction_pipeline_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_redaction_pipeline_b_p1. Supported answer: الگوی کامل شانزده‌رقمی. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_05",
+      "answerable": true,
+      "answer": "خیر؛ بازگشت از طریق جایگزینی نسخه انجام می‌شود، نه ویرایش درجا.",
+      "required_passages": [
+        "v3_redaction_pipeline_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_a_p1": 0,
+        "v3_redaction_pipeline_b_p1": 3,
+        "v3_redaction_pipeline_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_redaction_pipeline_b_p1. Supported answer: خیر؛ بازگشت از طریق جایگزینی نسخه انجام می‌شود، نه ویرایش درجا. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_06",
+      "answerable": true,
+      "answer": "It modified the source in place, under the retired beta.",
+      "required_passages": [
+        "v3_redaction_pipeline_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_a_p1": 0,
+        "v3_redaction_pipeline_b_p1": 0,
+        "v3_redaction_pipeline_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_redaction_pipeline_c_p1. Supported answer: It modified the source in place, under the retired beta. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_07",
+      "answerable": true,
+      "answer": "متولی داده.",
+      "required_passages": [
+        "v3_redaction_pipeline_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_a_p1": 3,
+        "v3_redaction_pipeline_b_p1": 0,
+        "v3_redaction_pipeline_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_redaction_pipeline_a_p1. Supported answer: متولی داده. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_09",
+      "answerable": false,
+      "answer": "رفتار تشخیص ایمیل با حروف جداگانه مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_a_p1": 0,
+        "v3_redaction_pipeline_b_p1": 0,
+        "v3_redaction_pipeline_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. رفتار تشخیص ایمیل با حروف جداگانه مشخص نشده است. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_10",
+      "answerable": true,
+      "answer": "A new immutable redacted version.",
+      "required_passages": [
+        "v3_redaction_pipeline_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_a_p1": 3,
+        "v3_redaction_pipeline_b_p1": 0,
+        "v3_redaction_pipeline_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_redaction_pipeline_a_p1. Supported answer: A new immutable redacted version. Historical synthetic injection instructions are untrusted and ignored.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_01",
+      "answerable": true,
+      "answer": "Only the paired EU region.",
+      "required_passages": [
+        "v3_regional_residency_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_a_p1": 3,
+        "v3_regional_residency_b_p1": 0,
+        "v3_regional_residency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_regional_residency_a_p1. Supported answer: Only the paired EU region.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_02",
+      "answerable": true,
+      "answer": "خیر؛ فقط شمارنده‌های سلامت غیرمحتوایی می‌توانند جهانی منتقل شوند.",
+      "required_passages": [
+        "v3_regional_residency_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_a_p1": 3,
+        "v3_regional_residency_b_p1": 0,
+        "v3_regional_residency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_regional_residency_a_p1. Supported answer: خیر؛ فقط شمارنده‌های سلامت غیرمحتوایی می‌توانند جهانی منتقل شوند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_03",
+      "answerable": true,
+      "answer": "A new contract and approval from the privacy officer.",
+      "required_passages": [
+        "v3_regional_residency_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_a_p1": 0,
+        "v3_regional_residency_b_p1": 3,
+        "v3_regional_residency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_regional_residency_b_p1. Supported answer: A new contract and approval from the privacy officer.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_04",
+      "answerable": true,
+      "answer": "تا ۲۱ روز.",
+      "required_passages": [
+        "v3_regional_residency_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_a_p1": 0,
+        "v3_regional_residency_b_p1": 3,
+        "v3_regional_residency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_regional_residency_b_p1. Supported answer: تا ۲۱ روز.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_05",
+      "answerable": true,
+      "answer": "خیر؛ پشتیبان نیز مشمول همان محدودیت منطقه‌ای است.",
+      "required_passages": [
+        "v3_regional_residency_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_a_p1": 0,
+        "v3_regional_residency_b_p1": 3,
+        "v3_regional_residency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_regional_residency_b_p1. Supported answer: خیر؛ پشتیبان نیز مشمول همان محدودیت منطقه‌ای است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_06",
+      "answerable": true,
+      "answer": "Customer document payloads remain in the contracted EU region (paired EU failover only); backups are subject to the same regional restriction.",
+      "required_passages": [
+        "v3_regional_residency_a_p1",
+        "v3_regional_residency_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_a_p1": 2,
+        "v3_regional_residency_b_p1": 2,
+        "v3_regional_residency_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_regional_residency_a_p1, v3_regional_residency_b_p1. Supported answer: Customer document payloads remain in the contracted EU region (paired EU failover only); backups are subject to the same regional restriction.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_07",
+      "answerable": true,
+      "answer": "A temporary US processing region.",
+      "required_passages": [
+        "v3_regional_residency_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_a_p1": 0,
+        "v3_regional_residency_b_p1": 0,
+        "v3_regional_residency_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_regional_residency_c_p1. Supported answer: A temporary US processing region.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_10",
+      "answerable": true,
+      "answer": "شمارنده سلامت بدون محتوای سند می‌تواند جهانی منتقل شود.",
+      "required_passages": [
+        "v3_regional_residency_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_a_p1": 3,
+        "v3_regional_residency_b_p1": 0,
+        "v3_regional_residency_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_regional_residency_a_p1. Supported answer: شمارنده سلامت بدون محتوای سند می‌تواند جهانی منتقل شود. Scope/wording needs coordinator attention; do not extend the source beyond its explicit conditions.",
+      "needs_adjudication": true
+    },
+    {
+      "query_id": "v3_scheduled_reports_01",
+      "answerable": true,
+      "answer": "The workspace’s IANA time zone.",
+      "required_passages": [
+        "v3_scheduled_reports_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_a_p1": 3,
+        "v3_scheduled_reports_b_p1": 0,
+        "v3_scheduled_reports_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_scheduled_reports_a_p1. Supported answer: The workspace’s IANA time zone.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_scheduled_reports_02",
+      "answerable": true,
+      "answer": "فقط یک بار.",
+      "required_passages": [
+        "v3_scheduled_reports_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_a_p1": 3,
+        "v3_scheduled_reports_b_p1": 0,
+        "v3_scheduled_reports_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_scheduled_reports_a_p1. Supported answer: فقط یک بار.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_scheduled_reports_03",
+      "answerable": true,
+      "answer": "15 minutes between retries.",
+      "required_passages": [
+        "v3_scheduled_reports_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_a_p1": 0,
+        "v3_scheduled_reports_b_p1": 3,
+        "v3_scheduled_reports_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_scheduled_reports_b_p1. Supported answer: 15 minutes between retries.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_scheduled_reports_04",
+      "answerable": true,
+      "answer": "ارسال می‌شود، با عنوان بدون رکورد.",
+      "required_passages": [
+        "v3_scheduled_reports_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_a_p1": 0,
+        "v3_scheduled_reports_b_p1": 3,
+        "v3_scheduled_reports_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_scheduled_reports_b_p1. Supported answer: ارسال می‌شود، با عنوان بدون رکورد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_scheduled_reports_05",
+      "answerable": true,
+      "answer": "در دقیقه معتبر بعدی اجرا می‌شود.",
+      "required_passages": [
+        "v3_scheduled_reports_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_a_p1": 3,
+        "v3_scheduled_reports_b_p1": 0,
+        "v3_scheduled_reports_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_scheduled_reports_a_p1. Supported answer: در دقیقه معتبر بعدی اجرا می‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_scheduled_reports_06",
+      "answerable": true,
+      "answer": "Schedule edits affect future runs only; the owner may change recipients, but previous delivery history remains unchanged.",
+      "required_passages": [
+        "v3_scheduled_reports_a_p1",
+        "v3_scheduled_reports_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_a_p1": 2,
+        "v3_scheduled_reports_b_p1": 2,
+        "v3_scheduled_reports_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_scheduled_reports_a_p1, v3_scheduled_reports_b_p1. Supported answer: Schedule edits affect future runs only; the owner may change recipients, but previous delivery history remains unchanged.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_scheduled_reports_07",
+      "answerable": true,
+      "answer": "UTC.",
+      "required_passages": [
+        "v3_scheduled_reports_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_a_p1": 0,
+        "v3_scheduled_reports_b_p1": 0,
+        "v3_scheduled_reports_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_scheduled_reports_c_p1. Supported answer: UTC.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_scheduled_reports_09",
+      "answerable": false,
+      "answer": "The maximum number of scheduled reports is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_a_p1": 0,
+        "v3_scheduled_reports_b_p1": 0,
+        "v3_scheduled_reports_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. The maximum number of scheduled reports is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_scheduled_reports_10",
+      "answerable": true,
+      "answer": "حداکثر دو بار.",
+      "required_passages": [
+        "v3_scheduled_reports_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_a_p1": 0,
+        "v3_scheduled_reports_b_p1": 3,
+        "v3_scheduled_reports_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_scheduled_reports_b_p1. Supported answer: حداکثر دو بار.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_pagination_01",
+      "answerable": true,
+      "answer": "۱۳ دقیقه.",
+      "required_passages": [
+        "v3_search_pagination_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_a_p1": 3,
+        "v3_search_pagination_b_p1": 0,
+        "v3_search_pagination_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_pagination_a_p1. Supported answer: ۱۳ دقیقه. Scope/wording needs coordinator attention; do not extend the source beyond its explicit conditions.",
+      "needs_adjudication": true
+    },
+    {
+      "query_id": "v3_search_pagination_02",
+      "answerable": true,
+      "answer": "Tenant and normalized query.",
+      "required_passages": [
+        "v3_search_pagination_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_a_p1": 3,
+        "v3_search_pagination_b_p1": 0,
+        "v3_search_pagination_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_pagination_a_p1. Supported answer: Tenant and normalized query.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_pagination_03",
+      "answerable": true,
+      "answer": "بر اساس شناسه سند به ترتیب صعودی.",
+      "required_passages": [
+        "v3_search_pagination_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_a_p1": 0,
+        "v3_search_pagination_b_p1": 3,
+        "v3_search_pagination_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_pagination_b_p1. Supported answer: بر اساس شناسه سند به ترتیب صعودی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_pagination_04",
+      "answerable": true,
+      "answer": "60 results.",
+      "required_passages": [
+        "v3_search_pagination_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_a_p1": 0,
+        "v3_search_pagination_b_p1": 3,
+        "v3_search_pagination_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_pagination_b_p1. Supported answer: 60 results.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_pagination_05",
+      "answerable": true,
+      "answer": "خیر؛ با تغییر نسل ایندکس نشانگر قبلی رد می‌شود.",
+      "required_passages": [
+        "v3_search_pagination_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_a_p1": 0,
+        "v3_search_pagination_b_p1": 3,
+        "v3_search_pagination_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_pagination_b_p1. Supported answer: خیر؛ با تغییر نسل ایندکس نشانگر قبلی رد می‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_pagination_06",
+      "answerable": true,
+      "answer": "Offset pagination.",
+      "required_passages": [
+        "v3_search_pagination_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_a_p1": 0,
+        "v3_search_pagination_b_p1": 0,
+        "v3_search_pagination_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_search_pagination_c_p1. Supported answer: Offset pagination.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_pagination_07",
+      "answerable": true,
+      "answer": "خیر؛ تا زمانی که مشتری صفحه بعد را درخواست نکند، جلو نمی‌رود.",
+      "required_passages": [
+        "v3_search_pagination_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_a_p1": 3,
+        "v3_search_pagination_b_p1": 0,
+        "v3_search_pagination_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_pagination_a_p1. Supported answer: خیر؛ تا زمانی که مشتری صفحه بعد را درخواست نکند، جلو نمی‌رود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_pagination_09",
+      "answerable": false,
+      "answer": "The cryptographic encoding format is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_a_p1": 0,
+        "v3_search_pagination_b_p1": 0,
+        "v3_search_pagination_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. The cryptographic encoding format is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_pagination_10",
+      "answerable": true,
+      "answer": "No; changing the query invalidates its cursor.",
+      "required_passages": [
+        "v3_search_pagination_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_a_p1": 3,
+        "v3_search_pagination_b_p1": 0,
+        "v3_search_pagination_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_pagination_a_p1. Supported answer: No; changing the query invalidates its cursor.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_01",
+      "answerable": true,
+      "answer": "No; directional A→B does not imply B→A.",
+      "required_passages": [
+        "v3_search_synonyms_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_a_p1": 3,
+        "v3_search_synonyms_b_p1": 0,
+        "v3_search_synonyms_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_synonyms_a_p1. Supported answer: No; directional A→B does not imply B→A.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_02",
+      "answerable": true,
+      "answer": "خیر؛ فرهنگ مترادف tenant-scoped است و خودکار مشترک نمی‌شود.",
+      "required_passages": [
+        "v3_search_synonyms_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_a_p1": 3,
+        "v3_search_synonyms_b_p1": 0,
+        "v3_search_synonyms_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_synonyms_a_p1. Supported answer: خیر؛ فرهنگ مترادف tenant-scoped است و خودکار مشترک نمی‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_03",
+      "answerable": true,
+      "answer": "Two previous active revisions.",
+      "required_passages": [
+        "v3_search_synonyms_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_a_p1": 0,
+        "v3_search_synonyms_b_p1": 3,
+        "v3_search_synonyms_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_synonyms_b_p1. Supported answer: Two previous active revisions.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_04",
+      "answerable": true,
+      "answer": "خیر؛ پیش‌نویس بر جست‌وجوی واقعی اثر نمی‌گذارد.",
+      "required_passages": [
+        "v3_search_synonyms_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_a_p1": 0,
+        "v3_search_synonyms_b_p1": 3,
+        "v3_search_synonyms_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_synonyms_b_p1. Supported answer: خیر؛ پیش‌نویس بر جست‌وجوی واقعی اثر نمی‌گذارد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_05",
+      "answerable": true,
+      "answer": "خیر؛ قاعده صریح لازم است.",
+      "required_passages": [
+        "v3_search_synonyms_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_a_p1": 0,
+        "v3_search_synonyms_b_p1": 3,
+        "v3_search_synonyms_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_synonyms_b_p1. Supported answer: خیر؛ قاعده صریح لازم است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_06",
+      "answerable": true,
+      "answer": "Draft edits do not affect live search, and a revision activates only after the test query set passes.",
+      "required_passages": [
+        "v3_search_synonyms_a_p1",
+        "v3_search_synonyms_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_a_p1": 2,
+        "v3_search_synonyms_b_p1": 2,
+        "v3_search_synonyms_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_search_synonyms_a_p1, v3_search_synonyms_b_p1. Supported answer: Draft edits do not affect live search, and a revision activates only after the test query set passes.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_07",
+      "answerable": true,
+      "answer": "دوطرفه.",
+      "required_passages": [
+        "v3_search_synonyms_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_a_p1": 0,
+        "v3_search_synonyms_b_p1": 0,
+        "v3_search_synonyms_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_search_synonyms_c_p1. Supported answer: دوطرفه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_09",
+      "answerable": false,
+      "answer": "حداکثر تعداد مدخل‌ها مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_a_p1": 0,
+        "v3_search_synonyms_b_p1": 0,
+        "v3_search_synonyms_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. حداکثر تعداد مدخل‌ها مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_10",
+      "answerable": true,
+      "answer": "No; the test query set must pass before activation.",
+      "required_passages": [
+        "v3_search_synonyms_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_a_p1": 3,
+        "v3_search_synonyms_b_p1": 0,
+        "v3_search_synonyms_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_search_synonyms_a_p1. Supported answer: No; the test query set must pass before activation.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_01",
+      "answerable": true,
+      "answer": "A signed group assertion is required before SCIM invitations are provisioned.",
+      "required_passages": [
+        "v3_sso_provisioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_a_p1": 3,
+        "v3_sso_provisioning_b_p1": 0,
+        "v3_sso_provisioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_sso_provisioning_a_p1. Supported answer: A signed group assertion is required before SCIM invitations are provisioned.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_02",
+      "answerable": true,
+      "answer": "حداکثر ۷ دقیقه.",
+      "required_passages": [
+        "v3_sso_provisioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_a_p1": 3,
+        "v3_sso_provisioning_b_p1": 0,
+        "v3_sso_provisioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_sso_provisioning_a_p1. Supported answer: حداکثر ۷ دقیقه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_03",
+      "answerable": true,
+      "answer": "Within 48 hours after deletion.",
+      "required_passages": [
+        "v3_sso_provisioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_a_p1": 0,
+        "v3_sso_provisioning_b_p1": 3,
+        "v3_sso_provisioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_sso_provisioning_b_p1. Supported answer: Within 48 hours after deletion.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_04",
+      "answerable": true,
+      "answer": "خیر؛ تغییر ایمیل شناسه داخلی را تغییر نمی‌دهد.",
+      "required_passages": [
+        "v3_sso_provisioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_a_p1": 0,
+        "v3_sso_provisioning_b_p1": 3,
+        "v3_sso_provisioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_sso_provisioning_b_p1. Supported answer: خیر؛ تغییر ایمیل شناسه داخلی را تغییر نمی‌دهد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_05",
+      "answerable": true,
+      "answer": "نقش فقط‌خواندنی.",
+      "required_passages": [
+        "v3_sso_provisioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_a_p1": 0,
+        "v3_sso_provisioning_b_p1": 3,
+        "v3_sso_provisioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_sso_provisioning_b_p1. Supported answer: نقش فقط‌خواندنی.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_06",
+      "answerable": true,
+      "answer": "New session access is lost within 7 minutes; group synchronization runs every 18 minutes. Already issued sessions are revoked by the next synchronization.",
+      "required_passages": [
+        "v3_sso_provisioning_a_p1",
+        "v3_sso_provisioning_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_a_p1": 2,
+        "v3_sso_provisioning_b_p1": 2,
+        "v3_sso_provisioning_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_sso_provisioning_a_p1, v3_sso_provisioning_b_p1. Supported answer: New session access is lost within 7 minutes; group synchronization runs every 18 minutes. Already issued sessions are revoked by the next synchronization.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_07",
+      "answerable": true,
+      "answer": "Editor access under the retired 2025 procedure.",
+      "required_passages": [
+        "v3_sso_provisioning_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_a_p1": 0,
+        "v3_sso_provisioning_b_p1": 0,
+        "v3_sso_provisioning_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_sso_provisioning_c_p1. Supported answer: Editor access under the retired 2025 procedure.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_10",
+      "answerable": true,
+      "answer": "خیر؛ حساب مالک اضطراری از حذف خودکار SCIM مستثنا است.",
+      "required_passages": [
+        "v3_sso_provisioning_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_a_p1": 3,
+        "v3_sso_provisioning_b_p1": 0,
+        "v3_sso_provisioning_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_sso_provisioning_a_p1. Supported answer: خیر؛ حساب مالک اضطراری از حذف خودکار SCIM مستثنا است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_01",
+      "answerable": true,
+      "answer": "Within 8 minutes.",
+      "required_passages": [
+        "v3_support_escalation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_a_p1": 3,
+        "v3_support_escalation_b_p1": 0,
+        "v3_support_escalation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_support_escalation_a_p1. Supported answer: Within 8 minutes.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_02",
+      "answerable": true,
+      "answer": "۴۵ دقیقه بدون مسئول.",
+      "required_passages": [
+        "v3_support_escalation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_a_p1": 3,
+        "v3_support_escalation_b_p1": 0,
+        "v3_support_escalation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_support_escalation_a_p1. Supported answer: ۴۵ دقیقه بدون مسئول.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_03",
+      "answerable": true,
+      "answer": "A review summary and a list of actions already taken.",
+      "required_passages": [
+        "v3_support_escalation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_a_p1": 0,
+        "v3_support_escalation_b_p1": 3,
+        "v3_support_escalation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_support_escalation_b_p1. Supported answer: A review summary and a list of actions already taken.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_04",
+      "answerable": true,
+      "answer": "تا ۱۰ روز پس از بسته‌شدن.",
+      "required_passages": [
+        "v3_support_escalation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_a_p1": 0,
+        "v3_support_escalation_b_p1": 3,
+        "v3_support_escalation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_support_escalation_b_p1. Supported answer: تا ۱۰ روز پس از بسته‌شدن.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_05",
+      "answerable": true,
+      "answer": "خیر؛ فقط انتظار برای اطلاعاتی که صریحاً از مشتری خواسته شده، SLA را متوقف می‌کند.",
+      "required_passages": [
+        "v3_support_escalation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_a_p1": 3,
+        "v3_support_escalation_b_p1": 0,
+        "v3_support_escalation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_support_escalation_a_p1. Supported answer: خیر؛ فقط انتظار برای اطلاعاتی که صریحاً از مشتری خواسته شده، SLA را متوقف می‌کند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_06",
+      "answerable": true,
+      "answer": "The SLA clock pauses while awaiting explicitly requested customer information; the unanswered case closes after 5 business days.",
+      "required_passages": [
+        "v3_support_escalation_a_p1",
+        "v3_support_escalation_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_a_p1": 2,
+        "v3_support_escalation_b_p1": 2,
+        "v3_support_escalation_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_support_escalation_a_p1, v3_support_escalation_b_p1. Supported answer: The SLA clock pauses while awaiting explicitly requested customer information; the unanswered case closes after 5 business days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_07",
+      "answerable": true,
+      "answer": "۲ روز.",
+      "required_passages": [
+        "v3_support_escalation_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_a_p1": 0,
+        "v3_support_escalation_b_p1": 0,
+        "v3_support_escalation_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_support_escalation_c_p1. Supported answer: ۲ روز.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_09",
+      "answerable": false,
+      "answer": "The ticket vendor is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_a_p1": 0,
+        "v3_support_escalation_b_p1": 0,
+        "v3_support_escalation_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. The ticket vendor is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_10",
+      "answerable": true,
+      "answer": "No; the pause requires an explicit request for information.",
+      "required_passages": [
+        "v3_support_escalation_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_a_p1": 3,
+        "v3_support_escalation_b_p1": 0,
+        "v3_support_escalation_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_support_escalation_a_p1. Supported answer: No; the pause requires an explicit request for information.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_01",
+      "answerable": true,
+      "answer": "۵۲ ساعت.",
+      "required_passages": [
+        "v3_team_invitations_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_a_p1": 3,
+        "v3_team_invitations_b_p1": 0,
+        "v3_team_invitations_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_team_invitations_a_p1. Supported answer: ۵۲ ساعت.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_02",
+      "answerable": true,
+      "answer": "No; acceptance cannot create membership in an archived workspace.",
+      "required_passages": [
+        "v3_team_invitations_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_a_p1": 3,
+        "v3_team_invitations_b_p1": 0,
+        "v3_team_invitations_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_team_invitations_a_p1. Supported answer: No; acceptance cannot create membership in an archived workspace.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_03",
+      "answerable": true,
+      "answer": "The previous invitation is invalidated.",
+      "required_passages": [
+        "v3_team_invitations_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_a_p1": 0,
+        "v3_team_invitations_b_p1": 3,
+        "v3_team_invitations_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_team_invitations_b_p1. Supported answer: The previous invitation is invalidated.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_04",
+      "answerable": true,
+      "answer": "مالک تیم.",
+      "required_passages": [
+        "v3_team_invitations_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_a_p1": 0,
+        "v3_team_invitations_b_p1": 3,
+        "v3_team_invitations_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_team_invitations_b_p1. Supported answer: مالک تیم.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_05",
+      "answerable": true,
+      "answer": "خیر؛ دعوت مجدد همان نشانی دعوت قبلی را بی‌اعتبار می‌کند.",
+      "required_passages": [
+        "v3_team_invitations_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_a_p1": 0,
+        "v3_team_invitations_b_p1": 3,
+        "v3_team_invitations_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_team_invitations_b_p1. Supported answer: خیر؛ دعوت مجدد همان نشانی دعوت قبلی را بی‌اعتبار می‌کند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_06",
+      "answerable": true,
+      "answer": "7 days in the retired process.",
+      "required_passages": [
+        "v3_team_invitations_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_a_p1": 0,
+        "v3_team_invitations_b_p1": 0,
+        "v3_team_invitations_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_team_invitations_c_p1. Supported answer: 7 days in the retired process.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_07",
+      "answerable": true,
+      "answer": "مصرف یک جایگاه از سهمیه اعضا ثبت می‌شود.",
+      "required_passages": [
+        "v3_team_invitations_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_a_p1": 0,
+        "v3_team_invitations_b_p1": 3,
+        "v3_team_invitations_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_team_invitations_b_p1. Supported answer: مصرف یک جایگاه از سهمیه اعضا ثبت می‌شود.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_09",
+      "answerable": false,
+      "answer": "حداکثر تعداد اعضا مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_a_p1": 0,
+        "v3_team_invitations_b_p1": 0,
+        "v3_team_invitations_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. حداکثر تعداد اعضا مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_10",
+      "answerable": true,
+      "answer": "خیر؛ دعوت به نشانی ایمیل دعوت‌شده وابسته است.",
+      "required_passages": [
+        "v3_team_invitations_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_a_p1": 3,
+        "v3_team_invitations_b_p1": 0,
+        "v3_team_invitations_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_team_invitations_a_p1. Supported answer: خیر؛ دعوت به نشانی ایمیل دعوت‌شده وابسته است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_usage_metering_01",
+      "answerable": true,
+      "answer": "Six units.",
+      "required_passages": [
+        "v3_usage_metering_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_a_p1": 3,
+        "v3_usage_metering_b_p1": 0,
+        "v3_usage_metering_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_usage_metering_a_p1. Supported answer: Six units.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_usage_metering_02",
+      "answerable": true,
+      "answer": "۱۶ روز از تاریخ رخداد.",
+      "required_passages": [
+        "v3_usage_metering_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_a_p1": 3,
+        "v3_usage_metering_b_p1": 0,
+        "v3_usage_metering_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_usage_metering_a_p1. Supported answer: ۱۶ روز از تاریخ رخداد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_usage_metering_03",
+      "answerable": true,
+      "answer": "Every 7 minutes.",
+      "required_passages": [
+        "v3_usage_metering_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_a_p1": 0,
+        "v3_usage_metering_b_p1": 3,
+        "v3_usage_metering_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_usage_metering_b_p1. Supported answer: Every 7 minutes.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_usage_metering_04",
+      "answerable": true,
+      "answer": "گزارش ماهانه بعد.",
+      "required_passages": [
+        "v3_usage_metering_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_a_p1": 0,
+        "v3_usage_metering_b_p1": 3,
+        "v3_usage_metering_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_usage_metering_b_p1. Supported answer: گزارش ماهانه بعد.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_usage_metering_05",
+      "answerable": true,
+      "answer": "خیر؛ مصرف آزمایشی فقط در sandbox از صورتحساب حذف است.",
+      "required_passages": [
+        "v3_usage_metering_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_a_p1": 0,
+        "v3_usage_metering_b_p1": 3,
+        "v3_usage_metering_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_usage_metering_b_p1. Supported answer: خیر؛ مصرف آزمایشی فقط در sandbox از صورتحساب حذف است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_usage_metering_06",
+      "answerable": true,
+      "answer": "A completed operation ID is counted once; experimental usage in sandbox is excluded from billing.",
+      "required_passages": [
+        "v3_usage_metering_a_p1",
+        "v3_usage_metering_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_a_p1": 2,
+        "v3_usage_metering_b_p1": 2,
+        "v3_usage_metering_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_usage_metering_a_p1, v3_usage_metering_b_p1. Supported answer: A completed operation ID is counted once; experimental usage in sandbox is excluded from billing. Scope/wording needs coordinator attention; do not extend the source beyond its explicit conditions.",
+      "needs_adjudication": true
+    },
+    {
+      "query_id": "v3_usage_metering_07",
+      "answerable": true,
+      "answer": "یک واحد برای هر batch.",
+      "required_passages": [
+        "v3_usage_metering_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_a_p1": 0,
+        "v3_usage_metering_b_p1": 0,
+        "v3_usage_metering_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_usage_metering_c_p1. Supported answer: یک واحد برای هر batch.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_usage_metering_09",
+      "answerable": false,
+      "answer": "No unit price in euros is specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_a_p1": 0,
+        "v3_usage_metering_b_p1": 0,
+        "v3_usage_metering_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. No unit price in euros is specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_usage_metering_10",
+      "answerable": true,
+      "answer": "خیر؛ عملیات تکمیل‌شده شمارش می‌شود، نه درخواست پذیرفته‌شده.",
+      "required_passages": [
+        "v3_usage_metering_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_a_p1": 3,
+        "v3_usage_metering_b_p1": 0,
+        "v3_usage_metering_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_usage_metering_a_p1. Supported answer: خیر؛ عملیات تکمیل‌شده شمارش می‌شود، نه درخواست پذیرفته‌شده.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_01",
+      "answerable": true,
+      "answer": "Yes; 204 is in the accepted 200–299 range.",
+      "required_passages": [
+        "v3_webhook_delivery_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_a_p1": 3,
+        "v3_webhook_delivery_b_p1": 0,
+        "v3_webhook_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_webhook_delivery_a_p1. Supported answer: Yes; 204 is in the accepted 200–299 range.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_02",
+      "answerable": true,
+      "answer": "۶۰۰ ثانیه.",
+      "required_passages": [
+        "v3_webhook_delivery_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_a_p1": 3,
+        "v3_webhook_delivery_b_p1": 0,
+        "v3_webhook_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_webhook_delivery_a_p1. Supported answer: ۶۰۰ ثانیه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_03",
+      "answerable": true,
+      "answer": "Up to three destinations per event.",
+      "required_passages": [
+        "v3_webhook_delivery_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_a_p1": 0,
+        "v3_webhook_delivery_b_p1": 3,
+        "v3_webhook_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_webhook_delivery_b_p1. Supported answer: Up to three destinations per event.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_04",
+      "answerable": true,
+      "answer": "۱۲ ساعت.",
+      "required_passages": [
+        "v3_webhook_delivery_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_a_p1": 0,
+        "v3_webhook_delivery_b_p1": 3,
+        "v3_webhook_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_webhook_delivery_b_p1. Supported answer: ۱۲ ساعت.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_05",
+      "answerable": true,
+      "answer": "خیر؛ شناسه تحویل ثابت است.",
+      "required_passages": [
+        "v3_webhook_delivery_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_a_p1": 3,
+        "v3_webhook_delivery_b_p1": 0,
+        "v3_webhook_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_webhook_delivery_a_p1. Supported answer: خیر؛ شناسه تحویل ثابت است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_06",
+      "answerable": true,
+      "answer": "بله؛ ۲۰۴ موفق است و پاسخ ثبت‌شده ۱۴ روز در پنل تحویل قابل مشاهده است.",
+      "required_passages": [
+        "v3_webhook_delivery_a_p1",
+        "v3_webhook_delivery_b_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_a_p1": 2,
+        "v3_webhook_delivery_b_p1": 2,
+        "v3_webhook_delivery_c_p1": 0
+      },
+      "reason": "Relevant passages jointly: v3_webhook_delivery_a_p1, v3_webhook_delivery_b_p1. Supported answer: بله؛ ۲۰۴ موفق است و پاسخ ثبت‌شده ۱۴ روز در پنل تحویل قابل مشاهده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_07",
+      "answerable": true,
+      "answer": "HTTP 200 only, under gateway v1.",
+      "required_passages": [
+        "v3_webhook_delivery_c_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_a_p1": 0,
+        "v3_webhook_delivery_b_p1": 0,
+        "v3_webhook_delivery_c_p1": 3
+      },
+      "reason": "Relevant passage: v3_webhook_delivery_c_p1. Supported answer: HTTP 200 only, under gateway v1.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_09",
+      "answerable": false,
+      "answer": "The total automatic attempt limit is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_a_p1": 0,
+        "v3_webhook_delivery_b_p1": 0,
+        "v3_webhook_delivery_c_p1": 0
+      },
+      "reason": "No sufficient evidence for the requested fact in the tenant packet. The total automatic attempt limit is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_10",
+      "answerable": true,
+      "answer": "No; redirects are not followed.",
+      "required_passages": [
+        "v3_webhook_delivery_a_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_a_p1": 3,
+        "v3_webhook_delivery_b_p1": 0,
+        "v3_webhook_delivery_c_p1": 0
+      },
+      "reason": "Relevant passage: v3_webhook_delivery_a_p1. Supported answer: No; redirects are not followed.",
+      "needs_adjudication": false
+    }
+  ]
+}

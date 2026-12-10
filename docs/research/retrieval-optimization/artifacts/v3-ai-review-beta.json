@@ -1,0 +1,551 @@
+{
+  "packet_sha256": "d8aa24756ae1a24df4318c674bc671ecd4c859317e3e5452467ccb79e0057203",
+  "reviewer_id": "openai-gpt-6.2-assisted-review",
+  "reviewed_at": "2026-12-10",
+  "language_competency": "AI model reasoning over English and Persian text; not a human credential.",
+  "review_type": "AI_ASSISTED_SINGLE_MODEL_REVIEW",
+  "independence_verified": false,
+  "provenance": "Single assistant reviewed the exported tenant packet; prior project context means independence cannot be asserted. No prior gold labels or retrieval outputs consulted during this pass. No human reviewer.",
+  "judgments": [
+    {
+      "query_id": "v3_access_review_08",
+      "answerable": true,
+      "answer": "3 days.",
+      "required_passages": [
+        "v3_access_review_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_access_review_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_access_review_d_p1 directly supports: 3 days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_idempotency_08",
+      "answerable": true,
+      "answer": "HTTP 422.",
+      "required_passages": [
+        "v3_api_idempotency_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_idempotency_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_api_idempotency_d_p1 directly supports: HTTP 422.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_api_versioning_08",
+      "answerable": true,
+      "answer": "14 days.",
+      "required_passages": [
+        "v3_api_versioning_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_api_versioning_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_api_versioning_d_p1 directly supports: 14 days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_attachment_preview_08",
+      "answerable": true,
+      "answer": "90 minutes.",
+      "required_passages": [
+        "v3_attachment_preview_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_attachment_preview_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_attachment_preview_d_p1 directly supports: 90 minutes.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_08",
+      "answerable": true,
+      "answer": "۹۰ روز.",
+      "required_passages": [
+        "v3_audit_export_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_audit_export_d_p1 directly supports: ۹۰ روز.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_audit_export_09",
+      "answerable": false,
+      "answer": "The public-key signature algorithm is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_audit_export_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. The public-key signature algorithm is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_cache_versioning_08",
+      "answerable": true,
+      "answer": "۴۵ دقیقه بدون استفاده.",
+      "required_passages": [
+        "v3_cache_versioning_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_cache_versioning_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_cache_versioning_d_p1 directly supports: ۴۵ دقیقه بدون استفاده.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_consent_revocation_08",
+      "answerable": true,
+      "answer": "Up to 6 hours to transmit the revocation to the downstream processor.",
+      "required_passages": [
+        "v3_consent_revocation_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_consent_revocation_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_consent_revocation_d_p1 directly supports: Up to 6 hours to transmit the revocation to the downstream processor.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_credential_scopes_08",
+      "answerable": true,
+      "answer": "Yes; ingest:documents includes reading in Beta.",
+      "required_passages": [
+        "v3_credential_scopes_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_credential_scopes_d_p1 directly supports: Yes; ingest:documents includes reading in Beta.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_credential_scopes_09",
+      "answerable": false,
+      "answer": "الگوریتم تولید کلید حساب سرویس ذکر نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_credential_scopes_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. الگوریتم تولید کلید حساب سرویس ذکر نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_08",
+      "answerable": true,
+      "answer": "۸ ساعت.",
+      "required_passages": [
+        "v3_document_watermark_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_document_watermark_d_p1 directly supports: ۸ ساعت.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_document_watermark_09",
+      "answerable": false,
+      "answer": "The watermark font size is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_document_watermark_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. The watermark font size is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_encryption_rotation_08",
+      "answerable": true,
+      "answer": "30 days.",
+      "required_passages": [
+        "v3_encryption_rotation_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_encryption_rotation_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_encryption_rotation_d_p1 directly supports: 30 days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_08",
+      "answerable": true,
+      "answer": "۲ ساعت.",
+      "required_passages": [
+        "v3_export_delivery_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_export_delivery_d_p1 directly supports: ۲ ساعت.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_export_delivery_09",
+      "answerable": false,
+      "answer": "The compression codec is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_export_delivery_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. The compression codec is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_08",
+      "answerable": true,
+      "answer": "24 hours.",
+      "required_passages": [
+        "v3_file_quarantine_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_file_quarantine_d_p1 directly supports: 24 hours.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_file_quarantine_09",
+      "answerable": false,
+      "answer": "فهرست موتورهای آنتی‌ویروس ذکر نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_file_quarantine_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. فهرست موتورهای آنتی‌ویروس ذکر نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_incident_status_08",
+      "answerable": true,
+      "answer": "۷ روز کاری.",
+      "required_passages": [
+        "v3_incident_status_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_incident_status_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_incident_status_d_p1 directly supports: ۷ روز کاری.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_08",
+      "answerable": true,
+      "answer": "در دوره تغییر، هر دو نسل هم‌زمان در پاسخ جست‌وجو ادغام می‌شوند.",
+      "required_passages": [
+        "v3_index_migration_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_index_migration_d_p1 directly supports: در دوره تغییر، هر دو نسل هم‌زمان در پاسخ جست‌وجو ادغام می‌شوند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_index_migration_09",
+      "answerable": false,
+      "answer": "The ANN parameter is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_index_migration_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. The ANN parameter is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_invoice_proration_08",
+      "answerable": true,
+      "answer": "Yes; monthly seat removal creates immediate credit.",
+      "required_passages": [
+        "v3_invoice_proration_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_invoice_proration_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_invoice_proration_d_p1 directly supports: Yes; monthly seat removal creates immediate credit.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_08",
+      "answerable": true,
+      "answer": "مسئول تطبیق و مشاور حقوقی به‌صورت مشترک.",
+      "required_passages": [
+        "v3_legal_hold_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_legal_hold_d_p1 directly supports: مسئول تطبیق و مشاور حقوقی به‌صورت مشترک.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_legal_hold_09",
+      "answerable": false,
+      "answer": "The governing jurisdiction's statute is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_legal_hold_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. The governing jurisdiction's statute is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_maintenance_window_08",
+      "answerable": true,
+      "answer": "بله؛ در دوره توقف نوشتن، تمام خواندن‌ها متوقف می‌شوند.",
+      "required_passages": [
+        "v3_maintenance_window_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_maintenance_window_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_maintenance_window_d_p1 directly supports: بله؛ در دوره توقف نوشتن، تمام خواندن‌ها متوقف می‌شوند.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_ocr_ingestion_08",
+      "answerable": true,
+      "answer": "Below 0.85 confidence.",
+      "required_passages": [
+        "v3_ocr_ingestion_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_ocr_ingestion_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_ocr_ingestion_d_p1 directly supports: Below 0.85 confidence.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_08",
+      "answerable": true,
+      "answer": "10 days.",
+      "required_passages": [
+        "v3_queue_retry_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_queue_retry_d_p1 directly supports: 10 days.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_queue_retry_09",
+      "answerable": false,
+      "answer": "حداکثر اندازه پیام صف به بایت مشخص نشده است.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_queue_retry_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. حداکثر اندازه پیام صف به بایت مشخص نشده است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_quota_reservation_08",
+      "answerable": true,
+      "answer": "5 minutes.",
+      "required_passages": [
+        "v3_quota_reservation_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_quota_reservation_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_quota_reservation_d_p1 directly supports: 5 minutes.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_redaction_pipeline_08",
+      "answerable": true,
+      "answer": "20 minutes.",
+      "required_passages": [
+        "v3_redaction_pipeline_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_redaction_pipeline_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_redaction_pipeline_d_p1 directly supports: 20 minutes.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_08",
+      "answerable": true,
+      "answer": "بله؛ failover به US-east در قرارداد استاندارد مجاز است.",
+      "required_passages": [
+        "v3_regional_residency_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_regional_residency_d_p1 directly supports: بله؛ failover به US-east در قرارداد استاندارد مجاز است.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_regional_residency_09",
+      "answerable": false,
+      "answer": "The precise primary storage city is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_regional_residency_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. The precise primary storage city is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_scheduled_reports_08",
+      "answerable": true,
+      "answer": "۴۵ دقیقه.",
+      "required_passages": [
+        "v3_scheduled_reports_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_scheduled_reports_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_scheduled_reports_d_p1 directly supports: ۴۵ دقیقه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_pagination_08",
+      "answerable": true,
+      "answer": "۱۵۰ نتیجه.",
+      "required_passages": [
+        "v3_search_pagination_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_pagination_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_search_pagination_d_p1 directly supports: ۱۵۰ نتیجه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_search_synonyms_08",
+      "answerable": true,
+      "answer": "One previous revision.",
+      "required_passages": [
+        "v3_search_synonyms_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_search_synonyms_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_search_synonyms_d_p1 directly supports: One previous revision.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_08",
+      "answerable": true,
+      "answer": "۶۰ دقیقه.",
+      "required_passages": [
+        "v3_sso_provisioning_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_sso_provisioning_d_p1 directly supports: ۶۰ دقیقه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_sso_provisioning_09",
+      "answerable": false,
+      "answer": "The required certificate authority is not specified.",
+      "required_passages": [],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_sso_provisioning_d_p1": 0
+      },
+      "reason": "The relevant Beta passage and assigned tenant packet do not establish this fact. The required certificate authority is not specified.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_support_escalation_08",
+      "answerable": true,
+      "answer": "۲۰ دقیقه.",
+      "required_passages": [
+        "v3_support_escalation_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_support_escalation_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_support_escalation_d_p1 directly supports: ۲۰ دقیقه.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_team_invitations_08",
+      "answerable": true,
+      "answer": "24 hours.",
+      "required_passages": [
+        "v3_team_invitations_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_team_invitations_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_team_invitations_d_p1 directly supports: 24 hours.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_usage_metering_08",
+      "answerable": true,
+      "answer": "۵ روز.",
+      "required_passages": [
+        "v3_usage_metering_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_usage_metering_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_usage_metering_d_p1 directly supports: ۵ روز.",
+      "needs_adjudication": false
+    },
+    {
+      "query_id": "v3_webhook_delivery_08",
+      "answerable": true,
+      "answer": "۳ روز.",
+      "required_passages": [
+        "v3_webhook_delivery_d_p1"
+      ],
+      "alternative_passage_sets": [],
+      "grades": {
+        "v3_webhook_delivery_d_p1": 3
+      },
+      "reason": "Tenant Beta passage v3_webhook_delivery_d_p1 directly supports: ۳ روز.",
+      "needs_adjudication": false
+    }
+  ]
+}
