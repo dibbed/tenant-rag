@@ -172,6 +172,10 @@ def verify_corpus_manifest(corpus_dir: Path | str = DEFAULT_CORPUS_DIR) -> dict[
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
 
     checksums: dict[str, str] = manifest.get("sha256") or {}
+    required = {"corpus_docs.jsonl", "dev_queries.jsonl", "heldout_queries.jsonl"}
+    missing = required.difference(checksums)
+    if missing:
+        raise ValueError(f"Missing required corpus checksums: {sorted(missing)}")
     for rel_name, expected_hash in checksums.items():
         file_path = base / rel_name
         if not file_path.exists():
@@ -185,6 +189,7 @@ def verify_corpus_manifest(corpus_dir: Path | str = DEFAULT_CORPUS_DIR) -> dict[
     docs = load_corpus_documents(base)
     passage_by_id = {d.passage_id: d for d in docs}
     doc_ids_known = {d.doc_id for d in docs}
+    scoped_doc_ids = {(d.tenant_id, d.doc_id) for d in docs}
 
     dev_queries = load_eval_queries("dev", base)
     heldout_queries = load_eval_queries("heldout", base)
@@ -213,6 +218,8 @@ def verify_corpus_manifest(corpus_dir: Path | str = DEFAULT_CORPUS_DIR) -> dict[
         for did in q.gold_doc_ids + q.required_citations:
             if did not in doc_ids_known:
                 raise ValueError(f"Query {q.id} references unknown doc_id={did!r}")
+            if (q.tenant_id, did) not in scoped_doc_ids:
+                raise ValueError(f"Query {q.id} references doc_id={did!r} outside tenant scope")
         if not q.should_abstain and not q.gold_passage_ids:
             raise ValueError(f"Answerable query {q.id} has empty gold_passage_ids")
 
