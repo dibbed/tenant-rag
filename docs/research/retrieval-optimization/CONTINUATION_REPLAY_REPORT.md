@@ -43,3 +43,9 @@ python -m pytest tests/evaluation/test_corpus_scope.py -q --no-cov
 ```
 
 Fresh full suite, Ruff/MyPy/Bandit, model inference, production concurrency and expanded corpus/independent review remain outstanding. No production retrieval default, version, tag, or protected branch changes.
+
+## Subsequent CI finding and candidate corpus
+
+CI at a158c1b2: package workflow passed, Verification Pipeline failed because Python 3.12 Hypothesis found sanitize_upload_filename('0..0') retains consecutive dots. 1212 passed, 1 failed, 34 skipped. Python 3.11 full tests and blocking static/security/dependency/container/PostgreSQL jobs passed; no gate weakened. The exact original isolation.py Git blob 6063431cb30d6a4cdad067df4c8619c553d5c313 was reproduced in an isolated Python environment. Five of nine deterministic cases failed before, nine passed after collapsing adjacent dots following NFKC and filtering; ordinary names and multi-extension names preserved. Seed 20261210, 50000 random cases over selected ASCII/control/Unicode characters passed original filename invariants. Combined corpus and filename tests: 16 passed. Hypothesis unavailable in sandbox; the existing repository property test now includes deterministic examples without changing the suite manifest. Patched blob 5c892a491f32fd1a672a3ae996078f5b983aff8b. No actual path traversal or cross-tenant exposure demonstrated. Fresh CI necessary.
+
+V3 candidate corpus under `evals/bilingual_corpus_v3_candidate/`: 300 proposed queries, 120 passages, 30 families, nine dependency groups, two tenants, proposed 200/100 split. Mechanically checked identity, tenant scope, exact duplicate and lexical overlap, with SHA256 manifest and blind review packet. All 300 labels pending; no retrieval scores, independent judgments, semantic duplicate review or final freeze. Do not use the release validator to certify these proposed labels. No changes to v1/v2 or production retrieval defaults.
