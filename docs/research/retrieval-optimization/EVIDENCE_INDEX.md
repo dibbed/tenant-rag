@@ -48,3 +48,7 @@ See [Phase 6 continuation report](PHASE6_CONTINUATION_REPORT.md) for exact comma
 - `python -m scripts.verification.run_second_reranker`: pinned offline Horizon-Labs multilingual-reranker-small, 400 rank-only rows.
 - `python -m scripts.verification.benchmark_tenant_scale_matrix`: 1,152 synthetic batch-arrival rows over 2/5/10 tenants.
 - `tests/security/test_cache_version_boundary.py`: five red-to-green regressions, explicit cache version matching and service boundary namespace bump.
+
+## V3 AI-assisted exploratory evidence
+
+See [V3_AI_REVIEW_REPORT.md](V3_AI_REVIEW_REPORT.md). Frozen protocol/labels commit 98143666223f2c5514e1388ec2656fc7c20f6f68. Raw AI submissions and 104 pair adjudications; 1,200 real retrieval rows (run_v3_ai_pilot retrieval); 18 real Qwen BF16 calls (run_v3_ai_local_generation --feasibility-only). No independent human labels or final holdout. Six metadata rerank/dedup red-to-green regressions; affected suite 51 passed. Prior exact-head CI 48627663174/48627663197 green; latest head needs fresh CI.

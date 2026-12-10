@@ -82,3 +82,7 @@ retrieval performance to choose which held-out questions to remove.
 
 The run used E5-small revision 614241f622f53c4eeff9890bdc4f31cfecc418b3, no
 remote code or fallback. Source base and exact runner hash are in the artifact.
+
+## AI-reviewed exploratory alternative
+
+At the owner's request, a single-model AI review was performed for all 300 questions and all 104 semantic-screen flags. This is not human or independent review. The pending candidate and normal release gate are unchanged; the distinct AI-reviewed exploratory snapshot was frozen before scoring. See [V3 AI review report](V3_AI_REVIEW_REPORT.md) for provenance, adjudication, results and limitations.

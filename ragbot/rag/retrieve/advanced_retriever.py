@@ -269,7 +269,7 @@ class AdvancedRetriever:
             search_start = time.time()
             merged: list[VectorDocument] = []
             seen_ids: set[str] = set()
-            seen_contents: set[int] | None = (
+            seen_contents: set[str] | None = (
                 set() if self.enable_content_dedup else None
             )
 
@@ -295,10 +295,9 @@ class AdvancedRetriever:
 
                         # Deduplication بر اساس محتوا (اختیاری)
                         if seen_contents is not None:
-                            content_hash = hash(doc.content[:100])  # اول 100 کاراکتر
-                            if content_hash in seen_contents:
+                            if doc.content in seen_contents:
                                 continue
-                            seen_contents.add(content_hash)
+                            seen_contents.add(doc.content)
 
                         if doc_id:
                             seen_ids.add(doc_id)

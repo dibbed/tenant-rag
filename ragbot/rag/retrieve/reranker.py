@@ -503,7 +503,9 @@ class CrossEncoderReranker:
 
         try:
             # امتیاز شباهت معنایی
-            semantic_scores = await self._calculate_semantic_scores(query, documents)
+            semantic_scores = await asyncio.wait_for(
+                self._calculate_semantic_scores(query, documents), timeout=self.rerank_timeout
+            )
 
             # امتیاز متادیتا
             metadata_scores = await self._calculate_metadata_scores(documents)
@@ -556,8 +558,14 @@ class CrossEncoderReranker:
 
             return [doc for doc, score in ranked_docs]
 
+        except TimeoutError:
+            logger.warning("Metadata reranking timed out", query_length=len(query))
+            with contextlib.suppress(Exception):
+                metrics_manager.record_error("reranking_with_metadata", "timeout")
+            return documents
+
         except Exception as e:
-            logger.error(f"Metadata reranking failed: {e} for query: {query}")
+            logger.error("Metadata reranking failed", error_type=type(e).__name__, query_length=len(query))
             with contextlib.suppress(Exception):
                 metrics_manager.record_error("reranking_with_metadata", "error")
             raise DocumentProcessingError(
@@ -585,7 +593,7 @@ class CrossEncoderReranker:
             if len(pairs) > self.batch_size:
                 scores = await self._batch_predict(pairs)
             else:
-                scores = model.predict(pairs).tolist()
+                scores = await self._predict_async(pairs)
 
             return scores
 
