@@ -4,6 +4,8 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+- Add a development-only `retrieval-research` CLI with matched candidate budgets, validated opt-in research configuration, and actual versus oracle-context extractive answer diagnostics. Compare a second pinned multilingual reranker and record synthetic tenant-count/batch-arrival scale measurements. Extend clean distribution smoke checks to execute research and review CLI commands outside checkout. No production strategy default, model serving configuration, or release version is changed. Reject cache entries missing explicitly requested version labels and bump the generation-context namespace after tenant ownership hardening; legacy versionless callers remain compatible.
+
 - Fix reranker cache candidate identity, defensive copies, and tenant document-change invalidation, with regression tests. Add opt-in Phase 6 offline fusion/statistics experiments, pinned-model comparisons, grouped synthetic pilot, scale measurements, and an interim research ledger. Existing production strategy defaults and released version remain unchanged.
 
 - Record verified 1.0.0 publication, link registry artifacts, and synchronize the evidence ledger. Documentation only; the released code and tag are unchanged.

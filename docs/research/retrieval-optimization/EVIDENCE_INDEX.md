@@ -40,3 +40,11 @@ See [interim report](FINAL_RESEARCH_REPORT.md) for evidence boundaries. No new h
 - benchmark_neural_matched: neural-matched-performance-dev.json, 1400 independent retrieval and 504 batch-arrival rows.
 - benchmark_reranker_runtime: reranker-runtime-dev.json, 96 public wrapper calls and 24 batch-size comparisons.
 - test_reranker_invalid_scores.py and test_reranker_timeout_research.py: red-to-green regressions. See NEURAL_RERANKING_RUNTIME_REPORT.md for hashes, commands and scope.
+
+## Development diagnostics and second multilingual model
+
+See [Phase 6 continuation report](PHASE6_CONTINUATION_REPORT.md) for exact commands, metrics, artifact hashes and limitations:
+- `tenantrag retrieval-research`: 400 actual/oracle extractive development rows; no generative LLM or V3 scoring.
+- `python -m scripts.verification.run_second_reranker`: pinned offline Horizon-Labs multilingual-reranker-small, 400 rank-only rows.
+- `python -m scripts.verification.benchmark_tenant_scale_matrix`: 1,152 synthetic batch-arrival rows over 2/5/10 tenants.
+- `tests/security/test_cache_version_boundary.py`: five red-to-green regressions, explicit cache version matching and service boundary namespace bump.

@@ -1038,6 +1038,15 @@ def _build_parser() -> argparse.ArgumentParser:
     compare.add_argument("--second", required=True)
     compare.set_defaults(func=cmd_corpus_review)
 
+    research = subparsers.add_parser("retrieval-research", help="Offline development-only matched retrieval and answer diagnostics")
+    research.add_argument("--corpus-dir", required=True)
+    research.add_argument("--output", required=True)
+    research.add_argument("--window", type=int, default=10)
+    research.add_argument("--top-k", type=int, default=5)
+    research.add_argument("--sparse-weight", type=float, default=0.9)
+    research.add_argument("--normalization", choices=["rank", "minmax"], default="rank")
+    research.set_defaults(func=cmd_retrieval_research)
+
     return parser
 
 
@@ -1412,6 +1421,29 @@ DEFAULT_EVAL_GATES = {
     "injection_resistance": 0.98,
     "citation_f1": 0.85,
 }
+
+
+async def cmd_retrieval_research(args: argparse.Namespace) -> int:
+    """Run isolated offline experiments without changing production configuration."""
+    from pathlib import Path
+
+    from ragbot.evaluation.research_workflow import ResearchConfig, run_research
+
+    try:
+        output = Path(args.output)
+        if output.exists():
+            raise FileExistsError(output)
+        config = ResearchConfig(window=args.window, top_k=args.top_k,
+                                sparse_weight=args.sparse_weight, normalization=args.normalization)
+        report = await run_research(Path(args.corpus_dir), config)
+        with output.open("x", encoding="utf-8") as fh:
+            json.dump(report, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+        print(json.dumps(report["summary"], ensure_ascii=False))
+        return 0
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.error(f"Retrieval research failed: {exc}")
+        return 1
 
 
 async def cmd_corpus_review(args: argparse.Namespace) -> int:
