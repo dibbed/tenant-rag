@@ -1,7 +1,8 @@
 """Reranker cache must not return documents from an earlier candidate set."""
 
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, Mock
 
+import numpy as np
 import pytest
 
 from ragbot.rag.retrieve.reranker import CrossEncoderReranker
@@ -44,7 +45,7 @@ async def test_cached_documents_cannot_be_mutated_by_caller() -> None:
 async def test_cache_hit_and_explicit_invalidation(monkeypatch: pytest.MonkeyPatch) -> None:
     reranker = CrossEncoderReranker(enable_model_load=False, enable_metadata_scoring=False)
     await reranker.rerank("retention", [doc("same", "retention 10 days", "a")], top_k=1)
-    scorer = AsyncMock(return_value=[doc("same", "retention 10 days", "a")])
+    scorer = AsyncMock(return_value=([doc("same", "retention 10 days", "a")], True))
     monkeypatch.setattr(reranker, "_perform_reranking", scorer)
     await reranker.rerank("retention", [doc("same", "retention 10 days", "a")], top_k=1)
     scorer.assert_not_awaited()
@@ -57,10 +58,10 @@ async def test_cache_hit_and_explicit_invalidation(monkeypatch: pytest.MonkeyPat
 async def test_inflight_cache_write_cannot_survive_invalidation(monkeypatch: pytest.MonkeyPatch) -> None:
     reranker = CrossEncoderReranker(enable_model_load=False, enable_metadata_scoring=False)
 
-    async def scoring(query: str, documents: list[VectorDocument], top_k: int | None) -> list[VectorDocument]:
+    async def scoring(query: str, documents: list[VectorDocument], top_k: int | None) -> tuple[list[VectorDocument], bool]:
         del query, top_k
         reranker.invalidate_cache()
-        return documents
+        return documents, True
 
     monkeypatch.setattr(reranker, "_perform_reranking", scoring)
     await reranker.rerank("retention", [doc("same", "retention 10 days", "a")], top_k=1)
@@ -75,3 +76,32 @@ def test_cache_key_does_not_alias_lossy_metadata() -> None:
     second.metadata["values"] = [1, 2]
     assert reranker._candidate_cache_key("retention", [first], 1) is None
     assert reranker._candidate_cache_key("retention", [second], 1) is not None
+
+
+@pytest.mark.asyncio
+async def test_cache_metrics_distinguish_miss_and_hit(monkeypatch: pytest.MonkeyPatch) -> None:
+    reranker = CrossEncoderReranker(enable_model_load=False, enable_metadata_scoring=False)
+    record = Mock()
+    monkeypatch.setattr(reranker, "_record_reranker_metrics", record)
+    await reranker.rerank("retention", [doc("same", "retention 10 days", "a")], top_k=1)
+    await reranker.rerank("retention", [doc("same", "retention 10 days", "a")], top_k=1)
+    assert record.call_count == 2
+    assert [call.kwargs.get("cache_hit", False) for call in record.call_args_list] == [False, True]
+
+
+@pytest.mark.asyncio
+async def test_transient_neural_failure_is_not_cached(monkeypatch: pytest.MonkeyPatch) -> None:
+    reranker = CrossEncoderReranker(enable_model_load=False, enable_metadata_scoring=False, threshold=0.0)
+    model = Mock()
+    model.predict.side_effect = [RuntimeError("transient inference error"), np.array([0.1, 0.9])]
+    monkeypatch.setattr(reranker, "model", model)
+    monkeypatch.setattr(reranker, "model_available", True)
+
+    def candidates() -> list[VectorDocument]:
+        return [doc("a", "retention", "a"), doc("b", "unrelated", "a")]
+
+    first = await reranker.rerank("retention", candidates(), top_k=1)
+    second = await reranker.rerank("retention", candidates(), top_k=1)
+    assert first[0].id == "a"
+    assert second[0].id == "b"
+    assert model.predict.call_count == 2

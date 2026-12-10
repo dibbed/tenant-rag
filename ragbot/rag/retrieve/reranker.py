@@ -177,16 +177,26 @@ class CrossEncoderReranker:
             cache_key = self._candidate_cache_key(query, documents, top_k)
             if cache_key is not None and cache_key in self._rerank_cache:
                 logger.debug("Using cached reranking for identical candidate inputs")
-                return copy.deepcopy(self._rerank_cache[cache_key])
+                cached_docs = copy.deepcopy(self._rerank_cache[cache_key])
+                self._record_reranker_metrics(
+                    query, documents, cached_docs, time.time() - start_time,
+                    cache_hit=True, fallback=not self.model_available,
+                )
+                return cached_docs
 
             # Timeout برای reranking
-            reranked_docs = await asyncio.wait_for(
+            neural_expected = self.model_available
+            reranked_docs, fallback = await asyncio.wait_for(
                 self._perform_reranking(query, documents, top_k),
                 timeout=self.rerank_timeout,
             )
 
             # ذخیره در cache
-            if cache_key is not None and cache_generation == self._cache_generation:
+            if (
+                cache_key is not None
+                and cache_generation == self._cache_generation
+                and not (neural_expected and fallback)
+            ):
                 with contextlib.suppress(Exception):
                     snapshot = copy.deepcopy(reranked_docs)
                     if len(self._rerank_cache) >= self._cache_max_size:
@@ -205,7 +215,7 @@ class CrossEncoderReranker:
 
                 # ثبت متریک‌های پیشرفته reranker
                 self._record_reranker_metrics(
-                    query, documents, reranked_docs, duration, cache_hit=True
+                    query, documents, reranked_docs, duration, fallback=fallback
                 )
 
             except Exception as e:
@@ -267,16 +277,16 @@ class CrossEncoderReranker:
 
     async def _perform_reranking(
         self, query: str, documents: list[VectorDocument], top_k: int | None
-    ) -> list[VectorDocument]:
-        """انجام reranking با fallback strategies"""
+    ) -> tuple[list[VectorDocument], bool]:
+        """Return ranked documents and whether heuristic fallback was used."""
         if not self.model_available:
             logger.warning("CrossEncoder not available, using fallback scoring")
-            return await self._fallback_reranking(query, documents, top_k)
+            return await self._fallback_reranking(query, documents, top_k), True
 
         try:
             model = self.model
             if model is None:
-                return await self._fallback_reranking(query, documents, top_k)
+                return await self._fallback_reranking(query, documents, top_k), True
 
             # ایجاد جفت‌های (پرسش، سند) با batch processing
             pairs = [(query, doc.content) for doc in documents]
@@ -317,11 +327,11 @@ class CrossEncoderReranker:
                     md["rerank_score"] = float(score)
                     doc.metadata = md
 
-            return [doc for doc, score in filtered_docs]
+            return [doc for doc, score in filtered_docs], False
 
         except Exception as e:
             logger.warning(f"CrossEncoder reranking failed: {e}, using fallback")
-            return await self._fallback_reranking(query, documents, top_k)
+            return await self._fallback_reranking(query, documents, top_k), True
 
     async def _batch_predict(self, pairs: list[tuple[str, str]]) -> list[float]:
         """Batch prediction برای اسناد زیاد"""
