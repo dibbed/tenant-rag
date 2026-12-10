@@ -104,6 +104,8 @@ class CrossEncoderReranker:
         self._rerank_cache: dict[str, list[VectorDocument]] = {}
         self._cache_max_size = int(getattr(adv_settings, "rerank_cache_size", 50))
         self._cache_generation = 0
+        self._prediction_lock = asyncio.Lock()
+        self._prediction_worker: asyncio.Task[list[float]] | None = None
 
         logger.info(
             "CrossEncoder reranker initialized",
@@ -295,11 +297,11 @@ class CrossEncoderReranker:
             if len(pairs) > self.batch_size:
                 scores = await self._batch_predict(pairs)
             else:
-                scores = model.predict(pairs).tolist()
+                scores = await self._predict_async(pairs)
 
             # مرتب‌سازی بر اساس امتیاز
             ranked_docs = sorted(
-                zip(documents, scores, strict=False), key=lambda x: x[1], reverse=True
+                zip(documents, scores, strict=True), key=lambda x: x[1], reverse=True
             )
 
             # فیلتر کردن بر اساس threshold
@@ -333,16 +335,45 @@ class CrossEncoderReranker:
             logger.warning(f"CrossEncoder reranking failed: {e}, using fallback")
             return await self._fallback_reranking(query, documents, top_k), True
 
+    def _predict_scores(self, pairs: list[tuple[str, str]]) -> list[float]:
+        """Require exactly one finite scalar score per input pair."""
+        if self.model is None:
+            raise RuntimeError("CrossEncoder model unavailable")
+        values = np.asarray(self.model.predict(pairs), dtype=float)
+        if values.shape != (len(pairs),) or not np.isfinite(values).all():
+            raise ValueError("Invalid CrossEncoder scores: expected one finite scalar per pair")
+        return [float(value) for value in values]
+
+    async def _predict_async(self, pairs: list[tuple[str, str]]) -> list[float]:
+        """Serialize inference without blocking the loop or abandoning the lock.
+
+        A timed-out caller cannot stop native CPU inference. Keep the lock until
+        that worker finishes; cancelled waiters never enqueue another worker.
+        """
+        await self._prediction_lock.acquire()
+        try:
+            worker = asyncio.create_task(asyncio.to_thread(self._predict_scores, pairs))
+        except BaseException:
+            self._prediction_lock.release()
+            raise
+
+        self._prediction_worker = worker
+
+        def finished(task: asyncio.Task[list[float]]) -> None:
+            self._prediction_worker = None
+            self._prediction_lock.release()
+            if not task.cancelled():
+                task.exception()  # Observe errors even if the original caller timed out.
+
+        worker.add_done_callback(finished)
+        return await asyncio.shield(worker)
+
     async def _batch_predict(self, pairs: list[tuple[str, str]]) -> list[float]:
         """Batch prediction برای اسناد زیاد"""
-        model = self.model
-        if model is None:
-            return []
         scores: list[float] = []
         for i in range(0, len(pairs), self.batch_size):
             batch = pairs[i : i + self.batch_size]
-            batch_scores = model.predict(batch).tolist()
-            scores.extend(batch_scores)
+            scores.extend(await self._predict_async(batch))
         return scores
 
     async def _fallback_reranking(
