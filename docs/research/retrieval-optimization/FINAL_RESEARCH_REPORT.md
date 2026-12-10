@@ -75,3 +75,7 @@ Two additional component-level reranker defects were reproduced: fresh scoring w
 Previous remote HEAD 36b728f: Verification Pipeline and packaging checks succeeded, including full 3.11/3.12 test runs (1204 passed, 34 skipped each), real PostgreSQL (23 passed), blocking mypy/Ruff/Bandit and dependency gate. These are historical remote results at that exact commit, not proof for later changes.
 
 Decision: keep production retrieval strategy and model defaults unchanged. Keep experimental code opt-in/offline. Do not publish a release or claim better generalization. See [methodology](METHODOLOGY.md), [evidence index](EVIDENCE_INDEX.md), and the [42-task ledger](../../../RETRIEVAL_RESEARCH_PROGRESS.md) for incomplete work.
+
+## Independent replay continuation
+
+See [continuation report](CONTINUATION_REPLAY_REPORT.md). All 1800 stored ranking metric checks and 200 ranking reproductions match. E5 fusion grid: 132 development-only configurations; best rank-normalized linear .990014, seven wins/no losses against BM25 on v1 dev. No new held-out or production latency claim. Source-head CI succeeded, but new-head verification and local tunnel remain outstanding. No defaults changed.

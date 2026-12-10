@@ -27,3 +27,9 @@ Model snapshots are not bundled. To obtain E5 when network allows: download intf
 Per-query IDs, ranks, scores, and metrics are from the existing repository's evaluation corpus. Answer strings were omitted from baseline artifacts; do not use these scripts to publish private customer content. No new release or deployment is included.
 
 See [interim report](FINAL_RESEARCH_REPORT.md) for evidence boundaries. No new held-out evaluation is claimed. Remaining tasks are tracked in the root ledger.
+
+## Continuation replay
+
+- `node scripts/verification/replay_neural_fusion.mjs` (optional standalone Node.js 18+, no npm dependencies; archive existing output first): `artifacts/neural-fusion-replay-dev.json`, exact pinned source Git blobs, 132 configs, 11880 answerable config/query scores, 1800 metric checks and 3663 candidate tenant checks.
+- `python -m pytest tests/evaluation/test_corpus_scope.py -q --no-cov`: 5 intended failures on original exact corpus module, 7 passed after patch in isolated Python 3.13; full repo CI pending.
+- Source-head remote checks: runs 48601334165 and 48601334689. See CONTINUATION_REPLAY_REPORT.md.
