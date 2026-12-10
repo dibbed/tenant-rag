@@ -8,7 +8,10 @@ All commands from repository root in an environment installed using the project 
 | python -m scripts.verification.run_retrieval_research | artifacts/fusion-dev-summary.json/.csv, fusion-dev-traces.jsonl, fusion-dev-per-query.jsonl |
 | python -m scripts.verification.run_neural_reranker_research | artifacts/neural-reranker-dev.json; pinned local snapshot required |
 | python -m scripts.verification.analyze_retrieval_research | artifacts/research-analysis-dev.json and fusion-dev-per-query.csv |
-| python -m scripts.verification.run_neural_dense_research | prepared; requires pinned E5-small downloaded; no output claimed |
+| python -m scripts.verification.run_neural_dense_research | artifacts/neural-dense-dev.json; pinned E5 offline, 400 rows, smoke vectors and provenance |
+| python -m scripts.verification.analyze_neural_dense_research | artifacts/neural-dense-analysis-dev.json and neural-dense-per-query-dev.csv; 90 matched answerable queries, 28 clusters |
+| python -m pytest tests/evaluation -q --no-cov | New checkpoint 29 passed, 4 warnings; two newly reproduced cache regressions passed after fix |
+| python -m pytest tests/evaluation tests/security tests/integration/test_multi_tenant_isolation.py -q --no-cov | New checkpoint 311 passed, 8 warnings (includes the 29 evaluation tests) |
 | python -m pytest tests/evaluation tests/security tests/integration/test_multi_tenant_isolation.py -q --no-cov | Final 309 passed, 8 warnings |
 | python -m scripts.verification.build_retrieval_corpus_pilot | evals/bilingual_corpus_v2_pilot (96 queries, 48 records) |
 | python -m scripts.verification.benchmark_retrieval_research pilot | artifacts/grouped-pilot.json (fixed dev/held-out configurations) |

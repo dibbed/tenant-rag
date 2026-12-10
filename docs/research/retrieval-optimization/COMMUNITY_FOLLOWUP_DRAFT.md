@@ -6,4 +6,6 @@ On the existing 100-query EN/FA development set (90 answerable), BM25 scored .97
 
 I also found and fixed a reranker cache identity bug, with regression tests. I am retaining the existing production defaults pending stronger evidence. The research artifacts and limitations are in the project research directory. Feedback on harder multilingual query families and independently judged relevance would be welcome.
 
+Update: We subsequently recovered the pinned multilingual E5-small snapshot and completed a genuine local neural baseline on the same development queries. BM25 nDCG@5 .9766; E5 dense .9781; E5+RRF .9895; E5+linear (.9 sparse) .9835. The RRF gain was .0130 but its clustered 95% confidence interval included zero; the adjusted test was not significant. Linear fusion had four wins and no losses but a smaller gain. The neural probes are substantially slower and hybrid timing is still estimated. The small, high-ceiling corpus cannot establish a universal winner. I am the project maintainer; these are not independently reviewed results.
+
 Not posted; review links and current PR status before publication.

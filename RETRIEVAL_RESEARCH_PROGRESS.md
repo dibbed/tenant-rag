@@ -4,7 +4,7 @@ Base: `0b5f945a84c85e278bc09330d513e4de6c029915` (remote main). Branch `research
 
 This is an evidence-backed interim ledger, not the full definition of done. Statuses apply to scoped experiments as described, not generalized production claims. Some independent tasks ran concurrently; grouped pilot was created after v1 exploration, and fixed pilot configurations were chosen before pilot held-out scoring. V1 historical held-out outcomes were not used for new tuning. No post-pilot held-out tuning.
 
-Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=12; FIXED_VERIFIED=11; IN_PROGRESS=12; BLOCKED=3; REJECTED_WITH_EVIDENCE=2; TODO=1.
+Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=13; FIXED_VERIFIED=11; IN_PROGRESS=12; BLOCKED=2; REJECTED_WITH_EVIDENCE=2; TODO=1. Terminal scoped tasks: 27/42 (64.3%); not a measure of release readiness.
 
 | Task | Objective | Status | Evidence / remaining work |
 |---|---|---|---|
@@ -19,7 +19,7 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=12; FIXED_VERIFIED=11; I
 | RR-09 | Frozen splits | FIXED_VERIFIED | Pilot grouped 8/4 families, 64/32 queries, SHA256 manifest, disjoint tenant indexes; fixed 4 configurations before evaluation; no further holdout tuning. |
 | RR-10 | Paired statistical analysis | EXPERIMENT_COMPLETE | Clustered 2000 bootstrap/sign-flip; Holm, effect sizes; 28 v1 clusters; four statistics tests passed. |
 | RR-11 | BM25 baseline | EXPERIMENT_COMPLETE | Actual existing k1/b and normalization; reproduced and matched windows. No arbitrary retuning or production changes. |
-| RR-12 | Dense baseline | BLOCKED | Hash baseline measured; E5-small pinned snapshot download timed out at 240 s. Offline runner prepared but unexecuted; no neural dense result. |
+| RR-12 | Dense baseline | EXPERIMENT_COMPLETE | Pinned E5-small safe snapshot recovered and offline multilingual smoke passed. 400 strategy/query rows; E5 nDCG .978057, RRF E5 .989542; paired analysis and CSV recorded. See NEURAL_RETRIEVAL_REPORT.md. Dev only. |
 | RR-13 | RRF audit | FIXED_VERIFIED | Legacy hybrid not pure RRF; conventional k=60 opt-in primitive, tests and dev/pilot comparisons. |
 | RR-14 | Linear fusion | FIXED_VERIFIED | Min-max and rank score normalization, finite/empty/equal/missing/tie handling, sparse weight validation and tenant guard; tests and experiments. |
 | RR-15 | Development-only tuning | EXPERIMENT_COMPLETE | 11 weights x two normalizations x five windows; near-zero gains at best. No default changes. |
@@ -34,7 +34,7 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=12; FIXED_VERIFIED=11; I
 | RR-24 | Acceptance criteria | FIXED_VERIFIED | METHODOLOGY defines future .01 minimum gain/noninferiority, language and security limits; proposed before new pilot outcomes. |
 | RR-25 | Pre-fusion isolation audit | IN_PROGRESS | Tenant-specific service construction inspected, FAISS/sparse snapshot rejects wrong tenant, fusion guard; all backends/live paths not exhaustively audited. |
 | RR-26 | Adversarial tenant evaluation | EXPERIMENT_COMPLETE | Two synthetic conflicting tenants, zero candidate scope violations in 384 pilot strategy/query combinations; foreign candidate tests, cache regressions; no broad API security proof. |
-| RR-27 | Cache consistency | FIXED_VERIFIED | Three reproduced regressions; ordered candidate/model fingerprint, defensive copies, lossy metadata bypass, invalidation and generation guard. All new cache regressions locally tested. |
+| RR-27 | Cache consistency | FIXED_VERIFIED | Prior three regressions and two newly reproduced component defects: hit/miss telemetry and transient neural-failure cache reuse; both red before fix, green after. Existing fingerprint and invalidation retained. Full authorization/concurrency matrix outstanding under RR-28/36. |
 | RR-28 | Concurrency/failure handling | IN_PROGRESS | In-flight invalidation regression; full model failures/concurrent workload matrix not run. |
 | RR-29 | Matched performance | IN_PROGRESS | Direct retrieval-only benchmark for 4 offline strategies, CE shared scoring; full neural strategy times, cold/resource/cache/concurrency matrix outstanding. |
 | RR-30 | Corpus scalability | IN_PROGRESS | 100/1000/10000 synthetic total docs, two tenants, 12 queries per phase; no alternate tenant-count/concurrency sweep. |
@@ -44,8 +44,8 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=12; FIXED_VERIFIED=11; I
 | RR-34 | Report generation | FIXED_VERIFIED | Machine-readable artifacts and interim report, evidence index, methodology, security/scale/limitations and dataset cards. |
 | RR-35 | Unit/regression tests | FIXED_VERIFIED | Fusion, statistics, cache and grouped pilot test modules; targeted suite passed; full CI pending. |
 | RR-36 | Integration/security tests | IN_PROGRESS | Existing security suite + multi-tenant integration 282 pass; additional new live-service/backend matrix pending. |
-| RR-37 | CI gates | IN_PROGRESS | New tests auto-discovered by existing full test workflow; no gate weakened. Dedicated artifact/performance gate and branch CI verification pending. |
-| RR-38 | Final regression audit | BLOCKED | Final combined targeted suite 309 passed, 8 warnings; repository Ruff, Bandit med/high and secret scan (491 files, zero findings) pass, two pure modules MyPy pass; full pytest cancelled after 17% marker, broad MyPy timed out missing stubs. Other release gates not executed. |
+| RR-37 | CI gates | IN_PROGRESS | PR workflow runs 48598081631 and 48598081623 at 36b728f succeeded: full suites 1204 passed/34 skipped each on 3.11 and 3.12, real PostgreSQL 23 passed, blocking static/security/dependency and build/smoke jobs passed. New checkpoint needs fresh CI; branch protection API returned 403. |
+| RR-38 | Final regression audit | BLOCKED | Prior local 309 passed; local full pytest and broad MyPy incomplete. Prior HEAD remote full CI succeeded (see RR-37), new local combined evaluation/security/multi-tenant integration 311 passed (8 warnings); Ruff/Bandit passed. Current HEAD full local and remote gates not yet established. |
 | RR-39 | Documentation | FIXED_VERIFIED | Bilingual READMEs and changelog, methodology/report/evidence/limitations. Historical results preserved. |
 | RR-40 | Research transparency | FIXED_VERIFIED | Raw historical outputs, corpus hashes, pinned model and environment, commands, limitations and negative results committed; no fabricated independent judgment. |
 | RR-41 | Release readiness | BLOCKED | Version/tag 1.0.0 unchanged; complete audit, final corpus and live CI absent; no release candidate or publication. |
@@ -56,4 +56,4 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=12; FIXED_VERIFIED=11; I
 - [Research report](docs/research/retrieval-optimization/FINAL_RESEARCH_REPORT.md), [methodology](docs/research/retrieval-optimization/METHODOLOGY.md), [evidence index with exact commands/files/test results](docs/research/retrieval-optimization/EVIDENCE_INDEX.md), [limitations](docs/research/retrieval-optimization/LIMITATIONS.md).
 - All raw artifacts in `docs/research/retrieval-optimization/artifacts/`; pilot corpus in `evals/bilingual_corpus_v2_pilot/`. Scripts under `scripts/verification/`; tests under `tests/evaluation/`.
 - Commit and PR tracking: [Draft PR #17](https://github.com/dibbed/tenant-rag/pull/17). Cache fix and regressions: `3c65d3fbc592a96ad628e7d3152a9019ae98ef50`; research, corpus, reports and initial evidence ledger: `b0a9363bab81f5792fff29bd414143817474f469`. The ledger follow-up commit is obtained with `git log --oneline -- RETRIEVAL_RESEARCH_PROGRESS.md`. PR is not merged; required CI and outstanding review must be checked before merge.
-- Prioritize blocked E5 model, richer independently reviewed corpus, matched neural and concurrent performance, public config/CLI integration, full CI and release gate verification. Do not reset or rerun already completed work unnecessarily. Do not change production defaults or publish until evidence supports it.
+- Prioritize richer independently reviewed corpus, E5 candidate neural reranking, independently timed matched neural and concurrent performance, justified opt-in config/CLI integration, fresh full CI and release gate verification. Do not reset or rerun already completed work unnecessarily. Do not change production defaults or publish until evidence supports it.

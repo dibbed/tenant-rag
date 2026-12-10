@@ -66,4 +66,12 @@ At window 10, hash dense did not outperform BM25 on any aggregate v1 query categ
 
 Synthetic sequential scale to 10,000 total docs was completed. Repeat p95 at 100 docs: BM25 .2248 ms, hash dense 1.5924 ms; at 10,000: BM25 9.9013, hash dense 2.0735, RRF 11.2083, linear 10.7095 ms. All recall@5=1 on this exact-ID workload. Small-corpus BM25 has a good observed quality/latency tradeoff; at larger sizes vector search can be faster. No universal Pareto winner for real semantic workloads, Persian-heavy deployments or concurrent service traffic is established. See [performance report](PERFORMANCE_REPORT.md).
 
+## Continuation: genuine neural dense retrieval
+
+The previous E5 download blocker was resolved on the same research branch. See [neural retrieval report](NEURAL_RETRIEVAL_REPORT.md) for the actual pinned offline E5 experiment, artifact hashes and paired statistics. E5 dense .978057, RRF E5 .989542, linear E5 .983531, against reproduced BM25 .976557 nDCG@5 (90 answerable development queries). RRF delta +.012986; clustered 95% CI [-.003662,.032499], Holm p .4048 and one severe loss. Linear delta +.006974 with no losses, below the .01 threshold. No new held-out or production-quality inference.
+
+Two additional component-level reranker defects were reproduced: fresh scoring was reported as a cache hit and actual hits were unrecorded; a transient neural failure cached heuristic results, preventing a recovered model from being retried on identical inputs. The fix records actual cache status and bypasses cache insertion for transient neural fallback. Two new red-to-green regressions plus the existing evaluation suite passed (29 tests). No API-level cross-tenant leak was established.
+
+Previous remote HEAD 36b728f: Verification Pipeline and packaging checks succeeded, including full 3.11/3.12 test runs (1204 passed, 34 skipped each), real PostgreSQL (23 passed), blocking mypy/Ruff/Bandit and dependency gate. These are historical remote results at that exact commit, not proof for later changes.
+
 Decision: keep production retrieval strategy and model defaults unchanged. Keep experimental code opt-in/offline. Do not publish a release or claim better generalization. See [methodology](METHODOLOGY.md), [evidence index](EVIDENCE_INDEX.md), and the [42-task ledger](../../../RETRIEVAL_RESEARCH_PROGRESS.md) for incomplete work.
