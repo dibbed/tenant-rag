@@ -4,7 +4,7 @@ Base: `0b5f945a84c85e278bc09330d513e4de6c029915` (remote main). Branch `research
 
 This is an evidence-backed interim ledger, not the full definition of done. Statuses apply to scoped experiments as described, not generalized production claims. Some independent tasks ran concurrently; grouped pilot was created after v1 exploration, and fixed pilot configurations were chosen before pilot held-out scoring. V1 historical held-out outcomes were not used for new tuning. No post-pilot held-out tuning.
 
-Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=13; FIXED_VERIFIED=11; IN_PROGRESS=12; BLOCKED=2; REJECTED_WITH_EVIDENCE=2; TODO=1. Terminal scoped tasks: 27/42 (64.3%); not a measure of release readiness.
+Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=14; FIXED_VERIFIED=11; IN_PROGRESS=12; BLOCKED=1; REJECTED_WITH_EVIDENCE=2; TODO=1. Terminal scoped tasks: 28/42 (66.7%); not a measure of release readiness.
 
 | Task | Objective | Status | Evidence / remaining work |
 |---|---|---|---|
@@ -12,7 +12,7 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=13; FIXED_VERIFIED=11; I
 | RR-02 | Reproduce baseline | EXPERIMENT_COMPLETE | capture_retrieval_baseline; four strategies, 100 dev queries, six cache checks; first 45 s attempt timed out, retry succeeded. |
 | RR-03 | Per-query evaluation | FIXED_VERIFIED | research_fusion; run_retrieval_research + analyze; 12,500 rows, JSONL/CSV, stable IDs/ranks/metrics. Neural and legacy output separate. |
 | RR-04 | Paired win/tie/loss | EXPERIMENT_COMPLETE | 125 configurations; matched ID, tolerance and severe losses; research-analysis-dev.json. |
-| RR-05 | Failure attribution | IN_PROGRESS | Neural replay independently validates all 1800 ranking metrics and records all nonzero deltas with gold ranks. RRF severe billing hard-negative demotion identified; full stage and answer-generation attribution pending. |
+| RR-05 | Failure attribution | IN_PROGRESS | E5 reranker per-query before/rank-only/threshold ranks and losses recorded; threshold severe losses 17-20 per strategy; full generation attribution pending. |
 | RR-06 | Language evaluation | EXPERIMENT_COMPLETE | Separate EN/FA v1 summaries; grouped pilot includes bilingual, no claim of external coverage. |
 | RR-07 | Corpus audit | EXPERIMENT_COMPLETE | Prior overlap/language review; both v1 and v2 gold/citation tenant IDs checked across 256 queries, no mismatches. Validator gaps in document-level scope and required checksums reproduced and patched; 7 isolated tests passed, full CI pending. |
 | RR-08 | Expanded corpus | IN_PROGRESS | V3 candidate: 300 AI-authored questions, 120 passages, 30 families, 9 grouped dependencies and two tenants; blind review packet and checksums committed. Independent judgments, semantic deduplication and final freeze remain pending. |
@@ -25,9 +25,9 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=13; FIXED_VERIFIED=11; I
 | RR-15 | Development-only tuning | EXPERIMENT_COMPLETE | Prior hash grid; new E5 replay 132 configurations, 11880 answerable configuration/query results, best rank-normalized linear .990014 on dev only. No default changes. |
 | RR-16 | Candidate windows | EXPERIMENT_COMPLETE | 5/10/20/50/100, equal requested budgets except cap at 100; corpus size caveat; raw metrics. |
 | RR-17 | BM25 + cross-encoder | EXPERIMENT_COMPLETE | Genuine local pinned mMARCO multilingual CE, four candidate families scored, no fallback; rank-only comparison. |
-| RR-18 | Multilingual rerankers | IN_PROGRESS | One genuine model measured EN/FA; other candidates documented not evaluated. |
-| RR-19 | Reranking optimization | IN_PROGRESS | Shared union scores for research efficiency, cache identity corrected; independent batch/latency optimization not established. |
-| RR-20 | Reranker diagnostics | EXPERIMENT_COMPLETE | Per-query before/after metrics and ranks, severe regressions, language tradeoffs; neural-reranker-dev and research-analysis-dev. |
+| RR-18 | Multilingual rerankers | IN_PROGRESS | Genuine mMARCO CE evaluated on hash and E5 candidate families, EN/FA slices; rank-only point estimates decline and threshold .7 strongly regresses. Second multilingual model pending. |
+| RR-19 | Reranking optimization | EXPERIMENT_COMPLETE | Scoped real CPU cache cold/warm, widths 1/4/8, 24 queries/phase, six-query batch-size 1/4/8/32 comparison and independent CE component timing. No default changes; broader server load unverified. |
+| RR-20 | Reranker diagnostics | EXPERIMENT_COMPLETE | E5 CE 400 per-query rows, rank-only and actual thresholded metrics, paired clustered statistics and severe losses; prior hash artifact retained. |
 | RR-21 | Query taxonomy | EXPERIMENT_COMPLETE | Category summaries and explicit numeric/code query-only rule (43 exact-like/57 other); limited taxonomy. |
 | RR-22 | Query-dependent fusion | REJECTED_WITH_EVIDENCE | Exploratory rule .959317 vs .976557, four severe losses; do not adopt current rule. |
 | RR-23 | Adaptive routing | REJECTED_WITH_EVIDENCE | Counterfactual rule .977449, only one improvement, CI includes zero; no justification for added production complexity. Not a rejection of every adaptive method. |
@@ -35,17 +35,17 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=13; FIXED_VERIFIED=11; I
 | RR-25 | Pre-fusion isolation audit | IN_PROGRESS | Tenant-specific service construction inspected, FAISS/sparse snapshot rejects wrong tenant, fusion guard; all backends/live paths not exhaustively audited. |
 | RR-26 | Adversarial tenant evaluation | EXPERIMENT_COMPLETE | Two synthetic conflicting tenants, zero candidate scope violations in 384 pilot strategy/query combinations; foreign candidate tests, cache regressions; no broad API security proof. |
 | RR-27 | Cache consistency | FIXED_VERIFIED | Prior three regressions and two newly reproduced component defects: hit/miss telemetry and transient neural-failure cache reuse; both red before fix, green after. Existing fingerprint and invalidation retained. Full authorization/concurrency matrix outstanding under RR-28/36. |
-| RR-28 | Concurrency/failure handling | IN_PROGRESS | In-flight invalidation regression; full model failures/concurrent workload matrix not run. |
-| RR-29 | Matched performance | IN_PROGRESS | Direct retrieval-only benchmark for 4 offline strategies, CE shared scoring; full neural strategy times, cold/resource/cache/concurrency matrix outstanding. |
+| RR-28 | Concurrency/failure handling | IN_PROGRESS | Invalid output and ineffective timeout reproduced; finite/aligned scores and serialized off-loop inference patched, deterministic tests and real wrapper 96 calls pass. Global/multi-tenant server contention and full failure matrix remain. |
+| RR-29 | Matched performance | IN_PROGRESS | Direct E5 independent matched budget timings for 7 configs, 1400 sequential and 504 batch arrival rows; real CE cache and batch probe. Separate cold-process/resource and end-to-end generation/server measurements pending. |
 | RR-30 | Corpus scalability | IN_PROGRESS | 100/1000/10000 synthetic total docs, two tenants, 12 queries per phase; no alternate tenant-count/concurrency sweep. |
-| RR-31 | Pareto analysis | IN_PROGRESS | Small corpus BM25 and large exact-ID FAISS tradeoffs, CE cost; no real embedding or independent strategy resource matrix. |
+| RR-31 | Pareto analysis | IN_PROGRESS | Direct dev quality/p95 frontier: BM25 and selected rank-linear 5+5 nondominated; pooled resources and synthetic scale caveats. Full independent resource and held-out frontier pending. |
 | RR-32 | Configuration | TODO | New research primitives only; existing production configuration/defaults preserved. Public opt-in strategies not integrated. |
 | RR-33 | CLI | IN_PROGRESS | Reproducible python -m scripts.verification commands; benchmark argparse interface; existing public CLI integration pending. |
 | RR-34 | Report generation | FIXED_VERIFIED | Machine-readable artifacts and interim report, evidence index, methodology, security/scale/limitations and dataset cards. |
-| RR-35 | Unit/regression tests | FIXED_VERIFIED | Fusion, statistics, cache and grouped pilot test modules; targeted suite passed; full CI pending. |
+| RR-35 | Unit/regression tests | FIXED_VERIFIED | New finite/aligned neural output and timeout tests; combined focused suite 326 passes (8 warnings) on final local source; Ruff/Bandit passed. |
 | RR-36 | Integration/security tests | IN_PROGRESS | Existing security suite + multi-tenant integration 282 pass; additional new live-service/backend matrix pending. |
-| RR-37 | CI gates | IN_PROGRESS | cc74439e remote gates green. At a158c1b2 package succeeded, Python 3.12 full suite failed on a pre-existing filename sanitizer property invariant (0..0), 1212 pass/1 fail/34 skip. Root cause fixed with deterministic examples; new HEAD CI pending. |
-| RR-38 | Final regression audit | BLOCKED | Full CI at a158c1b2 found filename invariant bug; isolated exact-source fix passes 9 cases plus 50000 seeded random checks, combined isolated corpus/filename 16 pass. Full current-head CI and local checkout blocked/unverified. |
+| RR-37 | CI gates | IN_PROGRESS | 9d505484 both workflows success: 1213 passed/34 skipped per Python, security 391 each, PostgreSQL 23, blocking static/dependency/container and package gates. New commits require fresh CI. |
+| RR-38 | Final regression audit | IN_PROGRESS | ComputerPilot reconnected and branch fast-forwarded. 326 focused tests pass on final source; full local attempt cancelled after 30 progress dots due slow execution, no full-pass claim; current remote gates pending. |
 | RR-39 | Documentation | FIXED_VERIFIED | Bilingual READMEs and changelog, methodology/report/evidence/limitations. Historical results preserved. |
 | RR-40 | Research transparency | FIXED_VERIFIED | Raw historical outputs, corpus hashes, pinned model and environment, commands, limitations and negative results committed; no fabricated independent judgment. |
 | RR-41 | Release readiness | BLOCKED | Version/tag 1.0.0 unchanged; source-head CI green but expanded corpus, untouched held-out, full neural/security/performance audit and new-head CI outstanding. No release candidate or publication. |
@@ -61,3 +61,7 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=13; FIXED_VERIFIED=11; I
 ## Continuation checkpoint
 
 See [independent replay and CI report](docs/research/retrieval-optimization/CONTINUATION_REPLAY_REPORT.md). ComputerPilot tunnel unavailable; remote-only continuation; local checkout must be inspected and fast-forwarded safely after reconnection. No local model inference or human review fabricated. No task count changed because remaining scope is not complete.
+
+## Reconnected checkpoint
+
+Local research branch fast-forwarded to 9d505484; see [neural reranking and runtime report](docs/research/retrieval-optimization/NEURAL_RERANKING_RUNTIME_REPORT.md). No V3 scoring or independent judgment. No default, main, release or tag changes.

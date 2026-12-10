@@ -13,3 +13,7 @@ The 10k result is a useful counterexample to assuming BM25 is always the fastest
 Reproduction: python -m scripts.verification.benchmark_retrieval_research scale --sizes 100 1000 10000 --tenants 2 --queries 12
 
 Full p50/p95/p99, QPS, per-query stage latency, CPU and index footprint are in artifacts/synthetic-scale.json. Neural cross-encoder shared union timing is in artifacts/neural-reranker-dev.json, not comparable to independent strategy latency. New genuine E5 development probes: BM25 p95 .209 ms, E5 dense 29.815 ms, RRF E5 estimated 30.020 ms. E5 model load 2231 ms, pooled build 783 ms, sampled peak process RSS 1,427,701,760 bytes. See NEURAL_RETRIEVAL_REPORT.md; hybrid latency is estimated, not independently timed, and no concurrent capacity claim is made.
+
+## Direct neural and reranker runtime
+
+The later [neural reranking and runtime report](NEURAL_RERANKING_RUNTIME_REPORT.md) supersedes estimated hybrid timing for the tested v1 dev workload: direct repeat BM25 p95 .216 ms, E5 RRF 28.636 ms, rank-linear 5+5 25.890 ms. Public CE p95 cold cache 243.612 ms, confirmed warm 24/24 hits .266 ms, widths 4/8 905.980/1883.110 ms. No HTTP capacity claim.

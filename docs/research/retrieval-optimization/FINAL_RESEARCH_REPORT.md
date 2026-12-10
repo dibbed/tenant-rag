@@ -79,3 +79,7 @@ Decision: keep production retrieval strategy and model defaults unchanged. Keep 
 ## Independent replay continuation
 
 See [continuation report](CONTINUATION_REPLAY_REPORT.md). All 1800 stored ranking metric checks and 200 ranking reproductions match. E5 fusion grid: 132 development-only configurations; best rank-normalized linear .990014, seven wins/no losses against BM25 on v1 dev. No new held-out or production latency claim. Source-head CI succeeded, but new-head verification and local tunnel remain outstanding. No defaults changed.
+
+## Reconnected neural continuation
+
+See [neural reranking and runtime report](NEURAL_RERANKING_RUNTIME_REPORT.md): real E5 candidate CE rank-only declines across all four strategies, threshold .7 substantially regresses, direct matched E5 retrieval timings and public CE cache/concurrency measurements recorded. No production retrieval default change.
