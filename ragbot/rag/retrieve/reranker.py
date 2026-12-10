@@ -4,6 +4,9 @@
 
 import asyncio
 import contextlib
+import copy
+import hashlib
+import json
 import time
 from typing import Any
 
@@ -100,6 +103,7 @@ class CrossEncoderReranker:
         # Cache برای reranking results
         self._rerank_cache: dict[str, list[VectorDocument]] = {}
         self._cache_max_size = int(getattr(adv_settings, "rerank_cache_size", 50))
+        self._cache_generation = 0
 
         logger.info(
             "CrossEncoder reranker initialized",
@@ -108,6 +112,36 @@ class CrossEncoderReranker:
             model_available=self.model_available,
             enable_metadata_scoring=self.enable_metadata_scoring,
         )
+
+    def invalidate_cache(self) -> None:
+        """Invalidate cached document snapshots, including in-flight cache writes."""
+        self._rerank_cache.clear()
+        self._cache_generation += 1
+
+    def _candidate_cache_key(
+        self, query: str, documents: list[VectorDocument], top_k: int | None
+    ) -> str | None:
+        """Digest ordered inputs; bypass cache for unsupported metadata."""
+        if self._cache_max_size <= 0:
+            return None
+        try:
+            inputs = [
+                query, top_k, self.model_name, self.model_available,
+                id(self.model), self.threshold, self.max_documents, self.batch_size,
+                self.enable_metadata_scoring,
+                [
+                    [doc.id, doc.content, doc.embedding, doc.metadata, doc.score]
+                    for doc in documents
+                ],
+            ]
+            payload = json.dumps(inputs, sort_keys=True, ensure_ascii=True, allow_nan=False)
+            # JSON coerces tuples and non-string dictionary keys. Do not cache
+            # inputs that would lose identity during serialization.
+            if json.loads(payload) != inputs:
+                return None
+        except (TypeError, ValueError, RecursionError):
+            return None
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
     async def rerank(
         self, query: str, documents: list[VectorDocument], top_k: int | None = None
@@ -130,20 +164,20 @@ class CrossEncoderReranker:
             return []
 
         start_time = time.time()
-        cache_key = f"{query}_{len(documents)}_{top_k or 'all'}"
+        cache_generation = self._cache_generation
 
         try:
-            # بررسی cache
-            if cache_key in self._rerank_cache:
-                logger.debug(f"Using cached reranking for: {query}")
-                return self._rerank_cache[cache_key]
-
             # محدود کردن تعداد اسناد برای کارایی
             if len(documents) > self.max_documents:
                 logger.warning(
                     f"Too many documents ({len(documents)}), limiting to {self.max_documents}"
                 )
                 documents = documents[: self.max_documents]
+
+            cache_key = self._candidate_cache_key(query, documents, top_k)
+            if cache_key is not None and cache_key in self._rerank_cache:
+                logger.debug("Using cached reranking for identical candidate inputs")
+                return copy.deepcopy(self._rerank_cache[cache_key])
 
             # Timeout برای reranking
             reranked_docs = await asyncio.wait_for(
@@ -152,11 +186,13 @@ class CrossEncoderReranker:
             )
 
             # ذخیره در cache
-            if len(self._rerank_cache) >= self._cache_max_size:
-                # حذف قدیمی‌ترین
-                oldest_key = next(iter(self._rerank_cache))
-                del self._rerank_cache[oldest_key]
-            self._rerank_cache[cache_key] = reranked_docs
+            if cache_key is not None and cache_generation == self._cache_generation:
+                with contextlib.suppress(Exception):
+                    snapshot = copy.deepcopy(reranked_docs)
+                    if len(self._rerank_cache) >= self._cache_max_size:
+                        oldest_key = next(iter(self._rerank_cache))
+                        del self._rerank_cache[oldest_key]
+                    self._rerank_cache[cache_key] = snapshot
 
             # ثبت متریک
             duration = time.time() - start_time

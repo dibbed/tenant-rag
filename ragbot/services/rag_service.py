@@ -2861,6 +2861,10 @@ class RAGService:
             if hybrid is not None and hasattr(hybrid, "invalidate_keyword_store"):
                 with contextlib.suppress(Exception):
                     hybrid.invalidate_keyword_store()
+            reranker = getattr(ret, "reranker", None)
+            if reranker is not None and hasattr(reranker, "invalidate_cache"):
+                with contextlib.suppress(Exception):
+                    reranker.invalidate_cache()
 
         # General service cache
         if tenant_id is None and self.cache is not None:
