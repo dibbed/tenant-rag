@@ -60,8 +60,11 @@ PROMPT_SUFFIX = (
 )
 
 
-async def run(feasibility_only: bool = False) -> None:
-    output_path = ARTIFACTS / "v3-ai-pilot-local-generation-sample6.json" if feasibility_only else OUTPUT
+async def run(feasibility_only: bool = False, remaining_only: bool = False) -> None:
+    if remaining_only:
+        output_path = ARTIFACTS / "v3-ai-pilot-local-generation-remaining6.json"
+    else:
+        output_path = ARTIFACTS / "v3-ai-pilot-local-generation-sample6.json" if feasibility_only else OUTPUT
     journal = output_path.with_suffix(".jsonl")
     if output_path.exists() or journal.exists():
         raise FileExistsError(output_path)
@@ -72,6 +75,8 @@ async def run(feasibility_only: bool = False) -> None:
     expected = {(r["id"], r["strategy"]): [c["id"] for c in r["ranked"][:CONFIG["top_k"]]]
                 for r in prior["rows"] if r["split"] == "dev"}
     qids = list(FEASIBILITY_IDS) if feasibility_only else CONFIG["generator_dev_query_ids"]
+    if remaining_only:
+        qids = [qid for qid in CONFIG["generator_dev_query_ids"] if qid not in FEASIBILITY_IDS]
     if not set(qids) <= set(CONFIG["generator_dev_query_ids"]):
         raise ValueError("Subset must use frozen sample IDs")
     queries = {q.id: q for q in load_eval_queries("dev", TARGET)}
@@ -203,7 +208,8 @@ async def run(feasibility_only: bool = False) -> None:
               "environment": capture_environment_metadata(), "threads": min(4, os.cpu_count() or 1),
               "device": "cpu", "dtype": "bfloat16", "fallback": False,
               "initial_attempt": "FP32 weight loading failed with MemoryError; native BF16 full probe cancelled after three calls (no durable rows).",
-              "actual_query_ids": qids, "feasibility_only": feasibility_only,
+              "actual_query_ids": qids, "feasibility_only": feasibility_only or remaining_only,
+              "remaining_only": remaining_only,
               "journal_sha256": _sha256_file(journal),
               "prompt_suffix": PROMPT_SUFFIX, "model_load_ms": model_load_ms, "embedding_load_ms": embed_load_ms,
               "index_build_ms": index_ms, "sampled_peak_rss_bytes": peak,
@@ -218,5 +224,8 @@ async def run(feasibility_only: bool = False) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--feasibility-only", action="store_true", help="Six fixed IDs covering language, tenant, abstention and multi-document/injection cases")
+    parser.add_argument("--remaining-only", action="store_true", help="Run the other six frozen development IDs, preserving the existing feasibility sample")
     args = parser.parse_args()
-    asyncio.run(run(args.feasibility_only))
+    if args.feasibility_only and args.remaining_only:
+        parser.error("Choose only one subset")
+    asyncio.run(run(args.feasibility_only, args.remaining_only))

@@ -67,6 +67,7 @@ class CacheManager:
         self._query_cache_prefix = "qc::"
         self._query_cache_index: list[str] = []
         self._query_cache_lock: asyncio.Lock = asyncio.Lock()
+        self._initialize_lock = asyncio.Lock()
 
         # Only log initialization if this is the first instance.
         if not CacheManager._instance_created:
@@ -74,7 +75,13 @@ class CacheManager:
             CacheManager._instance_created = True
 
     async def initialize(self) -> None:
-        """Initialize cache backends."""
+        """Initialize cache backends once, including concurrent startup."""
+        if self._initialized:
+            return
+        async with self._initialize_lock:
+            await self._initialize_backends()
+
+    async def _initialize_backends(self) -> None:
         if self._initialized:
             return
 
@@ -276,8 +283,13 @@ class CacheManager:
         cache_key = self._build_query_cache_key(
             question, language, provider, top_k, store_type, tenant_id=tenant_id
         )
-        cached = await self.get(cache_key)
-        return cached
+        # Redis is authoritative for tenant query snapshots when configured.
+        # A local L1 hit in another worker could survive scoped invalidation.
+        if tenant_id is not None and (self._l2_cache is not None or (self.config.l2_enabled and settings.enable_redis)):
+            if not self._initialized:
+                await self.initialize()
+            return await self._l2_cache.get(cache_key) if self._l2_cache is not None else None
+        return await self.get(cache_key)
 
     async def cache_query_result(
         self,
@@ -311,9 +323,14 @@ class CacheManager:
                 oldest_key = self._query_cache_index.pop(0)
                 await self.delete(oldest_key)
 
-            await self.set(cache_key, payload, ttl=ttl_to_use)
+            if tenant_id is not None and (self._l2_cache is not None or (self.config.l2_enabled and settings.enable_redis)):
+                if not self._initialized:
+                    await self.initialize()
+                stored = self._l2_cache is not None and await self._l2_cache.set(cache_key, payload, ttl=ttl_to_use)
+            else:
+                stored = await self.set(cache_key, payload, ttl=ttl_to_use)
 
-            if cache_key not in self._query_cache_index:
+            if stored and cache_key not in self._query_cache_index:
                 self._query_cache_index.append(cache_key)
 
     async def trim_caches(self, aggressive: bool = False) -> dict[str, int]:

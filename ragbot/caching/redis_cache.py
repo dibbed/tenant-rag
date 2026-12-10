@@ -7,6 +7,7 @@ pooling, serialization, and comprehensive error handling.
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import json
 import math
@@ -69,6 +70,7 @@ class RedisCache(BaseCache):
         self.serialization = serialization
         self._redis: Redis | None = None
         self._connection_pool: ConnectionPool | None = None
+        self._connection_lock = asyncio.Lock()
         self._connect_failed_until: float = 0.0
         self._connect_backoff_seconds: float = 2.0
 
@@ -77,7 +79,13 @@ class RedisCache(BaseCache):
         )
 
     async def _get_redis(self) -> Redis:
-        """Get Redis connection, creating it if necessary."""
+        """Reuse a single validated connection pool, including concurrent startup."""
+        if self._redis is not None:
+            return self._redis
+        async with self._connection_lock:
+            return await self._connect_redis()
+
+    async def _connect_redis(self) -> Redis:
         if self._redis is None:
             now = time.monotonic()
             if now < self._connect_failed_until:
@@ -111,8 +119,9 @@ class RedisCache(BaseCache):
             except ImportError:
                 logger.error("redis package not installed. Install with: pip install redis")
                 raise
-            except Exception as e:
-                self._connect_failed_until = time.monotonic() + self._connect_backoff_seconds
+            except (Exception, asyncio.CancelledError) as e:
+                if not isinstance(e, asyncio.CancelledError):
+                    self._connect_failed_until = time.monotonic() + self._connect_backoff_seconds
                 if client is not None:
                     with contextlib.suppress(Exception):
                         await client.aclose()
@@ -321,7 +330,7 @@ class RedisCache(BaseCache):
             if flush_all:
                 await redis.flushdb()
             else:
-                for prefix in ("query:*", "emb:*", "ragbot:*", "semantic:*", "tenant:*"):
+                for prefix in ("query:*", "qc::*", "emb:*", "ragbot:*", "semantic:*", "tenant:*"):
                     await self.clear_namespace(prefix)
             logger.info("Redis cache cleared")
             return True
