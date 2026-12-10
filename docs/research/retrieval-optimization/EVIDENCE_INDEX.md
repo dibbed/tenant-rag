@@ -1,0 +1,26 @@
+# Reproduction and evidence index
+
+All commands from repository root in an environment installed using the project lock/development extras. The committed artifacts are historical local runs; timestamps and latency vary. The scripts intentionally overwrite their corresponding research artifacts on rerun; copy them first if retaining earlier results.
+
+| Command | Evidence |
+|---|---|
+| python -m scripts.verification.capture_retrieval_baseline | artifacts/baseline-environment.json, baseline-dev-*.json, baseline-cache.json |
+| python -m scripts.verification.run_retrieval_research | artifacts/fusion-dev-summary.json/.csv, fusion-dev-traces.jsonl, fusion-dev-per-query.jsonl |
+| python -m scripts.verification.run_neural_reranker_research | artifacts/neural-reranker-dev.json; pinned local snapshot required |
+| python -m scripts.verification.analyze_retrieval_research | artifacts/research-analysis-dev.json and fusion-dev-per-query.csv |
+| python -m scripts.verification.run_neural_dense_research | prepared; requires pinned E5-small downloaded; no output claimed |
+| python -m pytest tests/evaluation tests/security tests/integration/test_multi_tenant_isolation.py -q --no-cov | Final 309 passed, 8 warnings |
+| python -m scripts.verification.build_retrieval_corpus_pilot | evals/bilingual_corpus_v2_pilot (96 queries, 48 records) |
+| python -m scripts.verification.benchmark_retrieval_research pilot | artifacts/grouped-pilot.json (fixed dev/held-out configurations) |
+| python -m scripts.verification.benchmark_retrieval_research scale --sizes 100 1000 10000 --tenants 2 --queries 12 | artifacts/synthetic-scale.json |
+| python -m ruff check . --no-fix | Pass |
+| python -m scripts.verification.secret_scan | Pass, 491 tracked files scanned, zero findings |
+| python -m bandit -c pyproject.toml -r ragbot -ll -q | Pass, medium/high |
+| python -m mypy ragbot/evaluation/research_fusion.py ragbot/evaluation/research_statistics.py --follow-imports=skip --ignore-missing-imports | Pass, restricted two-file scope |
+| python -m pytest tests/security tests/integration/test_multi_tenant_isolation.py -q --no-cov | 282 passed, 8 dependency/runtime warnings |
+
+Model snapshots are not bundled. To obtain E5 when network allows: download intfloat/multilingual-e5-small, revision 614241f622f53c4eeff9890bdc4f31cfecc418b3, using Hugging Face Hub snapshot_download; use safe weights and tokenizer/config files. The runner explicitly uses local_files_only. Cross-encoder snapshot: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 revision 1427fd652930e4ba29e8149678df786c240d8825. See runner source for expected local cache path. No provider API secrets are needed.
+
+Per-query IDs, ranks, scores, and metrics are from the existing repository's evaluation corpus. Answer strings were omitted from baseline artifacts; do not use these scripts to publish private customer content. No new release or deployment is included.
+
+See [interim report](FINAL_RESEARCH_REPORT.md) for evidence boundaries. No new held-out evaluation is claimed. Remaining tasks are tracked in the root ledger.

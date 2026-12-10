@@ -1,0 +1,7 @@
+# Tenant isolation evidence
+
+The existing service constructs tenant-specific stores/retrievers. Research snapshots require the tenant_id metadata to match before fusion; Candidate and fuse reject mismatched tenants, even zero-weight inputs. Each synthetic pilot split uses independent per-tenant FAISS and keyword indexes. All 96 queries times four strategies completed with zero observed candidate scope violations; scale runs also completed without violations. This establishes only the tested paths, not all backend or service configurations.
+
+Three red regressions reproduced incorrect reranker cache reuse for different candidate sets, including direct reuse across tenants and caller mutation of cached results. Fingerprint, defensive copying, tenant invalidation, and in-flight generation guard now cover the reproduced cases. The normal service uses tenant-specific reranker instances, so a service API leak has not been established. Cache behavior with every model/back-end/authorization-policy transition remains unverified.
+
+Final combined local evaluation + security + multi-tenant integration: 309 passed, 8 warnings (27 evaluation and 282 security/integration). Bandit medium/high passed. Full pytest cancelled after partial progress; local MyPy full dependency walk timed out with missing stubs. Live PostgreSQL/Redis-specific release gates and remote CI remain separate and unverified for this branch.

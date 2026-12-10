@@ -22,7 +22,7 @@ TenantRAG is an API-first Python microservice providing Retrieval-Augmented Gene
 ## What makes this useful?
 
 - Route each request into its tenant's vector store and semantic cache; use hashed API keys.
-- Combine BM25 and dense retrieval with bilingual normalization, RRF fusion and optional reranking.
+- Combine BM25 and dense retrieval with bilingual normalization, legacy rank/score fusion and optional reranking.
 - Reproduce the [160-query offline evaluation](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md) and inspect [the corpus](evals/README.md).
 
 | Held-out strategy (60 queries) | Recall@5 | Citation F1 | Reported p95 (ms) |
@@ -33,6 +33,8 @@ TenantRAG is an API-first Python microservice providing Retrieval-Augmented Gene
 | Hybrid + reranking | 0.9851 | 0.8761 | 13.395 |
 
 These are reported results on the versioned held-out split using a deterministic feature-hashing embedder and offline scoring. They are not live-model quality, production latency or an independent benchmark. BM25 is competitive on this corpus; more components do not automatically improve all metrics. [Methodology and known gaps](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md).
+
+**Unreleased research:** [Phase 6 interim report](docs/research/retrieval-optimization/FINAL_RESEARCH_REPORT.md) compares conventional RRF and linear fusion, a pinned local cross-encoder, and a grouped synthetic pilot. The new fusion strategies are offline research only; the released 1.0.0 results and default retrieval strategy are unchanged.
 
 ## Quickstart (source checkout)
 

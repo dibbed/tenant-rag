@@ -1,0 +1,36 @@
+{
+  "annotation": "Generated gold labels from explicit synthetic policy values; no independent human review.",
+  "counts": {
+    "dev_queries": 64,
+    "documents": 48,
+    "heldout_queries": 32,
+    "total_queries": 96
+  },
+  "created_at": "2026-12-10",
+  "families": {
+    "dev": [
+      "RET-21",
+      "BKP-32",
+      "SES-43",
+      "UPL-54",
+      "SUP-65",
+      "KEY-76",
+      "INV-87",
+      "EXP-98"
+    ],
+    "heldout": [
+      "JOB-19",
+      "QTA-20",
+      "REC-31",
+      "APP-42"
+    ]
+  },
+  "license": "MIT",
+  "reviewer": "automated_synthetic_fixture_v1",
+  "sha256": {
+    "corpus_docs.jsonl": "73996df0beafd352a762e16312aea89713015088a7d7ccb885f3a6a3fb96eb74",
+    "dev_queries.jsonl": "3bebf05e52443c07fd97bcabf1ffdadfba5267247072ab51b3beffd9e92b3e95",
+    "heldout_queries.jsonl": "5f8f6b84e221ae9ec37221462b3b83b96dc6db26efbfb58abb465c5b233d0059"
+  },
+  "version": "bilingual_corpus_v2_pilot"
+}

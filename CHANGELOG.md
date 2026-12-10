@@ -4,6 +4,8 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+- Fix reranker cache candidate identity, defensive copies, and tenant document-change invalidation, with regression tests. Add opt-in Phase 6 offline fusion/statistics experiments, pinned-model comparisons, grouped synthetic pilot, scale measurements, and an interim research ledger. Existing production strategy defaults and released version remain unchanged.
+
 - Record verified 1.0.0 publication, link registry artifacts, and synchronize the evidence ledger. Documentation only; the released code and tag are unchanged.
 
 ## 1.0.0 - 2026-12-07
