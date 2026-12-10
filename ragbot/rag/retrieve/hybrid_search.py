@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, TypedDict
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
+from ragbot.rag.store.base import filter_tenant_candidates
 from ragbot.rag.text_normalization import tokenize_for_search
 
 if TYPE_CHECKING:
@@ -51,6 +52,7 @@ class HybridRetriever:
         embedder: Embedder | None = None,
         alpha: float = 0.7,
         keyword_search_enabled: bool = True,
+        tenant_id: str | None = None,
     ) -> None:
         """
         Initialize hybrid retriever
@@ -61,6 +63,7 @@ class HybridRetriever:
             embedder: مدل جاسازی
         """
         self.vector_store = vector_store
+        self.tenant_id = tenant_id
         self.keyword_store = keyword_store or self._create_keyword_store()
         self.embedder = embedder
         self.alpha = alpha
@@ -115,11 +118,15 @@ class HybridRetriever:
             pass
 
         # جستجوی معنایی
-        semantic_results = await self._semantic_search(query, top_k)
+        semantic_results = filter_tenant_candidates(
+            await self._semantic_search(query, top_k), self.tenant_id
+        )
 
         # جستجوی کلیدواژه‌ای (اگر فعال باشد)
         if self.keyword_search_enabled:
-            keyword_results = await self._keyword_search(query, top_k)
+            keyword_results = filter_tenant_candidates(
+                await self._keyword_search(query, top_k), self.tenant_id
+            )
         else:
             keyword_results = []
 
@@ -211,7 +218,9 @@ class HybridRetriever:
             if hasattr(self.vector_store, "get_all_documents"):
                 documents = await self.vector_store.get_all_documents()
                 if documents:
-                    await self.keyword_store.add_documents(list(documents)[:limit])
+                    await self.keyword_store.add_documents(
+                        filter_tenant_candidates(list(documents), self.tenant_id)[:limit]
+                    )
                     self._indexed_doc_count = len(self.keyword_store.documents)
             elif self.embedder:
                 general_query = "document text content"
@@ -221,7 +230,9 @@ class HybridRetriever:
                 )
                 docs = search_result.documents
                 if docs:
-                    await self.keyword_store.add_documents(docs[:limit])
+                    await self.keyword_store.add_documents(
+                        filter_tenant_candidates(docs, self.tenant_id)[:limit]
+                    )
                     self._indexed_doc_count = len(self.keyword_store.documents)
         except Exception:
             self.keyword_search_enabled = False
@@ -233,6 +244,8 @@ class HybridRetriever:
         alpha: float,
     ) -> list[VectorDocument]:
         """ترکیب نتایج جستجو با Reciprocal Rank Fusion و امتیاز پایه نرمال‌سازی‌شده"""
+        semantic_results = filter_tenant_candidates(semantic_results, self.tenant_id)
+        keyword_results = filter_tenant_candidates(keyword_results, self.tenant_id)
         doc_scores: dict[str, _HybridScores] = {}
         rrf_k = 60.0
 

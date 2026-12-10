@@ -203,6 +203,88 @@ async def test_tenant_b_query_never_returns_tenant_a_documents(tenant_env, monke
     assert factory.calls and all(call["allow_fallback"] is False for call in factory.calls)
 
 
+
+@pytest.mark.asyncio
+async def test_foreign_backend_candidate_never_reaches_generation(tenant_env, monkeypatch):
+    service, _, _ = tenant_env
+    monkeypatch.setattr(VectorStoreFactory, "create_store", HealthyFactory())
+    await _ingest(service, "tenant_b", BETA_TEXT)
+    store = service.get_vector_store("tenant_b")
+    store.docs.append(VectorDocument(id="foreign", content=ALPHA_SECRET,
+                                     embedding=[0.1] * 8, metadata={"tenant_id": "tenant_a"}))
+    result = await service.query_documents(QUESTION, tenant_id="tenant_b")
+    assert BETA_TEXT in result.answer
+    assert ALPHA_SECRET not in result.answer
+    assert all(ALPHA_SECRET not in text for text in service._generate_answer.call_args.args[0])
+
+
+
+@pytest.mark.asyncio
+async def test_hybrid_rejects_foreign_before_fusion_and_keyword_index():
+    from ragbot.rag.retrieve.hybrid_search import HybridRetriever
+
+    local = VectorDocument(id="local", content=BETA_TEXT, embedding=[0.1] * 8,
+                           metadata={"tenant_id": "tenant_b"})
+    foreign = VectorDocument(id="foreign", content=ALPHA_SECRET, embedding=[0.1] * 8,
+                             metadata={"tenant_id": "tenant_a"})
+    store = MagicMock()
+    store.search = AsyncMock(return_value=SimpleNamespace(documents=[local, foreign]))
+    store.get_all_documents = AsyncMock(return_value=[local, foreign])
+    store.count = AsyncMock(return_value=2)
+    embedder = MagicMock()
+    embedder.embed_texts = AsyncMock(return_value=[[0.1] * 8])
+    hybrid = HybridRetriever(store, embedder=embedder, tenant_id="tenant_b")
+    original_combine = hybrid._combine_results
+
+    async def checked_combine(semantic, keyword, alpha):
+        assert all(d.id != "foreign" for d in semantic + keyword)
+        return await original_combine(semantic, keyword, alpha)
+
+    hybrid._combine_results = checked_combine
+    result = await hybrid.search("confidential public", alpha=0.0, top_k=10)
+    assert all(d.id != "foreign" for d in result)
+    assert "foreign" not in hybrid.keyword_store.documents
+
+
+
+@pytest.mark.asyncio
+async def test_advanced_basic_candidates_never_reach_reranker_if_foreign():
+    from ragbot.rag.retrieve.advanced_retriever import AdvancedRetriever
+
+    local = VectorDocument(id="local", content=BETA_TEXT, embedding=[0.1] * 8,
+                           metadata={"tenant_id": "tenant_b"})
+    foreign = VectorDocument(id="foreign", content=ALPHA_SECRET, embedding=[0.1] * 8,
+                             metadata={"tenant_id": "tenant_a"})
+    store = MagicMock()
+    store.search = AsyncMock(return_value=SimpleNamespace(documents=[local, foreign]))
+    embedder = MagicMock()
+    embedder.embed_texts = AsyncMock(return_value=[[0.1] * 8])
+    retriever = AdvancedRetriever(store, embedder=embedder, enable_reranking=False,
+                                  enable_hybrid=False, enable_expansion=False,
+                                  tenant_id="tenant_b")
+    reranker = MagicMock()
+
+    async def check_input(query, documents, **kwargs):
+        del query, kwargs
+        assert [d.id for d in documents] == ["local"]
+        return documents
+
+    reranker.rerank_with_metadata = AsyncMock(side_effect=check_input)
+    retriever.reranker = reranker
+    result = await retriever.retrieve(QUESTION, use_reranking=True)
+    reranker.rerank_with_metadata.assert_awaited_once()
+    assert [d.id for d in result] == ["local"]
+
+
+@pytest.mark.asyncio
+async def test_tenant_metadata_cannot_override_storage_owner(tenant_env, monkeypatch):
+    service, _, _ = tenant_env
+    monkeypatch.setattr(VectorStoreFactory, "create_store", HealthyFactory())
+    await service._store_chunks([BETA_TEXT], [[0.3] * 8],
+                                [{"tenant_id": "tenant_a"}], tenant_id="tenant_b")
+    assert service.get_vector_store("tenant_b").docs[0].metadata["tenant_id"] == "tenant_b"
+
+
 @pytest.mark.asyncio
 async def test_query_fails_closed_when_tenant_storage_cannot_be_loaded(tenant_env, monkeypatch):
     """C1 scenario: tenant A has data, its storage then breaks, and the query must

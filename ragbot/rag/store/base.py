@@ -156,6 +156,25 @@ class VectorDocument:
         )
 
 
+def filter_tenant_candidates(
+    documents: list[VectorDocument], tenant_id: str | None
+) -> list[VectorDocument]:
+    """Reject explicit foreign ownership before downstream processing.
+
+    Legacy unlabelled documents are accepted only from the caller's isolated
+    store. The physical tenant partition remains the primary boundary.
+    """
+    if tenant_id is None:
+        return documents
+    scoped = [
+        doc for doc in documents
+        if (getattr(doc, "metadata", None) or {}).get("tenant_id") in (None, tenant_id)
+    ]
+    if len(scoped) != len(documents):
+        logger.warning("Rejected foreign retrieval candidates", rejected=len(documents) - len(scoped))
+    return scoped
+
+
 class SearchResult:
     """
     Flexible search result object used across the codebase and tests.

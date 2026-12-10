@@ -51,6 +51,7 @@ from ragbot.rag.exceptions import (
     LLMError,
     TenantStorageError,
 )
+from ragbot.rag.store.base import filter_tenant_candidates
 from ragbot.security import EncryptionManager, KeyManager, SecureBackupManager
 from ragbot.services.document_service import DocumentService
 from ragbot.utils.debug_helpers import log_pydantic_error
@@ -499,6 +500,7 @@ class RAGService:
             retriever = AdvancedRetriever(
                 vector_store=tenant_store,
                 embedder=self.embedder,
+                tenant_id=tenant_id,
                 enable_reranking=getattr(adv_settings, "enable_reranking", False),
                 enable_hybrid=getattr(
                     adv_settings, "enable_hybrid", getattr(adv_settings, "enable_hybrid_search", False)
@@ -1418,6 +1420,10 @@ class RAGService:
             timeout = 60.0  # Default timeout
             started = time.time()
 
+            # The trusted storage scope wins over user or chunk metadata.
+            if tenant_id is not None:
+                metadata = [{**meta, "tenant_id": tenant_id} for meta in metadata]
+
             # Store encrypted embeddings in metadata if available
             if encrypted_embeddings:
                 for i, meta in enumerate(metadata):
@@ -1612,6 +1618,8 @@ class RAGService:
                     f"Basic retriever found {len(retrieved_chunks)} relevant chunks"
                 )
 
+            retrieved_chunks = filter_tenant_candidates(retrieved_chunks, tenant_id)
+
             # Trigger post-query hook
             await self._trigger_plugin_hooks(
                 HookType.POST_QUERY,
@@ -1710,6 +1718,9 @@ class RAGService:
                 except Exception as e:
                     logger.warning(f"Advanced query features failed: {e}")
                     # Continue with original chunks if advanced features fail
+
+            # Recheck after custom scoring/filtering and before model context.
+            retrieved_chunks = filter_tenant_candidates(retrieved_chunks, tenant_id)
 
             # Step 3: Prepare and clamp context by token budget if configured
             context_texts = (

@@ -9,3 +9,17 @@ Final combined local evaluation + security + multi-tenant integration: 309 passe
 ## Reconnected continuation
 
 Invalid neural score output and ineffective asyncio timeout reproduced and fixed; one worker per reranker instance remains active after timeout until inference finishes. Combined local focused suite 326 passed after final polish. Real public wrapper 96 calls preserved scoped candidate rankings and 24 verified cache hits. This is not a full authorization or live multi-backend audit.
+
+## 2026-12-10: explicit owner-mismatch defense in depth
+
+Two controlled red regressions reproduced (1) a foreign-labelled candidate from a test tenant backend reaching the generation context before the prior citation-only scope filter and (2) caller-supplied tenant metadata overriding the trusted storage owner. These are service-boundary reproductions using synthetic data, not evidence that a correctly configured production backend returned another tenant's documents. The new tenant-aware HybridRetriever contract was also missing before implementation.
+
+| Boundary | New check | Evidence |
+|---|---|---|
+| Ingestion | Stamp trusted tenant at storage write, after caller/chunk metadata | Regression test |
+| Keyword index population | Exclude explicit foreign ownership before token indexing | Mocked backend, real keyword/fusion code |
+| Dense/keyword fusion | Exclude explicit foreign ownership before merge, including zero-weight input | Mocked backend, real hybrid code |
+| Advanced basic retrieval | Exclude foreign candidates before reranker invocation | Mocked backend and inference, real AdvancedRetriever |
+| Service result | Recheck before custom scoring and model context | Mocked retriever/backend and generator; answer echoes context |
+
+All four new tests pass, 23 tests in the focused tenant storage module. Surrounding run before the fourth test: 52 passed, 1 skipped, 6 warnings, including local Chroma/Qdrant hybrid and multi-tenant integration. Security manifest grew from 391 to 395 tests, zero removals. The helper accepts legacy unlabelled documents from the caller's isolated store; physical/collection isolation remains authoritative. This does not certify malicious or misconfigured stores that remove or forge ownership labels, global authentication, backend-side pre-scoring filtering, or actual server-backed Qdrant/Chroma. Full current-head CI and live backend matrix remain outstanding.

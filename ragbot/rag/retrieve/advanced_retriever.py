@@ -14,7 +14,11 @@ from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager, retrieval_evaluator
 from ragbot.rag.embeddings.base import BaseEmbedder
 from ragbot.rag.exceptions import RetrievalError
-from ragbot.rag.store.base import BaseVectorStore, VectorDocument
+from ragbot.rag.store.base import (
+    BaseVectorStore,
+    VectorDocument,
+    filter_tenant_candidates,
+)
 
 from .hybrid_search import HybridRetriever
 from .query_expansion import QueryExpander
@@ -39,6 +43,7 @@ class AdvancedRetriever:
         confidence_threshold: float | None = None,
         max_expanded_queries: int | None = None,
         initial_search_multiplier: int | None = None,
+        tenant_id: str | None = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -53,6 +58,7 @@ class AdvancedRetriever:
             **kwargs: سایر تنظیمات
         """
         self.vector_store = vector_store
+        self.tenant_id = tenant_id
         self.embedder = embedder
 
         # خواندن تنظیمات از settings با fallback به مقادیر پیش‌فرض
@@ -138,6 +144,7 @@ class AdvancedRetriever:
                 embedder=embedder,
                 alpha=self.hybrid_alpha,
                 keyword_search_enabled=self.keyword_search_enabled,
+                tenant_id=self.tenant_id,
             )
             if self.enable_hybrid
             else None
@@ -279,7 +286,7 @@ class AdvancedRetriever:
                             q, top_k * self.initial_search_multiplier
                         )
 
-                    for doc in results or []:
+                    for doc in filter_tenant_candidates(results or [], self.tenant_id):
                         doc_id = getattr(doc, "id", None)
 
                         # Deduplication بر اساس ID
