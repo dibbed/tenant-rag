@@ -1,6 +1,6 @@
 # 🚀 Production Deployment Guide
 
-This guide covers deploying the RAGBot API backend across development, staging, and production environments.
+This guide covers deployment scenarios. The unreleased Phase 7 candidate is not yet production-qualified. Use the accepted [single-owner reference contract](releases/phase7/SUPPORT_MATRIX.md): FAISS, one owner/worker, authenticated PostgreSQL, Redis on/off; Qdrant conditional. Chroma configuration is refused. Historical multi-worker and scale-out examples below are not supported for tenant serving; full operational rewrite is Stage 08.
 
 ---
 

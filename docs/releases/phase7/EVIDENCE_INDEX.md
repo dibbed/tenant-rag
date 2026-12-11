@@ -103,3 +103,5 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [rejected-candidate-audit.json](artifacts/02/proposed-lock-85a759f/rejected-candidate-audit.json) SHA-256 `f9fc0a24842096f4f8292dac8858a9e9c48f9f39e75ec431dab29c224fe77146`
 - [uv.lock.proposed.diff.json](artifacts/02/proposed-lock-85a759f/uv.lock.proposed.diff.json) SHA-256 `1f0815c74ef65de50239c6c81e06711cc64b7beae44c8cb63df8a818d465681a`
 - [virtualenv-21.14.13.json](artifacts/02/proposed-lock-85a759f/virtualenv-21.14.13.json) SHA-256 `057ee31de5399f23001a1edb6bca30f3c2bb8acf2efe186f96bf30da26082510`
+
+- [Backend exclusion red/green and installed wheel evidence](artifacts/02/backend-exclusion/verification.json) SHA-256 `32237bc3f4c4d56ff31d4acaca58a4723c8c2309fbb42fa96f6ff2c8e46be355`

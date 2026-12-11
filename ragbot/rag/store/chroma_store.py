@@ -19,6 +19,7 @@ if TYPE_CHECKING:
     from chromadb.api.types import Metadata
 
 from ragbot.configs.settings import settings
+from ragbot.configs.store_policy import CHROMA_EXCLUDED_MESSAGE
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.store.base import (
@@ -32,12 +33,9 @@ T = TypeVar("T")
 ChromaMetadataValue: TypeAlias = str | int | float | bool | list[str | int | float | bool] | None
 
 
-try:
-    import chromadb
-
-    CHROMA_AVAILABLE = True
-except Exception:
-    CHROMA_AVAILABLE = False
+# Historical implementation retained for source/reference only.
+# Never import or initialize the excluded third-party backend.
+CHROMA_AVAILABLE = False
 
 
 class ChromaVectorStore(BaseVectorStore):
@@ -58,47 +56,16 @@ class ChromaVectorStore(BaseVectorStore):
         "canonical_url",
     }
 
+    client: Any
+    collection: Any
+    persist_directory: str
+    collection_name: str
+    distance_function: str
+    store_type_label: str
+
     def __init__(self, **kwargs: Any) -> None:
-        super().__init__(**kwargs)
-        self.store_type_label = "chroma"
-        if not CHROMA_AVAILABLE:
-            raise ImportError("chromadb not installed. Please install 'chromadb'.")
-
-        store_cfg = getattr(settings, "store", object())
-        default_chroma_path = str(settings.store_path / "chroma")
-        self.persist_directory: str = kwargs.get(
-            "persist_directory",
-            getattr(store_cfg, "chroma_persist_directory", default_chroma_path),
-        )
-        self.collection_name: str = kwargs.get(
-            "collection_name", getattr(store_cfg, "chroma_collection_name", "ragbot")
-        )
-        # Map to cosine|l2|ip
-        self.distance_function: str = kwargs.get(
-            "distance_function",
-            getattr(store_cfg, "chroma_distance_function", "cosine"),
-        )
-
-        # Create client/collection (blocking)
-        self.client = chromadb.PersistentClient(
-            path=self.persist_directory,
-            settings=chromadb.Settings(anonymized_telemetry=False, allow_reset=True),
-        )
-        self.collection = self.client.get_or_create_collection(
-            name=self.collection_name,
-            metadata={
-                "hnsw:space": self.distance_function,
-                "ragbot_provider": "chroma",
-            },
-        )
-
-        with contextlib.suppress(Exception):
-            logger.info(
-                "Chroma store initialized",
-                collection_name=self.collection_name,
-                persist_directory=self.persist_directory,
-                distance_function=self.distance_function,
-            )
+        del kwargs
+        raise ValueError(CHROMA_EXCLUDED_MESSAGE)
 
     def get_store_type(self) -> str:
         """Get the store type identifier."""

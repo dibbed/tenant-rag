@@ -792,25 +792,93 @@
         },
         {
           "id": "P7-02-02",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Resolve unsafe runtime install paths",
           "scope": "Resolve unsafe runtime install paths",
           "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "files_changed": [
+            "CHANGELOG.md",
+            "README.fa.md",
+            "README.md",
+            "SECURITY.md",
+            "docs/DEPLOYMENT.md",
+            "docs/VECTOR_STORES.md",
+            "docs/configuration.md",
+            "env.example",
+            "pyproject.toml",
+            "ragbot/api/serving_topology.py",
+            "ragbot/benchmark.py",
+            "ragbot/cli.py",
+            "ragbot/configs/env.example",
+            "ragbot/configs/settings.py",
+            "ragbot/outputs/health.py",
+            "ragbot/rag/store/__init__.py",
+            "ragbot/rag/store/chroma_store.py",
+            "ragbot/rag/store/factory.py",
+            "ragbot/services/rag_service.py",
+            "ragbot/utils/migration.py",
+            "ragbot/utils/vector_store_migration.py",
+            "requirements.txt",
+            "tests/e2e/test_vector_store_e2e_comprehensive.py",
+            "tests/integration/test_live_tenant_backend_matrix.py",
+            "tests/integration/test_migrate_faiss_to_chroma.py",
+            "tests/integration/test_vector_store_integrations.py",
+            "tests/integration/test_vector_store_rag_integration.py",
+            "tests/unit/test_chroma_hybrid.py",
+            "tests/unit/test_vector_store_factory.py",
+            "uv.lock",
+            "ragbot/configs/store_policy.py",
+            "tests/verification/test_phase7_backend_exclusion.py"
+          ],
+          "red_evidence": {
+            "ref": "artifacts/02/backend-exclusion/verification.json",
+            "counts": {
+              "tests": 20,
+              "failures": 18,
+              "errors": 0,
+              "skipped": 0,
+              "passed": 2
+            }
+          },
+          "green_evidence": {
+            "ref": "artifacts/02/backend-exclusion/verification.json",
+            "counts": {
+              "tests": 93,
+              "failures": 0,
+              "errors": 0,
+              "skipped": 12,
+              "passed": 81
+            },
+            "wheel_smoke": "pass"
+          },
+          "commands": [
+            "pytest targeted backend exclusion and surrounding tests (red/green)",
+            "uv lock --check; uv export --frozen; fresh WSL locked core sync, uv build --wheel, uv pip install --no-deps, uv pip check",
+            "ruff check ragbot tests --no-fix"
+          ],
+          "assertions": [
+            "Chroma/orjson excluded from install metadata and lock; startup/config/factory/migration refusal tested; historical Chroma tests retained.",
+            "81 passed, 12 skipped (11 approved Chroma, 1 pending real Qdrant). 151-package installed local wheel smoke passed, 150 dependency versions match audited entry Core."
+          ],
+          "limitations": [
+            "Locked local wheel install, not public PyPI release or unconstrained install.",
+            "Qdrant server test remains pending; optional dependency upgrades and actual installed candidate audits required.",
+            "No full CI or release gate certification.",
+            "Full MyPy timed out; repeat at Stage 02 gate."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Resolve unsafe runtime install paths",
+          "artifacts": [
+            "artifacts/02/backend-exclusion/verification.json",
+            "SKIP_REGISTER.md",
+            "skip_register.json"
+          ],
+          "next_action": "Closed targeted exclusion checkpoint; P7-02-03 dependency-family upgrades next.",
           "depends_on": "P7-02-01"
         },
         {
           "id": "P7-02-03",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Upgrade supported dependency sets incrementally",
           "scope": "Upgrade supported dependency sets incrementally",
           "files_read": [],
@@ -823,7 +891,7 @@
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [],
-          "next_action": "Upgrade supported dependency sets incrementally",
+          "next_action": "Apply verified proposed family updates incrementally; tests and installed audits after each family.",
           "depends_on": "P7-02-02"
         },
         {

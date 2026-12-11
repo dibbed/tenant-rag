@@ -52,8 +52,8 @@ Controls the embedding model used for vectorizing documents and incoming user qu
 
 | Environment Variable | Type | Default | Description |
 |:---|:---|:---|:---|
-| `VECTOR_STORE_DEFAULT_STORE` | `string` | `"faiss"` | Default vector store backend: `faiss`, `chroma`, `qdrant`. |
-| `VECTOR_STORE_AVAILABLE_STORES` | `list` | `["faiss", "chroma", "qdrant"]` | Enabled vector store types. |
+| `VECTOR_STORE_DEFAULT_STORE` | `string` | `"faiss"` | Default vector store backend: `faiss`, `qdrant` (conditional); Chroma aliases are rejected in the Phase 7 candidate. |
+| `VECTOR_STORE_AVAILABLE_STORES` | `list` | `["faiss", "qdrant"]` | Enabled vector store types. |
 | `VECTOR_STORE_PERSIST_PATH` | `string` | `"./data/vector_stores"` | Local filesystem directory for storing index files. |
 
 ---
@@ -164,7 +164,7 @@ Experimental fusion requires advanced hybrid retrieval and a zero legacy min-hyb
 
 When `ENABLE_REDIS=true`, tenant-scoped RAG queries bypass the process-local semantic-answer cache because local index epochs cannot certify cross-worker invalidation. Exact-query Redis cache helpers and rate limiting remain distinct. This is not distributed synchronization of local vector stores; do not infer multi-writer consistency from Redis being enabled. Single-worker/local semantic cache behavior remains available with Redis disabled.
 
-**Dependency advisory (2026-12-11):** the optional Chroma extras still install upstream orjson, for which [unpatched vulnerabilities were publicly disclosed](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/). Core no longer depends on orjson. Do not use the affected extras for untrusted workloads until a supported patched path is verified. The historical Chroma tests establish functionality, not freedom from these vulnerabilities.
+**Phase 7 candidate dependency boundary:** Chroma/orjson are excluded from the candidate's declared dependencies and both backend aliases are rejected. Published 2.0.0b1 is unchanged; do not install its affected extras for untrusted workloads. The remaining conditional Qdrant, OCR and tooling paths require Stage 02 qualification. See [dependency review](releases/phase7/DEPENDENCY_REMEDIATION.md).
 
 For tenant index mutations, use a single serving process/owner per local index. Redis does not coordinate vector-store writers or inference across processes. Local query generation is fenced by index revision before and after generation; already submitted provider context cannot be recalled. Exact-query cache helpers return failure on incomplete tenant invalidation, block the affected local manager's cache until a successful explicit retry, and serialize same-manager writes and clear. This is not a shared mutation/write-fencing protocol. Do not rely on it for multi-writer deployment.
 

@@ -6,7 +6,6 @@ like embeddings, chunkers, loaders, and QA systems.
 """
 
 import asyncio
-import importlib.util
 from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
@@ -15,13 +14,9 @@ from ragbot.configs.settings import VectorStoreConfig
 from ragbot.rag.store.base import VectorDocument
 from ragbot.rag.store.factory import VectorStoreFactory
 
-# These tests create a "chroma" store through VectorStoreFactory with a mocked
-# ChromaVectorStore class. The factory uses the class only when chromadb can be
-# imported, so the tests need the optional chromadb package
-# (pip install -e ".[vectorstores]").
-requires_chromadb = pytest.mark.skipif(
-    importlib.util.find_spec("chromadb") is None,
-    reason="chromadb is optional (vectorstores extra) and not installed",
+# Historical backend coverage retained; no unsafe package import or execution.
+requires_chromadb = pytest.mark.skip(
+    reason="Phase 7: Chroma backend excluded by accepted support contract; historical test retained",
 )
 
 
@@ -275,21 +270,21 @@ class TestVectorStoreChunkerIntegration(TestVectorStoreRAGIntegration):
             mock_chunker.chunk_documents.return_value = mock_chunks
             mock_chunker_class.return_value = mock_chunker
 
-            # Test with Chroma store
+            # Test with Qdrant store
             with patch(
-                "ragbot.rag.store.chroma_store.ChromaVectorStore"
-            ) as mock_chroma_class:
+                "ragbot.rag.store.qdrant_store.QdrantVectorStore"
+            ) as mock_qdrant_class:
                 mock_store = Mock()
                 mock_store.add_chunks = AsyncMock(
                     return_value=["hierarchical_chunk1", "hierarchical_chunk2"]
                 )
-                mock_chroma_class.return_value = mock_store
+                mock_qdrant_class.return_value = mock_store
 
                 with patch.object(
                     VectorStoreFactory, "_check_dependencies", return_value=True
                 ):
                     store = await VectorStoreFactory.create_store(
-                        store_type="chroma",
+                        store_type="qdrant",
                         config=sample_config,
                         collection_name="test_collection",
                     )

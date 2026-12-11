@@ -228,7 +228,6 @@ class VectorStoreBenchmark:
         if stores is None:
             stores = [
                 "faiss",
-                "chroma",
                 "qdrant",
             ]  # Skip weaviate due to circular import
 
@@ -369,7 +368,6 @@ class VectorStoreBenchmark:
         report.append("")
         report.append("💡 Use Cases:")
         report.append("   • Development/Testing: FAISS (fast, simple)")
-        report.append("   • RAG Applications: CHROMA (metadata support)")
         report.append("   • Production/Scale: QDRANT (performance + features)")
 
         return "\n".join(report)
@@ -398,7 +396,7 @@ async def main() -> None:
     parser.add_argument(
         "--stores",
         nargs="+",
-        default=["faiss", "chroma", "qdrant"],
+        default=["faiss", "qdrant"],
         help="Store types to benchmark",
     )
     parser.add_argument(

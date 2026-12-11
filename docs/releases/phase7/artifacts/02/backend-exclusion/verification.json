@@ -1,0 +1,1779 @@
+{
+  "time_utc": "2026-12-11T19:16:47.213319+00:00",
+  "parent_sha": "099eb55329b94bb4c811a8e581c98cb6556da298",
+  "red": {
+    "report_sha256": "ee19ccff02cbd8948c54aa5c7fbec8f16d53304364c2d2169623812985ecef46",
+    "counts": {
+      "tests": 20,
+      "failures": 18,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 2
+    },
+    "nodes": [
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[True-chroma]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[True-chromadb]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[True- ChromaDB ]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[False-chroma]",
+        "result": "failure",
+        "reason": "ragbot.rag.exceptions.VectorStoreError: Dependencies for vector store 'chroma' are not available"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[False-chromadb]",
+        "result": "failure",
+        "reason": "ragbot.rag.exceptions.VectorStoreError: Dependencies for vector store 'chroma' are not available"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[False- ChromaDB ]",
+        "result": "failure",
+        "reason": "ragbot.rag.exceptions.VectorStoreError: Dependencies for vector store 'chroma' are not available"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_settings_reject_unsupported_backend[chroma]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_settings_reject_unsupported_backend[chromadb]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_settings_reject_unsupported_backend[unknown]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_backend_not_advertised",
+        "result": "failure",
+        "reason": "AssertionError: assert 'chroma' not in ['faiss', 'chroma', 'qdrant']\n +  where ['faiss', 'chroma', 'qdrant'] = get_available_stores()\n +    where get_available_stores = VectorStoreFactory.get_available_stores"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_default_service_rejects_before_factory[chroma]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_default_service_rejects_before_factory[chromadb]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_default_service_rejects_before_factory[unknown]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_cached_tenant_store_not_returned_for_excluded_config[chroma]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_cached_tenant_store_not_returned_for_excluded_config[chromadb]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_cached_tenant_store_not_returned_for_excluded_config[unknown]",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_migration_rejects_excluded_target_before_source_open",
+        "result": "failure",
+        "reason": "Failed: DID NOT RAISE <class 'ValueError'>"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_no_chroma_import_even_if_present",
+        "result": "failure",
+        "reason": "AssertionError: #x1B[32m2026-12-11 22:35:23#x1B[0m | #x1B[1mINFO    #x1B[0m | #x1B[36mragbot.caching.cache_manager#x1B[0m:#x1B[36m__init__#x1B[0m:#x1B[36m75#x1B[0m | #x1B[1mCacheManager initialized#x1B[0m\n  #x1B[32m2026-12-11 22:35:23#x1B[0m | #x1B[1mINFO    #x1B[0m | #x1B[36mragbot.outputs.metrics#x1B[0m:#x1B[36m__init__#x1B[0m:#x1B[36m68#x1B[0m | #x1B[1mMetrics manager initialized (enabled: True)#x1B[0m\n  #x1B[32m2026-12-11 22:35:23#x1B[0m | #x1B[1mINFO    #x1B[0m | #x1B[36mragbot.outputs.metr"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_startup_rejects_legacy_chroma_env[VECTOR_DB]",
+        "result": "failure",
+        "reason": "AssertionError: assert 0 != 0\n +  where 0 = CompletedProcess(args=['C:\\\\Users\\\\Meliodas\\\\AppData\\\\Local\\\\Temp\\\\tenantrag-phase7-00-4fbb78070123478d82efde034b82ac3...-3.12\\\\Scripts\\\\python.exe', '-c', 'from ragbot.configs.settings import settings'], returncode=0, stdout='', stderr='').returncode"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_startup_rejects_legacy_chroma_env[VECTOR_STORE_DEFAULT_STORE]",
+        "result": "passed",
+        "reason": ""
+      }
+    ]
+  },
+  "first_green": {
+    "report_sha256": "17639d106aed914f6b92edfc79704ab77eafbd7e79b5a2a749da4961dcdd43f2",
+    "counts": {
+      "tests": 51,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "passed": 50
+    },
+    "nodes": [
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[True-chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[True-chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[True- ChromaDB ]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[False-chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[False-chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[False- ChromaDB ]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_settings_reject_unsupported_backend[chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_settings_reject_unsupported_backend[chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_settings_reject_unsupported_backend[unknown]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_backend_not_advertised",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_default_service_rejects_before_factory[chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_default_service_rejects_before_factory[chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_default_service_rejects_before_factory[unknown]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_cached_tenant_store_not_returned_for_excluded_config[chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_cached_tenant_store_not_returned_for_excluded_config[chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_cached_tenant_store_not_returned_for_excluded_config[unknown]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_migration_rejects_excluded_target_before_source_open",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_no_chroma_import_even_if_present",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_startup_rejects_legacy_chroma_env[VECTOR_DB]",
+        "result": "failure",
+        "reason": "AssertionError: assert 0 != 0\n +  where 0 = CompletedProcess(args=['C:\\\\Users\\\\Meliodas\\\\AppData\\\\Local\\\\Temp\\\\tenantrag-phase7-00-4fbb78070123478d82efde034b82ac3...-3.12\\\\Scripts\\\\python.exe', '-c', 'from ragbot.configs.settings import settings'], returncode=0, stdout='', stderr='').returncode"
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_startup_rejects_legacy_chroma_env[VECTOR_STORE_DEFAULT_STORE]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_b_query_never_returns_tenant_a_documents",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_foreign_backend_candidate_never_reaches_generation",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_hybrid_rejects_foreign_before_fusion_and_keyword_index",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_advanced_basic_candidates_never_reach_reranker_if_foreign",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_metadata_cannot_override_storage_owner",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_fails_closed_when_tenant_storage_cannot_be_loaded",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_ingest_with_broken_tenant_storage_never_writes_to_shared_store",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_reset_with_broken_tenant_storage_does_not_wipe_shared_store",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_retriever_failure_never_returns_shared_retriever",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[../tenant_b]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant_a/../../etc]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant a]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[.hidden]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[-dash-first]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[tenant_a]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[Acme01]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[550e8400-e29b-41d4-a716-446655440000]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_dependencies_are_missing",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_import_fails",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_store_construction_fails",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_default_mode_keeps_legacy_fallback",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_api_returns_503_when_tenant_storage_is_unavailable",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_redis_configured_tenant_query_never_uses_local_semantic_answer",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_cache_hit_invalidated_while_lookup_awaits_is_not_returned",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_completed_tenant_reset_during_generation_discards_old_answer",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_other_tenant_reset_during_generation_does_not_invalidate_answer",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.evaluation.test_serving_topology::test_tenant_cli_rejects_multiple_workers",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.evaluation.test_serving_topology::test_single_owner_excludes_independent_process_and_releases",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.evaluation.test_serving_topology::test_distinct_index_roots_do_not_conflict",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.evaluation.test_serving_topology::test_real_lifespan_rejects_second_owner_before_service_initialization",
+        "result": "passed",
+        "reason": ""
+      }
+    ]
+  },
+  "green": {
+    "report_sha256": "582d1725183472af3a155b1456c0bc61d6709c902a94fbc39589c9b1f895d1f8",
+    "counts": {
+      "tests": 93,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 12,
+      "passed": 81
+    },
+    "nodes": [
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[True-chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[True-chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[True- ChromaDB ]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[False-chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[False-chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_factory_alias_never_imports_or_falls_back[False- ChromaDB ]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_settings_reject_unsupported_backend[chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_settings_reject_unsupported_backend[chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_settings_reject_unsupported_backend[unknown]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_backend_not_advertised",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_default_service_rejects_before_factory[chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_default_service_rejects_before_factory[chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_default_service_rejects_before_factory[unknown]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_cached_tenant_store_not_returned_for_excluded_config[chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_cached_tenant_store_not_returned_for_excluded_config[chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_cached_tenant_store_not_returned_for_excluded_config[unknown]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_migration_rejects_excluded_target_before_source_open",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_no_chroma_import_even_if_present",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_startup_rejects_legacy_chroma_env[VECTOR_DB]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_startup_rejects_legacy_chroma_env[VECTOR_STORE_DEFAULT_STORE]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_legacy_migration_rejects_excluded_target_before_source_open",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_excluded_registration_cannot_restore_alias",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_serving_owner_rejects_before_creating_roots[chroma]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_serving_owner_rejects_before_creating_roots[chromadb]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_serving_owner_rejects_before_creating_roots[unknown]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.verification.test_phase7_backend_exclusion::test_health_rejects_excluded_store_without_check",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_b_query_never_returns_tenant_a_documents",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_foreign_backend_candidate_never_reaches_generation",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_hybrid_rejects_foreign_before_fusion_and_keyword_index",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_advanced_basic_candidates_never_reach_reranker_if_foreign",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_metadata_cannot_override_storage_owner",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_fails_closed_when_tenant_storage_cannot_be_loaded",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_ingest_with_broken_tenant_storage_never_writes_to_shared_store",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_reset_with_broken_tenant_storage_does_not_wipe_shared_store",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_retriever_failure_never_returns_shared_retriever",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[../tenant_b]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant_a/../../etc]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant a]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[.hidden]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[-dash-first]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[tenant_a]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[Acme01]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[550e8400-e29b-41d4-a716-446655440000]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_dependencies_are_missing",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_import_fails",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_store_construction_fails",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_default_mode_keeps_legacy_fallback",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_api_returns_503_when_tenant_storage_is_unavailable",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_redis_configured_tenant_query_never_uses_local_semantic_answer",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_cache_hit_invalidated_while_lookup_awaits_is_not_returned",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_completed_tenant_reset_during_generation_discards_old_answer",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.security.test_phase2_tenant_storage_isolation::test_other_tenant_reset_during_generation_does_not_invalidate_answer",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.evaluation.test_serving_topology::test_tenant_cli_rejects_multiple_workers",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.evaluation.test_serving_topology::test_single_owner_excludes_independent_process_and_releases",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.evaluation.test_serving_topology::test_distinct_index_roots_do_not_conflict",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.evaluation.test_serving_topology::test_real_lifespan_rejects_second_owner_before_service_initialization",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.unit.test_vector_store_factory.TestVectorStoreFactory::test_get_available_stores",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.unit.test_vector_store_factory.TestVectorStoreFactory::test_get_store_info",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.unit.test_vector_store_factory.TestVectorStoreFactory::test_get_all_stores_info",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.unit.test_vector_store_factory.TestVectorStoreFactory::test_recommend_store",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.unit.test_vector_store_factory.TestVectorStoreFactory::test_validate_store_config",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.unit.test_vector_store_factory.TestVectorStoreFactory::test_register_unregister_store",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.unit.test_chroma_hybrid::test_chroma_hybrid_search_returns_results",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.integration.test_vector_store_integrations::test_chroma_store_ingest_and_search",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.integration.test_vector_store_integrations::test_qdrant_store_ingest_and_search",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_migrate_faiss_to_chroma::test_migrate_faiss_to_chroma",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[faiss-faiss]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant-qdrant_client]",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]",
+        "result": "skipped",
+        "reason": "TEST_QDRANT_URL required for disposable server test"
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreEmbeddingIntegration::test_faiss_with_embeddings",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreEmbeddingIntegration::test_chroma_with_embeddings",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreEmbeddingIntegration::test_qdrant_with_embeddings",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreChunkerIntegration::test_store_with_semantic_chunker",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreChunkerIntegration::test_store_with_hierarchical_chunker",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreLoaderIntegration::test_store_with_pdf_loader",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreLoaderIntegration::test_store_with_url_loader",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreLoaderIntegration::test_store_with_multiple_loaders",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreQAIntegration::test_store_with_qa_generator",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreQAIntegration::test_store_with_advanced_qa",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStorePerformanceIntegration::test_batch_operations",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.integration.test_vector_store_rag_integration.TestVectorStorePerformanceIntegration::test_concurrent_operations",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestCompleteWorkflowE2E::test_faiss_complete_workflow",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestCompleteWorkflowE2E::test_chroma_complete_workflow",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestCompleteWorkflowE2E::test_qdrant_complete_workflow",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestRAGServiceIntegrationE2E::test_rag_service_with_faiss",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestRAGServiceIntegrationE2E::test_rag_service_with_chroma",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestPerformanceE2E::test_large_dataset_performance",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestPerformanceE2E::test_concurrent_operations_performance",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestErrorHandlingE2E::test_store_creation_failure",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestErrorHandlingE2E::test_document_addition_failure",
+        "result": "passed",
+        "reason": ""
+      },
+      {
+        "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestErrorHandlingE2E::test_search_failure_recovery",
+        "result": "skipped",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      }
+    ]
+  },
+  "first_green_failure_resolution": "TESTING=true fixture loaded .env.test and overwrote VECTOR_DB; set TESTING=false for isolated startup check. No production change to bypass test.",
+  "lock": {
+    "before_entries": 249,
+    "after_entries": 220,
+    "removed": [
+      [
+        "backoff",
+        "2.2.1"
+      ],
+      [
+        "build",
+        "1.6.1"
+      ],
+      [
+        "chromadb",
+        "1.5.9"
+      ],
+      [
+        "durationpy",
+        "0.11"
+      ],
+      [
+        "flatbuffers",
+        "25.12.19"
+      ],
+      [
+        "httptools",
+        "0.8.0"
+      ],
+      [
+        "importlib-resources",
+        "7.1.0"
+      ],
+      [
+        "jsonschema",
+        "4.26.0"
+      ],
+      [
+        "jsonschema-specifications",
+        "2025.9.1"
+      ],
+      [
+        "kubernetes",
+        "36.0.3"
+      ],
+      [
+        "mmh3",
+        "5.3.0"
+      ],
+      [
+        "oauthlib",
+        "3.3.1"
+      ],
+      [
+        "onnxruntime",
+        "1.30.0"
+      ],
+      [
+        "opentelemetry-api",
+        "1.45.0"
+      ],
+      [
+        "opentelemetry-exporter-otlp-proto-grpc",
+        "1.15.0"
+      ],
+      [
+        "opentelemetry-proto",
+        "1.15.0"
+      ],
+      [
+        "opentelemetry-sdk",
+        "1.45.0"
+      ],
+      [
+        "opentelemetry-semantic-conventions",
+        "0.66b0"
+      ],
+      [
+        "orjson",
+        "3.12.0"
+      ],
+      [
+        "overrides",
+        "7.7.0"
+      ],
+      [
+        "pybase64",
+        "1.5.0"
+      ],
+      [
+        "pypika",
+        "0.51.1"
+      ],
+      [
+        "pyproject-hooks",
+        "1.3.3"
+      ],
+      [
+        "referencing",
+        "0.37.0"
+      ],
+      [
+        "requests-oauthlib",
+        "2.0.0"
+      ],
+      [
+        "rpds-py",
+        "2026.6.3"
+      ],
+      [
+        "watchfiles",
+        "1.3.0"
+      ],
+      [
+        "websocket-client",
+        "1.9.2"
+      ],
+      [
+        "websockets",
+        "17.1"
+      ]
+    ],
+    "added": [],
+    "export": "canonical uv export, four greenlet wheel hashes removed for out-of-scope architectures"
+  },
+  "wheel": {
+    "version": "2.0.0b1",
+    "sha256": "21e0c029a13649c0a545af4989e2001da03571736ba00816a306a168b4b6ac7f",
+    "python": "3.12.14",
+    "platform": "WSL2 native Linux",
+    "pip_check": "pass",
+    "outside_source_import": "pass",
+    "cli_help": "pass",
+    "installed_count": 151,
+    "dependency_inventory_matches_clean_entry_audit": true,
+    "metadata": {
+      "requirements": [
+        "certifi>=2026.10.18",
+        "filelock>=4.3.0",
+        "soupsieve>=4.0.0",
+        "setuptools>=84.1.0",
+        "scikit-learn<2,>=1.5.0",
+        "pydantic<3.0.0,>=2.7.1",
+        "pydantic-settings<3.0.0,>=2.3.0",
+        "loguru==0.7.2",
+        "python-dotenv==1.2.2",
+        "openai==1.99.9",
+        "faiss-cpu==1.12.0",
+        "torch==2.14.0",
+        "transformers==5.17.0",
+        "accelerate==1.15.0",
+        "sentence-transformers==6.1.0",
+        "tokenizers<0.24.0,>=0.23.1",
+        "safetensors<1.0,>=0.4.5",
+        "huggingface_hub<2.0,>=1.5.0",
+        "tiktoken==0.7.0",
+        "PyMuPDF==1.24.5",
+        "beautifulsoup4==4.12.3",
+        "requests==2.34.2",
+        "httpx==0.27.0",
+        "fake-useragent==1.5.1",
+        "pypdf==6.21.4",
+        "python-docx==1.2.0",
+        "python-pptx==0.6.23",
+        "openpyxl==3.1.2",
+        "markdown==3.8.1",
+        "Pillow==13.0.0",
+        "pytesseract==0.3.10",
+        "spacy==3.7.5",
+        "langdetect==1.0.9",
+        "redis==5.0.7",
+        "SQLAlchemy==2.0.31",
+        "alembic==1.13.2",
+        "asyncpg==0.31.0",
+        "numpy==1.26.4",
+        "pandas==2.2.2",
+        "aiohttp==3.14.4",
+        "fastapi==0.141.1",
+        "starlette==1.7.0",
+        "python-multipart==0.0.32",
+        "uvicorn==0.30.1",
+        "prometheus-client==0.20.0",
+        "structlog==24.1.0",
+        "grafana-api==1.0.3",
+        "psutil==5.9.8",
+        "cryptography==50.0.1",
+        "pyjwt==2.15.0",
+        "bcrypt==4.1.3",
+        "uvloop>=0.21.0; sys_platform != \"win32\"",
+        "healthcheck==1.3.3",
+        "instructor==1.3.3",
+        "ollama==0.2.1",
+        "anthropic==0.28.1",
+        "pytest==8.4.2; extra == \"dev\"",
+        "pytest-asyncio==1.1.0; extra == \"dev\"",
+        "pytest-cov==5.0.0; extra == \"dev\"",
+        "pytest-mock==3.14.0; extra == \"dev\"",
+        "hypothesis==6.104.2; extra == \"dev\"",
+        "factory-boy==3.3.0; extra == \"dev\"",
+        "mypy==1.10.1; extra == \"dev\"",
+        "ruff==0.12.12; extra == \"dev\"",
+        "pre-commit==3.7.1; extra == \"dev\"",
+        "bandit==1.7.9; extra == \"dev\"",
+        "types-markdown==3.10.2.20260712; extra == \"dev\"",
+        "qdrant-client>=1.9.0; extra == \"full\"",
+        "transformers==5.17.0; extra == \"offline\"",
+        "torch==2.14.0; extra == \"offline\"",
+        "accelerate==1.15.0; extra == \"offline\"",
+        "sentence-transformers==6.1.0; extra == \"offline\"",
+        "tokenizers<0.24.0,>=0.23.1; extra == \"offline\"",
+        "safetensors<1.0,>=0.4.5; extra == \"offline\"",
+        "huggingface_hub<2.0,>=1.5.0; extra == \"offline\"",
+        "pytesseract==0.3.10; extra == \"ocr\"",
+        "easyocr==1.7.1; extra == \"ocr\"",
+        "google-cloud-vision==3.7.2; extra == \"ocr\"",
+        "Pillow==13.0.0; extra == \"ocr\"",
+        "scikit-learn<2,>=1.5.0; extra == \"ml\"",
+        "torch==2.14.0; extra == \"ml\"",
+        "transformers==5.17.0; extra == \"ml\"",
+        "torch==2.14.0; extra == \"hf\"",
+        "transformers==5.17.0; extra == \"hf\"",
+        "accelerate==1.15.0; extra == \"hf\"",
+        "sentence-transformers==6.1.0; extra == \"hf\"",
+        "qdrant-client>=1.9.0; extra == \"vectorstores\"",
+        "mkdocs==1.6.0; extra == \"docs\"",
+        "mkdocs-material==9.7.7; extra == \"docs\"",
+        "pytest==8.4.2; extra == \"test\"",
+        "pytest-asyncio==1.1.0; extra == \"test\"",
+        "pytest-cov==5.0.0; extra == \"test\"",
+        "pytest-mock==3.14.0; extra == \"test\"",
+        "hypothesis==6.104.2; extra == \"test\"",
+        "factory-boy==3.3.0; extra == \"test\"",
+        "aioresponses==0.7.9; extra == \"test\"",
+        "qdrant-client>=1.9.0; extra == \"test\"",
+        "scikit-learn<2,>=1.5.0; extra == \"test\""
+      ],
+      "installed": [
+        {
+          "name": "accelerate",
+          "version": "1.15.0"
+        },
+        {
+          "name": "aiohappyeyeballs",
+          "version": "2.7.1"
+        },
+        {
+          "name": "aiohttp",
+          "version": "3.14.4"
+        },
+        {
+          "name": "aiosignal",
+          "version": "1.4.0"
+        },
+        {
+          "name": "alembic",
+          "version": "1.13.2"
+        },
+        {
+          "name": "annotated-doc",
+          "version": "0.0.5"
+        },
+        {
+          "name": "annotated-types",
+          "version": "0.8.0"
+        },
+        {
+          "name": "anthropic",
+          "version": "0.28.1"
+        },
+        {
+          "name": "anyio",
+          "version": "4.15.1"
+        },
+        {
+          "name": "asyncpg",
+          "version": "0.31.0"
+        },
+        {
+          "name": "attrs",
+          "version": "26.1.0"
+        },
+        {
+          "name": "bcrypt",
+          "version": "4.1.3"
+        },
+        {
+          "name": "beautifulsoup4",
+          "version": "4.12.3"
+        },
+        {
+          "name": "blis",
+          "version": "0.7.11"
+        },
+        {
+          "name": "catalogue",
+          "version": "2.0.10"
+        },
+        {
+          "name": "certifi",
+          "version": "2026.11.20"
+        },
+        {
+          "name": "cffi",
+          "version": "2.1.1"
+        },
+        {
+          "name": "charset-normalizer",
+          "version": "3.5.1"
+        },
+        {
+          "name": "click",
+          "version": "8.5.0"
+        },
+        {
+          "name": "cloudpathlib",
+          "version": "0.25.0"
+        },
+        {
+          "name": "cloudpickle",
+          "version": "3.1.2"
+        },
+        {
+          "name": "confection",
+          "version": "0.1.5"
+        },
+        {
+          "name": "cryptography",
+          "version": "50.0.1"
+        },
+        {
+          "name": "cuda-bindings",
+          "version": "13.4.3"
+        },
+        {
+          "name": "cuda-pathfinder",
+          "version": "1.8.2"
+        },
+        {
+          "name": "cuda-toolkit",
+          "version": "13.0.3.0"
+        },
+        {
+          "name": "cymem",
+          "version": "2.0.13"
+        },
+        {
+          "name": "distro",
+          "version": "1.9.0"
+        },
+        {
+          "name": "docstring_parser",
+          "version": "0.16"
+        },
+        {
+          "name": "et_xmlfile",
+          "version": "2.0.0"
+        },
+        {
+          "name": "faiss-cpu",
+          "version": "1.12.0"
+        },
+        {
+          "name": "fake-useragent",
+          "version": "1.5.1"
+        },
+        {
+          "name": "fastapi",
+          "version": "0.141.1"
+        },
+        {
+          "name": "filelock",
+          "version": "4.3.3"
+        },
+        {
+          "name": "frozenlist",
+          "version": "1.8.0"
+        },
+        {
+          "name": "fsspec",
+          "version": "2026.9.0"
+        },
+        {
+          "name": "grafana-api",
+          "version": "1.0.3"
+        },
+        {
+          "name": "greenlet",
+          "version": "3.5.6"
+        },
+        {
+          "name": "h11",
+          "version": "0.16.0"
+        },
+        {
+          "name": "healthcheck",
+          "version": "1.3.3"
+        },
+        {
+          "name": "hf-xet",
+          "version": "1.6.0"
+        },
+        {
+          "name": "httpcore",
+          "version": "1.0.9"
+        },
+        {
+          "name": "httpx",
+          "version": "0.27.0"
+        },
+        {
+          "name": "huggingface_hub",
+          "version": "1.33.0"
+        },
+        {
+          "name": "idna",
+          "version": "3.20"
+        },
+        {
+          "name": "instructor",
+          "version": "1.3.3"
+        },
+        {
+          "name": "Jinja2",
+          "version": "3.1.6"
+        },
+        {
+          "name": "jiter",
+          "version": "0.4.2"
+        },
+        {
+          "name": "joblib",
+          "version": "1.6.0"
+        },
+        {
+          "name": "langcodes",
+          "version": "3.5.1"
+        },
+        {
+          "name": "langdetect",
+          "version": "1.0.9"
+        },
+        {
+          "name": "loguru",
+          "version": "0.7.2"
+        },
+        {
+          "name": "lxml",
+          "version": "6.1.3"
+        },
+        {
+          "name": "Mako",
+          "version": "1.4.3"
+        },
+        {
+          "name": "Markdown",
+          "version": "3.8.1"
+        },
+        {
+          "name": "markdown-it-py",
+          "version": "4.2.0"
+        },
+        {
+          "name": "MarkupSafe",
+          "version": "3.0.3"
+        },
+        {
+          "name": "mdurl",
+          "version": "0.1.2"
+        },
+        {
+          "name": "mpmath",
+          "version": "1.3.0"
+        },
+        {
+          "name": "multidict",
+          "version": "6.9.1"
+        },
+        {
+          "name": "murmurhash",
+          "version": "1.0.15"
+        },
+        {
+          "name": "narwhals",
+          "version": "2.30.0"
+        },
+        {
+          "name": "networkx",
+          "version": "3.7"
+        },
+        {
+          "name": "numpy",
+          "version": "1.26.4"
+        },
+        {
+          "name": "nvidia-cublas",
+          "version": "13.1.1.3"
+        },
+        {
+          "name": "nvidia-cuda-cupti",
+          "version": "13.0.85"
+        },
+        {
+          "name": "nvidia-cuda-nvrtc",
+          "version": "13.0.88"
+        },
+        {
+          "name": "nvidia-cuda-runtime",
+          "version": "13.0.96"
+        },
+        {
+          "name": "nvidia-cudnn-cu13",
+          "version": "9.24.0.43"
+        },
+        {
+          "name": "nvidia-cufft",
+          "version": "12.0.0.61"
+        },
+        {
+          "name": "nvidia-cufile",
+          "version": "1.15.1.6"
+        },
+        {
+          "name": "nvidia-curand",
+          "version": "10.4.0.35"
+        },
+        {
+          "name": "nvidia-cusolver",
+          "version": "12.0.4.66"
+        },
+        {
+          "name": "nvidia-cusparse",
+          "version": "12.6.3.3"
+        },
+        {
+          "name": "nvidia-cusparselt-cu13",
+          "version": "0.8.1"
+        },
+        {
+          "name": "nvidia-nccl-cu13",
+          "version": "2.30.7"
+        },
+        {
+          "name": "nvidia-nvjitlink",
+          "version": "13.4.92"
+        },
+        {
+          "name": "nvidia-nvshmem-cu13",
+          "version": "3.4.5"
+        },
+        {
+          "name": "nvidia-nvtx",
+          "version": "13.0.85"
+        },
+        {
+          "name": "ollama",
+          "version": "0.2.1"
+        },
+        {
+          "name": "openai",
+          "version": "1.99.9"
+        },
+        {
+          "name": "openpyxl",
+          "version": "3.1.2"
+        },
+        {
+          "name": "packaging",
+          "version": "26.3"
+        },
+        {
+          "name": "pandas",
+          "version": "2.2.2"
+        },
+        {
+          "name": "pillow",
+          "version": "13.0.0"
+        },
+        {
+          "name": "preshed",
+          "version": "3.0.13"
+        },
+        {
+          "name": "prometheus_client",
+          "version": "0.20.0"
+        },
+        {
+          "name": "propcache",
+          "version": "0.5.4"
+        },
+        {
+          "name": "psutil",
+          "version": "5.9.8"
+        },
+        {
+          "name": "pycparser",
+          "version": "3.0"
+        },
+        {
+          "name": "pydantic",
+          "version": "2.13.5"
+        },
+        {
+          "name": "pydantic-settings",
+          "version": "2.15.0"
+        },
+        {
+          "name": "pydantic_core",
+          "version": "2.46.5"
+        },
+        {
+          "name": "Pygments",
+          "version": "2.21.0"
+        },
+        {
+          "name": "PyJWT",
+          "version": "2.15.0"
+        },
+        {
+          "name": "PyMuPDF",
+          "version": "1.24.5"
+        },
+        {
+          "name": "PyMuPDFb",
+          "version": "1.24.3"
+        },
+        {
+          "name": "pypdf",
+          "version": "6.21.4"
+        },
+        {
+          "name": "pytesseract",
+          "version": "0.3.10"
+        },
+        {
+          "name": "python-dateutil",
+          "version": "2.9.0.post0"
+        },
+        {
+          "name": "python-docx",
+          "version": "1.2.0"
+        },
+        {
+          "name": "python-dotenv",
+          "version": "1.2.2"
+        },
+        {
+          "name": "python-multipart",
+          "version": "0.0.32"
+        },
+        {
+          "name": "python-pptx",
+          "version": "0.6.23"
+        },
+        {
+          "name": "pytz",
+          "version": "2026.4"
+        },
+        {
+          "name": "PyYAML",
+          "version": "6.0.3"
+        },
+        {
+          "name": "redis",
+          "version": "5.0.7"
+        },
+        {
+          "name": "regex",
+          "version": "2026.9.10"
+        },
+        {
+          "name": "requests",
+          "version": "2.34.2"
+        },
+        {
+          "name": "rich",
+          "version": "13.9.4"
+        },
+        {
+          "name": "safetensors",
+          "version": "0.8.0"
+        },
+        {
+          "name": "scikit-learn",
+          "version": "1.9.1"
+        },
+        {
+          "name": "scipy",
+          "version": "1.17.1"
+        },
+        {
+          "name": "sentence-transformers",
+          "version": "6.1.0"
+        },
+        {
+          "name": "setuptools",
+          "version": "84.2.1"
+        },
+        {
+          "name": "shellingham",
+          "version": "1.5.4"
+        },
+        {
+          "name": "six",
+          "version": "1.17.0"
+        },
+        {
+          "name": "smart_open",
+          "version": "7.7.1"
+        },
+        {
+          "name": "sniffio",
+          "version": "1.3.1"
+        },
+        {
+          "name": "soupsieve",
+          "version": "4.1.4"
+        },
+        {
+          "name": "spacy",
+          "version": "3.7.5"
+        },
+        {
+          "name": "spacy-legacy",
+          "version": "3.0.12"
+        },
+        {
+          "name": "spacy-loggers",
+          "version": "1.0.5"
+        },
+        {
+          "name": "SQLAlchemy",
+          "version": "2.0.31"
+        },
+        {
+          "name": "srsly",
+          "version": "2.5.3"
+        },
+        {
+          "name": "starlette",
+          "version": "1.7.0"
+        },
+        {
+          "name": "structlog",
+          "version": "24.1.0"
+        },
+        {
+          "name": "sympy",
+          "version": "1.14.0"
+        },
+        {
+          "name": "tenacity",
+          "version": "8.5.0"
+        },
+        {
+          "name": "tenant-rag",
+          "version": "2.0.0b1"
+        },
+        {
+          "name": "thinc",
+          "version": "8.2.5"
+        },
+        {
+          "name": "threadpoolctl",
+          "version": "3.7.0"
+        },
+        {
+          "name": "tiktoken",
+          "version": "0.7.0"
+        },
+        {
+          "name": "tokenizers",
+          "version": "0.23.2"
+        },
+        {
+          "name": "torch",
+          "version": "2.14.0"
+        },
+        {
+          "name": "tqdm",
+          "version": "4.70.1"
+        },
+        {
+          "name": "transformers",
+          "version": "5.17.0"
+        },
+        {
+          "name": "triton",
+          "version": "3.8.0"
+        },
+        {
+          "name": "typer",
+          "version": "0.27.2"
+        },
+        {
+          "name": "typer-slim",
+          "version": "0.24.0"
+        },
+        {
+          "name": "typing-inspection",
+          "version": "0.4.4"
+        },
+        {
+          "name": "typing_extensions",
+          "version": "4.16.0"
+        },
+        {
+          "name": "tzdata",
+          "version": "2026.4"
+        },
+        {
+          "name": "urllib3",
+          "version": "2.8.0"
+        },
+        {
+          "name": "uvicorn",
+          "version": "0.30.1"
+        },
+        {
+          "name": "uvloop",
+          "version": "0.22.1"
+        },
+        {
+          "name": "wasabi",
+          "version": "1.1.3"
+        },
+        {
+          "name": "weasel",
+          "version": "0.4.3"
+        },
+        {
+          "name": "wrapt",
+          "version": "2.5.0"
+        },
+        {
+          "name": "xlsxwriter",
+          "version": "3.2.9"
+        },
+        {
+          "name": "yarl",
+          "version": "1.25.1"
+        }
+      ]
+    }
+  },
+  "ruff": "pass ragbot tests --no-fix",
+  "mypy": "timed out after 35 seconds; not certified",
+  "limitations": [
+    "Locked local wheel install, not public PyPI release or unconstrained install.",
+    "Qdrant server test remains pending; optional dependency upgrades and actual installed candidate audits required.",
+    "No full CI or release gate certification."
+  ],
+  "tested_worktree_source_files": {
+    "CHANGELOG.md": "af40fbdfa79114068e324cc7029b0e322d91843124f9d5de41ed426efe1c28f8",
+    "README.fa.md": "76b605d9006762cb1ee67bb94f9fe20b5661c927241e19747186ffe5ecd14f8a",
+    "README.md": "b37e42c379831297866ad76a1dbca1ecc7f43e46eedb76a0226ddbdc5d9f9612",
+    "SECURITY.md": "edadec9a17707f36fd8df7a1e7de5f3270f20e66dd27614d8697c7f8f925af84",
+    "docs/DEPLOYMENT.md": "9e627e0c3b98aaaa1eb8b8b7fcc4428408b269cafcb05411aea74025e0f5fa17",
+    "docs/VECTOR_STORES.md": "b15e5ddfc1e72fe13ac7d0ce340bda7513620cdc40959ec9f3ddd7b81610e3f1",
+    "docs/configuration.md": "cb82a3d7a7b373cd1f42b8e57fe07e1b61407fa6b64ab67558dd7c86d0e67a35",
+    "env.example": "d87ec905ea6c5637b8fae0c250ffd4249d941e44e5c9a548257cbcdeb2265861",
+    "pyproject.toml": "1e03cbcc2d98b3bd9696de0fc9b361827f8d6c481f8ce172e60c9616974bc7f7",
+    "ragbot/api/serving_topology.py": "9d3b9098ac7a960184ec06a5c09b62feb0a44209fc189ee38548fd3b666cb2a7",
+    "ragbot/benchmark.py": "41fa0601dd65a08568b8b875c8826ecf3ffebc29e4df6a3678b5a388bf220190",
+    "ragbot/cli.py": "bed8c0f50a44e6c286ed3adaa12b804cd6b53586ec72637aeebbe1722e04e2b2",
+    "ragbot/configs/env.example": "d87ec905ea6c5637b8fae0c250ffd4249d941e44e5c9a548257cbcdeb2265861",
+    "ragbot/configs/settings.py": "c4ce64432219ef96488928e8cca1f65d819aa39bea4e2ae26de56013907a94dc",
+    "ragbot/outputs/health.py": "09dfc7faa4ab5f32446cd3ce8655eecf97fb44e96731eb890b1abbd1287ade4e",
+    "ragbot/rag/store/__init__.py": "b02c2e48ff122d10d8c61e58628ac0d384d4d052d9ab781bd5e8a20a219bac53",
+    "ragbot/rag/store/chroma_store.py": "9889b80a25cc51ad3d5231e25c60dc2cb62d4808cd59c263be775eda182b4661",
+    "ragbot/rag/store/factory.py": "c48015fe66ccf46b9666c60209575fecb7ae2f678f9d50cfb5eb4290f736bdbb",
+    "ragbot/services/rag_service.py": "67a6e8720c354c832b3f21773abb4a51096775b61662b4e21796bac512257459",
+    "ragbot/utils/migration.py": "5259df40b13c5fd31726fc05a49e9233a03b1240ad518aa9f8db446b515da595",
+    "ragbot/utils/vector_store_migration.py": "d8ba1626cb28d23f2d4f3391d018799dc1fce5a3e5066df624fb02a45483fd3f",
+    "requirements.txt": "871b8e84e977175f9336010759d4305ae5bfc66edb6647776a90a94b3d779cb9",
+    "tests/e2e/test_vector_store_e2e_comprehensive.py": "134b1d972e273329e34917db2c0bac81a2ce8fb1020df6167540442bf102acda",
+    "tests/integration/test_live_tenant_backend_matrix.py": "f0b4090de3dd5497c074e340112b5144ac8ae54c534be25cddcf831a65eac96a",
+    "tests/integration/test_migrate_faiss_to_chroma.py": "349aa5a966144552ef7eed4e1988d73957941c82f8abf33dd4b2a2960d8e0c2e",
+    "tests/integration/test_vector_store_integrations.py": "3dbab47749b0a92da51653a4aac0ec75f95349530b9787754aea29bf137bab6e",
+    "tests/integration/test_vector_store_rag_integration.py": "107b5ad013748a82e288739b581984dda9bf2cde819a00938cb273bfb6e9d191",
+    "tests/unit/test_chroma_hybrid.py": "96076932b6894430223d5b5d043a8c01ccefc388422765aa64612e3338769dd2",
+    "tests/unit/test_vector_store_factory.py": "4affd9ee4028746d355c8609888e15adbda6d2a3df1fa8da4cb29d7e646588ec",
+    "uv.lock": "372e51a4b1012af9405fe9942f662ee09f3faad257cd2d43bfbf046e2f524a9f",
+    "ragbot/configs/store_policy.py": "72c4ee69aad356d2547416c83830ee24b2e25b0083c9b636dfe2aab09282842c",
+    "tests/verification/test_phase7_backend_exclusion.py": "3c2d818d228e0677c6ee10010537e1a949b09e70da1236594688241e3cdfe24d"
+  },
+  "canonical_staged_source_files": {
+    "CHANGELOG.md": "af40fbdfa79114068e324cc7029b0e322d91843124f9d5de41ed426efe1c28f8",
+    "README.fa.md": "76b605d9006762cb1ee67bb94f9fe20b5661c927241e19747186ffe5ecd14f8a",
+    "README.md": "b37e42c379831297866ad76a1dbca1ecc7f43e46eedb76a0226ddbdc5d9f9612",
+    "SECURITY.md": "edadec9a17707f36fd8df7a1e7de5f3270f20e66dd27614d8697c7f8f925af84",
+    "docs/DEPLOYMENT.md": "9e627e0c3b98aaaa1eb8b8b7fcc4428408b269cafcb05411aea74025e0f5fa17",
+    "docs/VECTOR_STORES.md": "b15e5ddfc1e72fe13ac7d0ce340bda7513620cdc40959ec9f3ddd7b81610e3f1",
+    "docs/configuration.md": "cb82a3d7a7b373cd1f42b8e57fe07e1b61407fa6b64ab67558dd7c86d0e67a35",
+    "env.example": "d87ec905ea6c5637b8fae0c250ffd4249d941e44e5c9a548257cbcdeb2265861",
+    "pyproject.toml": "1e03cbcc2d98b3bd9696de0fc9b361827f8d6c481f8ce172e60c9616974bc7f7",
+    "ragbot/api/serving_topology.py": "9d3b9098ac7a960184ec06a5c09b62feb0a44209fc189ee38548fd3b666cb2a7",
+    "ragbot/benchmark.py": "41fa0601dd65a08568b8b875c8826ecf3ffebc29e4df6a3678b5a388bf220190",
+    "ragbot/cli.py": "bed8c0f50a44e6c286ed3adaa12b804cd6b53586ec72637aeebbe1722e04e2b2",
+    "ragbot/configs/env.example": "d87ec905ea6c5637b8fae0c250ffd4249d941e44e5c9a548257cbcdeb2265861",
+    "ragbot/configs/settings.py": "c4ce64432219ef96488928e8cca1f65d819aa39bea4e2ae26de56013907a94dc",
+    "ragbot/outputs/health.py": "09dfc7faa4ab5f32446cd3ce8655eecf97fb44e96731eb890b1abbd1287ade4e",
+    "ragbot/rag/store/__init__.py": "b02c2e48ff122d10d8c61e58628ac0d384d4d052d9ab781bd5e8a20a219bac53",
+    "ragbot/rag/store/chroma_store.py": "9889b80a25cc51ad3d5231e25c60dc2cb62d4808cd59c263be775eda182b4661",
+    "ragbot/rag/store/factory.py": "c48015fe66ccf46b9666c60209575fecb7ae2f678f9d50cfb5eb4290f736bdbb",
+    "ragbot/services/rag_service.py": "67a6e8720c354c832b3f21773abb4a51096775b61662b4e21796bac512257459",
+    "ragbot/utils/migration.py": "5259df40b13c5fd31726fc05a49e9233a03b1240ad518aa9f8db446b515da595",
+    "ragbot/utils/vector_store_migration.py": "d8ba1626cb28d23f2d4f3391d018799dc1fce5a3e5066df624fb02a45483fd3f",
+    "requirements.txt": "871b8e84e977175f9336010759d4305ae5bfc66edb6647776a90a94b3d779cb9",
+    "tests/e2e/test_vector_store_e2e_comprehensive.py": "134b1d972e273329e34917db2c0bac81a2ce8fb1020df6167540442bf102acda",
+    "tests/integration/test_live_tenant_backend_matrix.py": "f0b4090de3dd5497c074e340112b5144ac8ae54c534be25cddcf831a65eac96a",
+    "tests/integration/test_migrate_faiss_to_chroma.py": "349aa5a966144552ef7eed4e1988d73957941c82f8abf33dd4b2a2960d8e0c2e",
+    "tests/integration/test_vector_store_integrations.py": "3dbab47749b0a92da51653a4aac0ec75f95349530b9787754aea29bf137bab6e",
+    "tests/integration/test_vector_store_rag_integration.py": "107b5ad013748a82e288739b581984dda9bf2cde819a00938cb273bfb6e9d191",
+    "tests/unit/test_chroma_hybrid.py": "96076932b6894430223d5b5d043a8c01ccefc388422765aa64612e3338769dd2",
+    "tests/unit/test_vector_store_factory.py": "4affd9ee4028746d355c8609888e15adbda6d2a3df1fa8da4cb29d7e646588ec",
+    "uv.lock": "372e51a4b1012af9405fe9942f662ee09f3faad257cd2d43bfbf046e2f524a9f",
+    "ragbot/configs/store_policy.py": "72c4ee69aad356d2547416c83830ee24b2e25b0083c9b636dfe2aab09282842c",
+    "tests/verification/test_phase7_backend_exclusion.py": "3c2d818d228e0677c6ee10010537e1a949b09e70da1236594688241e3cdfe24d"
+  }
+}

@@ -23,7 +23,6 @@ keywords = [
     "semantic-cache",
     "faiss",
     "qdrant",
-    "chromadb",
     "ollama",
     "rest-api",
     "python",
@@ -117,9 +116,7 @@ dev = [
     "types-markdown==3.10.2.20260712",
 ]
 full = [
-    # Full installs add the optional vector-store backends. Provider/NLP
-    # dependencies listed in the core project dependencies are not duplicated.
-    "chromadb>=0.5.0",
+    # Compatibility alias for the conditional Qdrant backend. Chroma excluded.
     "qdrant-client>=1.9.0",
 ]
 offline = [
@@ -149,7 +146,6 @@ hf = [
     "sentence-transformers==6.1.0",
 ]
 vectorstores = [
-    "chromadb>=0.5.0",
     "qdrant-client>=1.9.0",
 ]
 docs = [

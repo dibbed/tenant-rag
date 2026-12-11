@@ -18,6 +18,8 @@ from pydantic import (
 from pydantic_settings import BaseSettings as PydanticBaseSettings
 from pydantic_settings import SettingsConfigDict
 
+from ragbot.configs.store_policy import require_supported_store
+
 
 class VectorStoreConfig(PydanticBaseSettings):
     """Advanced configuration for vector store selection and settings."""
@@ -25,7 +27,7 @@ class VectorStoreConfig(PydanticBaseSettings):
     # Store selection
     default_store: str = Field(default="faiss", description="Default vector store type")
     available_stores: list[str] = Field(
-        default=["faiss", "chroma", "qdrant"],
+        default=["faiss", "qdrant"],
         description="Available vector store types",
     )
 
@@ -346,10 +348,12 @@ class VectorStoreConfig(PydanticBaseSettings):
     @field_validator("default_store")
     def validate_default_store(cls, v: str) -> str:
         """Validate default store type."""
-        valid_stores = ["faiss", "chroma", "qdrant"]
-        if v not in valid_stores:
-            raise ValueError(f"default_store must be one of {valid_stores}")
-        return v
+        return require_supported_store(v)
+
+    @field_validator("available_stores")
+    def validate_available_stores(cls, v: list[str]) -> list[str]:
+        """Do not advertise excluded or unknown configured stores."""
+        return [require_supported_store(store) for store in v]
 
     @field_validator("chunking_strategy")
     def validate_chunking_strategy(cls, v: str) -> str:
@@ -1542,9 +1546,15 @@ class Settings(PydanticBaseSettings):
         return self.plugins.auto_load
 
     # Vector Database
-    vector_db: Literal["faiss", "chromadb", "qdrant"] = Field(
+    vector_db: Literal["faiss", "qdrant"] = Field(
         default="faiss", description="Vector database type"
     )
+
+    @field_validator("vector_db", mode="before")
+    def validate_vector_db(cls, value: str) -> str:
+        """Reject excluded backend configuration before service startup."""
+        return require_supported_store(value)
+
     store_path: Path = Field(
         default=Path("./data/vector_store"), description="Vector store path"
     )

@@ -14,6 +14,7 @@ from enum import Enum
 from pathlib import Path
 from typing import Any
 
+from ragbot.configs.store_policy import require_supported_store
 from ragbot.outputs.logger import logger
 from ragbot.rag import BaseVectorStore, VectorDocument, VectorStoreFactory
 
@@ -108,8 +109,8 @@ class VectorStoreMigrator:
             backup_enabled: Whether to create backups
             **store_kwargs: Additional arguments for store creation
         """
-        self.source_store_type = source_store_type
-        self.target_store_type = target_store_type
+        self.source_store_type = require_supported_store(source_store_type)
+        self.target_store_type = require_supported_store(target_store_type)
         self.batch_size = batch_size
         self.validation_enabled = validation_enabled
         self.backup_enabled = backup_enabled
@@ -143,15 +144,17 @@ class VectorStoreMigrator:
 
     async def initialize_stores(self) -> None:
         """Initialize source and target stores."""
+        require_supported_store(self.source_store_type)
+        require_supported_store(self.target_store_type)
         try:
             logger.info(f"Initializing {self.source_store_type} source store...")
             self.source_store = VectorStoreFactory.create_store(
-                self.source_store_type, **self.store_kwargs
+                self.source_store_type, allow_fallback=False, **self.store_kwargs
             )
 
             logger.info(f"Initializing {self.target_store_type} target store...")
             self.target_store = VectorStoreFactory.create_store(
-                self.target_store_type, **self.store_kwargs
+                self.target_store_type, allow_fallback=False, **self.store_kwargs
             )
 
             logger.info("✅ Stores initialized successfully")

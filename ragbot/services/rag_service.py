@@ -17,6 +17,7 @@ from typing import Any, TypeVar
 
 from ragbot.analytics import AnalyticsDashboard
 from ragbot.configs.settings import settings
+from ragbot.configs.store_policy import require_supported_store
 from ragbot.multi_tenant import TenantAnalytics, TenantAuth, TenantManager
 from ragbot.multi_tenant.isolation import safe_resolve_under, validate_tenant_id
 from ragbot.multi_tenant.models import TenantPlan, TenantStatus, TenantTier
@@ -131,6 +132,7 @@ class RAGService:
         **kwargs: Any,
     ) -> None:
         """Initialize the RAG service with provided components."""
+        require_supported_store(str(getattr(settings, "vector_db", "faiss")))
         self.config = config
         self.extra_kwargs = kwargs
         self.start_time = datetime.now()
@@ -357,6 +359,7 @@ class RAGService:
         for a tenant request, so tenant data cannot be written to, searched in,
         or deleted from another store.
         """
+        provider = require_supported_store(str(getattr(settings, "vector_db", "faiss")))
         if not tenant_id:
             return self.vector_store
 
@@ -378,7 +381,6 @@ class RAGService:
 
         from ragbot.rag.store.factory import VectorStoreFactory
 
-        provider = str(getattr(settings, "vector_db", "faiss")).lower()
         cfg = getattr(settings, "store", object())
         vector_store_cfg = getattr(settings, "vector_store", object())
 
@@ -402,23 +404,6 @@ class RAGService:
                     "faiss_hnsw_m": getattr(cfg, "faiss_hnsw_m", 0),
                     "faiss_hnsw_ef_search": getattr(cfg, "faiss_hnsw_ef_search", 0),
                     "keep_embeddings": getattr(cfg, "store_keep_embeddings", True),
-                }
-            )
-        elif provider in ("chroma", "chromadb"):
-            default_chroma_path = str(settings.store_path / "chroma")
-            base_chroma_path = Path(
-                getattr(cfg, "chroma_persist_directory", default_chroma_path)
-            )
-            tenant_chroma_path = str(
-                safe_resolve_under(base_chroma_path / "tenants", tenant_id)
-            )
-            base_kwargs.update(
-                {
-                    "persist_directory": tenant_chroma_path,
-                    "collection_name": f"tenant_{tenant_id}",
-                    "distance_function": getattr(
-                        cfg, "chroma_distance_function", "cosine"
-                    ),
                 }
             )
         elif provider == "qdrant":
@@ -966,8 +951,7 @@ class RAGService:
         """Initialize default vector store via provider factory aligned with settings.vector_db."""
         from ragbot.rag import VectorStoreFactory
 
-        # Resolve provider from settings.vector_db (supports: faiss, chromadb, qdrant)
-        provider = str(getattr(settings, "vector_db", "faiss")).lower()
+        provider = require_supported_store(str(getattr(settings, "vector_db", "faiss")))
 
         cfg = getattr(settings, "store", object())
         vector_store_cfg = getattr(settings, "vector_store", object())
@@ -990,19 +974,6 @@ class RAGService:
                     "keep_embeddings": getattr(cfg, "store_keep_embeddings", True),
                 }
             )
-        elif provider in ("chroma", "chromadb"):
-            default_chroma_path = str(settings.store_path / "chroma")
-            base_kwargs.update(
-                {
-                    "persist_directory": getattr(
-                        cfg, "chroma_persist_directory", default_chroma_path
-                    ),
-                    "collection_name": getattr(cfg, "chroma_collection_name", "ragbot"),
-                    "distance_function": getattr(
-                        cfg, "chroma_distance_function", "cosine"
-                    ),
-                }
-            )
         elif provider == "qdrant":
             default_qdrant_path = str(settings.store_path / "qdrant")
             base_kwargs.update(
@@ -1014,17 +985,6 @@ class RAGService:
                     "timeout": getattr(cfg, "qdrant_timeout", 30),
                 }
             )
-        elif provider == "weaviate":
-            base_kwargs.update(
-                {
-                    "url": getattr(cfg, "weaviate_url", "http://localhost:8080"),
-                    "api_key": getattr(cfg, "weaviate_api_key", None),
-                    "class_name": getattr(cfg, "weaviate_class_name", "Document"),
-                    "vector_size": getattr(cfg, "weaviate_vector_size", 1536),
-                    "timeout": getattr(cfg, "weaviate_timeout", 30),
-                }
-            )
-
         with contextlib.suppress(Exception):
             logger.info(
                 "Initializing vector store",
@@ -1032,22 +992,9 @@ class RAGService:
                 config={k: v for k, v in base_kwargs.items() if k != "url"},
             )
 
-        try:
-            return VectorStoreFactory.create_store(provider, **base_kwargs)
-        except Exception as e:
-            logger.error(
-                f"Failed to initialize vector store: {e}",
-                component="rag_service",
-                operation="initialize_vector_store",
-                error_type=type(e).__name__,
-                provider=provider,
-            )
-            # Fallback to FAISS on errors
-            with contextlib.suppress(Exception):
-                logger.warning(f"Falling back to FAISS store due to: {e}")
-            from ragbot.rag.store.faiss_store import FAISSStore
-
-            return FAISSStore(store_path=str(settings.data_dir / "vector_store"))
+        return VectorStoreFactory.create_store(
+            provider, allow_fallback=False, **base_kwargs
+        )
 
     def _initialize_default_qa_chain(self) -> QAChain:
         """Initialize default QA chain."""

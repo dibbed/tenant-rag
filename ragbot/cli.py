@@ -256,7 +256,7 @@ async def cmd_migrate(args: argparse.Namespace) -> int:
         from ragbot.utils.migration import migrate_stores
 
         src = (args.source or "faiss").lower()
-        tgt = (args.target or "chromadb").lower()
+        tgt = (args.target or "").lower()
 
         # Progress printer
         def _progress(ev: dict[str, Any]) -> None:
@@ -295,7 +295,7 @@ async def cmd_verify_migration(args: argparse.Namespace) -> int:
         from ragbot.utils.migration import verify_migration
 
         src = (args.source or "faiss").lower()
-        tgt = (args.target or "chromadb").lower()
+        tgt = (args.target or "").lower()
         sample = args.sample or []
         res = await verify_migration(src, tgt, sample_ids=sample)
         print("source_count:", res.get("source_count"))
@@ -452,10 +452,10 @@ def _build_legacy_parser() -> argparse.ArgumentParser:
     # migrate
     sp = sub.add_parser("migrate", help="Migrate vector data between providers")
     sp.add_argument(
-        "--source", required=True, help="Source provider (faiss/chroma/qdrant)"
+        "--source", required=True, help="Source provider (faiss/qdrant)"
     )
     sp.add_argument(
-        "--target", required=True, help="Target provider (faiss/chroma/qdrant)"
+        "--target", required=True, help="Target provider (faiss/qdrant)"
     )
     sp.add_argument("--batch-size", type=int, default=500, help="Migration batch size")
     sp.add_argument("--rollback", action="store_true", help="Rollback on first failure")
@@ -483,13 +483,13 @@ def _build_legacy_parser() -> argparse.ArgumentParser:
     sp.add_argument(
         "--source",
         required=True,
-        choices=["faiss", "chroma", "qdrant"],
+        choices=["faiss", "qdrant"],
         help="Source vector store type",
     )
     sp.add_argument(
         "--target",
         required=True,
-        choices=["faiss", "chroma", "qdrant"],
+        choices=["faiss", "qdrant"],
         help="Target vector store type",
     )
     sp.add_argument(
@@ -524,8 +524,8 @@ def _build_legacy_parser() -> argparse.ArgumentParser:
     sp.add_argument(
         "--stores",
         nargs="+",
-        default=["faiss", "chroma", "qdrant"],
-        choices=["faiss", "chroma", "qdrant"],
+        default=["faiss", "qdrant"],
+        choices=["faiss", "qdrant"],
         help="Store types to benchmark",
     )
     sp.add_argument(

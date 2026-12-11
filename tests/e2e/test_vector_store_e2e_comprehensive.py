@@ -6,7 +6,6 @@ real-world usage of the vector store system with all RAG components.
 """
 
 import asyncio
-import importlib.util
 import os
 import shutil
 import tempfile
@@ -19,13 +18,9 @@ from ragbot.configs.settings import VectorStoreConfig
 from ragbot.rag.store.base import VectorDocument
 from ragbot.rag.store.factory import VectorStoreFactory
 
-# These tests create a "chroma" store through VectorStoreFactory with a mocked
-# ChromaVectorStore class. The factory uses the class only when chromadb can be
-# imported, so the tests need the optional chromadb package
-# (pip install -e ".[vectorstores]").
-requires_chromadb = pytest.mark.skipif(
-    importlib.util.find_spec("chromadb") is None,
-    reason="chromadb is optional (vectorstores extra) and not installed",
+# Historical backend coverage retained; no unsafe package import or execution.
+requires_chromadb = pytest.mark.skip(
+    reason="Phase 7: Chroma backend excluded by accepted support contract; historical test retained",
 )
 
 

@@ -17,6 +17,7 @@ from typing import Any
 import requests
 
 from ragbot.configs.settings import settings
+from ragbot.configs.store_policy import CHROMA_EXCLUDED_MESSAGE, require_supported_store
 from ragbot.outputs.logger import logger
 
 
@@ -637,16 +638,11 @@ class HealthChecker:
         component_name = "vector_store"
 
         try:
-            if settings.vector_db == "faiss":
+            provider = require_supported_store(str(settings.vector_db))
+            if provider == "faiss":
                 await self._check_faiss_store()
-            elif settings.vector_db == "chromadb":
-                await self._check_chromadb_store()
-            elif settings.vector_db == "qdrant":
-                await self._check_qdrant_store()
-            elif settings.vector_db == "weaviate":
-                await self._check_weaviate_store()
             else:
-                raise ValueError(f"Unsupported vector database: {settings.vector_db}")
+                await self._check_qdrant_store()
 
             response_time = time.time() - start_time
 
@@ -732,25 +728,8 @@ class HealthChecker:
             raise ValueError("FAISS library not available") from err
 
     async def _check_chromadb_store(self) -> None:
-        """Check ChromaDB vector store."""
-        try:
-            import chromadb
-
-            # Check if store path exists and is accessible
-            if not settings.store_path.exists():
-                settings.store_path.mkdir(parents=True, exist_ok=True)
-
-            # Try to create a simple ChromaDB client
-            client = chromadb.PersistentClient(path=str(settings.store_path))
-
-            # Try to get or create a test collection
-            client.get_or_create_collection("health_check")
-
-            # Clean up test collection
-            client.delete_collection("health_check")
-
-        except ImportError as err:
-            raise ValueError("ChromaDB library not available") from err
+        """Historical entrypoint; excluded without touching the backend."""
+        raise ValueError(CHROMA_EXCLUDED_MESSAGE)
 
     async def _check_qdrant_store(self) -> None:
         """Check Qdrant vector store."""

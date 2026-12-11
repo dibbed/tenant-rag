@@ -4,6 +4,8 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+- Phase 7 candidate: exclude Chroma/orjson from declared install paths; fail closed on excluded and unknown configured backends before storage initialization, migration or health access. Retain historical tests and legacy data, with no silent fallback to another store. Full/vectorstores remain compatibility names for conditional Qdrant; further dependency and release gates are pending. Published 2.0.0b1 is unchanged.
+
 ## 2.0.0b1 - 2026-12-11 (beta candidate)
 
 - Publication authorized by the owner; core-only evaluation pre-release selected; the 2.x boundary reflects the incompatible single-worker tenant deployment requirement. Stable release and default adoption remain blocked. Optional dependency advisories are not waived. Publication requires exact-main CI, clean artifact checks and OIDC.

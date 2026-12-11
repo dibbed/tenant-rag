@@ -123,3 +123,7 @@ Candidate universal lock: 249 -> 221 entries including project, 220 distinct dep
 | Unchanged core | KEEP | Preserve versions unless a fresh issue requires change. |
 
 No risk accepted. No version bump or dependency implementation yet. P7-02-02 next, followed by incremental family changes, installed candidate audits, Python floor and service/image qualification.
+
+## P7-02-02 enforced backend exclusion
+
+2026-12-11T19:16:47.213319+00:00: Chroma aliases refused at config, factory, startup, health and migration; old data untouched. full/vectorstores compatibility names retain only conditional Qdrant; neither extra is qualified yet. Intermediate lock 249 -> 220 entries, 29 removed pairs, no version upgrades. Canonical export preserved core specs. Red 18 failed/2 passed; expanded green 81 passed/12 skipped (11 Chroma approved exclusions, one Qdrant server pending). Fresh WSL local wheel locked install, metadata, import outside checkout, pip check and CLI smoke passed; 150 dependencies identical to clean entry Core. Ruff passed; full MyPy timed out. Proposed eight upgrades still pending P7-02-03; do not infer G02 pass or release authorization. [Evidence](artifacts/02/backend-exclusion/verification.json).

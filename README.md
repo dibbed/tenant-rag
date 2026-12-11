@@ -184,7 +184,7 @@ flowchart TD
         Loaders["Loaders<br/>(PDF, DOCX, XLSX, PPTX, HTML, Markdown, OCR)"]
         Chunkers["Chunkers<br/>(Token, Semantic, Hierarchical, Adaptive)"]
         Embedders["Embedders<br/>(SentenceTransformers, OpenAI)"]
-        Stores["Vector Stores<br/>(FAISS async_lock, ChromaDB, Qdrant)"]
+        Stores["Vector Stores<br/>(FAISS async_lock, conditional Qdrant)"]
         QAChain["QAChain<br/>(Grounded Prompting & Citations)"]
     end
 
@@ -217,7 +217,7 @@ flowchart TD
 1. **Multi-Tenant by Design:** PostgreSQL is the authoritative store for tenant metadata, users, API keys, sessions, quotas, usage, and audit records. PostgreSQL RLS enforces tenant row boundaries, while vector indices and semantic caches remain partitioned per tenant.
 2. **Headless FastAPI Microservice:** Designed as a standalone REST API microservice rather than a full visual AI application platform. Standard JSON schemas, automated Pydantic validation, and interactive OpenAPI documentation.
 3. **Tenant-Scoped Semantic Cache:** Reuses responses for semantically similar queries by computing embedding cosine similarity within the caller's tenant partition.
-4. **Vector Store Backends:** Modular vector storage supporting **FAISS** (with class-level async locks), **ChromaDB**, and **Qdrant**.
+4. **Vector Store Backends:** Modular vector storage with **FAISS** (class-level async locks) and conditionally supported **Qdrant**. Chroma is excluded in the unreleased Phase 7 candidate.
 5. **LLM Provider Flexibility:** Connect to **OpenAI**, **Anthropic Claude**, **OpenRouter**, **Ollama** (offline local models), or **HuggingFace Local**.
 6. **Salted scrypt API Key Hashing:** Keys (`rgb_<key_id>_<secret>`) are stored only as salted scrypt hashes and looked up by key id. Verification is constant-time (`hmac.compare_digest`). Legacy SHA-256 keys are rejected (see [SECURITY.md](SECURITY.md)).
 7. **Transactional Multi-Worker Metadata:** PostgreSQL transactions and atomic quota/usage updates provide cross-worker consistency for tenant metadata, API-key revocation, and sessions. `FAISSVectorStore` still uses class-level `asyncio.Lock()` to protect local file operations when FAISS is selected.
@@ -308,7 +308,7 @@ export TORCH_DEVICE="cpu"
 pytest -q
 ```
 
-Live verification status is published by the [Verification Pipeline](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml) on every pull request and commit to `main` (Python `3.11` & `3.12` full and security suites, PostgreSQL 17 RLS checks, dependency audit, secret scan, CycloneDX SBOM, Container Build Check, and blocking Ruff, MyPy, Bandit, and RAG evaluation gates). See [execution-log.md](docs/reviews/tenant-rag-hardening/execution-log.md) and [evidence-index.md](docs/reviews/tenant-rag-hardening/evidence-index.md) for audited local & CI run records (tests requiring `OPENAI_API_KEY` or optional `chromadb` are skipped when absent). Run the local pipeline with `make verify`. See [docs/features/security-verification-pipeline/README.md](docs/features/security-verification-pipeline/README.md).
+Live verification status is published by the [Verification Pipeline](https://github.com/dibbed/tenant-rag/actions/workflows/ci.yml) on every pull request and commit to `main` (Python `3.11` & `3.12` full and security suites, PostgreSQL 17 RLS checks, dependency audit, secret scan, CycloneDX SBOM, Container Build Check, and blocking Ruff, MyPy, Bandit, and RAG evaluation gates). See [execution-log.md](docs/reviews/tenant-rag-hardening/execution-log.md) and [evidence-index.md](docs/reviews/tenant-rag-hardening/evidence-index.md) for audited local & CI run records (tests requiring an unavailable provider or network service are tracked in the skip register; historical Chroma tests are retained as excluded in the Phase 7 candidate). Run the local pipeline with `make verify`. See [docs/features/security-verification-pipeline/README.md](docs/features/security-verification-pipeline/README.md).
 
 ---
 

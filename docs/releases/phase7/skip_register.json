@@ -9,10 +9,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/e2e/test_vector_store_e2e_comprehensive.py::TestErrorHandlingE2E::test_search_failure_recovery",
@@ -21,10 +21,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/e2e/test_vector_store_e2e_comprehensive.py::TestPerformanceE2E::test_concurrent_operations_performance",
@@ -33,10 +33,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]",
@@ -45,10 +45,10 @@
       "actual_skip_reason": "Skipped: could not import 'chromadb': No module named 'chromadb'",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]",
@@ -69,10 +69,10 @@
       "actual_skip_reason": "Skipped: chromadb not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_phase4_quality_integration.py::TestPhase4QualityIntegration::test_qa_chain_quality_metrics_integration",
@@ -93,10 +93,10 @@
       "actual_skip_reason": "Skipped: chromadb not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreEmbeddingIntegration::test_chroma_with_embeddings",
@@ -105,10 +105,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreLoaderIntegration::test_store_with_url_loader",
@@ -117,10 +117,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStorePerformanceIntegration::test_concurrent_operations",
@@ -129,10 +129,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreQAIntegration::test_store_with_qa_generator",
@@ -141,10 +141,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/postgres/test_phase5_postgres.py::test_alembic_database_is_at_repository_head",
@@ -452,10 +452,10 @@
       "actual_skip_reason": "Skipped: chromadb not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/e2e/test_vector_store_e2e_comprehensive.py::TestCompleteWorkflowE2E::test_chroma_complete_workflow",
@@ -464,10 +464,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/e2e/test_vector_store_e2e_comprehensive.py::TestErrorHandlingE2E::test_search_failure_recovery",
@@ -476,10 +476,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/e2e/test_vector_store_e2e_comprehensive.py::TestPerformanceE2E::test_concurrent_operations_performance",
@@ -488,10 +488,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]",
@@ -500,10 +500,10 @@
       "actual_skip_reason": "Skipped: could not import 'chromadb': No module named 'chromadb'",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]",
@@ -524,10 +524,10 @@
       "actual_skip_reason": "Skipped: chromadb not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_phase4_quality_integration.py::TestPhase4QualityIntegration::test_qa_chain_quality_metrics_integration",
@@ -548,10 +548,10 @@
       "actual_skip_reason": "Skipped: chromadb not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreEmbeddingIntegration::test_chroma_with_embeddings",
@@ -560,10 +560,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreLoaderIntegration::test_store_with_url_loader",
@@ -572,10 +572,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStorePerformanceIntegration::test_concurrent_operations",
@@ -584,10 +584,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreQAIntegration::test_store_with_qa_generator",
@@ -596,10 +596,10 @@
       "actual_skip_reason": "Skipped: chromadb is optional (vectorstores extra) and not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     },
     {
       "nodeid": "tests/postgres/test_phase5_postgres.py::test_alembic_database_is_at_repository_head",
@@ -907,10 +907,10 @@
       "actual_skip_reason": "Skipped: chromadb not installed",
       "feature": "Chroma",
       "owner_stage": "02/05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
+      "required_by_support_contract": false,
+      "resolution": "EXCLUDED_WITH_ENFORCEMENT",
       "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "exclusion_decision_ref": "D-BACKEND (G01); artifacts/02/backend-exclusion/verification.json"
     }
   ]
 }
