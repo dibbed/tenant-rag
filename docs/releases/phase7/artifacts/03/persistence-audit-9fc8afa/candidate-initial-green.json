@@ -1,0 +1,88 @@
+{
+  "version": "2.0.0b2",
+  "mode": "contract",
+  "contract_pass": true,
+  "failure_ids": [],
+  "cases": [
+    {
+      "id": "P7-PERSIST-CONTROL",
+      "observed": {
+        "a_count": 1,
+        "b_count": 1,
+        "isolated": true
+      },
+      "contract_pass": true,
+      "expected": "Independent identical IDs remain isolated after reopen"
+    },
+    {
+      "id": "P7-PERSIST-001",
+      "observed": {
+        "outcome": "refused",
+        "error_type": "VectorStoreError"
+      },
+      "contract_pass": true,
+      "expected": "Corrupt nonempty index must refuse open"
+    },
+    {
+      "id": "P7-PERSIST-002",
+      "observed": {
+        "outcome": "refused",
+        "error_type": "VectorStoreError"
+      },
+      "contract_pass": true,
+      "expected": "Existing documents without index must refuse open"
+    },
+    {
+      "id": "P7-PERSIST-003",
+      "observed": {
+        "outcome": "refused",
+        "error_type": "VectorStoreError"
+      },
+      "contract_pass": true,
+      "expected": "Malformed persisted metadata must refuse open"
+    },
+    {
+      "id": "P7-PERSIST-004",
+      "observed": {
+        "outcome": "refused",
+        "error_type": "VectorStoreError",
+        "write_raised": true,
+        "live_count_after_failure": 2
+      },
+      "contract_pass": true,
+      "expected": "Failed write leaves a consistent committed generation or explicit refusal"
+    },
+    {
+      "id": "P7-PERSIST-005",
+      "observed": {
+        "returned_count": 0,
+        "document_count": 0,
+        "index_count": 0,
+        "write_raised": true
+      },
+      "contract_pass": true,
+      "expected": "Duplicate batch must reject or deduplicate without orphan vectors"
+    },
+    {
+      "id": "P7-PERSIST-006",
+      "observed": {
+        "outcome": "refused"
+      },
+      "contract_pass": true,
+      "expected": "Tenant A path must not resolve to tenant B partition"
+    },
+    {
+      "id": "P7-PERSIST-CONTROL-RETRY",
+      "observed": {
+        "requested": 2,
+        "returned": [
+          "second"
+        ],
+        "document_count": 2
+      },
+      "contract_pass": true,
+      "expected": "Document actual add semantics: existing IDs skipped; caller must reconcile"
+    }
+  ],
+  "scope": "Real FAISS local synthetic roots; controlled exceptions, not process-kill or PostgreSQL recovery evidence."
+}

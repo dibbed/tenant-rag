@@ -320,3 +320,17 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [release-notes.md](artifacts/02/b2-release-2aa94315/release-notes.md) SHA-256 `56e104704a1ba96efede4a5348ecbc6ec66303bd8bf2454009fb28ec664c9ca3`
 
 - [skip-qualification.json](artifacts/02/b2-release-2aa94315/skip-qualification.json) SHA-256 `f7f71c5d06b3b2534534ad21919a67d70ea4d0c9fb9d52f77e01578a4b34957b`
+
+- [bandit.json](artifacts/03/persistence-audit-9fc8afa/bandit.json) SHA-256 `26567bde2beb63be77772b43b21281f7cec5f81ee5cf54c822cbb59fb3bb8af8`
+
+- [baseline-red.json](artifacts/03/persistence-audit-9fc8afa/baseline-red.json) SHA-256 `4fab5b94e9ae8a51429ed08870d951a340d1a2c14e9852cefa55568f5671bed0`
+
+- [candidate-initial-green.json](artifacts/03/persistence-audit-9fc8afa/candidate-initial-green.json) SHA-256 `ae80e91cf1a0b1ac35596eb2ef4df03acec6a6bdf645d54748c8907a09e0755c`
+
+- [local-tests.json](artifacts/03/persistence-audit-9fc8afa/local-tests.json) SHA-256 `199a230a940c4f803deea9ae22e5156fa17b29ca6d83bb514bf44a78ea3c7d6d`
+
+- [mypy.json](artifacts/03/persistence-audit-9fc8afa/mypy.json) SHA-256 `57a22f47dfc95084dc32e754a353741cd5ef31674c76646930e3fe1ddc04a96e`
+
+- [verification.json](artifacts/03/persistence-audit-9fc8afa/verification.json) SHA-256 `4a42d9148873bbaeb8b8f39a8a67ea0ddc023d22a2b4004d4f126851757d4cba`
+
+- [PERSISTENCE_AUDIT.md](PERSISTENCE_AUDIT.md) SHA-256 `1faead4e18b5b769d3aa65fce84d01901e9fbb079f09120ae9129f1cc54756f7`

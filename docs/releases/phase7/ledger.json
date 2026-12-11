@@ -1491,25 +1491,63 @@
       "tasks": [
         {
           "id": "P7-03-01",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Audit persistence and acknowledgment boundaries",
           "scope": "Audit persistence and acknowledgment boundaries",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
-          "commit_sha": null,
+          "files_read": [
+            "ragbot/rag/store/faiss_store.py",
+            "ragbot/rag/store/factory.py",
+            "ragbot/multi_tenant/isolation.py",
+            "ragbot/services/rag_service.py",
+            "docs/releases/phase7/DATA_CONSISTENCY_CONTRACT.md"
+          ],
+          "files_changed": [
+            "ragbot/multi_tenant/isolation.py",
+            "ragbot/rag/store/factory.py",
+            "ragbot/rag/store/faiss_persistence.py",
+            "ragbot/rag/store/faiss_store.py",
+            "scripts/verification/phase7/audit_persistence_boundaries.py",
+            "tests/integration/test_phase7_persistence_boundaries.py"
+          ],
+          "red_evidence": "artifacts/03/persistence-audit-9fc8afa/baseline-red.json",
+          "green_evidence": "artifacts/03/persistence-audit-9fc8afa/verification.json",
+          "commands": [
+            "Actual public b2 baseline diagnostic --capture",
+            "Candidate diagnostic normal mode",
+            "Focused pytest JUnit; factory red then green",
+            "Official Ruff/MyPy/Bandit; full pytest initial failure then pinned model control and full retry",
+            "Secret scan and exact source hashes"
+          ],
+          "assertions": [
+            "Six baseline failure IDs reproduced and initial candidate contract passes. Final regression tests cover manifest, pending fence, duplicate IDs, tenant path, legacy clear, factory refusal.",
+            "Final local suite 1348 pass/49 skip/0 fail; 132 targeted pass, separate factory regression pass.",
+            "Persistence/acknowledgment call graph and local/target manifest documented; no G03 promotion."
+          ],
+          "limitations": [
+            "No G03 certification: actual published-package migration, verified snapshot/restore, real process-kill tests and PostgreSQL reconciliation remain pending.",
+            "Fail-closed protocol deliberately sacrifices availability; no automatic recovery or atomic cross-store rollback. Hash integrity is not authentication.",
+            "Local full run 49 skips with no external live services; see local-tests.json. Prior public b2 CI is not evidence for this commit.",
+            "Native Windows candidate smoke timed out at 35 seconds during import; no native candidate pass claimed. Windows alias and directory durability remain unqualified.",
+            "Raw strict MyPy run without existing project flags failed with 34 import/stub errors; official configured MyPy passed. Bandit 89 LOW findings remain visible.",
+            "Initial full run had one API failure due to missing offline embedding cache; same pinned MiniLM revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 restored, unchanged focused API retry and full suite passed."
+          ],
+          "commit_sha": "b873e66114c66d48a6fc9f486ba75f42e451d898",
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Trace actual document mutation, FAISS persistence, DB commits and acknowledgment/failure paths; write reproducible state contract and regression evidence before migration.",
+          "artifacts": [
+            "artifacts/03/persistence-audit-9fc8afa/bandit.json",
+            "artifacts/03/persistence-audit-9fc8afa/baseline-red.json",
+            "artifacts/03/persistence-audit-9fc8afa/candidate-initial-green.json",
+            "artifacts/03/persistence-audit-9fc8afa/local-tests.json",
+            "artifacts/03/persistence-audit-9fc8afa/mypy.json",
+            "artifacts/03/persistence-audit-9fc8afa/verification.json",
+            "PERSISTENCE_AUDIT.md"
+          ],
+          "next_action": "Closed audit and local hardening; P7-03-02 actual published-package migration.",
           "depends_on": "G02"
         },
         {
           "id": "P7-03-02",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Migrate actual published 1.0.0 data to the v2 candidate",
           "scope": "Migrate actual published 1.0.0 data to the v2 candidate",
           "files_read": [],
@@ -1522,7 +1560,7 @@
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [],
-          "next_action": "Migrate actual published 1.0.0 data to the v2 candidate",
+          "next_action": "Acquire and hash verify public 1.0.0 and b1 distributions; inspect actual formats and construct isolated synthetic legacy fixtures before candidate migration.",
           "depends_on": "P7-03-01"
         },
         {
@@ -1583,7 +1621,15 @@
       "required_gates": [
         "G03"
       ],
-      "evidence_refs": [],
+      "evidence_refs": [
+        "artifacts/03/persistence-audit-9fc8afa/bandit.json",
+        "artifacts/03/persistence-audit-9fc8afa/baseline-red.json",
+        "artifacts/03/persistence-audit-9fc8afa/candidate-initial-green.json",
+        "artifacts/03/persistence-audit-9fc8afa/local-tests.json",
+        "artifacts/03/persistence-audit-9fc8afa/mypy.json",
+        "artifacts/03/persistence-audit-9fc8afa/verification.json",
+        "PERSISTENCE_AUDIT.md"
+      ],
       "started_at_utc": "2026-12-11T21:25:03.126550+00:00",
       "finished_at_utc": null,
       "blockers": [],
@@ -1591,6 +1637,10 @@
         {
           "date": "2026-12-11T21:25:03.126550+00:00",
           "decision": "G02 passed. Stage 03 entry on immutable public b2 release lineage. Only synthetic/disposable roots and database; no changes to owner data/services."
+        },
+        {
+          "date": "2026-12-11T22:08:27.669101+00:00",
+          "decision": "Audit and local integrity hardening verified at b873e66114c66d48a6fc9f486ba75f42e451d898; P7-03-02 active. Fail closed instead of silently recovering incomplete roots. G03 pending actual migration, restore and crash qualification."
         }
       ]
     },
