@@ -44,3 +44,25 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 ## G01 closure
 
 - [Exact-main verification](artifacts/01/closure-85a759f/g01-verification.json) SHA-256 `7427d649a3336d858bb4596e1f78a49f6326a61cc01d9444922e995046a83335`
+
+## Stage 02 entry audit (partial, not gate pass)
+
+- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `11972e79be3edeeec47dd0963228c70b3dbf45ad72f2a0c3a67cf368fec6905a`
+- [audit-core.json](artifacts/02/entry-linux-ci-85a759f/audit-core.json) SHA-256 `d80920ed4d8e6a271660c3889ad7fb521ebc143e5c84ebc08082eabf902704e2`
+- [audit-dev.json](artifacts/02/entry-linux-ci-85a759f/audit-dev.json) SHA-256 `45a3b1b55f7a73e7ac8e3d034a8fc4cd94afd59c3f0d0adc2a0c6e649ca22f39`
+- [audit-docs.json](artifacts/02/entry-linux-ci-85a759f/audit-docs.json) SHA-256 `ec76a483b51568b91220f8ddc849bb3b5d0d74f95fb8689f3c6a5c14845749f1`
+- [audit-full.json](artifacts/02/entry-linux-ci-85a759f/audit-full.json) SHA-256 `2a442d6c33250e1c965d15a690232bbdeaca36e76effd1d2fbbbab2cd918b11c`
+- [audit-hf.json](artifacts/02/entry-linux-ci-85a759f/audit-hf.json) SHA-256 `384a0fd1a54bafbe908fba1a024db6725f0f8293b385d23dc2d87361e230dde5`
+- [audit-ml.json](artifacts/02/entry-linux-ci-85a759f/audit-ml.json) SHA-256 `5a229181e53ccebc8d0539ec47e23bf5a7609c402a4a874d3353e84ede37068c`
+- [audit-ocr.json](artifacts/02/entry-linux-ci-85a759f/audit-ocr.json) SHA-256 `5125f22722a1ecb39ba9d27649e85446243955f5f5589d199f09444d89af7b70`
+- [audit-offline.json](artifacts/02/entry-linux-ci-85a759f/audit-offline.json) SHA-256 `05251bd2fb14eab5a875c851017192931f5f067568643a3ee3a2aa2d891539fc`
+- [audit-test.json](artifacts/02/entry-linux-ci-85a759f/audit-test.json) SHA-256 `c830e19cff141a3f1ba2c5668150f679e222a52f109128039dc566b8ed259335`
+- [audit-vectorstores.json](artifacts/02/entry-linux-ci-85a759f/audit-vectorstores.json) SHA-256 `bf620ca3e1856e7aec430c5c5df2ffc15fefdb70676dc38c7fb3e8b0444ac25c`
+- [candidate-package-metadata.json](artifacts/02/entry-linux-ci-85a759f/candidate-package-metadata.json) SHA-256 `a237a00aca469b56a8b60dd8253bbc055137be7d062b53905890c80b6f05d870`
+- [entry-dependency-inventory.json](artifacts/02/entry-linux-ci-85a759f/entry-dependency-inventory.json) SHA-256 `7deeb408db3a5a10a46d1c7f012d7d14ab1d297c10fa955ea1e8b7bf2f44a243`
+- [official-dependency-review.json](artifacts/02/entry-linux-ci-85a759f/official-dependency-review.json) SHA-256 `e5775a5a9d90d60658f806a16f02eedb9bb83badb30b4ab3da89020b67d744fe`
+- [official-raw-response-digests.json](artifacts/02/entry-linux-ci-85a759f/official-raw-response-digests.json) SHA-256 `daca80b31e6f28bb957eb593f48a2d19c0c36fcd05c5ea2b1314143b6d74fc84`
+- [audit-core-3.12.json](artifacts/02/wsl-core-312-85a759f/audit-core-3.12.json) SHA-256 `0dbcf00acb36784220d09034fbbd72d8541d6840acd4121fd574655f88b00308`
+- [execution-summary.json](artifacts/02/wsl-core-312-85a759f/execution-summary.json) SHA-256 `664d208bb4a813538edc8a42f05d3cc1a6f60ebcafb64b5e00165ee79df74100`
+- [source-provenance.json](artifacts/02/wsl-core-312-85a759f/source-provenance.json) SHA-256 `5528a0aa2f1256f13abfd58569db3bb38ba099847630d6c2764b2f374b9da6b1`
+- [uv-provenance.json](artifacts/02/wsl-core-312-85a759f/uv-provenance.json) SHA-256 `9969d975d9a9962de9e4ca29a1527146c7f3479a3c7b1d1f5903892b26027fdc`

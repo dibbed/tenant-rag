@@ -1,0 +1,33 @@
+{
+  "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+  "recorded_at_utc": "2026-12-11T18:34:40.707141+00:00",
+  "job_id": "2526aaccac544021a71da29cf75431a0",
+  "job_status": "succeeded",
+  "exit_code": 0,
+  "python_versions_installed": [
+    "3.11.5",
+    "3.11.16",
+    "3.12.14"
+  ],
+  "system_python_after": "3.10.12",
+  "uv": "0.12.19",
+  "filesystem": "ext4",
+  "lock_check_packages": 249,
+  "core_installed_packages": 150,
+  "pip_check": "pass",
+  "audit_status": "pass",
+  "audit_tool": "pip-audit 2.10.1 (OSV)",
+  "blocking": 0,
+  "nonblocking": 0,
+  "accepted": 0,
+  "lookup_errors": 0,
+  "workspace_size_observed": "7.7G",
+  "initial_failures": [
+    "WSL urllib incomplete HTTP response and integrity mismatch; no execution of unverified bytes. Verified Windows download and hash rechecked in WSL.",
+    "Initial locked sync timed out at 95s; no active matching uv process after timeout; resumed in managed job and succeeded.",
+    "Managed repo resource admission timeout for independent metadata call; switched to declared separate temp resource.",
+    "Four GHSA OSV direct lookups failed; recovered package-specific PYSEC alias records. Generic CVE records initially misclassified latest affected; corrected before recording.",
+    "One progress cursor invalid, re-read exact job output."
+  ],
+  "qualification": "Actual WSL Linux 3.12 locked core no-install-project audit; not normal wheel install, not extras, not full Python floor qualification. No service or runtime change."
+}

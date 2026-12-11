@@ -644,17 +644,74 @@
           "status": "IN_PROGRESS",
           "description": "Refresh advisories, reachability and dependency graph",
           "scope": "Refresh advisories, reachability and dependency graph",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "pyproject.toml",
+            "uv.lock",
+            "requirements.txt",
+            "scripts/verification/dependency_audit.py",
+            "scripts/verification/requirements-audit.txt",
+            ".github/dependency-audit-exceptions.json",
+            ".github/workflows/ci.yml",
+            ".github/workflows/publish.yml",
+            "SECURITY.md"
+          ],
+          "files_changed": [
+            "docs/releases/phase7/DEPENDENCY_REMEDIATION.md",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-core.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-dev.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-docs.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-full.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-hf.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-ml.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-ocr.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-offline.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-test.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/audit-vectorstores.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/candidate-package-metadata.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/entry-dependency-inventory.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/official-dependency-review.json",
+            "docs/releases/phase7/artifacts/02/entry-linux-ci-85a759f/official-raw-response-digests.json",
+            "docs/releases/phase7/artifacts/02/wsl-core-312-85a759f/audit-core-3.12.json",
+            "docs/releases/phase7/artifacts/02/wsl-core-312-85a759f/execution-summary.json",
+            "docs/releases/phase7/artifacts/02/wsl-core-312-85a759f/source-provenance.json",
+            "docs/releases/phase7/artifacts/02/wsl-core-312-85a759f/uv-provenance.json"
+          ],
           "red_evidence": null,
           "green_evidence": null,
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "Exact-main Linux 3.11 actual isolated audits for core and all nine extras: 36 unique findings, 22 blocking. Official PyPI metadata 15 packages, ten candidate versions, all 36 official advisory records linked; Chroma 1.5.9 and orjson 3.13.0 latest explicitly affected.",
+            "Actual WSL native ext4 Python 3.12.14 core locked install 150 packages; compatibility and OSV audit pass. Three managed interpreters installed, system Python untouched."
+          ],
+          "limitations": [
+            "Remaining Linux 3.12 extras, relevant Windows resolution, exact proposed lock delta not done; no package fixes, no new release. Initial download/timeout and alias correction recorded."
+          ],
           "commit_sha": null,
-          "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Refresh advisories, reachability and dependency graph",
+          "ci_run_ids": [
+            48845073565
+          ],
+          "artifacts": [
+            "DEPENDENCY_REMEDIATION.md",
+            "artifacts/02/entry-linux-ci-85a759f/audit-core.json",
+            "artifacts/02/entry-linux-ci-85a759f/audit-dev.json",
+            "artifacts/02/entry-linux-ci-85a759f/audit-docs.json",
+            "artifacts/02/entry-linux-ci-85a759f/audit-full.json",
+            "artifacts/02/entry-linux-ci-85a759f/audit-hf.json",
+            "artifacts/02/entry-linux-ci-85a759f/audit-ml.json",
+            "artifacts/02/entry-linux-ci-85a759f/audit-ocr.json",
+            "artifacts/02/entry-linux-ci-85a759f/audit-offline.json",
+            "artifacts/02/entry-linux-ci-85a759f/audit-test.json",
+            "artifacts/02/entry-linux-ci-85a759f/audit-vectorstores.json",
+            "artifacts/02/entry-linux-ci-85a759f/candidate-package-metadata.json",
+            "artifacts/02/entry-linux-ci-85a759f/entry-dependency-inventory.json",
+            "artifacts/02/entry-linux-ci-85a759f/official-dependency-review.json",
+            "artifacts/02/entry-linux-ci-85a759f/official-raw-response-digests.json",
+            "artifacts/02/wsl-core-312-85a759f/audit-core-3.12.json",
+            "artifacts/02/wsl-core-312-85a759f/execution-summary.json",
+            "artifacts/02/wsl-core-312-85a759f/source-provenance.json",
+            "artifacts/02/wsl-core-312-85a759f/uv-provenance.json"
+          ],
+          "next_action": "Finish installed Linux 3.12 extras and relevant Windows resolution; verify candidates and proposed lock delta; only then P7-02-02.",
           "depends_on": "G01"
         },
         {
@@ -733,11 +790,40 @@
       "required_gates": [
         "G02"
       ],
-      "evidence_refs": [],
+      "evidence_refs": [
+        "DEPENDENCY_REMEDIATION.md",
+        "artifacts/02/entry-linux-ci-85a759f/audit-core.json",
+        "artifacts/02/entry-linux-ci-85a759f/audit-dev.json",
+        "artifacts/02/entry-linux-ci-85a759f/audit-docs.json",
+        "artifacts/02/entry-linux-ci-85a759f/audit-full.json",
+        "artifacts/02/entry-linux-ci-85a759f/audit-hf.json",
+        "artifacts/02/entry-linux-ci-85a759f/audit-ml.json",
+        "artifacts/02/entry-linux-ci-85a759f/audit-ocr.json",
+        "artifacts/02/entry-linux-ci-85a759f/audit-offline.json",
+        "artifacts/02/entry-linux-ci-85a759f/audit-test.json",
+        "artifacts/02/entry-linux-ci-85a759f/audit-vectorstores.json",
+        "artifacts/02/entry-linux-ci-85a759f/candidate-package-metadata.json",
+        "artifacts/02/entry-linux-ci-85a759f/entry-dependency-inventory.json",
+        "artifacts/02/entry-linux-ci-85a759f/official-dependency-review.json",
+        "artifacts/02/entry-linux-ci-85a759f/official-raw-response-digests.json",
+        "artifacts/02/wsl-core-312-85a759f/audit-core-3.12.json",
+        "artifacts/02/wsl-core-312-85a759f/execution-summary.json",
+        "artifacts/02/wsl-core-312-85a759f/source-provenance.json",
+        "artifacts/02/wsl-core-312-85a759f/uv-provenance.json"
+      ],
       "started_at_utc": "2026-12-11T18:22:01.672562+00:00",
       "finished_at_utc": null,
-      "blockers": [],
-      "decision_record": []
+      "blockers": [
+        "P7-02-01 remaining Python 3.12 per-extra installed audits, relevant Windows resolution and candidate lock delta. No subsequent task opened."
+      ],
+      "decision_record": [],
+      "completed_jobs": [
+        {
+          "id": "2526aaccac544021a71da29cf75431a0",
+          "status": "SUCCEEDED",
+          "exit_code": 0
+        }
+      ]
     },
     {
       "id": "03",

@@ -1,0 +1,18 @@
+{
+  "pypi-current-metadata.json": {
+    "sha256": "6d6f77b50790023076a0cef2f4e87d9821fcedf5827924cb90d2506b7a946ab4",
+    "bytes": 70034
+  },
+  "osv-current-records.json": {
+    "sha256": "af765c63d4657872f48e092d504a86625c3fad2da14638e92a5c4f8be214f691",
+    "bytes": 402936
+  },
+  "osv-orjson-aliases.json": {
+    "sha256": "a3ffb9de1f5f98919b4f33c7f8a589b51b5ab8349208689f723b46b84c1e756f",
+    "bytes": 39955
+  },
+  "candidate-package-metadata.json": {
+    "sha256": "462f32d123005cc2947d696be0868bad075c05c274ce1cf41026c8e528f50d36",
+    "bytes": 13772
+  }
+}
