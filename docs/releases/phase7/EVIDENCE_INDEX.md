@@ -47,7 +47,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 ## Stage 02 entry audit (partial, not gate pass)
 
-- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `722f313dc17d9f5e3683e05d15076b8e1bc27bc6479bd11fa9d9afcb4ebbff0c`
+- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `cdc83cb7af6ae0c1fd7fca1d49ea10a0f28ad47d83f16d8a466ad35721c9e7d6`
 - [audit-core.json](artifacts/02/entry-linux-ci-85a759f/audit-core.json) SHA-256 `d80920ed4d8e6a271660c3889ad7fb521ebc143e5c84ebc08082eabf902704e2`
 - [audit-dev.json](artifacts/02/entry-linux-ci-85a759f/audit-dev.json) SHA-256 `45a3b1b55f7a73e7ac8e3d034a8fc4cd94afd59c3f0d0adc2a0c6e649ca22f39`
 - [audit-docs.json](artifacts/02/entry-linux-ci-85a759f/audit-docs.json) SHA-256 `ec76a483b51568b91220f8ddc849bb3b5d0d74f95fb8689f3c6a5c14845749f1`
@@ -105,3 +105,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [virtualenv-21.14.13.json](artifacts/02/proposed-lock-85a759f/virtualenv-21.14.13.json) SHA-256 `057ee31de5399f23001a1edb6bca30f3c2bb8acf2efe186f96bf30da26082510`
 
 - [Backend exclusion red/green and installed wheel evidence](artifacts/02/backend-exclusion/verification.json) SHA-256 `32237bc3f4c4d56ff31d4acaca58a4723c8c2309fbb42fa96f6ff2c8e46be355`
+
+- [group1-audit.json](artifacts/02/dependency-families-b505de1/group1-audit.json) SHA-256 `c8485179946f6a5e145a75c75baf35f69f3153f7223b36c4455ab3782fec46cf`
+- [group1-installed.json](artifacts/02/dependency-families-b505de1/group1-installed.json) SHA-256 `8a6fc5ede80a0b1747df0b2913c7894a7709f2356275f36786664f78ef2101e5`
+- [group1-verification.json](artifacts/02/dependency-families-b505de1/group1-verification.json) SHA-256 `60e4411610f0573c803193d1f88030167310fe97bad29321422a543b8933c373`

@@ -117,7 +117,8 @@ dev = [
 ]
 full = [
     # Compatibility alias for the conditional Qdrant backend. Chroma excluded.
-    "qdrant-client>=1.9.0",
+    "qdrant-client>=1.19.1,<2",
+    "protobuf>=6.33.5,<8",
 ]
 offline = [
     "transformers==5.17.0",
@@ -131,7 +132,8 @@ offline = [
 ocr = [
     "pytesseract==0.3.10",
     "easyocr==1.7.1",
-    "google-cloud-vision==3.7.2",
+    "google-cloud-vision==3.16.0",
+    "protobuf>=6.33.5,<8",
     "Pillow==13.0.0",
 ]
 ml = [
@@ -146,7 +148,8 @@ hf = [
     "sentence-transformers==6.1.0",
 ]
 vectorstores = [
-    "qdrant-client>=1.9.0",
+    "qdrant-client>=1.19.1,<2",
+    "protobuf>=6.33.5,<8",
 ]
 docs = [
     "mkdocs==1.6.0",
@@ -161,7 +164,8 @@ test = [
     "factory-boy==3.3.0",
     "aioresponses==0.7.9",
     # Additional integration-test dependencies.
-    "qdrant-client>=1.9.0",
+    "qdrant-client>=1.19.1,<2",
+    "protobuf>=6.33.5,<8",
     "scikit-learn>=1.5.0,<2",
 ]
 

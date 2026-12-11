@@ -1,0 +1,112 @@
+{
+  "task": "P7-02-03",
+  "group": "protobuf-google-sdk-qdrant",
+  "status": "PARTIAL_VERIFIED_OTHER_FAMILIES_PENDING",
+  "source_sha": "b505de1c895464c81598b513fc14ff6b5231bef2",
+  "recorded_at_utc": "2026-12-11T19:34:26.434715+00:00",
+  "platform": "WSL2 Ubuntu 22.04",
+  "python": "3.12.14",
+  "uv": "0.12.19",
+  "archive_sha256": "82615a2a93c9f7f6dc17fcbd1ed2c3241aca76d43d475139dae3161bd9c5c4b7",
+  "source_hashes": {
+    "pyproject.toml": "f8b3bf7b104d0397a8cdafefd90ea98efc82560cacd2937bb8deff4cc3deaf5b",
+    "uv.lock": "902ab605790f5f990ce65b82d29379ebddad622ac7e6056601332d263f144100",
+    "requirements.txt": "871b8e84e977175f9336010759d4305ae5bfc66edb6647776a90a94b3d779cb9"
+  },
+  "lock_delta": {
+    "removed": [
+      [
+        "google-api-core",
+        "2.25.2"
+      ],
+      [
+        "google-cloud-vision",
+        "3.7.2"
+      ],
+      [
+        "protobuf",
+        "4.25.9"
+      ]
+    ],
+    "added": [
+      [
+        "google-api-core",
+        "2.46.1"
+      ],
+      [
+        "google-cloud-vision",
+        "3.16.0"
+      ],
+      [
+        "opentelemetry-api",
+        "1.45.2"
+      ],
+      [
+        "protobuf",
+        "6.33.5"
+      ]
+    ]
+  },
+  "core_export_parity": true,
+  "lock_check_exit": 0,
+  "install_job": {
+    "id": "e1835c20a5af4c1fae853e930a80eb3a",
+    "exit_code": 0,
+    "installed_packages": 189,
+    "pip_check": "pass",
+    "sdk_serialization_import_and_embedded_client": "pass"
+  },
+  "targeted_tests": {
+    "passed": 77,
+    "failed": 0,
+    "skipped": 2,
+    "xfailed": 0,
+    "skip_nodes": [
+      {
+        "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]",
+        "reason": "TEST_QDRANT_URL required for disposable server test"
+      }
+    ],
+    "junit_sha256": "d5d2814d112810ca0b06920655fd042bf06f9c11cf9ef18847d0ca2304ecbc56"
+  },
+  "collection": {
+    "count": 1361,
+    "nodeids_sha256": "46d3fbb504bde7cc6fa0ec02804545bf7bd68ff8aa4db473199e743bdbe3e605"
+  },
+  "audit": {
+    "status": "fail",
+    "blocking": 4,
+    "non_blocking": 1,
+    "lookup_errors": 0,
+    "job": "c4e06aa8063144a7bd98c3a223563176",
+    "collection_exit": 0,
+    "classifier_exit": 1,
+    "previous_failed_job": "b8c5b6fc1f5c4581a9063152dde61b0c",
+    "previous_failure": "RemoteDisconnected after bounded retries"
+  },
+  "limitations": [
+    "Combined test+ocr locked install on Python 3.12.14, not separate profile/Windows/floor qualification.",
+    "Remaining pyasn1 HIGH and pytest MODERATE findings are known later families of this task; no exception or waiver.",
+    "Google Cloud Vision SDK import/serialization only; actual PDF Google OCR uses googleapiclient Drive, not Cloud Vision. Real OCR/provider and network Qdrant not qualified.",
+    "No exact-current full security or CI certification; G02 remains ACTIVE."
+  ],
+  "failed_attempts": [
+    "WSL wslpath argument lost backslashes; used verified /mnt/c mapping.",
+    "Initial bash -lc variable expansion corrupted candidate cwd; used explicit script file.",
+    "Initial urllib official audit failed at second batch; used bounded PowerShell OSV requests and existing classifier."
+  ],
+  "commands": [
+    "uv lock --upgrade-package protobuf==6.33.5 --upgrade-package google-api-core==2.46.1 --upgrade-package opentelemetry-api==1.45.2",
+    "uv lock --check",
+    "uv export --frozen --no-emit-project --format requirements.txt",
+    "uv sync --frozen --no-install-project --python 3.12.14 --extra test --extra ocr",
+    "uv pip check --python .venv/bin/python",
+    "pytest -o addopts= -q -rs <7 targeted test modules>",
+    "pytest -o addopts= --collect-only -q",
+    "OSV querybatch (all 189 installed rows) + existing policy classifier"
+  ]
+}

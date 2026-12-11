@@ -866,7 +866,7 @@
             "No full CI or release gate certification.",
             "Full MyPy timed out; repeat at Stage 02 gate."
           ],
-          "commit_sha": null,
+          "commit_sha": "b505de1c895464c81598b513fc14ff6b5231bef2",
           "ci_run_ids": [],
           "artifacts": [
             "artifacts/02/backend-exclusion/verification.json",
@@ -881,17 +881,65 @@
           "status": "IN_PROGRESS",
           "description": "Upgrade supported dependency sets incrementally",
           "scope": "Upgrade supported dependency sets incrementally",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "pyproject.toml",
+            "uv.lock",
+            "requirements.txt",
+            "ragbot/rag/store/factory.py",
+            "ragbot/rag/store/qdrant_store.py",
+            "ragbot/rag/loaders/ocr_loader.py",
+            "ragbot/rag/loaders/pdf.py",
+            "tests/conftest.py",
+            "tests/unit/test_qdrant_hybrid.py",
+            "tests/unit/test_pdf_loader.py",
+            "tests/unit/test_multi_format.py",
+            "tests/integration/test_live_tenant_backend_matrix.py",
+            "tests/verification/test_phase7_backend_exclusion.py",
+            "scripts/verification/dependency_audit.py",
+            ".github/workflows/ci.yml"
+          ],
+          "files_changed": [
+            "pyproject.toml",
+            "uv.lock",
+            "PHASE7_STABLE_PROGRESS.md",
+            "docs/releases/phase7/ledger.json",
+            "docs/releases/phase7/EXECUTION_LOG.md",
+            "docs/releases/phase7/EVIDENCE_INDEX.md",
+            "docs/releases/phase7/DEPENDENCY_REMEDIATION.md",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group1-audit.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group1-installed.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group1-verification.json"
+          ],
           "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "green_evidence": "artifacts/02/dependency-families-b505de1/group1-verification.json",
+          "commands": [
+            "uv lock --upgrade-package protobuf==6.33.5 --upgrade-package google-api-core==2.46.1 --upgrade-package opentelemetry-api==1.45.2",
+            "uv lock --check",
+            "uv export --frozen --no-emit-project --format requirements.txt",
+            "uv sync --frozen --no-install-project --python 3.12.14 --extra test --extra ocr",
+            "uv pip check --python .venv/bin/python",
+            "pytest -o addopts= -q -rs <7 targeted test modules>",
+            "pytest -o addopts= --collect-only -q",
+            "OSV querybatch (all 189 installed rows) + existing policy classifier"
+          ],
+          "assertions": [
+            "Group 1 lock/export parity, installed SDK imports and 77 targeted tests pass; 2 explicit skips.",
+            "No new family advisory observed; aggregate installed audit still fails on known later families."
+          ],
+          "limitations": [
+            "Combined test+ocr locked install on Python 3.12.14, not separate profile/Windows/floor qualification.",
+            "Remaining pyasn1 HIGH and pytest MODERATE findings are known later families of this task; no exception or waiver.",
+            "Google Cloud Vision SDK import/serialization only; actual PDF Google OCR uses googleapiclient Drive, not Cloud Vision. Real OCR/provider and network Qdrant not qualified.",
+            "No exact-current full security or CI certification; G02 remains ACTIVE."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Apply verified proposed family updates incrementally; tests and installed audits after each family.",
+          "artifacts": [
+            "artifacts/02/dependency-families-b505de1/group1-audit.json",
+            "artifacts/02/dependency-families-b505de1/group1-installed.json",
+            "artifacts/02/dependency-families-b505de1/group1-verification.json"
+          ],
+          "next_action": "Apply pytest 9.0.3 / pytest-asyncio 1.5.0 in the isolated candidate; compare all 1361 node IDs and rerun installed audits. Then virtualenv, pyasn1 and telemetry constraints.",
           "depends_on": "P7-02-02"
         },
         {
@@ -987,7 +1035,13 @@
         "artifacts/02/proposed-lock-85a759f/pyproject.toml.proposed.diff.json",
         "artifacts/02/proposed-lock-85a759f/rejected-candidate-audit.json",
         "artifacts/02/proposed-lock-85a759f/uv.lock.proposed.diff.json",
-        "artifacts/02/proposed-lock-85a759f/virtualenv-21.14.13.json"
+        "artifacts/02/proposed-lock-85a759f/virtualenv-21.14.13.json",
+        "artifacts/02/dependency-families-b505de1/group1-audit.json",
+        "artifacts/02/dependency-families-b505de1/group1-installed.json",
+        "artifacts/02/dependency-families-b505de1/group1-verification.json",
+        "artifacts/02/backend-exclusion/verification.json",
+        "SKIP_REGISTER.md",
+        "skip_register.json"
       ],
       "started_at_utc": "2026-12-11T18:22:01.672562+00:00",
       "finished_at_utc": null,
