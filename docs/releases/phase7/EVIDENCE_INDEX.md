@@ -47,7 +47,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 ## Stage 02 entry audit (partial, not gate pass)
 
-- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `cdc83cb7af6ae0c1fd7fca1d49ea10a0f28ad47d83f16d8a466ad35721c9e7d6`
+- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `1fc18bb16491083dc6cc489463e64f137313099ea6a98c28bfd1401708642278`
 - [audit-core.json](artifacts/02/entry-linux-ci-85a759f/audit-core.json) SHA-256 `d80920ed4d8e6a271660c3889ad7fb521ebc143e5c84ebc08082eabf902704e2`
 - [audit-dev.json](artifacts/02/entry-linux-ci-85a759f/audit-dev.json) SHA-256 `45a3b1b55f7a73e7ac8e3d034a8fc4cd94afd59c3f0d0adc2a0c6e649ca22f39`
 - [audit-docs.json](artifacts/02/entry-linux-ci-85a759f/audit-docs.json) SHA-256 `ec76a483b51568b91220f8ddc849bb3b5d0d74f95fb8689f3c6a5c14845749f1`
@@ -109,3 +109,9 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [group1-audit.json](artifacts/02/dependency-families-b505de1/group1-audit.json) SHA-256 `c8485179946f6a5e145a75c75baf35f69f3153f7223b36c4455ab3782fec46cf`
 - [group1-installed.json](artifacts/02/dependency-families-b505de1/group1-installed.json) SHA-256 `8a6fc5ede80a0b1747df0b2913c7894a7709f2356275f36786664f78ef2101e5`
 - [group1-verification.json](artifacts/02/dependency-families-b505de1/group1-verification.json) SHA-256 `60e4411610f0573c803193d1f88030167310fe97bad29321422a543b8933c373`
+
+- [group2-audit.json](artifacts/02/dependency-families-b505de1/group2-audit.json) SHA-256 `140a1abadc76a54cfd584c0854238a97f5414b49e2e2e43bd91dc47cfa959888`
+- [group2-installed.json](artifacts/02/dependency-families-b505de1/group2-installed.json) SHA-256 `8fc5b3189118c9e1837a1ac9a861ebb71f33a67600c176ee00df280539d5b2e2`
+- [group2-verification.json](artifacts/02/dependency-families-b505de1/group2-verification.json) SHA-256 `7dcc1d05df68d878d10277f2b0ede68c0b07ab25b13eec5c94405a9114f43104`
+- [group2-model-provenance.json](artifacts/02/dependency-families-b505de1/group2-model-provenance.json) SHA-256 `c15699ac7e8342257581f28c3474683e4dfc742cb721eb1a98b7ea01abddf965`
+- [group2-security-manifest.json](artifacts/02/dependency-families-b505de1/group2-security-manifest.json) SHA-256 `f5bd385878056021fb6ecba1e82a0d088fa1981eeacab317cf72b3e9371f4f66`

@@ -908,10 +908,15 @@
             "docs/releases/phase7/DEPENDENCY_REMEDIATION.md",
             "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group1-audit.json",
             "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group1-installed.json",
-            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group1-verification.json"
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group1-verification.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group2-audit.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group2-installed.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group2-verification.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group2-model-provenance.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group2-security-manifest.json"
           ],
           "red_evidence": null,
-          "green_evidence": "artifacts/02/dependency-families-b505de1/group1-verification.json",
+          "green_evidence": "artifacts/02/dependency-families-b505de1/group2-verification.json",
           "commands": [
             "uv lock --upgrade-package protobuf==6.33.5 --upgrade-package google-api-core==2.46.1 --upgrade-package opentelemetry-api==1.45.2",
             "uv lock --check",
@@ -920,26 +925,47 @@
             "uv pip check --python .venv/bin/python",
             "pytest -o addopts= -q -rs <7 targeted test modules>",
             "pytest -o addopts= --collect-only -q",
-            "OSV querybatch (all 189 installed rows) + existing policy classifier"
+            "OSV querybatch (all 189 installed rows) + existing policy classifier",
+            "uv lock --upgrade-package pytest==9.0.3 --upgrade-package pytest-asyncio==1.5.0",
+            "uv lock --check",
+            "uv export --frozen --no-emit-project",
+            "uv sync --frozen --no-install-project --python 3.12.14 --extra test --extra ocr",
+            "uv pip check --python .venv/bin/python",
+            "pytest --collect-only -q -o addopts=",
+            "run_suite.py security --check-manifest",
+            "pytest -o addopts= --cov=ragbot --cov-report= -q -rs",
+            "OSV exact installed inventory querybatch and existing policy classifier",
+            "Pinned official Hugging Face model safetensors SHA-256 and small Git blob digests verified; copied to isolated WSL cache; offline tests unchanged"
           ],
           "assertions": [
             "Group 1 lock/export parity, installed SDK imports and 77 targeted tests pass; 2 explicit skips.",
-            "No new family advisory observed; aggregate installed audit still fails on known later families."
+            "No new family advisory observed; aggregate installed audit still fails on known later families.",
+            "Pytest 9.0.3 and pytest-asyncio 1.5.0: all 1361 node IDs unchanged; security manifest 404/404; full local recheck passed after verified model provision.",
+            "Official audit no pytest finding; four known pyasn1 HIGH remain in installed combined profile."
           ],
           "limitations": [
             "Combined test+ocr locked install on Python 3.12.14, not separate profile/Windows/floor qualification.",
             "Remaining pyasn1 HIGH and pytest MODERATE findings are known later families of this task; no exception or waiver.",
             "Google Cloud Vision SDK import/serialization only; actual PDF Google OCR uses googleapiclient Drive, not Cloud Vision. Real OCR/provider and network Qdrant not qualified.",
-            "No exact-current full security or CI certification; G02 remains ACTIVE."
+            "No exact-current full security or CI certification; G02 remains ACTIVE.",
+            "Full local suite lacks disposable Redis/PostgreSQL/network Qdrant; skips retained; required service jobs still pending.",
+            "pytest-asyncio event_loop_policy fixture deprecation observed; no test removed or warning suppressed.",
+            "IntegrationService configured embedding model mapping defect recorded for real-model qualification P7-06-01; no model default change in dependency stage.",
+            "No real provider generation or full release qualification."
           ],
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [
             "artifacts/02/dependency-families-b505de1/group1-audit.json",
             "artifacts/02/dependency-families-b505de1/group1-installed.json",
-            "artifacts/02/dependency-families-b505de1/group1-verification.json"
+            "artifacts/02/dependency-families-b505de1/group1-verification.json",
+            "artifacts/02/dependency-families-b505de1/group2-audit.json",
+            "artifacts/02/dependency-families-b505de1/group2-installed.json",
+            "artifacts/02/dependency-families-b505de1/group2-verification.json",
+            "artifacts/02/dependency-families-b505de1/group2-model-provenance.json",
+            "artifacts/02/dependency-families-b505de1/group2-security-manifest.json"
           ],
-          "next_action": "Apply pytest 9.0.3 / pytest-asyncio 1.5.0 in the isolated candidate; compare all 1361 node IDs and rerun installed audits. Then virtualenv, pyasn1 and telemetry constraints.",
+          "next_action": "Apply virtualenv/pre-commit family next, then pyasn1/auth and explicit telemetry floor; verify installed profiles, no unrelated lock drift.",
           "depends_on": "P7-02-02"
         },
         {
@@ -1041,7 +1067,12 @@
         "artifacts/02/dependency-families-b505de1/group1-verification.json",
         "artifacts/02/backend-exclusion/verification.json",
         "SKIP_REGISTER.md",
-        "skip_register.json"
+        "skip_register.json",
+        "artifacts/02/dependency-families-b505de1/group2-audit.json",
+        "artifacts/02/dependency-families-b505de1/group2-installed.json",
+        "artifacts/02/dependency-families-b505de1/group2-verification.json",
+        "artifacts/02/dependency-families-b505de1/group2-model-provenance.json",
+        "artifacts/02/dependency-families-b505de1/group2-security-manifest.json"
       ],
       "started_at_utc": "2026-12-11T18:22:01.672562+00:00",
       "finished_at_utc": null,
