@@ -143,3 +143,179 @@ async def test_real_redis_cache_manager_concurrent_startup(monkeypatch):
             await cache.close()
 
 
+@pytest.mark.asyncio
+async def test_failed_redis_invalidation_reports_failure_and_can_retry(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from redis.asyncio import Redis
+
+    monkeypatch.setattr(settings, "enable_redis", True)
+    monkeypatch.setattr(settings.redis, "url", URL)
+    cm = CacheManager(CacheConfig(semantic_enabled=False))
+    cm.query_cache_enabled = True
+    tenant = "rr_" + uuid.uuid4().hex
+    key = cm._build_query_cache_key("q", "en", "test", tenant_id=tenant)
+    client = Redis.from_url(URL)
+    try:
+        await cm.initialize()
+        assert cm._l2_cache is not None
+        await cm.cache_query_result("q", "en", "test", {"answer": "old"}, ttl=60, tenant_id=tenant)
+        assert await client.exists(key)
+        with monkeypatch.context() as fault:
+            fault.setattr(cm._l2_cache, "_get_redis", AsyncMock(side_effect=ConnectionError("synthetic outage")))
+            assert await cm.clear_tenant_cache(tenant) is False
+            assert await cm.get_cached_query_result("q", "en", "test", tenant_id=tenant) is None
+        assert await client.exists(key)
+        assert await cm.clear_tenant_cache(tenant) is True
+        assert not await client.exists(key)
+    finally:
+        await client.delete(key)
+        await cm.close()
+        await client.aclose()
+
+
+@pytest.mark.asyncio
+async def test_same_manager_clear_serializes_with_in_progress_write(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    monkeypatch.setattr(settings, "enable_redis", False)
+    cm = CacheManager(CacheConfig(semantic_enabled=False))
+    cm.query_cache_enabled = True
+    tenant = "rr_" + uuid.uuid4().hex
+    entered, release = asyncio.Event(), asyncio.Event()
+    real_set = cm.set
+
+    async def delayed_set(*args, **kwargs):
+        entered.set()
+        await release.wait()
+        return await real_set(*args, **kwargs)
+
+    monkeypatch.setattr(cm, "set", delayed_set)
+    real_invalidate = cm.invalidate_pattern
+    invalidated = AsyncMock(wraps=real_invalidate)
+    monkeypatch.setattr(cm, "invalidate_pattern", invalidated)
+    writer = asyncio.create_task(cm.cache_query_result("q", "en", "test", {"answer": "old"}, tenant_id=tenant))
+    clearer = None
+    try:
+        await asyncio.wait_for(entered.wait(), 2)
+        clearer = asyncio.create_task(cm.clear_tenant_cache(tenant))
+        await asyncio.sleep(.05)
+        invalidated.assert_not_awaited()
+    finally:
+        release.set()
+        await writer
+        if clearer is not None:
+            await clearer
+        assert await cm.get_cached_query_result("q", "en", "test", tenant_id=tenant) is None
+        await cm.close()
+
+
+@pytest.mark.asyncio
+async def test_real_redis_failed_startup_recovers_on_explicit_invalidation(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from redis.asyncio import Redis
+
+    monkeypatch.setattr(settings, "enable_redis", True)
+    monkeypatch.setattr(settings.redis, "url", URL)
+    tenant = "rr_" + uuid.uuid4().hex
+    cm = CacheManager(CacheConfig(semantic_enabled=False))
+    cm.query_cache_enabled = True
+    client = Redis.from_url(URL)
+    key = cm._build_query_cache_key("q", "en", "test", tenant_id=tenant)
+    try:
+        # Seed an old entry as if another process wrote it before the outage.
+        cache = RedisCache(redis_url=URL)
+        try:
+            assert await cache.set(key, {"answer": "old"}, ttl=60)
+        finally:
+            await cache.close()
+        with monkeypatch.context() as fault:
+            fault.setattr(RedisCache, "ping", AsyncMock(return_value=False))
+            await cm.initialize()
+            assert cm._l2_cache is None
+            assert await cm.clear_tenant_cache(tenant) is False
+        assert await cm.get_cached_query_result("q", "en", "test", tenant_id=tenant) is None
+        assert await cm.clear_tenant_cache(tenant) is True
+        assert not await client.exists(key)
+        await cm.cache_query_result("q", "en", "test", {"answer": "fresh"}, ttl=60, tenant_id=tenant)
+        assert await cm.get_cached_query_result("q", "en", "test", tenant_id=tenant) == {"answer": "fresh"}
+    finally:
+        await client.delete(key)
+        await cm.close()
+        await client.aclose()
+
+
+@pytest.mark.asyncio
+async def test_real_redis_cross_process_invalidation(monkeypatch):
+    import subprocess
+    import sys
+
+    from redis.asyncio import Redis
+
+    monkeypatch.setattr(settings, "enable_redis", True)
+    monkeypatch.setattr(settings.redis, "url", URL)
+    cm = CacheManager(CacheConfig(semantic_enabled=False))
+    cm.query_cache_enabled = True
+    tenant = "rr_" + uuid.uuid4().hex
+    other = tenant + "_other"
+    client = Redis.from_url(URL)
+    keys = [cm._build_query_cache_key("q", "en", "test", tenant_id=t) for t in (tenant, other)]
+    child = None
+    # The independent process reads the shared cache, waits for stdin, then
+    # checks invalidation again using the very same manager/client.
+    script = """
+import asyncio, os, sys
+from ragbot.caching.cache_manager import CacheConfig, CacheManager
+from ragbot.configs.settings import settings
+async def main():
+    settings.enable_redis = True
+    settings.redis.url = os.environ["TEST_REDIS_URL"]
+    cache = CacheManager(CacheConfig(semantic_enabled=False))
+    cache.query_cache_enabled = True
+    tenant, other = sys.argv[1:]
+    try:
+        assert await cache.get_cached_query_result("q", "en", "test", tenant_id=tenant) == {"answer": tenant}
+        assert await cache.get_cached_query_result("q", "en", "test", tenant_id=other) == {"answer": other}
+        print("RR_READY", flush=True)
+        assert await asyncio.to_thread(sys.stdin.readline)
+        assert await cache.get_cached_query_result("q", "en", "test", tenant_id=tenant) is None
+        assert await cache.get_cached_query_result("q", "en", "test", tenant_id=other) == {"answer": other}
+    finally:
+        await cache.close()
+asyncio.run(main())
+"""
+    try:
+        await cm.initialize()
+        for t in (tenant, other):
+            await cm.cache_query_result("q", "en", "test", {"answer": t}, ttl=90, tenant_id=t)
+        child = subprocess.Popen(
+            [sys.executable, "-c", script, tenant, other],
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.DEVNULL,
+        )
+        assert child.stdout is not None and child.stdin is not None
+
+        async def ready():
+            while line := await asyncio.to_thread(child.stdout.readline):
+                if line.strip() == b"RR_READY":
+                    return
+            raise AssertionError("Independent process exited before readiness")
+
+        await asyncio.wait_for(ready(), 40)
+        assert await cm.clear_tenant_cache(tenant)
+        child.stdin.write(b"continue\n")
+        child.stdin.flush()
+        assert await asyncio.to_thread(child.wait, timeout=20) == 0
+    finally:
+        if child is not None and child.poll() is None:
+            child.kill()
+            await asyncio.to_thread(child.wait)
+        if child is not None:
+            if child.stdin is not None:
+                child.stdin.close()
+            if child.stdout is not None:
+                child.stdout.close()
+        await client.delete(*keys)
+        await cm.close()
+        await client.aclose()

@@ -511,3 +511,45 @@ async def test_cache_hit_invalidated_while_lookup_awaits_is_not_returned(tenant_
     result = await service.query_documents(QUESTION, tenant_id="tenant_b")
     assert BETA_TEXT in result.answer
     service.semantic_cache.cache_answer.assert_not_awaited()
+
+@pytest.mark.asyncio
+async def test_completed_tenant_reset_during_generation_discards_old_answer(tenant_env, monkeypatch):
+    import asyncio
+
+    service, _, _ = tenant_env
+    monkeypatch.setattr(VectorStoreFactory, "create_store", HealthyFactory())
+    await _ingest(service, "tenant_a", ALPHA_SECRET)
+    service.semantic_cache = None
+    entered, release = asyncio.Event(), asyncio.Event()
+
+    async def delayed_answer(context, _question, _lang):
+        entered.set()
+        await release.wait()
+        return " | ".join(context)
+
+    service._generate_answer.side_effect = delayed_answer
+    query = asyncio.create_task(service.query_documents(QUESTION, tenant_id="tenant_a"))
+    try:
+        await asyncio.wait_for(entered.wait(), 2)
+        assert await service.reset_store("tenant_a")
+    finally:
+        release.set()
+    with pytest.raises(TenantStorageError):
+        await query
+
+
+@pytest.mark.asyncio
+async def test_other_tenant_reset_during_generation_does_not_invalidate_answer(tenant_env, monkeypatch):
+    service, _, _ = tenant_env
+    monkeypatch.setattr(VectorStoreFactory, "create_store", HealthyFactory())
+    await _ingest(service, "tenant_a", ALPHA_SECRET)
+    await _ingest(service, "tenant_b", BETA_TEXT)
+    service.semantic_cache = None
+
+    async def delayed_answer(context, _question, _lang):
+        assert await service.reset_store("tenant_a")
+        return " | ".join(context)
+
+    service._generate_answer.side_effect = delayed_answer
+    result = await service.query_documents(QUESTION, tenant_id="tenant_b")
+    assert result.answer == BETA_TEXT

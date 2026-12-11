@@ -56,3 +56,7 @@ See [V3_AI_REVIEW_REPORT.md](V3_AI_REVIEW_REPORT.md). Frozen protocol/labels com
 ## HTTP and runtime continuation
 
 See [HTTP_RUNTIME_CONTINUATION_REPORT.md](HTTP_RUNTIME_CONTINUATION_REPORT.md) and [artifacts/v3-http-combined.json](artifacts/v3-http-combined.json). Six arms, 252 measured HTTP rows; experimental fusion and per-loop contention regressions, local cache boundary tests. Prior exact 1129b50 CI green; fresh commit requires verification.
+
+## Runtime concurrency and metric integrity
+
+[Audit](RUNTIME_CONCURRENCY_AUDIT.md): exact previous CI green, 504 current-source local passes/1 skip, nine real Redis tests, four metric integrity regressions, two security regressions. Fresh Qdrant archive truncated; no pin bypass. Distributed scope and release gates open.

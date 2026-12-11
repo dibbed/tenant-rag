@@ -11,7 +11,7 @@ import numpy as np
 
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
-from ragbot.outputs.metrics import metrics_manager, retrieval_evaluator
+from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.base import BaseEmbedder
 from ragbot.rag.exceptions import RetrievalError
 from ragbot.rag.store.base import (
@@ -649,114 +649,21 @@ class AdvancedRetriever:
         retrieval_metadata: dict[str, Any],
         total_duration: float,
     ) -> None:
-        """
-        Record advanced retrieval metrics for evaluation.
-
-        Args:
-            query: Original query
-            expanded_queries: List of expanded queries
-            initial_results: Results before reranking
-            final_results: Final results after reranking
-            retrieval_metadata: Metadata about retrieval process
-            total_duration: Total retrieval duration
-        """
+        """Record observed runtime events, not unjudged relevance estimates."""
+        del query
         try:
-            # Extract document IDs for evaluation
-            initial_doc_ids = [doc.id for doc in initial_results if hasattr(doc, "id")]
-            final_doc_ids = [doc.id for doc in final_results if hasattr(doc, "id")]
-
-            # Record query expansion metrics
-            if len(expanded_queries) > 1:
-                # Simulate ground truth (in real scenario, this would come from user feedback)
-                # For now, we'll use a simple heuristic based on similarity scores
-                ground_truth = initial_doc_ids[:3] if initial_doc_ids else []
-
-                if ground_truth:
-                    # Evaluate query expansion effectiveness
-                    evaluation = retrieval_evaluator.evaluate_query_expansion(
-                        original_query=query,
-                        expanded_query=" ".join(
-                            expanded_queries[1:3]
-                        ),  # Use first 2 expansions
-                        original_results=initial_doc_ids,
-                        expanded_results=final_doc_ids,
-                        relevant_docs=ground_truth,
-                    )
-
-                    # Record evaluation metrics
-                    retrieval_evaluator.record_evaluation_metrics(
-                        metrics_manager, evaluation
-                    )
-
-                    # Record expansion-specific metrics
-                    if metrics_manager.enabled:
-                        metrics_manager._metrics[
-                            "query_expansion_timeout_rate"
-                        ].inc() if retrieval_metadata["stages"].get(
-                            "expansion"
-                        ) == "timeout" else None
-                        metrics_manager._metrics[
-                            "query_expansion_fallback_rate"
-                        ].inc() if retrieval_metadata["stages"].get(
-                            "expansion"
-                        ) == "failed" else None
-
-            # Record retrieval performance metrics
-            if metrics_manager.enabled and initial_doc_ids:
-                # Calculate Recall@K metrics
-                ground_truth = (
-                    initial_doc_ids[:5]
-                    if len(initial_doc_ids) >= 5
-                    else initial_doc_ids
-                )
-
-                recall_at_1 = retrieval_evaluator.calculate_recall_at_k(
-                    final_doc_ids, ground_truth, 1
-                )
-                recall_at_3 = retrieval_evaluator.calculate_recall_at_k(
-                    final_doc_ids, ground_truth, 3
-                )
-                recall_at_5 = retrieval_evaluator.calculate_recall_at_k(
-                    final_doc_ids, ground_truth, 5
-                )
-                recall_at_10 = retrieval_evaluator.calculate_recall_at_k(
-                    final_doc_ids, ground_truth, 10
-                )
-
-                mrr = retrieval_evaluator.calculate_mrr(final_doc_ids, ground_truth)
-                ndcg_at_5 = retrieval_evaluator.calculate_ndcg_at_k(
-                    final_doc_ids, ground_truth, 5
-                )
-                ndcg_at_10 = retrieval_evaluator.calculate_ndcg_at_k(
-                    final_doc_ids, ground_truth, 10
-                )
-
-                # Record metrics
-                metrics_manager._metrics["retrieval_recall_at_1"].set(recall_at_1)
-                metrics_manager._metrics["retrieval_recall_at_3"].set(recall_at_3)
-                metrics_manager._metrics["retrieval_recall_at_5"].set(recall_at_5)
-                metrics_manager._metrics["retrieval_recall_at_10"].set(recall_at_10)
-                metrics_manager._metrics["retrieval_mrr"].set(mrr)
-                metrics_manager._metrics["retrieval_ndcg_at_5"].set(ndcg_at_5)
-                metrics_manager._metrics["retrieval_ndcg_at_10"].set(ndcg_at_10)
-
-                # Record strategy-specific metrics
-                strategy = retrieval_metadata["stages"].get("reranking", "none")
-                metrics_manager._metrics["retrieval_recall_by_strategy"].labels(
-                    strategy=strategy, k="5"
-                ).set(recall_at_5)
-
-                metrics_manager._metrics["retrieval_ndcg_by_strategy"].labels(
-                    strategy=strategy
-                ).set(ndcg_at_10)
-
-                logger.debug(
-                    "Advanced retrieval metrics recorded",
-                    recall_at_5=recall_at_5,
-                    mrr=mrr,
-                    ndcg_at_10=ndcg_at_10,
-                    strategy=strategy,
-                )
-
+            if metrics_manager.enabled:
+                stage = retrieval_metadata["stages"].get("expansion")
+                if stage == "timeout":
+                    metrics_manager._metrics["query_expansion_timeout_rate"].inc()
+                elif stage == "failed":
+                    metrics_manager._metrics["query_expansion_fallback_rate"].inc()
+            logger.debug(
+                "Advanced retrieval runtime metrics",
+                expansion_count=len(expanded_queries),
+                initial_count=len(initial_results),
+                final_count=len(final_results),
+                duration=total_duration,
+            )
         except Exception as e:
-            logger.warning(f"Failed to record advanced metrics: {e}")
+            logger.warning("Failed to record advanced metrics", error_type=type(e).__name__)

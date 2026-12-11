@@ -299,7 +299,7 @@ class RedisCache(BaseCache):
             self._record_error()
             return False
 
-    async def clear_namespace(self, pattern: str) -> int:
+    async def clear_namespace(self, pattern: str, *, strict: bool = False) -> int:
         """Delete only Redis keys matching ``pattern`` via non-blocking SCAN."""
         deleted = 0
         try:
@@ -314,8 +314,10 @@ class RedisCache(BaseCache):
                 deleted += int(await redis.delete(*batch) or 0)
             return deleted
         except Exception as e:
-            logger.error(f"Error clearing Redis namespace {pattern}: {e!s}")
+            logger.error("Error clearing Redis namespace", error_type=type(e).__name__)
             self._record_error()
+            if strict:
+                raise
             return deleted
 
     async def clear(self, *, flush_all: bool = False) -> bool:
@@ -331,7 +333,7 @@ class RedisCache(BaseCache):
                 await redis.flushdb()
             else:
                 for prefix in ("query:*", "qc::*", "emb:*", "ragbot:*", "semantic:*", "tenant:*"):
-                    await self.clear_namespace(prefix)
+                    await self.clear_namespace(prefix, strict=True)
             logger.info("Redis cache cleared")
             return True
 
@@ -507,7 +509,7 @@ class RedisCache(BaseCache):
         """Close the Redis connection and cleanup resources."""
         try:
             if self._redis:
-                await self._redis.close()
+                await self._redis.aclose()
                 self._redis = None
 
             if self._connection_pool:

@@ -4,6 +4,8 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+- Report failed tenant cache invalidation accurately, serialize local writes/clear and recover Redis on explicit retry; verify independent process reads across successful scoped clear. Fence local generation on index revision; remove fabricated runtime relevance/quality observations. Ten new tests including two security regressions. Distributed mutation guarantees remain unverified.
+
 - Remove unused core orjson requirement after four newly disclosed blocking advisories; regenerate core requirements and lock without changing package versions. Chroma optional extras retain the vulnerable transitive dependency; document NO-GO for untrusted workloads. No advisory suppression.
 
 - Complete six-arm scoped HTTP serving benchmark and validated resource/quality analysis. Add validated experimental RRF/linear opt-in with legacy default unchanged; serialize native reranker work per serving loop, redact tested failure logs and guard stale local tenant semantic answers in Redis-configured deployments. Add two security regressions. No default or release changes.

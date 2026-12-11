@@ -271,6 +271,8 @@ class RAGService:
         )
         self._tenant_vector_stores: OrderedDict[str, BaseVectorStore] = OrderedDict()
         self._tenant_retrievers: OrderedDict[str, AdvancedRetriever] = OrderedDict()
+        self._global_index_revision = 0
+        self._tenant_index_revisions: dict[str, int] = {}
 
         # Initialize multi-tenant components
         self.tenant_manager: TenantManager | None = None
@@ -1536,6 +1538,7 @@ class RAGService:
 
         # Use settings defaults if not provided
         top_k = top_k or settings.rag.top_k
+        index_revision = self._index_revision_context(tenant_id)
         retriever = self.get_retriever(tenant_id)
         cache_ctx = self._cache_version_context(
             tenant_id=tenant_id,
@@ -1560,7 +1563,7 @@ class RAGService:
                     tenant_id=tenant_id,
                     **cache_ctx,
                 )
-                if cached_result and cache_ctx == self._cache_version_context(
+                if cached_result and index_revision == self._index_revision_context(tenant_id) and cache_ctx == self._cache_version_context(
                     tenant_id=tenant_id, has_retriever=retriever is not None
                 ):
                     logger.info("Found semantically similar answer in cache")
@@ -1782,7 +1785,9 @@ class RAGService:
                     pass
 
             # Step 4: Generate answer
+            self._assert_index_revision(tenant_id, index_revision)
             answer_text = await self._generate_answer(context_texts, question, lang)
+            self._assert_index_revision(tenant_id, index_revision)
             logger.debug(f"Generated answer: {len(answer_text)} characters")
 
             # Trigger pre-response hook
@@ -1901,6 +1906,7 @@ class RAGService:
                 use_semantic_cache
                 and self.semantic_cache is not None
                 and confidence_score > 0.7
+                and index_revision == self._index_revision_context(tenant_id)
                 and cache_ctx == self._cache_version_context(
                     tenant_id=tenant_id, has_retriever=retriever is not None
                 )
@@ -2870,8 +2876,26 @@ class RAGService:
             return question
         return f"{question} {' '.join(context_terms)}"
 
+    def _index_revision_context(self, tenant_id: str | None) -> tuple[int, int]:
+        """Process-local revision fence, independent of whether answer caching is enabled."""
+        return (getattr(self, "_global_index_revision", 0),
+                getattr(self, "_tenant_index_revisions", {}).get(tenant_id, 0) if tenant_id is not None else 0)
+
+    def _assert_index_revision(self, tenant_id: str | None, revision: tuple[int, int]) -> None:
+        if revision != self._index_revision_context(tenant_id):
+            raise TenantStorageError("Index changed during query; retry against current documents",
+                                     tenant_id=tenant_id, operation="query")
+
     async def invalidate_tenant_caches(self, tenant_id: str | None = None) -> None:
         """Invalidate semantic cache, L1/L2 caches, and keyword stores on index mutations."""
+        # Advance before the first await so an in-flight generation cannot publish
+        # its old context after a completed local mutation.
+        if tenant_id is None:
+            self._global_index_revision = getattr(self, "_global_index_revision", 0) + 1
+        else:
+            if not hasattr(self, "_tenant_index_revisions"):
+                self._tenant_index_revisions = {}
+            self._tenant_index_revisions[tenant_id] = self._tenant_index_revisions.get(tenant_id, 0) + 1
         if self.semantic_cache is not None:
             try:
                 if hasattr(self.semantic_cache, "clear_cache"):
@@ -2920,7 +2944,8 @@ class RAGService:
 
             if getattr(cache_manager, "_initialized", False):
                 if tenant_id is not None:
-                    await cache_manager.clear_tenant_cache(tenant_id)
+                    if not await cache_manager.clear_tenant_cache(tenant_id):
+                        logger.warning("Tenant cache invalidation incomplete; local query cache blocked")
                 else:
                     await cache_manager.clear()
                     await cache_manager.clear_semantic_cache()

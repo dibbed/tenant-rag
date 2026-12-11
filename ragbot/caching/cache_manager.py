@@ -67,6 +67,7 @@ class CacheManager:
         self._query_cache_prefix = "qc::"
         self._query_cache_index: list[str] = []
         self._query_cache_lock: asyncio.Lock = asyncio.Lock()
+        self._failed_tenant_invalidations: set[str] = set()
         self._initialize_lock = asyncio.Lock()
 
         # Only log initialization if this is the first instance.
@@ -277,7 +278,7 @@ class CacheManager:
     ) -> dict[str, Any] | None:
         """Fetch a cached query result when query caching is enabled."""
 
-        if not self.query_cache_enabled:
+        if not self.query_cache_enabled or tenant_id in self._failed_tenant_invalidations:
             return None
 
         cache_key = self._build_query_cache_key(
@@ -314,6 +315,8 @@ class CacheManager:
         ttl_to_use = ttl or self.query_cache_ttl
 
         async with self._query_cache_lock:
+            if tenant_id in self._failed_tenant_invalidations:
+                return
             # Enforce upper bound of cached entries
             if (
                 cache_key not in self._query_cache_index
@@ -650,18 +653,38 @@ class CacheManager:
             await self.initialize()
 
         pattern = f"{self._query_cache_prefix}tenant:{tenant_id}:*"
-        await self.invalidate_pattern(pattern)
         async with self._query_cache_lock:
+            self._failed_tenant_invalidations.add(tenant_id)
+            success = True
+            try:
+                # A failed startup intentionally leaves L2 disabled. Retry only
+                # on explicit invalidation, never by falling back to old L1 data.
+                if self.config.l2_enabled and settings.enable_redis and self._l2_cache is None:
+                    async with self._initialize_lock:
+                        if self._l2_cache is None:
+                            candidate = RedisCache(default_ttl=self.config.l2_ttl)
+                            try:
+                                if not await candidate.ping():
+                                    raise ConnectionError("Redis unavailable")
+                            except BaseException:
+                                await candidate.close()
+                                raise
+                            self._l2_cache = candidate
+                await self.invalidate_pattern(pattern, strict=True)
+            except Exception:
+                success = False
             self._query_cache_index = [
                 k
                 for k in self._query_cache_index
                 if not k.startswith(f"{self._query_cache_prefix}tenant:{tenant_id}:")
             ]
-        if self._semantic_cache is not None:
-            await self.clear_semantic_cache(tenant_id=tenant_id)
-        return True
+            if self._semantic_cache is not None:
+                success = await self.clear_semantic_cache(tenant_id=tenant_id) and success
+            if success:
+                self._failed_tenant_invalidations.discard(tenant_id)
+            return success
 
-    async def invalidate_pattern(self, pattern: str) -> int:
+    async def invalidate_pattern(self, pattern: str, *, strict: bool = False) -> int:
         """
         Invalidate cache entries matching a pattern.
 
@@ -675,12 +698,13 @@ class CacheManager:
             await self.initialize()
 
         invalidated = 0
+        failed = self.config.l2_enabled and settings.enable_redis and self._l2_cache is None
 
         # For Redis, use bounded SCAN instead of blocking KEYS
         if self._l2_cache:
             try:
                 if hasattr(self._l2_cache, "clear_namespace"):
-                    invalidated += await self._l2_cache.clear_namespace(pattern)
+                    invalidated += await self._l2_cache.clear_namespace(pattern, strict=strict)
                 else:
                     redis = await self._l2_cache._get_redis()
                     keys = [key async for key in redis.scan_iter(match=pattern, count=200)]
@@ -688,7 +712,8 @@ class CacheManager:
                         await redis.delete(*keys)
                         invalidated += len(keys)
             except Exception as e:
-                logger.error(f"Error invalidating Redis pattern {pattern}: {e!s}")
+                failed = True
+                logger.error("Error invalidating Redis namespace", error_type=type(e).__name__)
 
         # For memory cache, we need to iterate (less efficient)
         if self._l1_cache:
@@ -706,13 +731,12 @@ class CacheManager:
                     invalidated += 1
 
             except Exception as e:
-                logger.error(
-                    f"Error invalidating memory cache pattern {pattern}: {e!s}"
-                )
+                failed = True
+                logger.error("Error invalidating memory cache namespace", error_type=type(e).__name__)
 
-        logger.info(
-            f"Invalidated {invalidated} cache entries matching pattern: {pattern}"
-        )
+        if strict and failed:
+            raise RuntimeError("Cache namespace invalidation incomplete")
+        logger.info("Cache entries invalidated", count=invalidated, incomplete=failed)
         return invalidated
 
     async def get_cache_stats(self) -> dict[str, Any]:

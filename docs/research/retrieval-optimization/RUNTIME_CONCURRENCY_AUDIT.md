@@ -1,0 +1,23 @@
+# Runtime concurrency and metric integrity audit
+
+## Exact preceding checkpoint
+
+Commit 03439327834220b42446c2522593ab594d3a581d: verification 48804118928 completed all 20 jobs successfully. Full tests: 1284 passed / 36 skipped per Python 3.11 and 3.12; security: 402 passed without skips per Python; real PostgreSQL: 23 passed. Core dependency audit: 150 packages, zero blocking or accepted or non-blocking advisories. Package verification 48804118993 built and passed four wheel/sdist smoke tests. Release/publish skipped. Optional Chroma/full audits are report-only and still show unpatched advisories; success of their jobs is not a clean dependency audit.
+
+## Redis and process boundaries
+
+Redis 5.0.14.1 on loopback, database 15, UUID-specific synthetic cache keys only; no FLUSHDB/FLUSHALL. Nine live tests passed. New tests reproduce failed namespace invalidation reported as success, same-manager clear racing an already started write, failure to recover L2 after startup failure, and independent Python process observing scoped invalidation. The first three failed before repair; cross-process test harness initially required subprocess.Popen because the Windows event-loop policy lacks asyncio subprocess support. The independent process retains its manager/client across invalidation.
+
+Strict Redis namespace clear now propagates failure; CacheManager returns false and blocks affected local exact-query reads/writes until successful explicit retry, while keeping legacy best-effort invalidate_pattern API by default. Local query write and tenant clear use the same lock. Explicit retry can re-establish L2 after failed startup. Redis client shutdown uses aclose. Recovery is not automatic and the failed-invalidation set is process-local: another process can still observe old entries after an unsuccessful shared invalidation, and a delayed computation in a different process can write stale data after a successful clear. Existing exact-query helper is not used by the RAGService response path. No distributed write-fencing or multi-writer vector-store consistency claimed.
+
+A process-local global/tenant index revision fence now checks before and after generation, independent of semantic cache, and gates cache hits/writes. Reset-during-generation test failed before the fix; resetting a different tenant remains independent. Two new security tests, manifest 404 (+2, no removals). This rejects generation completing after a local index invalidation with TenantStorageError; cannot unsend previously submitted model context, does not cancel native work, and is not an atomic transport or cross-process transaction. Overlapping mutations and partial failure need stronger coordination before multi-writer deployment.
+
+## Metric integrity
+
+Runtime retrieval previously derived pseudo-ground-truth from its own candidates and reported Recall/MRR/nDCG, including raw query text in evaluation history. It now records only observed counts, duration and expansion failure/timeout. Explicit labelled offline evaluation remains unchanged. Reranker no longer invents absent scores, excludes timeout/fallback outputs from score observations, and omits unscored operations from averages/histograms. Observed model scores are not independent relevance assessments. Four new tests failed before repair and passed afterward; 86-test metrics/reranking focused set passed. Removed raw query/provider message from the tested reranking exceptions.
+
+## Current-source verification
+
+504 passed, 1 skipped (network Qdrant server stopped), zero failures, 8 dependency warnings in the combined security/evaluation/live Redis/backend/HTTP/demo/retriever/metrics suite. Full Ruff and changed-runtime Bandit medium/high pass. The local matrix includes FAISS, embedded Chroma and embedded Qdrant functionality, not a clean Chroma security claim. Fresh network Qdrant retry failed safely before extraction: official release metadata for v1.19.2 x86_64 musl confirms 33015429 bytes and pinned SHA256 50b253243309ed0ae50a19f678f0d0adcc4f0b567b3bd2c5c0c7e02fa8404bb6; diagnostic download was 32873728 bytes, SHA256 fed45a4e75c74c90fb2281b4cf8e819a1eb4c77732458fd6cf07f40a70f01bdc. Second retry also refused mismatching archive. Prior four-backend network success preserved, no current network pass claimed. Never replace pin to accept a truncated download.
+
+RR-28 remains open for distributed vector-store mutation, multi-process inference and shared write fencing; RR-37/RR-38 need fresh exact-head CI after this change. Single-process tenant mutation guard verified; do not infer multi-writer safety. RR-41 remains NO-GO: independent human gold absent, optional upstream vulnerabilities, deployment constraints. No strategy defaults, main, release, version or tag changes.

@@ -291,7 +291,6 @@ class CrossEncoderReranker:
             raise DocumentProcessingError(
                 "Failed to rerank documents",
                 document_type="reranking",
-                source=query,
             ) from e
 
     async def _perform_reranking(
@@ -587,9 +586,8 @@ class CrossEncoderReranker:
             with contextlib.suppress(Exception):
                 metrics_manager.record_error("reranking_with_metadata", "error")
             raise DocumentProcessingError(
-                f"Failed to rerank documents with metadata: {e!s}",
+                "Failed to rerank documents with metadata",
                 document_type="reranking_with_metadata",
-                source=query,
             ) from e
 
     async def _calculate_semantic_scores(
@@ -849,16 +847,14 @@ class CrossEncoderReranker:
             fallback: Whether fallback method was used
         """
         try:
-            # Extract quality scores from output documents
+            # These are observed model scores, not judged relevance. A timeout
+            # or fallback may return documents with old scores; do not use them.
             quality_scores = []
-            for doc in output_documents:
-                if hasattr(doc, "metadata") and doc.metadata:
-                    score = doc.metadata.get("rerank_score", 0.0)
-                    quality_scores.append(float(score))
-
-            # If no scores available, generate dummy scores for testing
-            if not quality_scores:
-                quality_scores = [0.8, 0.7, 0.6, 0.5, 0.4][: len(output_documents)]
+            if not timeout and not fallback:
+                for doc in output_documents:
+                    score = (doc.metadata or {}).get("rerank_score")
+                    if isinstance(score, int | float) and not isinstance(score, bool) and np.isfinite(score):
+                        quality_scores.append(float(score))
 
             # Record performance metrics
             performance_data = {
