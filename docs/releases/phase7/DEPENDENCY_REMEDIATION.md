@@ -139,3 +139,7 @@ No risk accepted. No version bump or dependency implementation yet. P7-02-02 nex
 ## P7-02-03 group3: virtualenv-precommit
 
 2026-12-11T19:53:21.224687+00:00: virtualenv 21.13.0 -> 21.14.13; pre-commit 3.7.1 retained. Actual isolated virtualenv --no-download creation and interpreter prefix smoke pass, pre-commit version smoke pass. Only intended version changed; lock and Core export parity passed. Combined actual installed profile 203 packages, pip check pass. Targeted 46 passed/0 skipped/0 failed. Official OSV audit fail: 4 blocking, 0 nonblocking, 0 lookup errors; no waivers. [Evidence](artifacts/02/dependency-families-b505de1/group3-verification.json). Remaining Apply pyasn1/auth and explicit telemetry floor, then final profile matrix.
+
+## P7-02-03 group4: pyasn1-auth-telemetry
+
+2026-12-11T19:54:57.631983+00:00: pyasn1 0.6.4 -> 0.6.5; explicit minimum for OpenTelemetry API 1.45.2 added (already locked). Actual DER roundtrip, Google SDK/auth imports, tracer smoke pass. Only intended version changed; lock and Core export parity passed. Combined actual installed profile 203 packages, pip check pass. Targeted 94 passed/2 skipped/0 failed. Official OSV audit pass: 0 blocking, 0 nonblocking, 0 lookup errors; no waivers. [Evidence](artifacts/02/dependency-families-b505de1/group4-verification.json). Remaining Run separate profile installed audits on supported Python/OS matrix; verify proposed delta and preserve core export.

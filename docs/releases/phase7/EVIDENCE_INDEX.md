@@ -47,7 +47,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 ## Stage 02 entry audit (partial, not gate pass)
 
-- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `2d1c8ef902d39083072e58c1cf817c816283bf5038b89101857b3bbd5d6b6d70`
+- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `2a67689d71db1d4d405b8e364d90f85ed6448b5fd543ec702386e6aa05101b47`
 - [audit-core.json](artifacts/02/entry-linux-ci-85a759f/audit-core.json) SHA-256 `d80920ed4d8e6a271660c3889ad7fb521ebc143e5c84ebc08082eabf902704e2`
 - [audit-dev.json](artifacts/02/entry-linux-ci-85a759f/audit-dev.json) SHA-256 `45a3b1b55f7a73e7ac8e3d034a8fc4cd94afd59c3f0d0adc2a0c6e649ca22f39`
 - [audit-docs.json](artifacts/02/entry-linux-ci-85a759f/audit-docs.json) SHA-256 `ec76a483b51568b91220f8ddc849bb3b5d0d74f95fb8689f3c6a5c14845749f1`
@@ -119,3 +119,8 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [group3-audit.json](artifacts/02/dependency-families-b505de1/group3-audit.json) SHA-256 `0b659f95b0760996345e3215b34cb8b9f405eb8bf388fe4d4a56436984ea8979`
 - [group3-installed.json](artifacts/02/dependency-families-b505de1/group3-installed.json) SHA-256 `18814c299f9bc8bcd442decc523de35a688e214efb06c2c13cf4862184b4e430`
 - [group3-verification.json](artifacts/02/dependency-families-b505de1/group3-verification.json) SHA-256 `b1e2e1273f106c743fcbdd50e6ea86075ede31b9fd37ef93b64cd607e1b07ccc`
+
+- [group4-audit.json](artifacts/02/dependency-families-b505de1/group4-audit.json) SHA-256 `4b3d173826c547b134ad7efab73a7d85b2a3993aa63ed49578ca36dff6e98b24`
+- [group4-installed.json](artifacts/02/dependency-families-b505de1/group4-installed.json) SHA-256 `ce9256b44622c28de538f605f9834cf8199cc9628fe5c6d28e5748bc0368f425`
+- [group4-verification.json](artifacts/02/dependency-families-b505de1/group4-verification.json) SHA-256 `8c726fc9d18d7f3f300a65d8616010367abbf97180f8177b5dceb94fe88d86e4`
+- [group4-security-manifest.json](artifacts/02/dependency-families-b505de1/group4-security-manifest.json) SHA-256 `f5bd385878056021fb6ecba1e82a0d088fa1981eeacab317cf72b3e9371f4f66`

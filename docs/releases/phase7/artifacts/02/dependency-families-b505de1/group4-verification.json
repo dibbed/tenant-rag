@@ -1,0 +1,84 @@
+{
+  "task": "P7-02-03",
+  "group": "pyasn1-auth-telemetry",
+  "status": "PARTIAL_VERIFIED_MATRIX_PENDING",
+  "source_sha": "57a37d2e774dfa74d3eb709c3b3bf515f587171c",
+  "recorded_at_utc": "2026-12-11T19:54:57.631983+00:00",
+  "platform": "WSL2 Ubuntu 22.04",
+  "python": "3.12.14",
+  "uv": "0.12.19",
+  "lock_delta": {
+    "removed": [
+      [
+        "pyasn1",
+        "0.6.4"
+      ]
+    ],
+    "added": [
+      [
+        "pyasn1",
+        "0.6.5"
+      ]
+    ]
+  },
+  "core_export_parity": true,
+  "source_hashes": {
+    "pyproject.toml": "ed173bccba8953a84d7be27f5207454683bb7e00673f06775773aeb3615d9482",
+    "uv.lock": "7cb9707c19f87a7d255b09bfbd6f3aeba6ccb0f35d8ae9e2013d28d328b8f865",
+    "requirements.txt": "871b8e84e977175f9336010759d4305ae5bfc66edb6647776a90a94b3d779cb9"
+  },
+  "actual_install": {
+    "packages": 203,
+    "pip_check": "pass",
+    "smoke": "DER codec roundtrip, SDK/auth and tracer"
+  },
+  "targeted_tests": {
+    "tests": 96,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 2,
+    "passed": 94,
+    "sha256": "af7f5b4a58af7a01ce2df27456e7a51f68317d473635efe0f2a7afa79ca2549a",
+    "skip_nodes": [
+      {
+        "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]",
+        "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+      },
+      {
+        "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]",
+        "reason": "TEST_QDRANT_URL required for disposable server test"
+      }
+    ]
+  },
+  "jobs": {
+    "test": {
+      "id": "a28a9e2817314740bdd519fa6667454c",
+      "exit": 0
+    },
+    "osv": {
+      "id": "5d0d6f43699045faa5a344d308c1975e",
+      "exit": 0,
+      "classifier_exit": 0
+    }
+  },
+  "audit": {
+    "status": "pass",
+    "blocking": 0,
+    "non_blocking": 0,
+    "lookup_errors": 0
+  },
+  "limitations": [
+    "Combined dev+test+ocr installed profile, not separate profile or Python/OS matrix certification.",
+    "No live network backend/paid provider qualification; full security and exact CI remain pending."
+  ],
+  "commands": [
+    "uv lock targeted --upgrade-package pyasn1==0.6.5",
+    "uv lock --check",
+    "uv export --frozen --no-emit-project",
+    "uv sync --frozen --no-install-project --python 3.12.14 --extra dev --extra test --extra ocr",
+    "uv pip check --python .venv/bin/python",
+    "DER codec roundtrip, SDK/auth and tracer",
+    "pytest targeted regression modules",
+    "Official OSV querybatch exact installed inventory and existing policy classifier"
+  ]
+}

@@ -916,10 +916,14 @@
             "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group2-security-manifest.json",
             "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group3-audit.json",
             "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group3-installed.json",
-            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group3-verification.json"
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group3-verification.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group4-audit.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group4-installed.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group4-verification.json",
+            "docs/releases/phase7/artifacts/02/dependency-families-b505de1/group4-security-manifest.json"
           ],
           "red_evidence": null,
-          "green_evidence": "artifacts/02/dependency-families-b505de1/group3-verification.json",
+          "green_evidence": "artifacts/02/dependency-families-b505de1/group4-verification.json",
           "commands": [
             "uv lock --upgrade-package protobuf==6.33.5 --upgrade-package google-api-core==2.46.1 --upgrade-package opentelemetry-api==1.45.2",
             "uv lock --check",
@@ -946,6 +950,14 @@
             "uv pip check --python .venv/bin/python",
             "virtualenv creation, pre-commit CLI and isolated interpreter",
             "pytest targeted regression modules",
+            "Official OSV querybatch exact installed inventory and existing policy classifier",
+            "uv lock targeted --upgrade-package pyasn1==0.6.5",
+            "uv lock --check",
+            "uv export --frozen --no-emit-project",
+            "uv sync --frozen --no-install-project --python 3.12.14 --extra dev --extra test --extra ocr",
+            "uv pip check --python .venv/bin/python",
+            "DER codec roundtrip, SDK/auth and tracer",
+            "pytest targeted regression modules",
             "Official OSV querybatch exact installed inventory and existing policy classifier"
           ],
           "assertions": [
@@ -953,7 +965,8 @@
             "No new family advisory observed; aggregate installed audit still fails on known later families.",
             "Pytest 9.0.3 and pytest-asyncio 1.5.0: all 1361 node IDs unchanged; security manifest 404/404; full local recheck passed after verified model provision.",
             "Official audit no pytest finding; four known pyasn1 HIGH remain in installed combined profile.",
-            "virtualenv-precommit: targeted 46 passed/0 skipped; installed audit 4 blocking, zero nonblocking/lookup errors; core export unchanged."
+            "virtualenv-precommit: targeted 46 passed/0 skipped; installed audit 4 blocking, zero nonblocking/lookup errors; core export unchanged.",
+            "pyasn1-auth-telemetry: targeted 94 passed/2 skipped; installed audit 0 blocking, zero nonblocking/lookup errors; core export unchanged."
           ],
           "limitations": [
             "Combined test+ocr locked install on Python 3.12.14, not separate profile/Windows/floor qualification.",
@@ -964,6 +977,8 @@
             "pytest-asyncio event_loop_policy fixture deprecation observed; no test removed or warning suppressed.",
             "IntegrationService configured embedding model mapping defect recorded for real-model qualification P7-06-01; no model default change in dependency stage.",
             "No real provider generation or full release qualification.",
+            "Combined dev+test+ocr installed profile, not separate profile or Python/OS matrix certification.",
+            "No live network backend/paid provider qualification; full security and exact CI remain pending.",
             "Combined dev+test+ocr installed profile, not separate profile or Python/OS matrix certification.",
             "No live network backend/paid provider qualification; full security and exact CI remain pending."
           ],
@@ -980,9 +995,13 @@
             "artifacts/02/dependency-families-b505de1/group2-security-manifest.json",
             "artifacts/02/dependency-families-b505de1/group3-audit.json",
             "artifacts/02/dependency-families-b505de1/group3-installed.json",
-            "artifacts/02/dependency-families-b505de1/group3-verification.json"
+            "artifacts/02/dependency-families-b505de1/group3-verification.json",
+            "artifacts/02/dependency-families-b505de1/group4-audit.json",
+            "artifacts/02/dependency-families-b505de1/group4-installed.json",
+            "artifacts/02/dependency-families-b505de1/group4-verification.json",
+            "artifacts/02/dependency-families-b505de1/group4-security-manifest.json"
           ],
-          "next_action": "Apply pyasn1/auth and explicit telemetry floor, then final profile matrix.",
+          "next_action": "Run separate profile installed audits on supported Python/OS matrix; verify proposed delta and preserve core export.",
           "depends_on": "P7-02-02"
         },
         {
@@ -1092,7 +1111,11 @@
         "artifacts/02/dependency-families-b505de1/group2-security-manifest.json",
         "artifacts/02/dependency-families-b505de1/group3-audit.json",
         "artifacts/02/dependency-families-b505de1/group3-installed.json",
-        "artifacts/02/dependency-families-b505de1/group3-verification.json"
+        "artifacts/02/dependency-families-b505de1/group3-verification.json",
+        "artifacts/02/dependency-families-b505de1/group4-audit.json",
+        "artifacts/02/dependency-families-b505de1/group4-installed.json",
+        "artifacts/02/dependency-families-b505de1/group4-verification.json",
+        "artifacts/02/dependency-families-b505de1/group4-security-manifest.json"
       ],
       "started_at_utc": "2026-12-11T18:22:01.672562+00:00",
       "finished_at_utc": null,
