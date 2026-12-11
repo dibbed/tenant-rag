@@ -9,6 +9,7 @@ import importlib.metadata as md
 import json
 import subprocess
 import sys
+import tomllib
 import uuid
 from datetime import UTC, datetime
 from pathlib import Path
@@ -55,7 +56,11 @@ def build_cyclonedx_sbom(
     try:
         pkg_version = md.version("tenant-rag")
     except md.PackageNotFoundError:
-        pkg_version = "1.0.0"
+        with (repo_root / "pyproject.toml").open("rb") as source:
+            project = tomllib.load(source)["project"]
+        if _canonical_pypi_name(project["name"]) != "tenant-rag":
+            raise ValueError("Unexpected SBOM source project") from None
+        pkg_version = str(project["version"])
 
     seen: set[tuple[str, str]] = set()
     components: list[dict[str, Any]] = []

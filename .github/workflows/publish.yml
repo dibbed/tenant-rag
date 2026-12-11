@@ -12,6 +12,8 @@ on:
       - 'README.md'
       - 'LICENSE'
       - 'uv.lock'
+      - 'scripts/verification/generate_sbom.py'
+      - 'scripts/verification/secret_scan.py'
   workflow_dispatch:
     inputs:
       publish:
@@ -73,6 +75,14 @@ jobs:
         run: |
           python scripts/verification/secret_scan.py
           python scripts/verification/generate_sbom.py --dist-dir dist --output sbom/sbom.cdx.json
+          python - <<'PY'
+          import json, pathlib, tomllib
+          with open("pyproject.toml", "rb") as source:
+              version = tomllib.load(source)["project"]["version"]
+          sbom = json.loads(pathlib.Path("sbom/sbom.cdx.json").read_text(encoding="utf-8"))
+          assert sbom["metadata"]["component"]["version"] == version
+          print("SBOM version matches project:", version)
+          PY
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: python-distributions
