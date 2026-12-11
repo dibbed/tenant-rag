@@ -47,7 +47,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 ## Stage 02 entry audit (partial, not gate pass)
 
-- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `2a67689d71db1d4d405b8e364d90f85ed6448b5fd543ec702386e6aa05101b47`
+- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `48a782b3a2e9096c83d8be45a7f68913995a3efce8fd6dbfbad2d9599dec1577`
 - [audit-core.json](artifacts/02/entry-linux-ci-85a759f/audit-core.json) SHA-256 `d80920ed4d8e6a271660c3889ad7fb521ebc143e5c84ebc08082eabf902704e2`
 - [audit-dev.json](artifacts/02/entry-linux-ci-85a759f/audit-dev.json) SHA-256 `45a3b1b55f7a73e7ac8e3d034a8fc4cd94afd59c3f0d0adc2a0c6e649ca22f39`
 - [audit-docs.json](artifacts/02/entry-linux-ci-85a759f/audit-docs.json) SHA-256 `ec76a483b51568b91220f8ddc849bb3b5d0d74f95fb8689f3c6a5c14845749f1`
@@ -124,3 +124,25 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [group4-installed.json](artifacts/02/dependency-families-b505de1/group4-installed.json) SHA-256 `ce9256b44622c28de538f605f9834cf8199cc9628fe5c6d28e5748bc0368f425`
 - [group4-verification.json](artifacts/02/dependency-families-b505de1/group4-verification.json) SHA-256 `8c726fc9d18d7f3f300a65d8616010367abbf97180f8177b5dceb94fe88d86e4`
 - [group4-security-manifest.json](artifacts/02/dependency-families-b505de1/group4-security-manifest.json) SHA-256 `f5bd385878056021fb6ecba1e82a0d088fa1981eeacab317cf72b3e9371f4f66`
+
+- [matrix-3.11.5-core-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-core-installed.json) SHA-256 `57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b`
+- [matrix-3.11.5-dev-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-dev-installed.json) SHA-256 `d496da5a67cceb5b622092db166344bee4fd6226245b19231f0c11051bf589cf`
+- [matrix-3.11.5-docs-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-docs-installed.json) SHA-256 `7313001336e68f3e878ff282027152b676b8158125dd0c8872386bc5e4f2ba7b`
+- [matrix-3.11.5-full-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-full-installed.json) SHA-256 `0508cd340951d40bfa1366d897360dcee1fafc1eb049f94bbdd0990241f6c0bd`
+- [matrix-3.11.5-hf-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-hf-installed.json) SHA-256 `57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b`
+- [matrix-3.11.5-ml-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-ml-installed.json) SHA-256 `57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b`
+- [matrix-3.11.5-ocr-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-ocr-installed.json) SHA-256 `68489bda8b9061d4b6fce05323fba0baa8fb60304e2dbdaf7e03011914bbea80`
+- [matrix-3.11.5-offline-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-offline-installed.json) SHA-256 `57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b`
+- [matrix-3.11.5-test-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-test-installed.json) SHA-256 `d2aadd82a0a63117a479f2a5ab78152c17ef0ec74bc57ecc00c452562e91e6a2`
+- [matrix-3.11.5-vectorstores-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-vectorstores-installed.json) SHA-256 `0508cd340951d40bfa1366d897360dcee1fafc1eb049f94bbdd0990241f6c0bd`
+- [matrix-3.12.14-core-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-core-installed.json) SHA-256 `87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca`
+- [matrix-3.12.14-dev-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-dev-installed.json) SHA-256 `348ac9ee0966b387a4633aef9ba0a304f181077ad78ae854b933b8811f749817`
+- [matrix-3.12.14-docs-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-docs-installed.json) SHA-256 `d893dd4fb1d7bf53770f2e9bff05f8aafc2c7bb4833627f629b0261f9009e4ca`
+- [matrix-3.12.14-full-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-full-installed.json) SHA-256 `59cc9567c1700aed1ac5501455f4f4d8cee780244806f015d3c7479f6723e22a`
+- [matrix-3.12.14-hf-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-hf-installed.json) SHA-256 `87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca`
+- [matrix-3.12.14-ml-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-ml-installed.json) SHA-256 `87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca`
+- [matrix-3.12.14-ocr-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-ocr-installed.json) SHA-256 `8eec2138a855fc704ceaa07f0a51f30321dc1ab3326c76f1a159b0a6dcf63629`
+- [matrix-3.12.14-offline-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-offline-installed.json) SHA-256 `87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca`
+- [matrix-3.12.14-test-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-test-installed.json) SHA-256 `d7aa4fa1c8342eb24e40973ec413847c61d2880f3019f35a6b3356a3fc6b25e5`
+- [matrix-3.12.14-vectorstores-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-vectorstores-installed.json) SHA-256 `59cc9567c1700aed1ac5501455f4f4d8cee780244806f015d3c7479f6723e22a`
+- [linux-matrix-verification.json](artifacts/02/dependency-families-b505de1/linux-matrix-verification.json) SHA-256 `2db51c763a0ed53c548c62a4108b64020c59698a591c3c24c68c9ccb01f09ddb`
