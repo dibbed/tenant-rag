@@ -146,3 +146,5 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [matrix-3.12.14-test-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-test-installed.json) SHA-256 `d7aa4fa1c8342eb24e40973ec413847c61d2880f3019f35a6b3356a3fc6b25e5`
 - [matrix-3.12.14-vectorstores-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-vectorstores-installed.json) SHA-256 `59cc9567c1700aed1ac5501455f4f4d8cee780244806f015d3c7479f6723e22a`
 - [linux-matrix-verification.json](artifacts/02/dependency-families-b505de1/linux-matrix-verification.json) SHA-256 `2db51c763a0ed53c548c62a4108b64020c59698a591c3c24c68c9ccb01f09ddb`
+
+- [Supply-chain gate local verification](artifacts/02/supply-chain-gate-local/verification.json) SHA-256 `e4596dafcf31cee6ae788df38300d5714473390b6ed752610180a52cab7952f1`

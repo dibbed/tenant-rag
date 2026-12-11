@@ -1054,17 +1054,50 @@
           "status": "IN_PROGRESS",
           "description": "Enforce the supply-chain acceptance gate",
           "scope": "Enforce the supply-chain acceptance gate",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "files_read": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/publish.yml",
+            "scripts/verification/dependency_audit.py",
+            "scripts/verification/summary.py",
+            "scripts/verification/stamp_ci_reports.py",
+            "scripts/verification/requirements-release-tools.txt",
+            "tests/verification/test_phase7_supply_chain_gate.py",
+            "tests/verification/test_workflow_config.py"
+          ],
+          "files_changed": [
+            ".github/workflows/ci.yml",
+            ".github/workflows/publish.yml",
+            "scripts/verification/dependency_audit.py",
+            "scripts/verification/summary.py",
+            "scripts/verification/stamp_ci_reports.py",
+            "scripts/verification/requirements-release-tools.txt",
+            "tests/verification/test_phase7_supply_chain_gate.py",
+            "tests/verification/test_workflow_config.py"
+          ],
+          "red_evidence": "New strict-CI regression: missing --strict-ci argument (exit 2).",
+          "green_evidence": "artifacts/02/supply-chain-gate-local/verification.json: 65 passed, 19 new; full Ruff clean.",
+          "commands": [
+            "ruff check . --no-fix; python -m pytest -o addopts= -q tests/verification/test_phase7_supply_chain_gate.py tests/verification/test_verification_summary.py tests/verification/test_workflow_config.py tests/verification/test_dependency_audit_policy.py tests/verification/test_release_security_tools.py"
+          ],
+          "assertions": [
+            "All shipped extras now blocking via strict CI summary; exact source SHA and workflow run ID required.",
+            "Release toolchain is installed and audited in CI and publish build job before building with no isolation; actual build still pending verification.",
+            "Missing, stale, duplicate, non-blocking or unsafe evidence fails strict summary; old local summary mode retained for non-release diagnostics.",
+            "Existing OIDC and exact-main release gate retained; no publish performed."
+          ],
+          "limitations": [
+            "No actual remote CI execution for this new implementation yet.",
+            "Actual release tooling audit/build and fresh install audit not yet verified; OSV TLS failures remain from prior matrix.",
+            "Fresh Windows qualification, real PostgreSQL/Redis tests and no-skip service gate still pending.",
+            "Run identity checks and audit policy tested with synthetic reports; no claim of external certification.",
+            "Current strict policy rejects every advisory or exception; intentionally conservative, no risk acceptance used."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Enforce required shipped-extra/build audits, strict report identity and fail-closed summary; preserve existing gates.",
+          "artifacts": [
+            "artifacts/02/supply-chain-gate-local/verification.json"
+          ],
+          "next_action": "Verify actual CI, release-toolchain environment, packaging and service gates; resolve audit networking; do not close P7-02-04 or begin P7-02-05 until acceptance evidence is complete.",
           "depends_on": "P7-02-03"
         },
         {

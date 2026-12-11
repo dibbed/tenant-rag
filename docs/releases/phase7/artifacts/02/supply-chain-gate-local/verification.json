@@ -1,0 +1,41 @@
+{
+  "recorded_at": "2026-12-11T20:09:36.386600+00:00",
+  "task": "P7-02-04",
+  "status": "LOCAL_VERIFIED_CI_PENDING",
+  "base_commit": "72dd722ad4dd90568b7a40e369d276869156d16e",
+  "environment": "isolated WSL Ubuntu 22.04 candidate, Python 3.12.14",
+  "red": {
+    "test": "tests/verification/test_phase7_supply_chain_gate.py",
+    "result": "SystemExit 2, --strict-ci unrecognized"
+  },
+  "green": {
+    "command": "ruff check . --no-fix; python -m pytest -o addopts= -q tests/verification/test_phase7_supply_chain_gate.py tests/verification/test_verification_summary.py tests/verification/test_workflow_config.py tests/verification/test_dependency_audit_policy.py tests/verification/test_release_security_tools.py",
+    "ruff": "All checks passed",
+    "passed": 65,
+    "failed": 0,
+    "warnings": 1,
+    "duration_seconds": 9.03,
+    "new_tests_passed": 19
+  },
+  "intermediate_failures": [
+    "Mistyped test_summary.py path; no tests ran, corrected.",
+    "Ruff PERF401 and TC003 fixed; rerun clean."
+  ],
+  "source_sha256_lf": {
+    ".github/workflows/ci.yml": "fdadf51757e64a293209adf9a4a07533b0dae60176a42ca0939f7a44da7dfc9b",
+    ".github/workflows/publish.yml": "4ec253a5863326dec2ffe9edc5f14a1829f62f5a6cca3ebf53026aca3bb083a6",
+    "scripts/verification/dependency_audit.py": "819a8f1ce311492338991be4e6c2d93857233843fcb24b9bcc1f54bcc7693958",
+    "scripts/verification/summary.py": "3911b7babd30b6a29584586dd8e6620c39a91b120a984dcde87aab310492fbf4",
+    "scripts/verification/stamp_ci_reports.py": "d2997f3a5bb735ea9aca7b268145925a055b85c9297f2713c16b0dcb45a7c41f",
+    "scripts/verification/requirements-release-tools.txt": "eda03958cdb042f956312eee1422a562c1552b17fa62c9a00c4c999c515f9ca1",
+    "tests/verification/test_phase7_supply_chain_gate.py": "8650f2e96fc8317f1170a4ea21d5831d5f1c286affa6fc1c6fa34e0589969890",
+    "tests/verification/test_workflow_config.py": "23656cd70b00d098bc83fff458bd39b82d0550200be9009a2dac03e3a560fc9a"
+  },
+  "limitations": [
+    "No actual remote CI execution for this new implementation yet.",
+    "Actual release tooling audit/build and fresh install audit not yet verified; OSV TLS failures remain from prior matrix.",
+    "Fresh Windows qualification, real PostgreSQL/Redis tests and no-skip service gate still pending.",
+    "Run identity checks and audit policy tested with synthetic reports; no claim of external certification.",
+    "Current strict policy rejects every advisory or exception; intentionally conservative, no risk acceptance used."
+  ]
+}

@@ -14,6 +14,9 @@ on:
       - 'uv.lock'
       - 'scripts/verification/generate_sbom.py'
       - 'scripts/verification/secret_scan.py'
+      - 'scripts/verification/dependency_audit.py'
+      - 'scripts/verification/summary.py'
+      - 'scripts/verification/requirements-*.txt'
   workflow_dispatch:
     inputs:
       publish:
@@ -39,11 +42,26 @@ jobs:
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: '3.12'
+      - name: Audit the actual release build environment
+        run: |
+          python -m venv "$RUNNER_TEMP/release-tools"
+          "$RUNNER_TEMP/release-tools/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/release-tools/bin/python" -m pip install -r scripts/verification/requirements-release-tools.txt
+          "$RUNNER_TEMP/release-tools/bin/python" -m pip check
+          python scripts/verification/dependency_audit.py run --pip-audit "$RUNNER_TEMP/release-tools/bin/pip-audit" --python "$RUNNER_TEMP/release-tools/bin/python" --fail-on low --report sbom/build-audit.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from scripts.verification.summary import strict_audit_problems
+          report = json.loads(Path("sbom/build-audit.json").read_text())
+          problems = strict_audit_problems(report)
+          if report.get("status") != "pass" or problems:
+              raise SystemExit(f"Build audit failed: {problems}")
+          PY
       - name: Build source distribution and wheel
         run: |
-          python -m pip install build twine
-          python -m build
-          python -m twine check --strict dist/*
+          "$RUNNER_TEMP/release-tools/bin/python" -m build --no-isolation
+          "$RUNNER_TEMP/release-tools/bin/python" -m twine check --strict dist/*
       - name: Check distribution contents and record checksums
         run: |
           python - <<'PY'
@@ -74,7 +92,7 @@ jobs:
       - name: Generate CycloneDX SBOM for release provenance
         run: |
           python scripts/verification/secret_scan.py
-          python scripts/verification/generate_sbom.py --dist-dir dist --output sbom/sbom.cdx.json
+          "$RUNNER_TEMP/release-tools/bin/python" scripts/verification/generate_sbom.py --dist-dir dist --output sbom/sbom.cdx.json
           python - <<'PY'
           import json, pathlib, tomllib
           with open("pyproject.toml", "rb") as source:
@@ -92,7 +110,7 @@ jobs:
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: release-sbom
-          path: sbom/sbom.cdx.json
+          path: sbom/
           if-no-files-found: error
           retention-days: 30
 
