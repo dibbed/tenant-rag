@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import importlib.metadata as md
 from typing import TYPE_CHECKING
 
 from ragbot.configs.setup import resolve_env_template
@@ -10,6 +11,8 @@ from scripts.verification.secret_scan import _redact, scan_repository
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    import pytest
 
 
 def test_secret_scanner_passes_on_repository_and_redacts_matches(tmp_path: Path) -> None:
@@ -50,3 +53,18 @@ def test_resolve_env_template_falls_back_to_packaged_copy(tmp_path: Path) -> Non
     resolved = resolve_env_template(tmp_path, "env.example")
     assert resolved.exists()
     assert resolved.name == "env.example"
+
+
+def test_build_sbom_uses_source_version_when_distribution_not_installed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def missing(_name: str) -> str:
+        raise md.PackageNotFoundError("tenant-rag")
+
+    monkeypatch.setattr(md, "version", missing)
+    (tmp_path / "pyproject.toml").write_text(
+        '[project]\nname = "tenant-rag"\nversion = "2.0.0b1"\n', encoding="utf-8"
+    )
+    result = build_cyclonedx_sbom(repo_root=tmp_path)
+    assert result["metadata"]["component"]["version"] == "2.0.0b1"
+    assert result["metadata"]["component"]["purl"] == "pkg:pypi/tenant-rag@2.0.0b1"
