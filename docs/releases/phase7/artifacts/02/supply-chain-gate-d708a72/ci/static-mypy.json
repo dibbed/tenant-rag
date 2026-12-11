@@ -1,0 +1,24 @@
+{
+  "check": "static-mypy",
+  "command": "mypy ragbot --ignore-missing-imports --no-color-output --no-pretty",
+  "details": {
+    "by_code": {},
+    "errors_without_code": [],
+    "files": 0,
+    "summary_line": "Success: no issues found in 182 source files"
+  },
+  "findings": 0,
+  "mode": "blocking",
+  "problems": [],
+  "python": "3.12.16",
+  "schema": 1,
+  "source_sha": "79ce14cd22c762dcba92320b94a56286055783c4",
+  "status": "pass",
+  "summary": "0 errors in 0 files",
+  "title": "Type check (MyPy)",
+  "tool": "mypy",
+  "tool_exit_code": 0,
+  "tool_version": "mypy 1.10.1 (compiled: yes)",
+  "warnings": [],
+  "workflow_run_id": "48869376872"
+}

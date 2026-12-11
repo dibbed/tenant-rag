@@ -1,0 +1,86 @@
+{
+  "check": "container",
+  "details": {
+    "auth_probes": [
+      {
+        "detail": "Authentication required. Set MULTI_TENANT_ENABLED=true and send an API key. Anonymous access is only available when ENVIRONMENT=development and ALLOW_ANONYMOUS=true.",
+        "request": "POST /api/v1/query",
+        "status": 401
+      },
+      {
+        "detail": "Authentication required. Set MULTI_TENANT_ENABLED=true and send an API key. Anonymous access is only available when ENVIRONMENT=development and ALLOW_ANONYMOUS=true.",
+        "request": "POST /api/v1/documents/reset",
+        "status": 401
+      }
+    ],
+    "build_seconds": 154.7,
+    "docker_health": "healthy",
+    "docker_version": "28.0.4",
+    "health_status": {
+      "/api/v1/health": "healthy",
+      "/health": "healthy"
+    },
+    "image_user": "appuser",
+    "process_uids": [
+      10001
+    ],
+    "ready_seconds": 18.2,
+    "removed": true,
+    "runtime_user": "appuser",
+    "uid": 10001
+  },
+  "image": "tenant-rag:verification",
+  "mode": "blocking",
+  "problems": [],
+  "python": "3.12.16",
+  "schema": 1,
+  "source_sha": "79ce14cd22c762dcba92320b94a56286055783c4",
+  "status": "pass",
+  "steps": [
+    {
+      "detail": "the image tenant-rag:verification was built in 155 s",
+      "status": "pass",
+      "step": "build"
+    },
+    {
+      "detail": "the container tenant-rag-verification-2415 started with the default settings of the image",
+      "status": "pass",
+      "step": "start"
+    },
+    {
+      "detail": "GET /health answered HTTP 200 after 18 s",
+      "status": "pass",
+      "step": "ready"
+    },
+    {
+      "detail": "HTTP 200 (/health: healthy, /api/v1/health: healthy); Docker HEALTHCHECK healthy",
+      "status": "pass",
+      "step": "health"
+    },
+    {
+      "detail": "requests without credentials refused (POST /api/v1/query: HTTP 401; POST /api/v1/documents/reset: HTTP 401)",
+      "probes": [
+        {
+          "detail": "Authentication required. Set MULTI_TENANT_ENABLED=true and send an API key. Anonymous access is only available when ENVIRONMENT=development and ALLOW_ANONYMOUS=true.",
+          "request": "POST /api/v1/query",
+          "status": 401
+        },
+        {
+          "detail": "Authentication required. Set MULTI_TENANT_ENABLED=true and send an API key. Anonymous access is only available when ENVIRONMENT=development and ALLOW_ANONYMOUS=true.",
+          "request": "POST /api/v1/documents/reset",
+          "status": 401
+        }
+      ],
+      "status": "pass",
+      "step": "auth"
+    },
+    {
+      "detail": "process 1 runs as UID 10001 (USER appuser); no process runs as root",
+      "status": "pass",
+      "step": "user"
+    }
+  ],
+  "summary": "built in 155 s; ready after 18 s; health HTTP 200 (healthy); HEALTHCHECK healthy; requests without credentials: HTTP 401, 401; runtime UID 10001",
+  "title": "Container Build Check",
+  "workflow_run_id": "48869376872"
+}

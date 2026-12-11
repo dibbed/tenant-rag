@@ -1051,7 +1051,7 @@
         },
         {
           "id": "P7-02-04",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Enforce the supply-chain acceptance gate",
           "scope": "Enforce the supply-chain acceptance gate",
           "files_read": [
@@ -1084,7 +1084,7 @@
             "tests/verification/test_workflow_config.py"
           ],
           "red_evidence": "New strict-CI regression: missing --strict-ci argument (exit 2).",
-          "green_evidence": "artifacts/02/supply-chain-gate-local/verification.json: 65 passed, 19 new; full Ruff clean.",
+          "green_evidence": "artifacts/02/supply-chain-gate-d708a72/gate-verification.json",
           "commands": [
             "ruff check . --no-fix; python -m pytest -o addopts= -q tests/verification/test_phase7_supply_chain_gate.py tests/verification/test_verification_summary.py tests/verification/test_workflow_config.py tests/verification/test_dependency_audit_policy.py tests/verification/test_release_security_tools.py"
           ],
@@ -1095,7 +1095,9 @@
             "Existing OIDC and exact-main release gate retained; no publish performed.",
             "First PR #22 exact head d3009a1 CI: all jobs except Release Toolchain Audit and Verification Summary passed; strict gate correctly blocked critical uv advisory.",
             "218 exact Linux installed pairs refreshed against OSV: 0 advisories.",
-            "uv 0.13.14 installed; lock check and equivalent regenerated export verified; actual fresh package runtime audit and separate build/runtime SBOM wired; 67 targeted tests and Ruff pass."
+            "uv 0.13.14 installed; lock check and equivalent regenerated export verified; actual fresh package runtime audit and separate build/runtime SBOM wired; 67 targeted tests and Ruff pass.",
+            "Patched PR #22: 21/21 verification jobs and 5/5 applicable package jobs success. Actual fresh installed Core/9 extras/build/four wheel-sdist runtimes pass audits; package hashes and scoped SBOMs match.",
+            "Full suite 1346 pass/36 skip each, security suite 404/404 each, real PostgreSQL 23 pass, deterministic RAG evaluation, Docker and all static blocking checks pass. Windows native core installs, both CLI aliases and independent-process FAISS write/reopen exact query pass on 3.11.9/3.12.8; 133 distinct installed pairs freshly audited with zero advisories."
           ],
           "limitations": [
             "No actual remote CI execution for this new implementation yet.",
@@ -1103,24 +1105,60 @@
             "Fresh Windows qualification, real PostgreSQL/Redis tests and no-skip service gate still pending.",
             "Run identity checks and audit policy tested with synthetic reports; no claim of external certification.",
             "Current strict policy rejects every advisory or exception; intentionally conservative, no risk acceptance used.",
-            "Remote patched candidate verification and package smoke still pending; Windows tests remain pending."
+            "Remote patched candidate verification and package smoke still pending; Windows tests remain pending.",
+            "36 skips each: 23 PostgreSQL covered by separate job, 11 Chroma excluded, Qdrant server conditional, OpenAI experimental no key. Native Windows core only, lock/concurrency and full production qualification later. No exact-main/release authorization."
           ],
-          "commit_sha": null,
+          "commit_sha": "d708a722c41efa48617a4bb3eac4ba36c2a344c0",
           "ci_run_ids": [
             48867910997,
-            48867910908
+            48867910908,
+            48869376872,
+            48869376881
           ],
           "artifacts": [
             "artifacts/02/supply-chain-gate-local/verification.json",
             "artifacts/02/supply-chain-gate-local/linux-union-osv-recheck.json",
-            "artifacts/02/supply-chain-gate-local/uv-toolchain-remediation.json"
+            "artifacts/02/supply-chain-gate-local/uv-toolchain-remediation.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/container.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/dependency-audit.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-dev.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-docs.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-full.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-hf.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-ml.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-ocr.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-offline.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-test.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-vectorstores.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/postgresql.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/rag-eval-py3.11.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/rag-eval-py3.12.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/release-toolchain-audit.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/secret-scan.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/security-py3.11.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/security-py3.12.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/static-bandit.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/static-mypy.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/static-ruff.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/tests-py3.11.json",
+            "artifacts/02/supply-chain-gate-d708a72/ci/tests-py3.12.json",
+            "artifacts/02/supply-chain-gate-d708a72/gate-verification.json",
+            "artifacts/02/supply-chain-gate-d708a72/package/release-sbom/build-audit.json",
+            "artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.11-sdist/runtime-audit.json",
+            "artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.11-wheel/runtime-audit.json",
+            "artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.12-sdist/runtime-audit.json",
+            "artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.12-wheel/runtime-audit.json",
+            "artifacts/02/supply-chain-gate-d708a72/package-verification.json",
+            "artifacts/02/supply-chain-gate-d708a72/windows-3.11-installed.json",
+            "artifacts/02/supply-chain-gate-d708a72/windows-3.12-installed.json",
+            "artifacts/02/supply-chain-gate-d708a72/windows-verification.json"
           ],
-          "next_action": "Verify patched CI and publish dry-run smoke; resolve any real findings before Stage 02 closure.",
+          "next_action": "Closed; P7-02-05 version preparation, exact PR/main and public registry qualification remain.",
           "depends_on": "P7-02-03"
         },
         {
           "id": "P7-02-05",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Validate supported packages and compatibility before Beta 2",
           "scope": "Validate supported packages and compatibility before Beta 2",
           "files_read": [],
@@ -1134,8 +1172,12 @@
           ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Validate supported packages and compatibility before Beta 2",
+          "artifacts": [
+            "artifacts/02/supply-chain-gate-d708a72/gate-verification.json",
+            "artifacts/02/supply-chain-gate-d708a72/windows-verification.json",
+            "artifacts/02/supply-chain-gate-d708a72/package-verification.json"
+          ],
+          "next_action": "Prepare unused 2.0.0b2; version-only change and required PR/exact-main CI, authorized dry run, OIDC upload and registry/tag verification. No publish before explicit release authorization.",
           "depends_on": "P7-02-04"
         }
       ],
@@ -1234,7 +1276,40 @@
         "artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-offline-installed.json",
         "artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-test-installed.json",
         "artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-vectorstores-installed.json",
-        "artifacts/02/dependency-families-b505de1/linux-matrix-verification.json"
+        "artifacts/02/dependency-families-b505de1/linux-matrix-verification.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/container.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/dependency-audit.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-dev.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-docs.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-full.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-hf.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-ml.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-ocr.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-offline.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-test.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-vectorstores.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/postgresql.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/rag-eval-py3.11.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/rag-eval-py3.12.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/release-toolchain-audit.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/secret-scan.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/security-py3.11.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/security-py3.12.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/static-bandit.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/static-mypy.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/static-ruff.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/tests-py3.11.json",
+        "artifacts/02/supply-chain-gate-d708a72/ci/tests-py3.12.json",
+        "artifacts/02/supply-chain-gate-d708a72/gate-verification.json",
+        "artifacts/02/supply-chain-gate-d708a72/package/release-sbom/build-audit.json",
+        "artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.11-sdist/runtime-audit.json",
+        "artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.11-wheel/runtime-audit.json",
+        "artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.12-sdist/runtime-audit.json",
+        "artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.12-wheel/runtime-audit.json",
+        "artifacts/02/supply-chain-gate-d708a72/package-verification.json",
+        "artifacts/02/supply-chain-gate-d708a72/windows-3.11-installed.json",
+        "artifacts/02/supply-chain-gate-d708a72/windows-3.12-installed.json",
+        "artifacts/02/supply-chain-gate-d708a72/windows-verification.json"
       ],
       "started_at_utc": "2026-12-11T18:22:01.672562+00:00",
       "finished_at_utc": null,

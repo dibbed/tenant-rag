@@ -152,3 +152,69 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [linux-union-osv-recheck.json](artifacts/02/supply-chain-gate-local/linux-union-osv-recheck.json) SHA-256 `05e577b1fb9b0d78522d93c73d4a23d5afa9a0989ba3e63a3e035d26ed0f6808`
 
 - [uv-toolchain-remediation.json](artifacts/02/supply-chain-gate-local/uv-toolchain-remediation.json) SHA-256 `bb16334e2e6eaffb061c5a4e9397ced52b31942075808eac75b9d0d75a79ee8f`
+
+- [container.json](artifacts/02/supply-chain-gate-d708a72/ci/container.json) SHA-256 `863f1138cf3b0fba617c79f2ec3b5a80255b6a2352e7c74e628e51a22d9ee0dd`
+
+- [dependency-audit.json](artifacts/02/supply-chain-gate-d708a72/ci/dependency-audit.json) SHA-256 `ee484b81a908508b1a61c4153c623219f5cf3900668c98d71e00754148df3606`
+
+- [optional-extra-dev.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-dev.json) SHA-256 `e993f38c165150af51e0a0751cff2886e9330185faf6f9711e957143419f2a98`
+
+- [optional-extra-docs.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-docs.json) SHA-256 `98b86a904f56a5ceeef019b48ce2e925a55bc9d3f86df7ba7207ed5fd5571b87`
+
+- [optional-extra-full.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-full.json) SHA-256 `f6434579be92c2725ad2fb4895ad5510dc3c649d2e27926083a220a9b95f4c9e`
+
+- [optional-extra-hf.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-hf.json) SHA-256 `14a916a432855565c4d51dba5e75c345cd014e112fa7c7dde650fe2f0e81e926`
+
+- [optional-extra-ml.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-ml.json) SHA-256 `8db2ca3fca487e069066a6d0a1e2c3d97f0e496a2db3376b4b5737e378b1743e`
+
+- [optional-extra-ocr.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-ocr.json) SHA-256 `0575a9fbebf59053f3be2905fc5478f9e3a0812233f0cb1e05e296d903aa7041`
+
+- [optional-extra-offline.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-offline.json) SHA-256 `fe4eaad20e601e2b74bcdbf40be110220a2869cea2711dd22cca2239cfbbe3d6`
+
+- [optional-extra-test.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-test.json) SHA-256 `5509686dc403b8c3ff67301fafd4ceba00273c733fcde07e8ba391cc54318744`
+
+- [optional-extra-vectorstores.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-vectorstores.json) SHA-256 `c6a62da7d482efc49141da5521aa9c6392f96d9656311f0a2ce447b89d43d021`
+
+- [postgresql.json](artifacts/02/supply-chain-gate-d708a72/ci/postgresql.json) SHA-256 `c68a4a234f2e814f4efac769043dc25b8e229620399df772b4b150575482108c`
+
+- [rag-eval-py3.11.json](artifacts/02/supply-chain-gate-d708a72/ci/rag-eval-py3.11.json) SHA-256 `f21ff4b90a8a0926f58dd63636ace4605f31c475911f3766c22bc4751741778f`
+
+- [rag-eval-py3.12.json](artifacts/02/supply-chain-gate-d708a72/ci/rag-eval-py3.12.json) SHA-256 `71fb3e9b594a3ee5e106b14bcec401e82e5e9273a3b8c2a4e75830c3912ec404`
+
+- [release-toolchain-audit.json](artifacts/02/supply-chain-gate-d708a72/ci/release-toolchain-audit.json) SHA-256 `ae17a2f7445d549e6f18c547760bbe3ffd52a65f6ec68621aa5967b74064ad8e`
+
+- [secret-scan.json](artifacts/02/supply-chain-gate-d708a72/ci/secret-scan.json) SHA-256 `4d1c34aa3ccf87e901716bc57bafd2139759326d3f4bd71dfc5e842e0e719888`
+
+- [security-py3.11.json](artifacts/02/supply-chain-gate-d708a72/ci/security-py3.11.json) SHA-256 `2295c3c309615e7f1dcede3e71f936fa80556b4180143bfd52a1c5b54cd91b5e`
+
+- [security-py3.12.json](artifacts/02/supply-chain-gate-d708a72/ci/security-py3.12.json) SHA-256 `f045c79e8047c2b3d23efe2149fe573cbca2c63abe1977dd25d6ba645dcbb5a2`
+
+- [static-bandit.json](artifacts/02/supply-chain-gate-d708a72/ci/static-bandit.json) SHA-256 `43c17debe19db38c7c6b875153f8a7ef0837f303f980c6376ebe0bae2acf7fb4`
+
+- [static-mypy.json](artifacts/02/supply-chain-gate-d708a72/ci/static-mypy.json) SHA-256 `264d2e4705393777e0b69e1a4a2bf005ad28e78763fc86edc4edfaa732661e15`
+
+- [static-ruff.json](artifacts/02/supply-chain-gate-d708a72/ci/static-ruff.json) SHA-256 `a06e5ea12e539410acf9344c1f3c8f462b5ea7504b7fefe6942e6cebc03076e2`
+
+- [tests-py3.11.json](artifacts/02/supply-chain-gate-d708a72/ci/tests-py3.11.json) SHA-256 `7004b1baa2a8ef2c80453104ae1a7281f8af4020223293e4feaa0db745b5c1e8`
+
+- [tests-py3.12.json](artifacts/02/supply-chain-gate-d708a72/ci/tests-py3.12.json) SHA-256 `69fcffae3aa1108784e33d9681a29cbe7930efed0cbfe4c1abe160ca5270f006`
+
+- [gate-verification.json](artifacts/02/supply-chain-gate-d708a72/gate-verification.json) SHA-256 `80e6d6fc78c26c67e2685ae6dbc999bc8e79543eef72efe0203c039b92577fc9`
+
+- [build-audit.json](artifacts/02/supply-chain-gate-d708a72/package/release-sbom/build-audit.json) SHA-256 `f7076ef2a786ed825a534877cf191b12afa80450294345993a9eb8dd880a87fe`
+
+- [runtime-audit.json](artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.11-sdist/runtime-audit.json) SHA-256 `886222e2163d59f95fab7b969f52f0a00e7314b6d32f9e16c3da0155457a35e4`
+
+- [runtime-audit.json](artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.11-wheel/runtime-audit.json) SHA-256 `886222e2163d59f95fab7b969f52f0a00e7314b6d32f9e16c3da0155457a35e4`
+
+- [runtime-audit.json](artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.12-sdist/runtime-audit.json) SHA-256 `2f4739da134337f15e946082fad2b2e39549d20b68881259c68dee8fe3539295`
+
+- [runtime-audit.json](artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.12-wheel/runtime-audit.json) SHA-256 `2f4739da134337f15e946082fad2b2e39549d20b68881259c68dee8fe3539295`
+
+- [package-verification.json](artifacts/02/supply-chain-gate-d708a72/package-verification.json) SHA-256 `1419a749723ed64639addd52e890f3262dd96c48142a37c54d09cd3103becbdf`
+
+- [windows-3.11-installed.json](artifacts/02/supply-chain-gate-d708a72/windows-3.11-installed.json) SHA-256 `498a4e171e410c8fd61a5129fc5777adacc39b3926a8e8762bc376ba47eb158b`
+
+- [windows-3.12-installed.json](artifacts/02/supply-chain-gate-d708a72/windows-3.12-installed.json) SHA-256 `22a2aea194f15f2f3eda034d56c9859d8b29d5575752096de1eb6e9240d31576`
+
+- [windows-verification.json](artifacts/02/supply-chain-gate-d708a72/windows-verification.json) SHA-256 `2fc44f27304a0f921292ac57f079c30c2092e8d3646d6dfb8804eca03245bd6d`
