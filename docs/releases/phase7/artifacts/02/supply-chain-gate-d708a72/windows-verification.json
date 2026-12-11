@@ -1,0 +1,40 @@
+{
+  "status": "pass",
+  "source_sha": "d708a722c41efa48617a4bb3eac4ba36c2a344c0",
+  "python_versions": [
+    "3.11.9",
+    "3.12.8"
+  ],
+  "profiles": 2,
+  "installed_dependencies_each": 132,
+  "actual_install_job": "e429253a4254473283258a0884842d6d",
+  "pip_check": "pass",
+  "installed_package_import": "pass",
+  "both_cli_aliases": "pass",
+  "faiss_independent_process_write_reopen_query": "pass",
+  "storage_job": "9f804c635d0e4ca3ab527dab5687913f",
+  "audit": {
+    "distinct_pairs": 133,
+    "advisories": 0,
+    "observed_at": "2026-12-11T20:33:53.4866042Z",
+    "official_response_digests": {
+      "https://api.osv.dev/v1/querybatch:efca011526a79a7360602ecff5555ab1b5d6b7427993b277ed33c1b9baf22536": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:a4e1dc4711d6f55e14ac6a8c327d5bbb87af99997b11ba3d004e814f63922fd2": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:2937fb03bb8a7ac6b2e788230d7667b655fdc07c0a0ee9ad73503d498f879b21": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:25c1ac6b6f0fd2154291dfb258da15559ac15e7632e653fca3bf6f15fdc679b1": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:eb1521ec4a2420f3b74dc7794ae4c36b6cc7f0ac24444cd41c3e7c9f373ad28d": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:cf9150fae194b5e672887e80186c19f5b771908c9cc531f6af6439ebfa13c207": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:d15e11d51b51972a48859ed1052d7cdecac0cb6614fcc94b723f80049cd2dfe7": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:d048175d6bd1090f0d039c0fee137dd715d3c1758f01ac33f85c03b2f77ab323": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:3ae492377030d58905f3d328d53857008a1776c968ce89a80f4f100c959986e8": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:9c4608f5cb13e9068ff54bad4abb05ec95d776a084a5f49e14ac71806e2c9c81": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:96115f738f4bc292f4da2dc75f4c80473de1656f5daabff20ed775566ffa55c8": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:a2e88b3fadb5612d4946b4d4ec7f24ac05a6163b31938c7042c0dc905000c435": "a0460b2895f6918d679db4ec8ceaa94dc85b501d9060c02839d05e919aac5e31"
+    },
+    "job": "0ffb894363984a3986d6cd4bcf47a087"
+  },
+  "limitations": [
+    "Synthetic native Windows core only; no Windows production claim or concurrency/lock certification.",
+    "Initial local script PowerShell colon parse error; corrected. Initial query assertion compared a string against VectorDocument objects; corrected to assert exact content, fresh independent process write/reopen passed both."
+  ]
+}

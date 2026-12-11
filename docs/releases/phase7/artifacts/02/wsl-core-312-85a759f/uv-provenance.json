@@ -1,0 +1,11 @@
+{
+  "bytes": 20478749,
+  "transfer": "verified Windows download to isolated WSL",
+  "metadata_url": "https://pypi.org/pypi/uv/0.12.19/json",
+  "filename": "uv-0.12.19-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+  "version": "0.12.19",
+  "sha256": "a63d18a0aa38ee9f21a5406afbbaeb41303bcd954be9d6b7c1b95ac275e53958",
+  "retrieved_at_utc": "2026-12-11T18:23:50.7923120Z",
+  "binary_sha256": "242e462a63f5a3c0421d68557006193ecbfb61321cba0fe8542213ac62d92563",
+  "wsl_verified_at_utc": "2026-12-11T18:24:06.325912+00:00"
+}

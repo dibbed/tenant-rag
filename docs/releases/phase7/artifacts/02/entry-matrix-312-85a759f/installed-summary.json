@@ -1,0 +1,92 @@
+[
+  {
+    "profile": "core",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 150,
+    "sha256": "aa390c98239d04e7cfc1e68e0523f80c0721755a2f71336550c5522c1ab7ddda"
+  },
+  {
+    "profile": "dev",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 175,
+    "sha256": "f224a8433626a04df97e82a7266620cecc25062efc8582fe04a18396f0d70d0a"
+  },
+  {
+    "profile": "test",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 169,
+    "sha256": "92c782ee67916ad4ac13b998e22f9191be017b40cfda389dc8b09b2ba026cdbb"
+  },
+  {
+    "profile": "full",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 187,
+    "sha256": "8370f25c1de8264675dbde8a476a15bbe5e99175644f53d14aa79c3cd2979bc6"
+  },
+  {
+    "profile": "vectorstores",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 187,
+    "sha256": "8370f25c1de8264675dbde8a476a15bbe5e99175644f53d14aa79c3cd2979bc6"
+  },
+  {
+    "profile": "ocr",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 171,
+    "sha256": "0f7f9fb5cb2a77391d2f6479b773e1b56832ec0a19ba22708f3153125cf52945"
+  },
+  {
+    "profile": "offline",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 150,
+    "sha256": "aa390c98239d04e7cfc1e68e0523f80c0721755a2f71336550c5522c1ab7ddda"
+  },
+  {
+    "profile": "ml",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 150,
+    "sha256": "aa390c98239d04e7cfc1e68e0523f80c0721755a2f71336550c5522c1ab7ddda"
+  },
+  {
+    "profile": "hf",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 150,
+    "sha256": "aa390c98239d04e7cfc1e68e0523f80c0721755a2f71336550c5522c1ab7ddda"
+  },
+  {
+    "profile": "docs",
+    "python": "3.12.14",
+    "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+    "sync_exit": 0,
+    "check_exit": 0,
+    "packages": 165,
+    "sha256": "812c1b1b1dd53d8be5c4369dc76b9594ab65e07fe1882b366025b0c9cb55da80"
+  }
+]

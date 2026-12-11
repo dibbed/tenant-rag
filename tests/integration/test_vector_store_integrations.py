@@ -3,13 +3,6 @@ import pytest
 pytestmark = pytest.mark.asyncio
 
 try:  # pragma: no cover - optional dependency
-    import chromadb  # type: ignore  # noqa: F401
-
-    CHROMA_AVAILABLE = True
-except Exception:  # pragma: no cover - optional dependency
-    CHROMA_AVAILABLE = False
-
-try:  # pragma: no cover - optional dependency
     import qdrant_client  # type: ignore  # noqa: F401
 
     QDRANT_AVAILABLE = True
@@ -17,7 +10,7 @@ except Exception:  # pragma: no cover - optional dependency
     QDRANT_AVAILABLE = False
 
 
-@pytest.mark.skipif(not CHROMA_AVAILABLE, reason="chromadb not installed")
+@pytest.mark.skip(reason="Phase 7: Chroma backend excluded by accepted support contract; historical test retained")
 async def test_chroma_store_ingest_and_search(tmp_path):
     from ragbot.rag.store.chroma_store import ChromaVectorStore
 

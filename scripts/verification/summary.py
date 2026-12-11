@@ -17,6 +17,7 @@ import argparse
 import json
 import os
 import sys
+import tomllib
 from pathlib import Path
 from typing import Any
 
@@ -28,7 +29,7 @@ STATIC_TOOLS = (
 )
 RESULTS = {"pass": "Passed", "fail": "Failed", "error": "Error", "findings": "Findings", "missing": "No report"}
 MODES = {"blocking": "Blocking", "report-only": "Report-only"}
-PER_VERSION = ("tests", "security-suite")
+PER_VERSION = ("tests", "security-suite", "rag-eval")
 MAX_LISTED = 40
 
 
@@ -50,6 +51,9 @@ def load_reports(directory: Path) -> tuple[dict[tuple[str, str], dict[str, Any]]
             continue
         check = str(data["check"])
         version = minor_version(data.get("python")) if check in PER_VERSION else ""
+        if (check, version) in reports:
+            problems.append(f"duplicate report for {check} {version}: {path.name}")
+            continue
         reports[(check, version)] = data
     return reports, problems
 
@@ -152,6 +156,92 @@ def build_rows(
     return rows
 
 
+
+def strict_audit_problems(report: dict[str, Any]) -> list[str]:
+    """The stable gate permits no unreviewed advisories or incomplete audits."""
+    issues = []
+    packages = report.get("packages")
+    if not isinstance(packages, list) or not packages:
+        issues.append("missing installed-package inventory")
+    if report.get("fail_on") != "low":
+        issues.append("audit must block at low severity")
+    issues.extend(
+        f"{field} is missing, invalid or nonempty"
+        for field in ("blocking", "accepted", "non_blocking", "lookup_errors", "skipped", "problems")
+        if report.get(field) != []
+    )
+    exceptions = report.get("exceptions")
+    if not isinstance(exceptions, dict) or exceptions.get("invalid") != []:
+        issues.append("invalid or missing exception validation")
+    return issues
+
+
+def strict_ci_rows(
+    reports: dict[tuple[str, str], dict[str, Any]],
+    versions: list[str],
+    needs: dict[str, Any],
+    read_problems: list[str],
+    allow_missing: bool,
+) -> list[dict[str, Any]]:
+    """Validate all required evidence against the current workflow and source."""
+    root = Path(__file__).resolve().parents[2]
+    with (root / "pyproject.toml").open("rb") as handle:
+        extras = tomllib.load(handle)["project"]["optional-dependencies"]
+    specs = expected_checks(versions)
+    specs.extend(
+        {"key": ("rag-eval", v), "title": f"RAG evaluation ({v})", "job": "tests"}
+        for v in versions
+    )
+    specs.extend(
+        {"key": (f"optional-extra-{extra}", ""), "title": f"Installed extra audit ({extra})", "job": "optional-extras-audit"}
+        for extra in extras
+    )
+    specs.extend([
+        {"key": ("release-toolchain-audit", ""), "title": "Release toolchain audit", "job": "release-toolchain-audit"},
+        {"key": ("secret-scan", ""), "title": "Secret scan", "job": "dependency-audit"},
+    ])
+    sha = os.environ.get("GITHUB_SHA", "")
+    run = os.environ.get("GITHUB_RUN_ID", "")
+    issues = list(read_problems)
+    if len(sha) != 40 or any(c not in "0123456789abcdef" for c in sha) or not run.isdigit():
+        issues.append("missing or invalid workflow identity")
+    if allow_missing:
+        issues.append("--allow-missing is prohibited for strict CI")
+    rows = []
+    for spec in specs:
+        report = reports.get(spec["key"])
+        problems = []
+        job = needs.get(spec["job"]) if isinstance(needs, dict) else None
+        if not isinstance(job, dict) or job.get("result") != "success":
+            problems.append("required workflow job did not succeed")
+        if report is None:
+            problems.append("required report missing")
+        else:
+            if report.get("source_sha") != sha or report.get("workflow_run_id") != run:
+                problems.append("report identity mismatch")
+            if report.get("mode") != "blocking":
+                problems.append("report is not blocking")
+            check = spec["key"][0]
+            expected = "passed" if check == "rag-eval" else "pass"
+            if report.get("status") != expected:
+                problems.append("required check did not pass")
+            if check == "rag-eval" and report.get("failures") != []:
+                problems.append("RAG evaluation failures or missing failure list")
+            if check in ("dependency-audit", "release-toolchain-audit") or check.startswith("optional-extra-"):
+                problems.extend(strict_audit_problems(report))
+        rows.append({
+            **spec, "mode": "blocking", "status": "fail" if problems else "pass",
+            "details": "; ".join(problems) if problems else "Verified current workflow evidence",
+            "report": report,
+        })
+    rows.append({
+        "key": ("report-integrity", ""), "title": "Report integrity", "mode": "blocking",
+        "status": "fail" if issues else "pass", "details": "; ".join(issues) or "No report integrity errors",
+        "report": None,
+    })
+    return rows
+
+
 def gate_failures(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
     """Blocking Checks that did not pass."""
     return [row for row in rows if row["mode"] == "blocking" and row["status"] != "pass"]
@@ -231,7 +321,7 @@ def _section_security(rows: list[dict[str, Any]]) -> list[str]:
 def _advisory_table(advisories: list[dict[str, Any]]) -> list[str]:
     lines = ["", "| Package | Version | Advisory | Severity | Fixed in | Summary |", "|---|---|---|---|---|---|"]
     lines += [
-        f"| {cell(a['package'])} | {cell(a['version'])} | {cell(a['id'])} | {cell(a['severity'])} | "
+        f"| {cell(a.get('package', ''))} | {cell(a.get('version', ''))} | {cell(a.get('id', ''))} | {cell(a.get('severity', ''))} | "
         f"{cell(', '.join(a.get('fix_versions') or []) or 'no fixed version')} | {cell(a.get('summary', ''))} |"
         for a in advisories[:100]
     ]
@@ -264,8 +354,8 @@ def _section_dependencies(report: dict[str, Any] | None) -> list[str]:
         for advisory in accepted:
             exception = advisory.get("exception") or {}
             lines.append(
-                f"| {cell(advisory['id'])} | {cell(advisory['package'])} | {cell(advisory['version'])} | "
-                f"{cell(advisory['severity'])} | {cell(exception.get('owner', ''))} | {cell(exception.get('review_by', ''))} | "
+                f"| {cell(advisory.get('id', ''))} | {cell(advisory.get('package', ''))} | {cell(advisory.get('version', ''))} | "
+                f"{cell(advisory.get('severity', ''))} | {cell(exception.get('owner', ''))} | {cell(exception.get('review_by', ''))} | "
                 f"{cell(exception.get('justification', ''))} | {cell(exception.get('mitigation', ''))} |"
             )
     exceptions = report.get("exceptions") or {}
@@ -399,6 +489,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--python-versions", default=",".join(DEFAULT_VERSIONS))
     parser.add_argument("--output", type=Path, help="also write the Markdown summary to this file")
     parser.add_argument("--allow-missing", action="store_true", help="leave out checks without a report")
+    parser.add_argument("--strict-ci", action="store_true", help="require current, complete, blocking stable-gate evidence")
     args = parser.parse_args(argv)
     versions = [version.strip() for version in args.python_versions.split(",") if version.strip()]
     needs: dict[str, Any] = {}
@@ -408,7 +499,8 @@ def main(argv: list[str] | None = None) -> int:
         except ValueError:
             needs = {}
     reports, read_problems = load_reports(args.reports)
-    rows = build_rows(reports, versions, needs, args.allow_missing)
+    rows = (strict_ci_rows(reports, versions, needs, read_problems, args.allow_missing)
+            if args.strict_ci else build_rows(reports, versions, needs, args.allow_missing))
     markdown = render(rows, reports, versions, read_problems)
     print(markdown)
     if args.output is not None:

@@ -22,7 +22,7 @@ git clone https://github.com/dibbed/tenant-rag.git
 cd tenant-rag
 
 # محیط تکرارپذیر پیشنهادی با uv:
-python -m pip install "uv==0.12.19"
+python -m pip install "uv==0.13.14"
 uv sync --frozen --extra vectorstores --extra dev --extra test
 
 # یا با venv و pip استاندارد:

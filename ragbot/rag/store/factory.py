@@ -9,6 +9,7 @@ import importlib
 from collections.abc import Awaitable, Generator
 from typing import Any, ClassVar
 
+from ragbot.configs.store_policy import reject_excluded_store
 from ragbot.outputs.logger import logger
 from ragbot.rag.store.base import BaseVectorStore, SearchResult, VectorDocument
 
@@ -162,21 +163,6 @@ class VectorStoreFactory:
             "description": "Facebook AI Similarity Search - Fast local vector search",
             "best_for": "Small to medium datasets, local development, offline operation",
         },
-        "chroma": {
-            "class_name": "ChromaVectorStore",
-            "module_path": "ragbot.rag.store.chroma_store",
-            "dependencies": ["chromadb"],
-            "capabilities": {
-                "metadata_filtering": True,
-                "hybrid_search": True,
-                "reranking": True,
-                "batch_operations": True,
-                "persistence": True,
-                "gpu_support": False,
-            },
-            "description": "Open-source embedding database with rich metadata support",
-            "best_for": "RAG applications, metadata-rich data, easy setup",
-        },
         "qdrant": {
             "class_name": "QdrantVectorStore",
             "module_path": "ragbot.rag.store.qdrant_store",
@@ -202,7 +188,7 @@ class VectorStoreFactory:
         Create a vector store instance based on type.
 
         Args:
-            store_type: Type of vector store to create ("faiss", "chroma", "qdrant")
+            store_type: Type of vector store to create ("faiss", "qdrant")
             allow_fallback: When True (default, legacy behavior), a missing
                 dependency or a creation error returns a FAISS fallback store.
                 When False, the error is raised as VectorStoreError instead.
@@ -223,8 +209,8 @@ class VectorStoreFactory:
         from ragbot.rag.exceptions import VectorStoreError
 
         store_type = store_type.lower().strip()
+        reject_excluded_store(store_type)
         aliases = {
-            "chromadb": "chroma",
             "qdrant_client": "qdrant",
             "weaviate_client": "weaviate",
         }
@@ -386,25 +372,15 @@ class VectorStoreFactory:
             if use_case == "development":
                 if store_type == "faiss":
                     score += 3
-                elif store_type == "chroma":
-                    score += 2
-            elif use_case == "production":
-                if store_type == "qdrant":
-                    score += 3
-                elif store_type == "chroma":
-                    score += 1
+            elif use_case == "production" and store_type == "qdrant":
+                score += 3
 
             # Dataset size scoring
             if dataset_size == "small":
                 if store_type == "faiss":
                     score += 3
-                elif store_type == "chroma":
-                    score += 2
-            elif dataset_size in ["large", "enterprise"]:
-                if store_type == "qdrant":
-                    score += 3
-                elif store_type == "chroma":
-                    score += 1
+            elif dataset_size in ["large", "enterprise"] and store_type == "qdrant":
+                score += 3
 
             # Feature requirements scoring
             capabilities = info["capabilities"]
@@ -510,7 +486,13 @@ class VectorStoreFactory:
             description: Description of the store
             best_for: Use cases the store is best suited for
         """
-        cls._store_registry[store_type.lower()] = {
+        reject_excluded_store(store_type)
+        if module_path == "ragbot.rag.store.chroma_store" or any(
+            dep.strip().lower() in {"chromadb", "chroma", "orjson"}
+            for dep in dependencies
+        ):
+            reject_excluded_store("chroma")
+        cls._store_registry[store_type.lower().strip()] = {
             "class_name": class_name,
             "module_path": module_path,
             "dependencies": dependencies,
@@ -573,12 +555,6 @@ class VectorStoreFactory:
                 dim = config["embedding_dimension"]
                 if not isinstance(dim, int) or dim <= 0:
                     errors.append("embedding_dimension must be a positive integer")
-
-        elif store_type == "chroma":
-            if "collection_name" in config:
-                name = config["collection_name"]
-                if not isinstance(name, str) or not name.strip():
-                    errors.append("collection_name must be a non-empty string")
 
         elif store_type == "qdrant" and "url" in config:
             url = config["url"]

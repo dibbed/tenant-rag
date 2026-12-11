@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tenant-rag"
-version = "2.0.0b1"
+version = "2.0.0b2"
 description = "Multi-tenant RAG microservice for SaaS backends with isolated vector storage and semantic caching."
 readme = "README.md"
 license = {text = "MIT"}
@@ -23,7 +23,6 @@ keywords = [
     "semantic-cache",
     "faiss",
     "qdrant",
-    "chromadb",
     "ollama",
     "rest-api",
     "python",
@@ -104,8 +103,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = [
-    "pytest==8.4.2",
-    "pytest-asyncio==1.1.0",
+    "pytest==9.0.3",
+    "pytest-asyncio==1.5.0",
     "pytest-cov==5.0.0",
     "pytest-mock==3.14.0",
     "hypothesis==6.104.2",
@@ -113,14 +112,14 @@ dev = [
     "mypy==1.10.1",
     "ruff==0.12.12",
     "pre-commit==3.7.1",
+    "virtualenv>=21.14.13,<22",
     "bandit==1.7.9",
     "types-markdown==3.10.2.20260712",
 ]
 full = [
-    # Full installs add the optional vector-store backends. Provider/NLP
-    # dependencies listed in the core project dependencies are not duplicated.
-    "chromadb>=0.5.0",
-    "qdrant-client>=1.9.0",
+    # Compatibility alias for the conditional Qdrant backend. Chroma excluded.
+    "qdrant-client>=1.19.1,<2",
+    "protobuf>=6.33.5,<8",
 ]
 offline = [
     "transformers==5.17.0",
@@ -134,7 +133,10 @@ offline = [
 ocr = [
     "pytesseract==0.3.10",
     "easyocr==1.7.1",
-    "google-cloud-vision==3.7.2",
+    "google-cloud-vision==3.16.0",
+    "protobuf>=6.33.5,<8",
+    "pyasn1>=0.6.5,<0.7",
+    "opentelemetry-api>=1.45.2,<2",
     "Pillow==13.0.0",
 ]
 ml = [
@@ -149,23 +151,24 @@ hf = [
     "sentence-transformers==6.1.0",
 ]
 vectorstores = [
-    "chromadb>=0.5.0",
-    "qdrant-client>=1.9.0",
+    "qdrant-client>=1.19.1,<2",
+    "protobuf>=6.33.5,<8",
 ]
 docs = [
     "mkdocs==1.6.0",
     "mkdocs-material==9.7.7",
 ]
 test = [
-    "pytest==8.4.2",
-    "pytest-asyncio==1.1.0",
+    "pytest==9.0.3",
+    "pytest-asyncio==1.5.0",
     "pytest-cov==5.0.0",
     "pytest-mock==3.14.0",
     "hypothesis==6.104.2",
     "factory-boy==3.3.0",
     "aioresponses==0.7.9",
     # Additional integration-test dependencies.
-    "qdrant-client>=1.9.0",
+    "qdrant-client>=1.19.1,<2",
+    "protobuf>=6.33.5,<8",
     "scikit-learn>=1.5.0,<2",
 ]
 

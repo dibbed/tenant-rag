@@ -10,6 +10,7 @@ from __future__ import annotations
 import contextlib
 from typing import TYPE_CHECKING, Any
 
+from ragbot.configs.store_policy import require_supported_store
 from ragbot.outputs.logger import logger
 from ragbot.rag import BaseVectorStore, VectorDocument, VectorStoreFactory
 
@@ -62,8 +63,10 @@ async def migrate_stores(
     source_kwargs = source_kwargs or {}
     target_kwargs = target_kwargs or {}
 
-    src = VectorStoreFactory.create_store(source_type, **source_kwargs)
-    tgt = VectorStoreFactory.create_store(target_type, **target_kwargs)
+    source_type = require_supported_store(source_type)
+    target_type = require_supported_store(target_type)
+    src = VectorStoreFactory.create_store(source_type, allow_fallback=False, **source_kwargs)
+    tgt = VectorStoreFactory.create_store(target_type, allow_fallback=False, **target_kwargs)
 
     migrated = 0
     failed = 0
@@ -182,8 +185,10 @@ async def verify_migration(
     source_kwargs = source_kwargs or {}
     target_kwargs = target_kwargs or {}
 
-    src = VectorStoreFactory.create_store(source_type, **source_kwargs)
-    tgt = VectorStoreFactory.create_store(target_type, **target_kwargs)
+    source_type = require_supported_store(source_type)
+    target_type = require_supported_store(target_type)
+    src = VectorStoreFactory.create_store(source_type, allow_fallback=False, **source_kwargs)
+    tgt = VectorStoreFactory.create_store(target_type, allow_fallback=False, **target_kwargs)
 
     src_count = src.get_document_count()
     tgt_count = tgt.get_document_count()

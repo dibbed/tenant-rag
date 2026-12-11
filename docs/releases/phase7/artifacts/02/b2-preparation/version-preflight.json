@@ -1,0 +1,30 @@
+{
+  "status": "PREPARED_NOT_PUBLISHED",
+  "task": "P7-02-05",
+  "version": "2.0.0b2",
+  "base_sha": "ac14aefdefdd8d7f8f572a89ddcc5ae1ea1a197b",
+  "recorded_at_utc": "2026-12-11T20:41:56.904340+00:00",
+  "registry_preflight": {
+    "pypi_version_http": 404,
+    "remote_tag": "absent",
+    "observed_version": "2.0.0b1"
+  },
+  "version_consistency": "pyproject and ragbot/__init__ both 2.0.0b2",
+  "uv_version": "0.13.14",
+  "lock_check": "pass",
+  "lock_delta": "Only project version, lock format revision 3->5 and equivalent resolution-marker factoring; all 220 dependency entries and artifact hashes identical.",
+  "core_export_body": "identical",
+  "source_hashes_lf": {
+    "pyproject.toml": "1ce0c73ef363024bf4300bc5d7e9ab43f4450d6e1163d7d01c9ef41f37e4abd0",
+    "ragbot/__init__.py": "349f05e147e9e3569b996f41858d771c28d51da46cbd8ba118f4e204336da99f",
+    "uv.lock": "d617bb4ded7b09b572b61cd732fd3997f00ceb4bd6d460c2d34646164a22aa84",
+    "README.md": "1515e164d64425be20c70b306e7728d3ec763d7d5bc926c78a7ad7cb56760491",
+    "README.fa.md": "f688cc73e240fac3f3e24a94bfce3d50af152b075f7867f0d4e1342cb73b22ad",
+    "CHANGELOG.md": "fa32d1990ac8e6cc299e6cae74d45ffc90fe5b1ccfc35d544100405d57193e37"
+  },
+  "limitations": [
+    "Offline lock attempt failed because macOS metadata absent in local cache; online targeted lock succeeded with verified unchanged dependency graph.",
+    "No exact b2 CI, merge, actual main, dry-run, upload or registry verification yet.",
+    "release_authorization is null; no public upload without explicit authorization for the version."
+  ]
+}

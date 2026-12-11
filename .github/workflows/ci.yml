@@ -10,8 +10,7 @@
 #   Dependency Vulnerability Check (includes lock drift validation)
 #   Container Build Check
 #   Verification Summary
-# Report-Only Checks (visible, do not block a merge):
-#   Optional Extra Audit (<extra>)
+# All shipped extras and release-toolchain audits block via Verification Summary.
 name: Verification Pipeline
 
 on:
@@ -34,7 +33,7 @@ env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONUNBUFFERED: "1"
   REPORTS_DIR: verification-reports
-  UV_VERSION: "0.12.19"
+  UV_VERSION: "0.13.14"
 
 jobs:
   tests:
@@ -81,13 +80,16 @@ jobs:
           TORCH_DEVICE: cpu
           RAG_EVAL_REPORT_PATH: ${{ env.REPORTS_DIR }}/rag-eval-py${{ matrix.python-version }}.json
         run: .venv/bin/python scripts/verification/run_rag_eval.py
+      - name: Stamp current CI identity
+        if: always()
+        run: python scripts/verification/stamp_ci_reports.py "$REPORTS_DIR"
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: verification-tests-py${{ matrix.python-version }}
           path: ${{ env.REPORTS_DIR }}
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   security-suite:
@@ -137,13 +139,16 @@ jobs:
           .venv/bin/python scripts/verification/run_suite.py security \
             --report "$REPORTS_DIR/security-py${{ matrix.python-version }}.json" \
             "${base_args[@]}" -- -v
+      - name: Stamp current CI identity
+        if: always()
+        run: python scripts/verification/stamp_ci_reports.py "$REPORTS_DIR"
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: verification-security-py${{ matrix.python-version }}
           path: ${{ env.REPORTS_DIR }}
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   postgresql:
@@ -212,13 +217,16 @@ jobs:
           path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
           PY
           exit "$status"
+      - name: Stamp current CI identity
+        if: always()
+        run: python scripts/verification/stamp_ci_reports.py "$REPORTS_DIR"
       - name: Upload the PostgreSQL report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: verification-postgresql
           path: ${{ env.REPORTS_DIR }}
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   static-analysis:
@@ -258,13 +266,16 @@ jobs:
           .venv/bin/python scripts/verification/static_analysis.py ${{ matrix.tool }}
           --mode ${{ matrix.mode }}
           --report "$REPORTS_DIR/static-${{ matrix.tool }}.json"
+      - name: Stamp current CI identity
+        if: always()
+        run: python scripts/verification/stamp_ci_reports.py "$REPORTS_DIR"
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: verification-static-${{ matrix.tool }}
           path: ${{ env.REPORTS_DIR }}
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   dependency-audit:
@@ -297,18 +308,22 @@ jobs:
           python scripts/verification/dependency_audit.py run
           --pip-audit "$RUNNER_TEMP/pip-audit/bin/pip-audit"
           --python ".venv/bin/python"
+          --fail-on low
           --report "$REPORTS_DIR/dependency-audit.json"
       - name: Run repository secret scan and generate CycloneDX SBOM
         run: |
           .venv/bin/python scripts/verification/secret_scan.py --report "$REPORTS_DIR/secret-scan.json"
           .venv/bin/python scripts/verification/generate_sbom.py --output "$REPORTS_DIR/sbom.cdx.json"
+      - name: Stamp current CI identity
+        if: always()
+        run: python scripts/verification/stamp_ci_reports.py "$REPORTS_DIR"
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: verification-dependency-audit
           path: ${{ env.REPORTS_DIR }}
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   optional-extras-audit:
@@ -337,12 +352,12 @@ jobs:
           python -m venv "$RUNNER_TEMP/pip-audit"
           "$RUNNER_TEMP/pip-audit/bin/python" -m pip install --upgrade pip
           "$RUNNER_TEMP/pip-audit/bin/python" -m pip install -r scripts/verification/requirements-audit.txt
-      - name: Audit optional extra (report-only)
-        continue-on-error: true
+      - name: Audit optional extra (blocking)
         run: >-
           python scripts/verification/dependency_audit.py run
           --pip-audit "$RUNNER_TEMP/pip-audit/bin/pip-audit"
           --python ".venv/bin/python"
+          --fail-on low
           --report "$REPORTS_DIR/optional-extra-${{ matrix.extra }}.json"
       - name: Tag the optional-extra report separately from the default gate
         if: always()
@@ -360,19 +375,22 @@ jobs:
               report = json.loads(path.read_text(encoding="utf-8"))
               report["check"] = f"optional-extra-{extra}"
               report["title"] = f"Optional Extra Audit ({extra})"
-              report["mode"] = "report-only"
+              report["mode"] = "blocking"
               path.write_text(
                   json.dumps(report, indent=1, sort_keys=True) + "\n",
                   encoding="utf-8",
               )
           PY
+      - name: Stamp current CI identity
+        if: always()
+        run: python scripts/verification/stamp_ci_reports.py "$REPORTS_DIR"
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: verification-optional-extra-${{ matrix.extra }}
           path: ${{ env.REPORTS_DIR }}
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 14
 
   container:
@@ -396,19 +414,51 @@ jobs:
       - name: Remove the verification containers
         if: always()
         run: docker ps --all --quiet --filter label=tenant-rag-verification | xargs --no-run-if-empty docker rm --force
+      - name: Stamp current CI identity
+        if: always()
+        run: python scripts/verification/stamp_ci_reports.py "$REPORTS_DIR"
       - name: Upload the report
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: verification-container
           path: ${{ env.REPORTS_DIR }}
-          if-no-files-found: warn
+          if-no-files-found: error
+          retention-days: 14
+
+  release-toolchain-audit:
+    name: Release Toolchain Audit
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Install and verify actual build and audit tooling
+        run: |
+          python -m venv "$RUNNER_TEMP/release-tools"
+          "$RUNNER_TEMP/release-tools/bin/python" -m pip install --upgrade pip
+          "$RUNNER_TEMP/release-tools/bin/python" -m pip install -r scripts/verification/requirements-release-tools.txt
+          "$RUNNER_TEMP/release-tools/bin/python" -m pip check
+          python scripts/verification/dependency_audit.py run --pip-audit "$RUNNER_TEMP/release-tools/bin/pip-audit" --python "$RUNNER_TEMP/release-tools/bin/python" --fail-on low --report "$REPORTS_DIR/release-toolchain-audit.json"
+      - name: Stamp current CI identity
+        if: always()
+        run: python scripts/verification/stamp_ci_reports.py "$REPORTS_DIR"
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        if: always()
+        with:
+          name: verification-release-toolchain-audit
+          path: ${{ env.REPORTS_DIR }}
+          if-no-files-found: error
           retention-days: 14
 
   summary:
     name: Verification Summary
     if: always()
-    needs: [tests, security-suite, postgresql, static-analysis, dependency-audit, optional-extras-audit, container]
+    needs: [tests, security-suite, postgresql, static-analysis, dependency-audit, optional-extras-audit, release-toolchain-audit, container]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -425,7 +475,7 @@ jobs:
         with:
           pattern: verification-*
           path: ${{ env.REPORTS_DIR }}
-          merge-multiple: true
+          merge-multiple: false
       - name: Write the Verification Summary
         if: always()
         env:
@@ -434,5 +484,6 @@ jobs:
           python scripts/verification/summary.py
           --reports "$REPORTS_DIR"
           --needs-env NEEDS_JSON
+          --strict-ci
           --python-versions 3.11,3.12
           --output "$RUNNER_TEMP/verification-summary.md"

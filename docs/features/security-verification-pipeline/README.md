@@ -15,14 +15,15 @@ The workflow is `.github/workflows/ci.yml` (workflow name "Verification Pipeline
 | `Static Analysis (ruff, blocking)` | Blocking | The Ruff rules of `pyproject.toml` (Ruff 0.12.12, `ruff check .`) | Ruff reports findings. |
 | `Static Analysis (mypy, blocking)` | Blocking | Types in `ragbot` (MyPy 1.10.1, `mypy ragbot --ignore-missing-imports`, as `make type-check`) | MyPy reports errors. |
 | `Static Analysis (bandit, blocking)` | Blocking | Insecure code patterns in `ragbot` (Bandit 1.7.9 with the `[tool.bandit]` settings) | A HIGH or MEDIUM finding remains, or Bandit cannot run. LOW findings stay visible but do not fail the gate. |
-| `Dependency Vulnerability Check` | Blocking | `uv.lock` is current, the generated `requirements.txt` export has no drift, and the locked default production environment has no blocking advisory (pip-audit 2.10.1 with OSV) | The lock/export drifts, the locked install fails, an advisory is HIGH, CRITICAL or of unknown severity without an accepted exception, an exception is invalid, or a package cannot be audited. |
-| `Optional Extra Audit (<extra>)` | Report-only | Each declared optional extra (`dev`, `test`, `full`, `offline`, `ocr`, `ml`, `hf`, `vectorstores`, `docs`) is resolved from `uv.lock`, installed in isolation and audited | Findings keep the audit step failed/visible but do not weaken the blocking default-install dependency gate. |
+| `Dependency Vulnerability Check` | Blocking | `uv.lock` is current, the generated `requirements.txt` export has no drift, and the locked default production environment has no blocking advisory (pip-audit 2.10.1 with OSV) | The lock/export drifts, the locked install fails, any unresolved advisory or accepted exception is present (LOW through CRITICAL or unknown severity), an exception is invalid, or a package cannot be audited. |
+| `Optional Extra Audit (<extra>)` | Blocking | Each declared optional extra (`dev`, `test`, `full`, `offline`, `ocr`, `ml`, `hf`, `vectorstores`, `docs`) is resolved from `uv.lock`, installed in isolation and audited | Any finding, missing report or failed audit blocks the Verification Summary. |
+| `Release Toolchain Audit` | Blocking | Actual isolated build and audit environment, including uv | A dependency is unaudited, the audit fails or any advisory is present. |
 | `Container Build Check` | Blocking | The Docker image, started with its default settings | The build fails. The container stops or does not answer `GET /health` with HTTP 200 within 300 seconds. A health endpoint or the image HEALTHCHECK is not healthy. A request without credentials is not refused with HTTP 401. A process runs as UID 0. |
-| `Verification Summary` | Blocking | The results of all checks above | A Blocking Check failed, had an error or has no report. |
+| `Verification Summary` | Blocking | The results of all checks above | Any required job or report fails, is missing, duplicated, stale, skipped or fails the strict policy. |
 
 The workflow runs on `ubuntu-24.04` with read-only repository permissions. Every action is pinned to a commit SHA, and checkout does not keep the token. Runs of the same pull request cancel older runs. Pushes to `main` are never cancelled.
 
-A Report-Only Check keeps a visible failed step when findings are present and uses `continue-on-error` only at the policy boundary. In Phase 4, Ruff and MyPy were promoted to Blocking checks following full remediation of static quality debt. Optional-extra dependency audits remain report-only because some extras carry upstream advisories without weakening the default-install gate. Bandit remains blocking: HIGH and MEDIUM findings block, while LOW findings remain in its JSON report and logs.
+A Report-Only Check keeps a visible failed step when findings are present and uses `continue-on-error` only at the policy boundary. In Phase 4, Ruff and MyPy were promoted to Blocking checks following full remediation of static quality debt. Phase 7 makes every shipped extra and the actual release toolchain blocking through the required Verification Summary. No advisory exception certifies this stable gate. Bandit remains blocking: HIGH and MEDIUM findings block, while LOW findings remain in its JSON report and logs.
 
 ## Required status checks
 
@@ -76,17 +77,17 @@ If another static tool is promoted later, first remediate or narrowly justify it
 
 ## Dependency Vulnerability Check
 
-- **Tool:** pip-audit 2.10.1 (`scripts/verification/requirements-audit.txt`) in its own virtual environment, so its own dependencies are not audited. Advisories come from the OSV database.
+- **Tool:** pip-audit 2.10.1 (`scripts/verification/requirements-audit.txt`) in its own virtual environment, with its own tooling dependencies also covered by the separate release-toolchain audit. Advisories come from the OSV database.
 - **Scope:** the default production dependency set selected from committed `uv.lock` on Python 3.11, the Python version of the container image. The project itself is omitted from that audit environment. A package that pip-audit cannot audit fails the check.
 - **Severity:** the severity of the GitHub-reviewed advisory (GHSA) in OSV; without one, the CVSS v3 base score in OSV. Findings of one advisory under several ids (for example PYSEC and GHSA) count once.
-- **Blocking:** HIGH, CRITICAL and unknown severity. An unknown severity blocks, so an advisory cannot pass because its record is incomplete. If the OSV lookup fails, the check reports an error.
-- **Non-blocking:** MODERATE and LOW advisories. The Verification Summary lists them.
-- **Optional extras:** every declared extra (`dev`, `test`, `full`, `offline`, `ocr`, `ml`, `hf`, `vectorstores`, `docs`) is installed from the same lock in its own CI matrix entry and audited separately. Those audits are report-only so an unresolved optional-backend advisory cannot weaken or be confused with the blocking default-install gate. Chroma remains optional.
+- **Blocking:** LOW, MODERATE, HIGH, CRITICAL and unknown severity. An unknown severity blocks, so an advisory cannot pass because its record is incomplete. If the OSV lookup fails, the check reports an error.
+- **Non-blocking:** none in the strict Phase 7 supply-chain gate. Legacy diagnostic classification may still display lower-severity findings.
+- **Optional extras:** every declared extra (`dev`, `test`, `full`, `offline`, `ocr`, `ml`, `hf`, `vectorstores`, `docs`) is installed from the same lock in its own CI matrix entry and audited separately. All of these audits block the strict Verification Summary. Chroma is excluded from all shipped install profiles and is not certified.
 
 ### Reproducible dependency locking
 
 - `pyproject.toml` is the dependency source of truth.
-- `uv.lock` is the committed transitive lock. The project currently pins the lock tool as `uv==0.12.19` in CI and local setup instructions.
+- `uv.lock` is the committed transitive lock. The project currently pins the lock tool as `uv==0.13.14` in CI and local setup instructions.
 - `requirements.txt` is a generated, hash-bearing production export used by the Docker build. Do not edit it by hand.
 - CI runs `uv lock --check`, regenerates the production export with `uv export --frozen --no-emit-project`, and diffs it against `requirements.txt`.
 - Tests and the Security Regression Suite use `uv sync --frozen --extra dev --extra test` on Python 3.11 and 3.12 (minimum 3.11.5).
@@ -94,7 +95,7 @@ If another static tool is promoted later, first remediate or narrowly justify it
 
 ### Accepted exceptions
 
-An advisory that cannot be remediated can be accepted in `.github/dependency-audit-exceptions.json`. Use an exception only when the package cannot be upgraded, removed or moved out of the default installation.
+Legacy audit tooling supports scoped, expiring exceptions in `.github/dependency-audit-exceptions.json`. The strict Phase 7 gate rejects accepted exceptions; an exception cannot authorize publication. Any future policy revision requires explicit owner review.
 
 ```json
 {
@@ -120,7 +121,9 @@ An advisory that cannot be remediated can be accepted in `.github/dependency-aud
 
 There are no accepted exceptions.
 
-### Remediation in this change
+### Historical remediation before Phase 7
+
+The following is historical context, not the current install contract.
 
 Before this change, the audit found HIGH or CRITICAL advisories in 17 installed packages. They were remediated without exceptions:
 

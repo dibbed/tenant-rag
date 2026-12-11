@@ -35,10 +35,10 @@ class TestVectorStoreFactory:
         stores = VectorStoreFactory.get_available_stores()
         assert isinstance(stores, list)
         assert "faiss" in stores
-        assert "chroma" in stores
+        assert "chroma" not in stores
         assert "qdrant" in stores
         assert "weaviate" not in stores
-        assert len(stores) == 3
+        assert len(stores) == 2
 
     def test_get_store_info(self):
         """Test getting store information."""
@@ -57,7 +57,7 @@ class TestVectorStoreFactory:
         """Test getting information about all stores."""
         all_info = VectorStoreFactory.get_all_stores_info()
         assert isinstance(all_info, dict)
-        assert len(all_info) == 3  # faiss, chroma, qdrant
+        assert len(all_info) == 2  # faiss, qdrant
 
         for info in all_info.values():
             assert isinstance(info, dict)
@@ -70,7 +70,7 @@ class TestVectorStoreFactory:
         recommended = VectorStoreFactory.recommend_store(
             use_case="development", dataset_size="small"
         )
-        assert recommended in ["faiss", "chroma"]
+        assert recommended == "faiss"
 
         # Test production use case
         recommended = VectorStoreFactory.recommend_store(
@@ -84,7 +84,7 @@ class TestVectorStoreFactory:
             dataset_size="medium",
             features_required=["metadata_filtering", "hybrid_search"],
         )
-        assert recommended in ["chroma", "qdrant"]
+        assert recommended == "qdrant"
 
     def test_validate_store_config(self):
         """Test store configuration validation."""
@@ -100,10 +100,10 @@ class TestVectorStoreFactory:
         assert result["valid"] is False
         assert len(result["errors"]) > 0
 
-        # Valid Chroma config
+        # Excluded Chroma config (even otherwise valid)
         config = {"collection_name": "test_collection"}
         result = VectorStoreFactory.validate_store_config("chroma", config)
-        assert result["valid"] is True
+        assert result["valid"] is False
 
         # Invalid Chroma config
         config = {"collection_name": ""}

@@ -1,0 +1,448 @@
+{
+  "source_sha": "e9c7a290b6580ca24c4deb4ef71d0877dc6f9234",
+  "task": "P7-02-03",
+  "observed_at_utc": "2026-12-11T20:00:34.823952+00:00",
+  "actual_matrix_job": "5bf8178d02ff4c03995b824a0db6eeb7",
+  "actual_matrix_exit": 0,
+  "actual_installed_profiles": 20,
+  "python_versions": [
+    "3.11.5",
+    "3.12.14"
+  ],
+  "profile_rows": [
+    {
+      "profile": "matrix-3.11.5-core-installed.json",
+      "packages": 150,
+      "sha256": "57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b",
+      "pip_check": "pass",
+      "fresh_group4_covered": 149,
+      "prior_proposed_only": [
+        [
+          "networkx",
+          "3.6.1"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.11.5-dev-installed.json",
+      "packages": 175,
+      "sha256": "d496da5a67cceb5b622092db166344bee4fd6226245b19231f0c11051bf589cf",
+      "pip_check": "pass",
+      "fresh_group4_covered": 174,
+      "prior_proposed_only": [
+        [
+          "networkx",
+          "3.6.1"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.11.5-docs-installed.json",
+      "packages": 165,
+      "sha256": "7313001336e68f3e878ff282027152b676b8158125dd0c8872386bc5e4f2ba7b",
+      "pip_check": "pass",
+      "fresh_group4_covered": 150,
+      "prior_proposed_only": [
+        [
+          "babel",
+          "2.18.0"
+        ],
+        [
+          "backrefs",
+          "8.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "ghp-import",
+          "2.1.0"
+        ],
+        [
+          "mergedeep",
+          "1.3.4"
+        ],
+        [
+          "mkdocs",
+          "1.6.0"
+        ],
+        [
+          "mkdocs-get-deps",
+          "0.2.2"
+        ],
+        [
+          "mkdocs-material",
+          "9.7.7"
+        ],
+        [
+          "mkdocs-material-extensions",
+          "1.3.1"
+        ],
+        [
+          "networkx",
+          "3.6.1"
+        ],
+        [
+          "paginate",
+          "0.5.7"
+        ],
+        [
+          "pathspec",
+          "1.1.1"
+        ],
+        [
+          "pymdown-extensions",
+          "12.1"
+        ],
+        [
+          "pyyaml-env-tag",
+          "1.1"
+        ],
+        [
+          "watchdog",
+          "6.0.0"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.11.5-full-installed.json",
+      "packages": 157,
+      "sha256": "0508cd340951d40bfa1366d897360dcee1fafc1eb049f94bbdd0990241f6c0bd",
+      "pip_check": "pass",
+      "fresh_group4_covered": 156,
+      "prior_proposed_only": [
+        [
+          "networkx",
+          "3.6.1"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.11.5-hf-installed.json",
+      "packages": 150,
+      "sha256": "57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b",
+      "pip_check": "pass",
+      "fresh_group4_covered": 149,
+      "prior_proposed_only": [
+        [
+          "networkx",
+          "3.6.1"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.11.5-ml-installed.json",
+      "packages": 150,
+      "sha256": "57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b",
+      "pip_check": "pass",
+      "fresh_group4_covered": 149,
+      "prior_proposed_only": [
+        [
+          "networkx",
+          "3.6.1"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.11.5-ocr-installed.json",
+      "packages": 172,
+      "sha256": "68489bda8b9061d4b6fce05323fba0baa8fb60304e2dbdaf7e03011914bbea80",
+      "pip_check": "pass",
+      "fresh_group4_covered": 171,
+      "prior_proposed_only": [
+        [
+          "networkx",
+          "3.6.1"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.11.5-offline-installed.json",
+      "packages": 150,
+      "sha256": "57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b",
+      "pip_check": "pass",
+      "fresh_group4_covered": 149,
+      "prior_proposed_only": [
+        [
+          "networkx",
+          "3.6.1"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.11.5-test-installed.json",
+      "packages": 169,
+      "sha256": "d2aadd82a0a63117a479f2a5ab78152c17ef0ec74bc57ecc00c452562e91e6a2",
+      "pip_check": "pass",
+      "fresh_group4_covered": 168,
+      "prior_proposed_only": [
+        [
+          "networkx",
+          "3.6.1"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.11.5-vectorstores-installed.json",
+      "packages": 157,
+      "sha256": "0508cd340951d40bfa1366d897360dcee1fafc1eb049f94bbdd0990241f6c0bd",
+      "pip_check": "pass",
+      "fresh_group4_covered": 156,
+      "prior_proposed_only": [
+        [
+          "networkx",
+          "3.6.1"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.12.14-core-installed.json",
+      "packages": 150,
+      "sha256": "87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca",
+      "pip_check": "pass",
+      "fresh_group4_covered": 150,
+      "prior_proposed_only": [],
+      "audit_status": "pass_current_pair_coverage"
+    },
+    {
+      "profile": "matrix-3.12.14-dev-installed.json",
+      "packages": 175,
+      "sha256": "348ac9ee0966b387a4633aef9ba0a304f181077ad78ae854b933b8811f749817",
+      "pip_check": "pass",
+      "fresh_group4_covered": 175,
+      "prior_proposed_only": [],
+      "audit_status": "pass_current_pair_coverage"
+    },
+    {
+      "profile": "matrix-3.12.14-docs-installed.json",
+      "packages": 165,
+      "sha256": "d893dd4fb1d7bf53770f2e9bff05f8aafc2c7bb4833627f629b0261f9009e4ca",
+      "pip_check": "pass",
+      "fresh_group4_covered": 151,
+      "prior_proposed_only": [
+        [
+          "babel",
+          "2.18.0"
+        ],
+        [
+          "backrefs",
+          "8.0"
+        ],
+        [
+          "colorama",
+          "0.4.6"
+        ],
+        [
+          "ghp-import",
+          "2.1.0"
+        ],
+        [
+          "mergedeep",
+          "1.3.4"
+        ],
+        [
+          "mkdocs",
+          "1.6.0"
+        ],
+        [
+          "mkdocs-get-deps",
+          "0.2.2"
+        ],
+        [
+          "mkdocs-material",
+          "9.7.7"
+        ],
+        [
+          "mkdocs-material-extensions",
+          "1.3.1"
+        ],
+        [
+          "paginate",
+          "0.5.7"
+        ],
+        [
+          "pathspec",
+          "1.1.1"
+        ],
+        [
+          "pymdown-extensions",
+          "12.1"
+        ],
+        [
+          "pyyaml-env-tag",
+          "1.1"
+        ],
+        [
+          "watchdog",
+          "6.0.0"
+        ]
+      ],
+      "audit_status": "blocked_fresh_recheck"
+    },
+    {
+      "profile": "matrix-3.12.14-full-installed.json",
+      "packages": 157,
+      "sha256": "59cc9567c1700aed1ac5501455f4f4d8cee780244806f015d3c7479f6723e22a",
+      "pip_check": "pass",
+      "fresh_group4_covered": 157,
+      "prior_proposed_only": [],
+      "audit_status": "pass_current_pair_coverage"
+    },
+    {
+      "profile": "matrix-3.12.14-hf-installed.json",
+      "packages": 150,
+      "sha256": "87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca",
+      "pip_check": "pass",
+      "fresh_group4_covered": 150,
+      "prior_proposed_only": [],
+      "audit_status": "pass_current_pair_coverage"
+    },
+    {
+      "profile": "matrix-3.12.14-ml-installed.json",
+      "packages": 150,
+      "sha256": "87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca",
+      "pip_check": "pass",
+      "fresh_group4_covered": 150,
+      "prior_proposed_only": [],
+      "audit_status": "pass_current_pair_coverage"
+    },
+    {
+      "profile": "matrix-3.12.14-ocr-installed.json",
+      "packages": 172,
+      "sha256": "8eec2138a855fc704ceaa07f0a51f30321dc1ab3326c76f1a159b0a6dcf63629",
+      "pip_check": "pass",
+      "fresh_group4_covered": 172,
+      "prior_proposed_only": [],
+      "audit_status": "pass_current_pair_coverage"
+    },
+    {
+      "profile": "matrix-3.12.14-offline-installed.json",
+      "packages": 150,
+      "sha256": "87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca",
+      "pip_check": "pass",
+      "fresh_group4_covered": 150,
+      "prior_proposed_only": [],
+      "audit_status": "pass_current_pair_coverage"
+    },
+    {
+      "profile": "matrix-3.12.14-test-installed.json",
+      "packages": 169,
+      "sha256": "d7aa4fa1c8342eb24e40973ec413847c61d2880f3019f35a6b3356a3fc6b25e5",
+      "pip_check": "pass",
+      "fresh_group4_covered": 169,
+      "prior_proposed_only": [],
+      "audit_status": "pass_current_pair_coverage"
+    },
+    {
+      "profile": "matrix-3.12.14-vectorstores-installed.json",
+      "packages": 157,
+      "sha256": "59cc9567c1700aed1ac5501455f4f4d8cee780244806f015d3c7479f6723e22a",
+      "pip_check": "pass",
+      "fresh_group4_covered": 157,
+      "prior_proposed_only": [],
+      "audit_status": "pass_current_pair_coverage"
+    }
+  ],
+  "installed_distinct_pairs": 218,
+  "fresh_combined_audit_pairs": 203,
+  "additional_pairs_pending_fresh_recheck": [
+    [
+      "babel",
+      "2.18.0"
+    ],
+    [
+      "backrefs",
+      "8.0"
+    ],
+    [
+      "colorama",
+      "0.4.6"
+    ],
+    [
+      "ghp-import",
+      "2.1.0"
+    ],
+    [
+      "mergedeep",
+      "1.3.4"
+    ],
+    [
+      "mkdocs",
+      "1.6.0"
+    ],
+    [
+      "mkdocs-get-deps",
+      "0.2.2"
+    ],
+    [
+      "mkdocs-material",
+      "9.7.7"
+    ],
+    [
+      "mkdocs-material-extensions",
+      "1.3.1"
+    ],
+    [
+      "networkx",
+      "3.6.1"
+    ],
+    [
+      "paginate",
+      "0.5.7"
+    ],
+    [
+      "pathspec",
+      "1.1.1"
+    ],
+    [
+      "pymdown-extensions",
+      "12.1"
+    ],
+    [
+      "pyyaml-env-tag",
+      "1.1"
+    ],
+    [
+      "watchdog",
+      "6.0.0"
+    ]
+  ],
+  "prior_proposal_exact_lock_matches": true,
+  "prior_proposal_audited_pairs": 220,
+  "lock_entries": 221,
+  "actual_delta_matches_proposed": true,
+  "fresh_recheck_failures": [
+    {
+      "job": "436e0f97395e4a199ab89ad183df70a1",
+      "error": "OSV batch failed after bounded retries at 108/218"
+    },
+    {
+      "job": "6c7633e8eaa04f57a68c45f8bea2456c",
+      "error": "smaller batch failed after bounded retries"
+    },
+    {
+      "job": "21af90d19fc241238d645877ed2e7475",
+      "error": "delta-only OSV batch failed"
+    },
+    {
+      "operation": "op-c4e870f3b1d3e9bb08defae7e463cc4d",
+      "error": "Windows TLS connection could not be established"
+    },
+    {
+      "operation": "op-76e3fc6f056f33d1bdfaf8b5d9108c19",
+      "error": "WSL curl TLS unexpected EOF"
+    }
+  ],
+  "qualification": "All changed dependency families individually tested and freshly audited in actual installed combined profiles. Family-upgrade task verified. Separate-profile fresh audit completion and Windows/CI release qualification remain mandatory P7-02-05; no release waiver. Prior proposed-lock audit is not a fresh installed-profile audit."
+}

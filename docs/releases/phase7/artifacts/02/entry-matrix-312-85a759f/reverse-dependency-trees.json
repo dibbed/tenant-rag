@@ -1,0 +1,18 @@
+{
+  "chromadb-3.11.txt": "",
+  "chromadb-3.12.txt": "chromadb v1.5.9\n├── tenant-rag v2.0.0b1 (extra: full)\n└── tenant-rag v2.0.0b1 (extra: vectorstores)\n",
+  "oauthlib-3.11.txt": "",
+  "oauthlib-3.12.txt": "oauthlib v3.3.1\n└── requests-oauthlib v2.0.0\n    └── kubernetes v36.0.3\n        └── chromadb v1.5.9\n            ├── tenant-rag v2.0.0b1 (extra: full)\n            └── tenant-rag v2.0.0b1 (extra: vectorstores)\n",
+  "opentelemetry-api-3.11.txt": "",
+  "opentelemetry-api-3.12.txt": "opentelemetry-api v1.45.0\n├── chromadb v1.5.9\n│   ├── tenant-rag v2.0.0b1 (extra: full)\n│   └── tenant-rag v2.0.0b1 (extra: vectorstores)\n├── opentelemetry-exporter-otlp-proto-grpc v1.15.0\n│   └── chromadb v1.5.9 (*)\n├── opentelemetry-sdk v1.45.0\n│   ├── chromadb v1.5.9 (*)\n│   └── opentelemetry-exporter-otlp-proto-grpc v1.15.0 (*)\n└── opentelemetry-semantic-conventions v0.66b0\n    └── opentelemetry-sdk v1.45.0 (*)\n(*) Package tree already displayed\n",
+  "orjson-3.11.txt": "",
+  "orjson-3.12.txt": "orjson v3.12.0\n└── chromadb v1.5.9\n    ├── tenant-rag v2.0.0b1 (extra: full)\n    └── tenant-rag v2.0.0b1 (extra: vectorstores)\n",
+  "protobuf-3.11.txt": "",
+  "protobuf-3.12.txt": "protobuf v4.25.9\n├── google-api-core v2.25.2\n│   └── google-cloud-vision[grpc] v3.7.2\n│       └── tenant-rag v2.0.0b1 (extra: ocr)\n├── google-cloud-vision v3.7.2 (*)\n├── googleapis-common-protos v1.75.0\n│   ├── google-api-core v2.25.2 (*)\n│   ├── grpcio-status v1.62.3\n│   │   └── google-api-core v2.25.2 (extra: grpc)\n│   │       └── google-cloud-vision[grpc] v3.7.2 (*)\n│   └── opentelemetry-exporter-otlp-proto-grpc v1.15.0\n│       └── chromadb v1.5.9\n│           ├── tenant-rag v2.0.0b1 (extra: full)\n│           └── tenant-rag v2.0.0b1 (extra: vectorstores)\n├── grpcio-status v1.62.3 (*)\n├── onnxruntime v1.30.0\n│   └── chromadb v1.5.9 (*)\n├── opentelemetry-proto v1.15.0\n│   └── opentelemetry-exporter-otlp-proto-grpc v1.15.0 (*)\n├── proto-plus v1.28.2\n│   ├── google-api-core v2.25.2 (*)\n│   └── google-cloud-vision v3.7.2 (*)\n└── qdrant-client v1.19.1\n    ├── tenant-rag v2.0.0b1 (extra: full)\n    ├── tenant-rag v2.0.0b1 (extra: test)\n    └── tenant-rag v2.0.0b1 (extra: vectorstores)\n(*) Package tree already displayed\n",
+  "pyasn1-3.11.txt": "",
+  "pyasn1-3.12.txt": "pyasn1 v0.6.4\n└── pyasn1-modules v0.4.2\n    └── google-auth v2.58.1\n        ├── google-api-core v2.25.2\n        │   └── google-cloud-vision[grpc] v3.7.2\n        │       └── tenant-rag v2.0.0b1 (extra: ocr)\n        └── google-cloud-vision v3.7.2 (*)\n(*) Package tree already displayed\n",
+  "pytest-3.11.txt": "",
+  "pytest-3.12.txt": "pytest v8.4.2\n├── pytest-asyncio v1.1.0\n│   ├── tenant-rag v2.0.0b1 (extra: dev)\n│   └── tenant-rag v2.0.0b1 (extra: test)\n├── pytest-cov v5.0.0\n│   ├── tenant-rag v2.0.0b1 (extra: dev)\n│   └── tenant-rag v2.0.0b1 (extra: test)\n├── pytest-mock v3.14.0\n│   ├── tenant-rag v2.0.0b1 (extra: dev)\n│   └── tenant-rag v2.0.0b1 (extra: test)\n├── tenant-rag v2.0.0b1 (extra: dev)\n└── tenant-rag v2.0.0b1 (extra: test)\n",
+  "virtualenv-3.11.txt": "",
+  "virtualenv-3.12.txt": "virtualenv v21.13.0\n└── pre-commit v3.7.1\n    └── tenant-rag v2.0.0b1 (extra: dev)\n"
+}

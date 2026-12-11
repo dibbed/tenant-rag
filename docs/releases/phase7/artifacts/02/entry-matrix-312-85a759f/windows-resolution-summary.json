@@ -1,0 +1,142 @@
+[
+  {
+    "python": "3.11",
+    "profile": "core",
+    "exit_code": 0,
+    "log_sha256": "21eb8e28187c824fcae0dc1245582eaf02e974b9a9a9d3fb890723ace5be6a97",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.11",
+    "profile": "dev",
+    "exit_code": 0,
+    "log_sha256": "f7b8aac8c55bc5987c00103ec170935edcceca8b152de1310e3de96195872738",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.11",
+    "profile": "docs",
+    "exit_code": 0,
+    "log_sha256": "2a13f15ec07d88e4816406c86306353533c010219e42e627971132542d5ca42f",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.11",
+    "profile": "full",
+    "exit_code": 0,
+    "log_sha256": "10c3294889c3c2c3a35f96450f8c48d7e065fe5352d6cbef527d02e759901a5c",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.11",
+    "profile": "hf",
+    "exit_code": 0,
+    "log_sha256": "21a610725b2f413e57305cf8caea25b8ae28e51e7d0b82f76a7ad25ec41e9e73",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.11",
+    "profile": "ml",
+    "exit_code": 0,
+    "log_sha256": "88170e1f50a8c01901f987abb9aa770e56e9e9867c2808f45c4ac48ef25cdce7",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.11",
+    "profile": "ocr",
+    "exit_code": 0,
+    "log_sha256": "de6a249d9b103ff94048f2c19b361123296ceeeaf0e6c79684479896e99e742f",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.11",
+    "profile": "offline",
+    "exit_code": 0,
+    "log_sha256": "e65c98b090bb17ee0dcf726f6dff3f947c62385124d95f715c332b92331b59bc",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.11",
+    "profile": "test",
+    "exit_code": 0,
+    "log_sha256": "59b65a77a18baddcf80f663a505834cdc891722c7af68f8a8fb0bc293bb1f713",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.11",
+    "profile": "vectorstores",
+    "exit_code": 0,
+    "log_sha256": "ffd2c47c9b255e9b4d673317b746d304112942e9da6eadcedd1d05a9df4bfe6a",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "core",
+    "exit_code": 0,
+    "log_sha256": "bb73afbe6a66c8f557ef2e11f1d26df6bb3a26142847cd66413c711e41fb2528",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "dev",
+    "exit_code": 0,
+    "log_sha256": "3f4ffbb186d22ba1d7da209c4db0967a6ebba963b4da9d88aa067cd8cfd657dc",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "docs",
+    "exit_code": 0,
+    "log_sha256": "140c429d81eb64ea6359cd8b10110845ee1abf4bad057e4825f85b7d1a639ad4",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "full",
+    "exit_code": 0,
+    "log_sha256": "2adc527b405a0140264182a323eeee5805054988d3e122a885f23828a2c61a84",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "hf",
+    "exit_code": 0,
+    "log_sha256": "0fba932503cec52e1e2c65711c995712c9522eea05a988055066c78e015b1c34",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "ml",
+    "exit_code": 0,
+    "log_sha256": "f7f2151c3aecb2907b241f979d9c72e08c13662b3007b7a1a7b484cefa48aacf",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "ocr",
+    "exit_code": 0,
+    "log_sha256": "dfc7cffab1b4cbdf1cda120cc8177c105b1bbed5a08f24824e7d3678851781ab",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "offline",
+    "exit_code": 0,
+    "log_sha256": "6c8e94d18079080fc7485eaf054edba3ff5803790b09e7b77600d3ea08d1d221",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "test",
+    "exit_code": 0,
+    "log_sha256": "93c0efe65c6d4375231c0954163d7c8bec4052277986e91918e8ac7c1a9def6d",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  },
+  {
+    "python": "3.12",
+    "profile": "vectorstores",
+    "exit_code": 0,
+    "log_sha256": "0413004a80e463588cc143882e7e87af2991cd852688d96f374daf334953759f",
+    "qualification": "Windows locked wheel resolution dry run, not installed audit"
+  }
+]

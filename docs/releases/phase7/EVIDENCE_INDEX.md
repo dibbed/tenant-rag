@@ -25,7 +25,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 ## Stage 01 accepted target scope (not certified)
 
-- [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md) SHA-256 `c71c005c089252e7f5700516e1c37d38ff8f880564cb779f9ebf71af56281353`
+- [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md) SHA-256 `9fb3b3c7f38b72defb871cd66d48345ec775716677ad2be4bae60717bb711171`
 - [support_matrix.json](support_matrix.json) SHA-256 `669ebd359040d9bbed4d064a2353406247eb3fa18f67f16de61273879e62b06b`
 
 - [WSL inventory](artifacts/01/wsl-inventory.json) SHA-256 `6039cc02ee4c199906118d2875e096dc3d9f9144e90c543bfded05b13f2f650b`
@@ -40,3 +40,183 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [data_consistency_contract.json](data_consistency_contract.json) SHA-256 `21117776d05fc1ffc491a21a7faf5663db863d723703d1e148068535e9298a7d`
 - [requirement_traceability.json](requirement_traceability.json) SHA-256 `b4a62b5041764e723bcfe5925c7e3d4b0eea85ee5bf4387861c2dd5502182545`
 - [0007-scoped-stable-core-and-recovery-contract.md](../../adr/0007-scoped-stable-core-and-recovery-contract.md) SHA-256 `40a0a3a759f64a7b2088798d7b1fe6365a61aaea37f14e295492902248897d2f`
+
+## G01 closure
+
+- [Exact-main verification](artifacts/01/closure-85a759f/g01-verification.json) SHA-256 `7427d649a3336d858bb4596e1f78a49f6326a61cc01d9444922e995046a83335`
+
+## Stage 02 entry audit (partial, not gate pass)
+
+- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `48a782b3a2e9096c83d8be45a7f68913995a3efce8fd6dbfbad2d9599dec1577`
+- [audit-core.json](artifacts/02/entry-linux-ci-85a759f/audit-core.json) SHA-256 `d80920ed4d8e6a271660c3889ad7fb521ebc143e5c84ebc08082eabf902704e2`
+- [audit-dev.json](artifacts/02/entry-linux-ci-85a759f/audit-dev.json) SHA-256 `45a3b1b55f7a73e7ac8e3d034a8fc4cd94afd59c3f0d0adc2a0c6e649ca22f39`
+- [audit-docs.json](artifacts/02/entry-linux-ci-85a759f/audit-docs.json) SHA-256 `ec76a483b51568b91220f8ddc849bb3b5d0d74f95fb8689f3c6a5c14845749f1`
+- [audit-full.json](artifacts/02/entry-linux-ci-85a759f/audit-full.json) SHA-256 `2a442d6c33250e1c965d15a690232bbdeaca36e76effd1d2fbbbab2cd918b11c`
+- [audit-hf.json](artifacts/02/entry-linux-ci-85a759f/audit-hf.json) SHA-256 `384a0fd1a54bafbe908fba1a024db6725f0f8293b385d23dc2d87361e230dde5`
+- [audit-ml.json](artifacts/02/entry-linux-ci-85a759f/audit-ml.json) SHA-256 `5a229181e53ccebc8d0539ec47e23bf5a7609c402a4a874d3353e84ede37068c`
+- [audit-ocr.json](artifacts/02/entry-linux-ci-85a759f/audit-ocr.json) SHA-256 `5125f22722a1ecb39ba9d27649e85446243955f5f5589d199f09444d89af7b70`
+- [audit-offline.json](artifacts/02/entry-linux-ci-85a759f/audit-offline.json) SHA-256 `05251bd2fb14eab5a875c851017192931f5f067568643a3ee3a2aa2d891539fc`
+- [audit-test.json](artifacts/02/entry-linux-ci-85a759f/audit-test.json) SHA-256 `c830e19cff141a3f1ba2c5668150f679e222a52f109128039dc566b8ed259335`
+- [audit-vectorstores.json](artifacts/02/entry-linux-ci-85a759f/audit-vectorstores.json) SHA-256 `bf620ca3e1856e7aec430c5c5df2ffc15fefdb70676dc38c7fb3e8b0444ac25c`
+- [candidate-package-metadata.json](artifacts/02/entry-linux-ci-85a759f/candidate-package-metadata.json) SHA-256 `a237a00aca469b56a8b60dd8253bbc055137be7d062b53905890c80b6f05d870`
+- [entry-dependency-inventory.json](artifacts/02/entry-linux-ci-85a759f/entry-dependency-inventory.json) SHA-256 `7deeb408db3a5a10a46d1c7f012d7d14ab1d297c10fa955ea1e8b7bf2f44a243`
+- [official-dependency-review.json](artifacts/02/entry-linux-ci-85a759f/official-dependency-review.json) SHA-256 `e5775a5a9d90d60658f806a16f02eedb9bb83badb30b4ab3da89020b67d744fe`
+- [official-raw-response-digests.json](artifacts/02/entry-linux-ci-85a759f/official-raw-response-digests.json) SHA-256 `daca80b31e6f28bb957eb593f48a2d19c0c36fcd05c5ea2b1314143b6d74fc84`
+- [audit-core-3.12.json](artifacts/02/wsl-core-312-85a759f/audit-core-3.12.json) SHA-256 `0dbcf00acb36784220d09034fbbd72d8541d6840acd4121fd574655f88b00308`
+- [execution-summary.json](artifacts/02/wsl-core-312-85a759f/execution-summary.json) SHA-256 `664d208bb4a813538edc8a42f05d3cc1a6f60ebcafb64b5e00165ee79df74100`
+- [source-provenance.json](artifacts/02/wsl-core-312-85a759f/source-provenance.json) SHA-256 `5528a0aa2f1256f13abfd58569db3bb38ba099847630d6c2764b2f374b9da6b1`
+- [uv-provenance.json](artifacts/02/wsl-core-312-85a759f/uv-provenance.json) SHA-256 `9969d975d9a9962de9e4ca29a1527146c7f3479a3c7b1d1f5903892b26027fdc`
+
+## P7-02-01 verified inventory and proposed delta
+
+- [audit-core.json](artifacts/02/entry-matrix-312-85a759f/audit-core.json) SHA-256 `9e967392265c9d96ec87247b4d72d00cc229c8b4d9822edc6ae9b4535256a6be`
+- [audit-dev.json](artifacts/02/entry-matrix-312-85a759f/audit-dev.json) SHA-256 `6bd2e19b9257425977ef12d62a0b02e247bc8bd16fa77c595c6b1447d2322c0a`
+- [audit-docs.json](artifacts/02/entry-matrix-312-85a759f/audit-docs.json) SHA-256 `9264fb885a939f3404eaf0534def724771f3cc2396b3730a488a8d3c61f002b8`
+- [audit-full.json](artifacts/02/entry-matrix-312-85a759f/audit-full.json) SHA-256 `4b500f7fb2a942c12dc00b6f5e355f6d460e50c2b1616838369f1e95465a614d`
+- [audit-hf.json](artifacts/02/entry-matrix-312-85a759f/audit-hf.json) SHA-256 `9e967392265c9d96ec87247b4d72d00cc229c8b4d9822edc6ae9b4535256a6be`
+- [audit-ml.json](artifacts/02/entry-matrix-312-85a759f/audit-ml.json) SHA-256 `9e967392265c9d96ec87247b4d72d00cc229c8b4d9822edc6ae9b4535256a6be`
+- [audit-ocr.json](artifacts/02/entry-matrix-312-85a759f/audit-ocr.json) SHA-256 `d7e0e80def0fcb2daa820a685f7761007ab6fbebf11d59feeb32352456fc6168`
+- [audit-offline.json](artifacts/02/entry-matrix-312-85a759f/audit-offline.json) SHA-256 `9e967392265c9d96ec87247b4d72d00cc229c8b4d9822edc6ae9b4535256a6be`
+- [audit-summary.json](artifacts/02/entry-matrix-312-85a759f/audit-summary.json) SHA-256 `a4bc6686c557e13bebb467d9456d34061484cf949bf04e61026cc0d6c9b9caee`
+- [audit-test.json](artifacts/02/entry-matrix-312-85a759f/audit-test.json) SHA-256 `04f509649a4d5214d4d8f4616f81d851a849b10c0479eb2f946c6b6a4d45bc9f`
+- [audit-vectorstores.json](artifacts/02/entry-matrix-312-85a759f/audit-vectorstores.json) SHA-256 `4b500f7fb2a942c12dc00b6f5e355f6d460e50c2b1616838369f1e95465a614d`
+- [core-installed.json](artifacts/02/entry-matrix-312-85a759f/core-installed.json) SHA-256 `f2fda5dcb8599a7fa9d50e8d5eccff523a2abef42992da6f9829325ab3696fba`
+- [dev-installed.json](artifacts/02/entry-matrix-312-85a759f/dev-installed.json) SHA-256 `2cdc2a1e1f4de36fd94a6e45eabbb2e29dba0c1b9bffaeeafa8cd43dfef3b6be`
+- [docs-installed.json](artifacts/02/entry-matrix-312-85a759f/docs-installed.json) SHA-256 `44fb1c3b7df6d7b1f9886b006023ddc61c3f84cb0cfa8942b35c21a50c7871c6`
+- [execution-summary.json](artifacts/02/entry-matrix-312-85a759f/execution-summary.json) SHA-256 `8a0072f8d127f9f719c0ffbc13bdeb1730a62a57ed101e44f8312a92455e7843`
+- [full-installed.json](artifacts/02/entry-matrix-312-85a759f/full-installed.json) SHA-256 `16a0449bc80b4d089d3b783314d70e6afb7ef09246cee129a3da2a532de3c27c`
+- [hf-installed.json](artifacts/02/entry-matrix-312-85a759f/hf-installed.json) SHA-256 `f2fda5dcb8599a7fa9d50e8d5eccff523a2abef42992da6f9829325ab3696fba`
+- [installed-summary.json](artifacts/02/entry-matrix-312-85a759f/installed-summary.json) SHA-256 `018bb6a4d1113877b22dc9e37b56cd71a7703806c3bcdd58add557962391c52e`
+- [ml-installed.json](artifacts/02/entry-matrix-312-85a759f/ml-installed.json) SHA-256 `f2fda5dcb8599a7fa9d50e8d5eccff523a2abef42992da6f9829325ab3696fba`
+- [ocr-installed.json](artifacts/02/entry-matrix-312-85a759f/ocr-installed.json) SHA-256 `f10853e05aeda6eb438d8ab11df3d967066c3dfedb1cbd946df7e583a6c077fe`
+- [offline-installed.json](artifacts/02/entry-matrix-312-85a759f/offline-installed.json) SHA-256 `f2fda5dcb8599a7fa9d50e8d5eccff523a2abef42992da6f9829325ab3696fba`
+- [reverse-dependency-trees.json](artifacts/02/entry-matrix-312-85a759f/reverse-dependency-trees.json) SHA-256 `ece7121ecbc4fd6969ed0c367d75dec41ee39a5139b1b99a685516bcabf2e158`
+- [test-installed.json](artifacts/02/entry-matrix-312-85a759f/test-installed.json) SHA-256 `b5b732e47f3030332ecf06f040851a2d93c87b466d03bdf865aeb74f39e2b03e`
+- [vectorstores-installed.json](artifacts/02/entry-matrix-312-85a759f/vectorstores-installed.json) SHA-256 `16a0449bc80b4d089d3b783314d70e6afb7ef09246cee129a3da2a532de3c27c`
+- [windows-resolution-summary.json](artifacts/02/entry-matrix-312-85a759f/windows-resolution-summary.json) SHA-256 `236175b121a5479245a4fb1fe7a6db95d61d39ca7e879fc7c6d655cf2638b84b`
+- [windows-uv-provenance.json](artifacts/02/entry-matrix-312-85a759f/windows-uv-provenance.json) SHA-256 `5cefcc6680793932226dcee6278d0566d8b8221bbf53abc6ec0e8591b7657bcd`
+- [candidate-lock-audit.json](artifacts/02/proposed-lock-85a759f/candidate-lock-audit.json) SHA-256 `33beb05e9c05ca47a5ae5ddcda42e0656c12e2f67f1b9a42974d95dfdac43958`
+- [networkx-3.6.1.json](artifacts/02/proposed-lock-85a759f/networkx-3.6.1.json) SHA-256 `4d8ffda8782576892aefa6ce05296d624e6da05a82d8ddc11711702829817a7d`
+- [official-query-evidence.json](artifacts/02/proposed-lock-85a759f/official-query-evidence.json) SHA-256 `9da46420b99f3b47b3f092752935b84591aadc4280494c66cb332129afe50730`
+- [proposed-lock-delta.json](artifacts/02/proposed-lock-85a759f/proposed-lock-delta.json) SHA-256 `2e5858e30561a1f0d103318896c65cb0b95f7bb3848d5d69e5d3cfca7a45c02b`
+- [pyproject.toml.proposed.diff.json](artifacts/02/proposed-lock-85a759f/pyproject.toml.proposed.diff.json) SHA-256 `20a27f8d8ac50a27dd52f85f28516d1c6f4c19be017f02bbfb81bcd82cf98595`
+- [rejected-candidate-audit.json](artifacts/02/proposed-lock-85a759f/rejected-candidate-audit.json) SHA-256 `f9fc0a24842096f4f8292dac8858a9e9c48f9f39e75ec431dab29c224fe77146`
+- [uv.lock.proposed.diff.json](artifacts/02/proposed-lock-85a759f/uv.lock.proposed.diff.json) SHA-256 `1f0815c74ef65de50239c6c81e06711cc64b7beae44c8cb63df8a818d465681a`
+- [virtualenv-21.14.13.json](artifacts/02/proposed-lock-85a759f/virtualenv-21.14.13.json) SHA-256 `057ee31de5399f23001a1edb6bca30f3c2bb8acf2efe186f96bf30da26082510`
+
+- [Backend exclusion red/green and installed wheel evidence](artifacts/02/backend-exclusion/verification.json) SHA-256 `32237bc3f4c4d56ff31d4acaca58a4723c8c2309fbb42fa96f6ff2c8e46be355`
+
+- [group1-audit.json](artifacts/02/dependency-families-b505de1/group1-audit.json) SHA-256 `c8485179946f6a5e145a75c75baf35f69f3153f7223b36c4455ab3782fec46cf`
+- [group1-installed.json](artifacts/02/dependency-families-b505de1/group1-installed.json) SHA-256 `8a6fc5ede80a0b1747df0b2913c7894a7709f2356275f36786664f78ef2101e5`
+- [group1-verification.json](artifacts/02/dependency-families-b505de1/group1-verification.json) SHA-256 `60e4411610f0573c803193d1f88030167310fe97bad29321422a543b8933c373`
+
+- [group2-audit.json](artifacts/02/dependency-families-b505de1/group2-audit.json) SHA-256 `140a1abadc76a54cfd584c0854238a97f5414b49e2e2e43bd91dc47cfa959888`
+- [group2-installed.json](artifacts/02/dependency-families-b505de1/group2-installed.json) SHA-256 `8fc5b3189118c9e1837a1ac9a861ebb71f33a67600c176ee00df280539d5b2e2`
+- [group2-verification.json](artifacts/02/dependency-families-b505de1/group2-verification.json) SHA-256 `7dcc1d05df68d878d10277f2b0ede68c0b07ab25b13eec5c94405a9114f43104`
+- [group2-model-provenance.json](artifacts/02/dependency-families-b505de1/group2-model-provenance.json) SHA-256 `c15699ac7e8342257581f28c3474683e4dfc742cb721eb1a98b7ea01abddf965`
+- [group2-security-manifest.json](artifacts/02/dependency-families-b505de1/group2-security-manifest.json) SHA-256 `f5bd385878056021fb6ecba1e82a0d088fa1981eeacab317cf72b3e9371f4f66`
+
+- [group3-audit.json](artifacts/02/dependency-families-b505de1/group3-audit.json) SHA-256 `0b659f95b0760996345e3215b34cb8b9f405eb8bf388fe4d4a56436984ea8979`
+- [group3-installed.json](artifacts/02/dependency-families-b505de1/group3-installed.json) SHA-256 `18814c299f9bc8bcd442decc523de35a688e214efb06c2c13cf4862184b4e430`
+- [group3-verification.json](artifacts/02/dependency-families-b505de1/group3-verification.json) SHA-256 `b1e2e1273f106c743fcbdd50e6ea86075ede31b9fd37ef93b64cd607e1b07ccc`
+
+- [group4-audit.json](artifacts/02/dependency-families-b505de1/group4-audit.json) SHA-256 `4b3d173826c547b134ad7efab73a7d85b2a3993aa63ed49578ca36dff6e98b24`
+- [group4-installed.json](artifacts/02/dependency-families-b505de1/group4-installed.json) SHA-256 `ce9256b44622c28de538f605f9834cf8199cc9628fe5c6d28e5748bc0368f425`
+- [group4-verification.json](artifacts/02/dependency-families-b505de1/group4-verification.json) SHA-256 `8c726fc9d18d7f3f300a65d8616010367abbf97180f8177b5dceb94fe88d86e4`
+- [group4-security-manifest.json](artifacts/02/dependency-families-b505de1/group4-security-manifest.json) SHA-256 `f5bd385878056021fb6ecba1e82a0d088fa1981eeacab317cf72b3e9371f4f66`
+
+- [matrix-3.11.5-core-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-core-installed.json) SHA-256 `57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b`
+- [matrix-3.11.5-dev-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-dev-installed.json) SHA-256 `d496da5a67cceb5b622092db166344bee4fd6226245b19231f0c11051bf589cf`
+- [matrix-3.11.5-docs-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-docs-installed.json) SHA-256 `7313001336e68f3e878ff282027152b676b8158125dd0c8872386bc5e4f2ba7b`
+- [matrix-3.11.5-full-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-full-installed.json) SHA-256 `0508cd340951d40bfa1366d897360dcee1fafc1eb049f94bbdd0990241f6c0bd`
+- [matrix-3.11.5-hf-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-hf-installed.json) SHA-256 `57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b`
+- [matrix-3.11.5-ml-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-ml-installed.json) SHA-256 `57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b`
+- [matrix-3.11.5-ocr-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-ocr-installed.json) SHA-256 `68489bda8b9061d4b6fce05323fba0baa8fb60304e2dbdaf7e03011914bbea80`
+- [matrix-3.11.5-offline-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-offline-installed.json) SHA-256 `57c58550e5523dd45d0a579ad1e3d8bb25f22f422123f0b9f3bd18dd57e6506b`
+- [matrix-3.11.5-test-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-test-installed.json) SHA-256 `d2aadd82a0a63117a479f2a5ab78152c17ef0ec74bc57ecc00c452562e91e6a2`
+- [matrix-3.11.5-vectorstores-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.11.5-vectorstores-installed.json) SHA-256 `0508cd340951d40bfa1366d897360dcee1fafc1eb049f94bbdd0990241f6c0bd`
+- [matrix-3.12.14-core-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-core-installed.json) SHA-256 `87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca`
+- [matrix-3.12.14-dev-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-dev-installed.json) SHA-256 `348ac9ee0966b387a4633aef9ba0a304f181077ad78ae854b933b8811f749817`
+- [matrix-3.12.14-docs-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-docs-installed.json) SHA-256 `d893dd4fb1d7bf53770f2e9bff05f8aafc2c7bb4833627f629b0261f9009e4ca`
+- [matrix-3.12.14-full-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-full-installed.json) SHA-256 `59cc9567c1700aed1ac5501455f4f4d8cee780244806f015d3c7479f6723e22a`
+- [matrix-3.12.14-hf-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-hf-installed.json) SHA-256 `87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca`
+- [matrix-3.12.14-ml-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-ml-installed.json) SHA-256 `87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca`
+- [matrix-3.12.14-ocr-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-ocr-installed.json) SHA-256 `8eec2138a855fc704ceaa07f0a51f30321dc1ab3326c76f1a159b0a6dcf63629`
+- [matrix-3.12.14-offline-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-offline-installed.json) SHA-256 `87212f23ecede5627f0d3a754f530fd04e7fdb4c19673742ed43027ac834a3ca`
+- [matrix-3.12.14-test-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-test-installed.json) SHA-256 `d7aa4fa1c8342eb24e40973ec413847c61d2880f3019f35a6b3356a3fc6b25e5`
+- [matrix-3.12.14-vectorstores-installed.json](artifacts/02/dependency-families-b505de1/linux-installed-matrix/matrix-3.12.14-vectorstores-installed.json) SHA-256 `59cc9567c1700aed1ac5501455f4f4d8cee780244806f015d3c7479f6723e22a`
+- [linux-matrix-verification.json](artifacts/02/dependency-families-b505de1/linux-matrix-verification.json) SHA-256 `2db51c763a0ed53c548c62a4108b64020c59698a591c3c24c68c9ccb01f09ddb`
+
+- [Supply-chain gate local verification](artifacts/02/supply-chain-gate-local/verification.json) SHA-256 `e4596dafcf31cee6ae788df38300d5714473390b6ed752610180a52cab7952f1`
+
+- [linux-union-osv-recheck.json](artifacts/02/supply-chain-gate-local/linux-union-osv-recheck.json) SHA-256 `05e577b1fb9b0d78522d93c73d4a23d5afa9a0989ba3e63a3e035d26ed0f6808`
+
+- [uv-toolchain-remediation.json](artifacts/02/supply-chain-gate-local/uv-toolchain-remediation.json) SHA-256 `bb16334e2e6eaffb061c5a4e9397ced52b31942075808eac75b9d0d75a79ee8f`
+
+- [container.json](artifacts/02/supply-chain-gate-d708a72/ci/container.json) SHA-256 `863f1138cf3b0fba617c79f2ec3b5a80255b6a2352e7c74e628e51a22d9ee0dd`
+
+- [dependency-audit.json](artifacts/02/supply-chain-gate-d708a72/ci/dependency-audit.json) SHA-256 `ee484b81a908508b1a61c4153c623219f5cf3900668c98d71e00754148df3606`
+
+- [optional-extra-dev.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-dev.json) SHA-256 `e993f38c165150af51e0a0751cff2886e9330185faf6f9711e957143419f2a98`
+
+- [optional-extra-docs.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-docs.json) SHA-256 `98b86a904f56a5ceeef019b48ce2e925a55bc9d3f86df7ba7207ed5fd5571b87`
+
+- [optional-extra-full.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-full.json) SHA-256 `f6434579be92c2725ad2fb4895ad5510dc3c649d2e27926083a220a9b95f4c9e`
+
+- [optional-extra-hf.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-hf.json) SHA-256 `14a916a432855565c4d51dba5e75c345cd014e112fa7c7dde650fe2f0e81e926`
+
+- [optional-extra-ml.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-ml.json) SHA-256 `8db2ca3fca487e069066a6d0a1e2c3d97f0e496a2db3376b4b5737e378b1743e`
+
+- [optional-extra-ocr.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-ocr.json) SHA-256 `0575a9fbebf59053f3be2905fc5478f9e3a0812233f0cb1e05e296d903aa7041`
+
+- [optional-extra-offline.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-offline.json) SHA-256 `fe4eaad20e601e2b74bcdbf40be110220a2869cea2711dd22cca2239cfbbe3d6`
+
+- [optional-extra-test.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-test.json) SHA-256 `5509686dc403b8c3ff67301fafd4ceba00273c733fcde07e8ba391cc54318744`
+
+- [optional-extra-vectorstores.json](artifacts/02/supply-chain-gate-d708a72/ci/optional-extra-vectorstores.json) SHA-256 `c6a62da7d482efc49141da5521aa9c6392f96d9656311f0a2ce447b89d43d021`
+
+- [postgresql.json](artifacts/02/supply-chain-gate-d708a72/ci/postgresql.json) SHA-256 `c68a4a234f2e814f4efac769043dc25b8e229620399df772b4b150575482108c`
+
+- [rag-eval-py3.11.json](artifacts/02/supply-chain-gate-d708a72/ci/rag-eval-py3.11.json) SHA-256 `f21ff4b90a8a0926f58dd63636ace4605f31c475911f3766c22bc4751741778f`
+
+- [rag-eval-py3.12.json](artifacts/02/supply-chain-gate-d708a72/ci/rag-eval-py3.12.json) SHA-256 `71fb3e9b594a3ee5e106b14bcec401e82e5e9273a3b8c2a4e75830c3912ec404`
+
+- [release-toolchain-audit.json](artifacts/02/supply-chain-gate-d708a72/ci/release-toolchain-audit.json) SHA-256 `ae17a2f7445d549e6f18c547760bbe3ffd52a65f6ec68621aa5967b74064ad8e`
+
+- [secret-scan.json](artifacts/02/supply-chain-gate-d708a72/ci/secret-scan.json) SHA-256 `4d1c34aa3ccf87e901716bc57bafd2139759326d3f4bd71dfc5e842e0e719888`
+
+- [security-py3.11.json](artifacts/02/supply-chain-gate-d708a72/ci/security-py3.11.json) SHA-256 `2295c3c309615e7f1dcede3e71f936fa80556b4180143bfd52a1c5b54cd91b5e`
+
+- [security-py3.12.json](artifacts/02/supply-chain-gate-d708a72/ci/security-py3.12.json) SHA-256 `f045c79e8047c2b3d23efe2149fe573cbca2c63abe1977dd25d6ba645dcbb5a2`
+
+- [static-bandit.json](artifacts/02/supply-chain-gate-d708a72/ci/static-bandit.json) SHA-256 `43c17debe19db38c7c6b875153f8a7ef0837f303f980c6376ebe0bae2acf7fb4`
+
+- [static-mypy.json](artifacts/02/supply-chain-gate-d708a72/ci/static-mypy.json) SHA-256 `264d2e4705393777e0b69e1a4a2bf005ad28e78763fc86edc4edfaa732661e15`
+
+- [static-ruff.json](artifacts/02/supply-chain-gate-d708a72/ci/static-ruff.json) SHA-256 `a06e5ea12e539410acf9344c1f3c8f462b5ea7504b7fefe6942e6cebc03076e2`
+
+- [tests-py3.11.json](artifacts/02/supply-chain-gate-d708a72/ci/tests-py3.11.json) SHA-256 `7004b1baa2a8ef2c80453104ae1a7281f8af4020223293e4feaa0db745b5c1e8`
+
+- [tests-py3.12.json](artifacts/02/supply-chain-gate-d708a72/ci/tests-py3.12.json) SHA-256 `69fcffae3aa1108784e33d9681a29cbe7930efed0cbfe4c1abe160ca5270f006`
+
+- [gate-verification.json](artifacts/02/supply-chain-gate-d708a72/gate-verification.json) SHA-256 `80e6d6fc78c26c67e2685ae6dbc999bc8e79543eef72efe0203c039b92577fc9`
+
+- [build-audit.json](artifacts/02/supply-chain-gate-d708a72/package/release-sbom/build-audit.json) SHA-256 `f7076ef2a786ed825a534877cf191b12afa80450294345993a9eb8dd880a87fe`
+
+- [runtime-audit.json](artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.11-sdist/runtime-audit.json) SHA-256 `886222e2163d59f95fab7b969f52f0a00e7314b6d32f9e16c3da0155457a35e4`
+
+- [runtime-audit.json](artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.11-wheel/runtime-audit.json) SHA-256 `886222e2163d59f95fab7b969f52f0a00e7314b6d32f9e16c3da0155457a35e4`
+
+- [runtime-audit.json](artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.12-sdist/runtime-audit.json) SHA-256 `2f4739da134337f15e946082fad2b2e39549d20b68881259c68dee8fe3539295`
+
+- [runtime-audit.json](artifacts/02/supply-chain-gate-d708a72/package/runtime-evidence-3.12-wheel/runtime-audit.json) SHA-256 `2f4739da134337f15e946082fad2b2e39549d20b68881259c68dee8fe3539295`
+
+- [package-verification.json](artifacts/02/supply-chain-gate-d708a72/package-verification.json) SHA-256 `1419a749723ed64639addd52e890f3262dd96c48142a37c54d09cd3103becbdf`
+
+- [windows-3.11-installed.json](artifacts/02/supply-chain-gate-d708a72/windows-3.11-installed.json) SHA-256 `498a4e171e410c8fd61a5129fc5777adacc39b3926a8e8762bc376ba47eb158b`
+
+- [windows-3.12-installed.json](artifacts/02/supply-chain-gate-d708a72/windows-3.12-installed.json) SHA-256 `22a2aea194f15f2f3eda034d56c9859d8b29d5575752096de1eb6e9240d31576`
+
+- [windows-verification.json](artifacts/02/supply-chain-gate-d708a72/windows-verification.json) SHA-256 `2fc44f27304a0f921292ac57f079c30c2092e8d3646d6dfb8804eca03245bd6d`
+
+- [Beta 2 version preparation](artifacts/02/b2-preparation/version-preflight.json) SHA-256 `9692df803a3347d85b6d0f522d62a21b40ae12e552b76e60d75f4d8796cacd73`

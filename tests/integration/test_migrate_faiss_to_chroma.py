@@ -3,16 +3,7 @@ import pytest
 pytestmark = pytest.mark.asyncio
 
 
-def _has_chromadb():
-    try:
-        import chromadb  # noqa: F401
-
-        return True
-    except Exception:
-        return False
-
-
-@pytest.mark.skipif(not _has_chromadb(), reason="chromadb not installed")
+@pytest.mark.skip(reason="Phase 7: Chroma backend excluded by accepted support contract; historical test retained")
 async def test_migrate_faiss_to_chroma(tmp_path):
     from ragbot.rag.store.faiss_store import FAISSStore
     from ragbot.utils.migration import migrate_stores, verify_migration

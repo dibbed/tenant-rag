@@ -1,0 +1,17 @@
+{
+  "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+  "recorded_at_utc": "2026-12-11T19:01:11.646548+00:00",
+  "windows_resolution_job": "b53ec32c61584829b33978e56646f770",
+  "windows_resolution_exit": 0,
+  "wsl_inventory_job": "e5050f0b4f0d42d3893d80de91e49de4",
+  "wsl_inventory_exit": 0,
+  "cancelled_audit_job": "c7899bed026c468bb32068a88231d74e",
+  "cancelled_reason": "dev pip-audit RemoteDisconnected; test classifier http.client.IncompleteRead; no valid audit report. Cancelled own managed job; no remaining matching processes. Replaced network transport with official direct querybatch from Windows over exact installed metadata and unchanged policy classifier.",
+  "wsl_profiles": 10,
+  "windows_dry_runs": 20,
+  "official_queries": 257,
+  "record_lookups": 66,
+  "lookup_errors": 0,
+  "candidate_lock_audited_pairs": 220,
+  "qualification": "Windows dry-run is resolution only; actual candidate installation and release qualification pending. Existing Linux Python 3.11 actual audit and WSL 3.12 actual inventory audited; no owner data/services touched."
+}

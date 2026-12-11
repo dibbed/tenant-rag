@@ -1,0 +1,151 @@
+{
+  "e5": {
+    "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+    "files": [
+      {
+        "official_lfs_sha256": null,
+        "name": "1_Pooling/config.json",
+        "official_blob_id": "acbd4014202bf4dbc6c03229bcbeef7c4feafb58",
+        "sha256": "987f7a67a38fa564c849bb5d277c52ab9088a84368fc0be31a354125aebb12a0",
+        "bytes": 200
+      },
+      {
+        "official_lfs_sha256": null,
+        "name": "config.json",
+        "official_blob_id": "c5aba64a4d8f4c631ef0beddc89704232d2e649d",
+        "sha256": "5dfb0363cd0243be179c03bcaafd1542d0fbb95e8cbcf575fff3e229342adc2f",
+        "bytes": 615
+      },
+      {
+        "official_lfs_sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "name": "model.safetensors",
+        "official_blob_id": "5036950ec9dc58628f01c5286ef743ee1fd9ab2c",
+        "sha256": "45bfa60070649aae2244fbc9d508537779b93b6f353c17b0f95ceccb1c5116c1",
+        "bytes": 133466304
+      },
+      {
+        "official_lfs_sha256": null,
+        "name": "modules.json",
+        "official_blob_id": "ac2039abdf6ff023b27c919bb9675cfe378cb10f",
+        "sha256": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04",
+        "bytes": 387
+      },
+      {
+        "official_lfs_sha256": null,
+        "name": "sentence_bert_config.json",
+        "official_blob_id": "4eca68d85ecd3034cf4174d8a4033a75344ea62d",
+        "sha256": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529",
+        "bytes": 57
+      },
+      {
+        "official_lfs_sha256": null,
+        "name": "tokenizer.json",
+        "official_blob_id": "688882a79f44442ddc1f60d70334a7ff5df0fb47",
+        "sha256": "d241a60d5e8f04cc1b2b3e9ef7a4921b27bf526d9f6050ab90f9267a1f9e5c66",
+        "bytes": 711396
+      },
+      {
+        "official_lfs_sha256": null,
+        "name": "tokenizer_config.json",
+        "official_blob_id": "8046d4d4aff4529a10e0ad47043bdabd6304fb58",
+        "sha256": "ae83fa6ca0333117ff12606020af925d648667ef70d92ff7f27d781ba0ca4544",
+        "bytes": 314
+      },
+      {
+        "official_lfs_sha256": null,
+        "name": "vocab.txt",
+        "official_blob_id": "fb140275c155a9c7c5a3b3e0e77a9e839594a938",
+        "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+        "bytes": 231508
+      },
+      {
+        "official_lfs_sha256": null,
+        "name": "special_tokens_map.json",
+        "official_blob_id": "a8b3208c2884c4efb86e49300fdd3dc877220cdf",
+        "sha256": "b6d346be366a7d1d48332dbc9fdf3bf8960b5d879522b7799ddba59e76237ee3",
+        "bytes": 125
+      }
+    ],
+    "verified_at_utc": "2026-12-11T19:43:02.1919630Z",
+    "license": "MIT",
+    "model": "intfloat/e5-small-v2"
+  },
+  "minilm": {
+    "license": "Apache-2.0",
+    "files": [
+      {
+        "bytes": 190,
+        "name": "1_Pooling/config.json",
+        "sha256": "4be450dde3b0273bb9787637cfbd28fe04a7ba6ab9d36ac48e92b11e350ffc23",
+        "official_lfs_sha256": null,
+        "official_blob_id": "d1514c3162bbe87b343f565fadc62e6c06f04f03"
+      },
+      {
+        "bytes": 612,
+        "name": "config.json",
+        "sha256": "953f9c0d463486b10a6871cc2fd59f223b2c70184f49815e7efbcab5d8908b41",
+        "official_lfs_sha256": null,
+        "official_blob_id": "72b987fd805cfa2b58c4c8c952b274a11bfd5a00"
+      },
+      {
+        "bytes": 90868376,
+        "name": "model.safetensors",
+        "sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+        "official_lfs_sha256": "53aa51172d142c89d9012cce15ae4d6cc0ca6895895114379cacb4fab128d9db",
+        "official_blob_id": "d49eff1e4a6f0e3ba5069f21c6d20aad156dd2c9"
+      },
+      {
+        "bytes": 349,
+        "name": "modules.json",
+        "sha256": "84e40c8e006c9b1d6c122e02cba9b02458120b5fb0c87b746c41e0207cf642cf",
+        "official_lfs_sha256": null,
+        "official_blob_id": "952a9b81c0bfd99800fabf352f69c7ccd46c5e43"
+      },
+      {
+        "bytes": 53,
+        "name": "sentence_bert_config.json",
+        "sha256": "fc1993fde0a95c24ec6c022539d41cf6e2f7c9721e5415d6fb6897472a9cd4b7",
+        "official_lfs_sha256": null,
+        "official_blob_id": "59d594003bf59880a884c574bf88ef7555bb0202"
+      },
+      {
+        "bytes": 466247,
+        "name": "tokenizer.json",
+        "sha256": "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
+        "official_lfs_sha256": null,
+        "official_blob_id": "cb202bfe2e3c98645018a6d12f182a434c9d3e02"
+      },
+      {
+        "bytes": 350,
+        "name": "tokenizer_config.json",
+        "sha256": "acb92769e8195aabd29b7b2137a9e6d6e25c476a4f15aa4355c233426c61576b",
+        "official_lfs_sha256": null,
+        "official_blob_id": "c79f2b6a0cea6f4b564fed1938984bace9d30ff0"
+      },
+      {
+        "bytes": 231508,
+        "name": "vocab.txt",
+        "sha256": "07eced375cec144d27c900241f3e339478dec958f92fddbc551f295c992038a3",
+        "official_lfs_sha256": null,
+        "official_blob_id": "fb140275c155a9c7c5a3b3e0e77a9e839594a938"
+      },
+      {
+        "bytes": 112,
+        "name": "special_tokens_map.json",
+        "sha256": "303df45a03609e4ead04bc3dc1536d0ab19b5358db685b6f3da123d05ec200e3",
+        "official_lfs_sha256": null,
+        "official_blob_id": "e7b0375001f109a6b8873d756ad4f7bbb15fbaa5"
+      },
+      {
+        "bytes": 116,
+        "name": "config_sentence_transformers.json",
+        "sha256": "061ca9d39661d6c6d6de5ba27f79a1cd5770ea247f8d46412a68a498dc5ac9f3",
+        "official_lfs_sha256": null,
+        "official_blob_id": "fd1b291129c607e5d49799f87cb219b27f98acdf"
+      }
+    ],
+    "revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "model": "sentence-transformers/all-MiniLM-L6-v2",
+    "verified_at_utc": "2026-12-11T19:45:55.7312781Z"
+  }
+}

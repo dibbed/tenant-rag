@@ -3,16 +3,7 @@ import pytest
 pytestmark = pytest.mark.asyncio
 
 
-def _has_chromadb():
-    try:
-        import chromadb  # noqa: F401
-
-        return True
-    except Exception:
-        return False
-
-
-@pytest.mark.skipif(not _has_chromadb(), reason="chromadb not installed")
+@pytest.mark.skip(reason="Phase 7: Chroma backend excluded by accepted support contract; historical test retained")
 async def test_chroma_hybrid_search_returns_results(tmp_path):
     from ragbot.rag.store.chroma_store import ChromaVectorStore
 

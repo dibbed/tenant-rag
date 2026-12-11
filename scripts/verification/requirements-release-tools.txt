@@ -1,0 +1,5 @@
+-r requirements-audit.txt
+build==1.6.1
+twine==7.0.0
+setuptools==84.2.1
+uv==0.13.14

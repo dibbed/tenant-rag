@@ -1,0 +1,3027 @@
+{
+  "source_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
+  "audit_run_id": 48845073565,
+  "retrieved_at_utc": "2026-12-11T18:31:28.685344+00:00",
+  "advisory_count": 36,
+  "all_advisories_resolved_to_official_records": true,
+  "direct_ghsa_lookup_errors": [
+    "GHSA-8w9h-qcf8-jg86",
+    "GHSA-gxwc-9pfr-x84p",
+    "GHSA-x24x-6cph-g679",
+    "GHSA-xx49-6mph-j9xm"
+  ],
+  "alias_recovery_ids": [
+    "PYSEC-2026-4403",
+    "PYSEC-2026-4404",
+    "PYSEC-2026-4405",
+    "PYSEC-2026-4406",
+    "CVE-2026-111182",
+    "CVE-2026-111186",
+    "CVE-2026-120506",
+    "CVE-2026-111189"
+  ],
+  "metadata": [
+    {
+      "package": "chromadb",
+      "url": "https://pypi.org/pypi/chromadb/json",
+      "retrieved_at_utc": "2026-12-11T18:29:07.3421322Z",
+      "latest": "1.5.9",
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "build>=1.0.3",
+        "pydantic>=2.0",
+        "pydantic-settings>=2.0",
+        "pybase64>=1.4.1",
+        "uvicorn[standard]>=0.18.3",
+        "numpy>=1.22.5",
+        "typing-extensions>=4.5.0",
+        "onnxruntime>=1.14.1",
+        "opentelemetry-api>=1.2.0",
+        "opentelemetry-exporter-otlp-proto-grpc>=1.2.0",
+        "opentelemetry-sdk>=1.2.0",
+        "tokenizers>=0.13.2",
+        "pypika>=0.48.9",
+        "tqdm>=4.65.0",
+        "overrides>=7.3.1",
+        "importlib-resources",
+        "graphlib-backport>=1.0.3; python_full_version < \"3.9\"",
+        "grpcio>=1.58.0",
+        "bcrypt>=4.0.1",
+        "typer>=0.9.0",
+        "kubernetes>=28.1.0",
+        "tenacity>=8.2.3",
+        "pyyaml>=6.0.0",
+        "mmh3>=4.0.1",
+        "orjson>=3.9.12",
+        "httpx>=0.27.0",
+        "rich>=10.11.0",
+        "jsonschema>=4.19.0",
+        "chroma-hnswlib==0.7.6; extra == \"dev\"",
+        "fastapi>=0.115.9; extra == \"dev\"",
+        "opentelemetry-instrumentation-fastapi>=0.41b0; extra == \"dev\""
+      ],
+      "latest_files": [
+        {
+          "filename": "chromadb-1.5.9-cp39-abi3-macosx_10_12_x86_64.whl",
+          "requires_python": ">=3.9",
+          "sha256": "60701011b5e6409647fa40d12c7c5a66b2b0bfcf33a52db2ad53a30a2abc4957",
+          "yanked": false,
+          "size": 22564540
+        },
+        {
+          "filename": "chromadb-1.5.9-cp39-abi3-macosx_11_0_arm64.whl",
+          "requires_python": ">=3.9",
+          "sha256": "814b9c95617377f6501e5757d63dfddb554a283a7739c87b9fa573850174e6f3",
+          "yanked": false,
+          "size": 21699698
+        },
+        {
+          "filename": "chromadb-1.5.9-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "requires_python": ">=3.9",
+          "sha256": "9192d111bd662241625867962333d99369a00769a50f8b2f58cb388731274d7e",
+          "yanked": false,
+          "size": 22680924
+        },
+        {
+          "filename": "chromadb-1.5.9-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "requires_python": ">=3.9",
+          "sha256": "cc09b3df76e5a5cb386aed2715a2eea152e3949f9e1ba93c7119505377749929",
+          "yanked": false,
+          "size": 23316203
+        },
+        {
+          "filename": "chromadb-1.5.9-cp39-abi3-win_amd64.whl",
+          "requires_python": ">=3.9",
+          "sha256": "4fd0b560e56761b7f3cb4d5c6205fd5f20814484b4a3e4e9af9038c2b428fc6c",
+          "yanked": false,
+          "size": 23542454
+        },
+        {
+          "filename": "chromadb-1.5.9.tar.gz",
+          "requires_python": ">=3.9",
+          "sha256": "5c20e62a455c28bacac927f26116a73fd8e1799e0d908be8e8a4f02197a54731",
+          "yanked": false,
+          "size": 2595635
+        }
+      ]
+    },
+    {
+      "package": "virtualenv",
+      "url": "https://pypi.org/pypi/virtualenv/json",
+      "retrieved_at_utc": "2026-12-11T18:29:07.3429396Z",
+      "latest": "21.17.4",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "distlib<1,>=0.4.3",
+        "filelock<5,>=3.24.2",
+        "packaging>=26.3",
+        "platformdirs<5,>=4.4",
+        "python-discovery>=1.6.1",
+        "typing-extensions>=4.16; python_version < \"3.11\""
+      ],
+      "latest_files": [
+        {
+          "filename": "virtualenv-21.17.4-py3-none-any.whl",
+          "requires_python": ">=3.10",
+          "sha256": "f9891fc1c2ffb9d4170457de0abebb40f3868359c172c5cea486a60e878a1f29",
+          "yanked": false,
+          "size": 3012625
+        },
+        {
+          "filename": "virtualenv-21.17.4.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "85c4373f108e9bca4e7e4f4e02de9fc1cf03aedfbc848c5b741a59914451c6a6",
+          "yanked": false,
+          "size": 3064592
+        }
+      ]
+    },
+    {
+      "package": "protobuf",
+      "url": "https://pypi.org/pypi/protobuf/json",
+      "retrieved_at_utc": "2026-12-11T18:29:07.6808556Z",
+      "latest": "7.37.0",
+      "requires_python": ">=3.10",
+      "requires_dist": null,
+      "latest_files": [
+        {
+          "filename": "protobuf-7.37.0-cp310-abi3-macosx_10_9_universal2.whl",
+          "requires_python": ">=3.10",
+          "sha256": "707d3e47a92fa0756dba406fef964afd19b43983dbeb95fda408c9915b78cd18",
+          "yanked": false,
+          "size": 486514
+        },
+        {
+          "filename": "protobuf-7.37.0-cp310-abi3-manylinux2014_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "368db08a4a6eacc7e49aef867bda17fb7c41cf1e96acab55dd199647717a5a9c",
+          "yanked": false,
+          "size": 359447
+        },
+        {
+          "filename": "protobuf-7.37.0-cp310-abi3-manylinux2014_s390x.whl",
+          "requires_python": ">=3.10",
+          "sha256": "b6d0f41c620fb91af78294a053783a49ae4c7a4a85d6aa64924cefe8af875441",
+          "yanked": false,
+          "size": 377680
+        },
+        {
+          "filename": "protobuf-7.37.0-cp310-abi3-manylinux2014_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "b711b8fea9ed92527a2239b1fc22b6f70a05ef1d58ff602d4698e35f10b271c7",
+          "yanked": false,
+          "size": 360692
+        },
+        {
+          "filename": "protobuf-7.37.0-cp310-abi3-win32.whl",
+          "requires_python": ">=3.10",
+          "sha256": "863bc93c80781ae600eddd3b64f8a92a483585920c46283011fc88c647f9bc63",
+          "yanked": false,
+          "size": 459868
+        },
+        {
+          "filename": "protobuf-7.37.0-cp310-abi3-win_amd64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "ede61b5c93df06bbb412067ea5b07cd150e1eddafe368a4434186947a4ae4522",
+          "yanked": false,
+          "size": 473735
+        },
+        {
+          "filename": "protobuf-7.37.0-py3-none-any.whl",
+          "requires_python": ">=3.10",
+          "sha256": "34913c332e903b77d163aa93648243d050ad93687dae8fdd4ea88a0a88911e6f",
+          "yanked": false,
+          "size": 181459
+        },
+        {
+          "filename": "protobuf-7.37.0.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "0d80590cc4d9a7b0ef96537fe9e4dcb5abc9219eea11c8f1db59156940a8ea68",
+          "yanked": false,
+          "size": 542334
+        }
+      ]
+    },
+    {
+      "package": "orjson",
+      "url": "https://pypi.org/pypi/orjson/json",
+      "retrieved_at_utc": "2026-12-11T18:29:08.0399821Z",
+      "latest": "3.13.0",
+      "requires_python": ">=3.10",
+      "requires_dist": null,
+      "latest_files": [
+        {
+          "filename": "orjson-3.13.0-cp310-cp310-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl",
+          "requires_python": ">=3.10",
+          "sha256": "4f66eac85b072092e9941c3111882afd7527bf926cbc717038fa3654b582002b",
+          "yanked": false,
+          "size": 223510
+        },
+        {
+          "filename": "orjson-3.13.0-cp310-cp310-manylinux2014_armv7l.manylinux_2_17_armv7l.whl",
+          "requires_python": ">=3.10",
+          "sha256": "efa160215c4630836d3b1250af4c7a305acd8239e0d75aff986b8088c2fcacb6",
+          "yanked": false,
+          "size": 113481
+        },
+        {
+          "filename": "orjson-3.13.0-cp310-cp310-manylinux2014_i686.manylinux_2_17_i686.whl",
+          "requires_python": ">=3.10",
+          "sha256": "4e5c8175e1574dcbe446ee654275d353c1d78bbd9a0dc9f209bf35c9df72d171",
+          "yanked": false,
+          "size": 130791
+        },
+        {
+          "filename": "orjson-3.13.0-cp310-cp310-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "78a12d4f8d740cc9ae197f5223682e5e960ba61b4fb2ce5a6a3bb54e83fde28e",
+          "yanked": false,
+          "size": 129465
+        },
+        {
+          "filename": "orjson-3.13.0-cp310-cp310-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "93c70a5e22bbbbdeafc7b273441e8452a196041d67fd4d9a9c450c66370a8486",
+          "yanked": false,
+          "size": 130727
+        },
+        {
+          "filename": "orjson-3.13.0-cp310-cp310-musllinux_1_2_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "7b3bc6b81835ce65f4729ae401607583d41139c6de95bc7453f450f1391d3e7b",
+          "yanked": false,
+          "size": 135280
+        },
+        {
+          "filename": "orjson-3.13.0-cp310-cp310-musllinux_1_2_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "6d0684895b119ad167fb4ec05113639dc7f728022deec4756a710e838ed92e7a",
+          "yanked": false,
+          "size": 126844
+        },
+        {
+          "filename": "orjson-3.13.0-cp310-cp310-win_amd64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "7991921c5da527a963b6d4cffd0e4ea89c7e71d4be0c8be1bfe6edb223ce7d96",
+          "yanked": false,
+          "size": 121455
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl",
+          "requires_python": ">=3.10",
+          "sha256": "948bad47f2e2e43527f14248364a0e5dee26dd3184691010ec4a1ebeb0fd6771",
+          "yanked": false,
+          "size": 223146
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-macosx_15_0_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "1807c2fa49d393c7ee95fd1ef1b39cbb24aa3ccd81f30b84503ba59407666960",
+          "yanked": false,
+          "size": 123546
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-manylinux2014_armv7l.manylinux_2_17_armv7l.whl",
+          "requires_python": ">=3.10",
+          "sha256": "637dbca1fccffe83780e806fbc0f17427c0c59bf822528eb0acc8f0aa9f19acb",
+          "yanked": false,
+          "size": 113290
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-manylinux2014_i686.manylinux_2_17_i686.whl",
+          "requires_python": ">=3.10",
+          "sha256": "554948becd1110123ef9f6a6e1310fd92b2d07d2cbac6dbf65df3de75702e736",
+          "yanked": false,
+          "size": 130342
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "dd9d9a101bd8dbfad112170f009cd155e52bb8c936468821a0d03cbb96c0e426",
+          "yanked": false,
+          "size": 129138
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "89bcf2d4bc6c9a7e1763c8cf534f38712e66b76a0fefda7fb7785462f0d635e4",
+          "yanked": false,
+          "size": 130518
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-musllinux_1_2_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "a79cdc4934fe81f593072c94e13da3095e9d41c2deef8f6ff2901794ca1c5042",
+          "yanked": false,
+          "size": 134924
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-musllinux_1_2_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "50a5202ba388b3850ba24437951727d3aa6d79a21964a30ae8dc6a059a5fd34c",
+          "yanked": false,
+          "size": 126704
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-win_amd64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "a0377d6962fa431c93ecd78fdea771bb62ec545b24ee0c5d4e32acf2260af259",
+          "yanked": false,
+          "size": 121287
+        },
+        {
+          "filename": "orjson-3.13.0-cp311-cp311-win_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "1d84820b2ec4ac975cba482214032de5b0dbdd17046170c98e642ef9c4a4ee4b",
+          "yanked": false,
+          "size": 126314
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl",
+          "requires_python": ">=3.10",
+          "sha256": "fb8644dc6d705e1269ed2842bf4dbe2b4e50d670de503bf79d5cef3a5148a4c7",
+          "yanked": false,
+          "size": 223063
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-macosx_15_0_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "6ff2a2c67f35202f7d823753d38ad371a9b7fc297567cdfff4420e763cb9f6f8",
+          "yanked": false,
+          "size": 123364
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-manylinux2014_armv7l.manylinux_2_17_armv7l.whl",
+          "requires_python": ">=3.10",
+          "sha256": "65c4e0e106ccc7265b488385659117a6805c37d042f737558ecd68aa0c67ad8f",
+          "yanked": false,
+          "size": 113199
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-manylinux2014_i686.manylinux_2_17_i686.whl",
+          "requires_python": ">=3.10",
+          "sha256": "fbbad6b9b1da43f25c1f5b20cd5a268e028a2fc95d5a8d1ade6059973bc71584",
+          "yanked": false,
+          "size": 130329
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "ae1d895cf7bbfd50ef34bb63bb727b14514f259f3e3f8dd010783bd38e864c6e",
+          "yanked": false,
+          "size": 129072
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "bceadfd314bd238f584fc229a4bbaf0e573597e7a026dec5429fbf29fd66c641",
+          "yanked": false,
+          "size": 130612
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-musllinux_1_2_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "b74c30e56346aad067937d766846ee74c231d1d18aad3f324e9b9261de3b2d5e",
+          "yanked": false,
+          "size": 134632
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-musllinux_1_2_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "4329c19b8a25693f60a77b867c9d2a3ab637b20e36f5b7bea7f5acb492b44b15",
+          "yanked": false,
+          "size": 126807
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-win_amd64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "b571236d8393edcd3236e07423f762bfcf571f852aad667a3bce9e7b755e0790",
+          "yanked": false,
+          "size": 121538
+        },
+        {
+          "filename": "orjson-3.13.0-cp312-cp312-win_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "8594956a75223f657e1e68c568c0eeb3dd145f02cd6b78a47fd9a8095dbc4eae",
+          "yanked": false,
+          "size": 126259
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl",
+          "requires_python": ">=3.10",
+          "sha256": "64e8f345048d988c8b68d3882e5d41028fca1219a9939b32e4a77be34c8ae8e3",
+          "yanked": false,
+          "size": 222892
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-macosx_15_0_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "ded33b972cffdaf4ca0ac917338ab61d2bb10d68987dbcae641c313fbfdbf499",
+          "yanked": false,
+          "size": 123319
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-manylinux2014_armv7l.manylinux_2_17_armv7l.whl",
+          "requires_python": ">=3.10",
+          "sha256": "45e34deb3437509f4ec9888dd9ee5dc426cfe21be10f1eb4ea3a9e4d33034f9e",
+          "yanked": false,
+          "size": 113196
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-manylinux2014_i686.manylinux_2_17_i686.whl",
+          "requires_python": ">=3.10",
+          "sha256": "9825b954155b345c4759f24e5f8d652b9aec2261bb5d4e1abe06bba0a1200535",
+          "yanked": false,
+          "size": 130245
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "b081f0e7b600ff24513dec4ca75507fa05e904607847e386e8310d5b7b96b6c7",
+          "yanked": false,
+          "size": 128981
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "cbed5f4c4b88d94bcc36115f4c3bb3aa25da1563a5c3328aa3acebce2b083040",
+          "yanked": false,
+          "size": 130370
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-musllinux_1_2_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "e9b61676116f755126b90e740a9cff36b91562f47ec330056cc88cc3b9f02f4b",
+          "yanked": false,
+          "size": 134595
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-musllinux_1_2_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "3ef75ed7e81dae34a3649f82df52cd85f9ac839a7d6ec78ab355b33b3b27ef7f",
+          "yanked": false,
+          "size": 126513
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-win_amd64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "4ee06e53b998c71ce3eb93b86222912fdd9dcced685ac64d4525d36fac338ea4",
+          "yanked": false,
+          "size": 121371
+        },
+        {
+          "filename": "orjson-3.13.0-cp313-cp313-win_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "89efecad02515df7f318d0613b5dfd6d2a1acd323a2b8294712789a715945525",
+          "yanked": false,
+          "size": 126134
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl",
+          "requires_python": ">=3.10",
+          "sha256": "a7bfc7db961c7d96cb75889dc6a1e4ae1e91d87ee61da564f582bd742b8dfeef",
+          "yanked": false,
+          "size": 222889
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-macosx_15_0_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "91d933e668ff0ffe164d7c2daec36beba6d1ce7fadb71538fbe142a71f8a1e6e",
+          "yanked": false,
+          "size": 123312
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-manylinux2014_armv7l.manylinux_2_17_armv7l.whl",
+          "requires_python": ">=3.10",
+          "sha256": "6c8bfe728b81b0fd58a3c7f3f9c5a113f87f2992c9948e0f28707aafd737c0bc",
+          "yanked": false,
+          "size": 113146
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-manylinux2014_i686.manylinux_2_17_i686.whl",
+          "requires_python": ">=3.10",
+          "sha256": "e8e05549f3b30f9d8a8e28c5aba11cc2a4b90b90961ec685ca58444b0815fc09",
+          "yanked": false,
+          "size": 130348
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "c749ab3ac30b5ab1ffb7677f8b92eacfdfdc5260210baa398f845bc3714c05d8",
+          "yanked": false,
+          "size": 128971
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "58a9619d88f8818d9ab6b39d70d203789457ba13c1ed5d274f33ce9ae7e81a36",
+          "yanked": false,
+          "size": 130359
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-musllinux_1_2_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "2715c4808d1571029ed18fd07a82140bf3ba7def0dc89f8d015c416e3649bf87",
+          "yanked": false,
+          "size": 134583
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-musllinux_1_2_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "08bf722f923d2100bc5e5a5dcf72c656db557049c1bea26582fdd5dd9d5395a1",
+          "yanked": false,
+          "size": 126500
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-win_amd64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "6adcaa85d79977659a448b4123a88eb33511a11ed2db243535ad7ea88a6668e0",
+          "yanked": false,
+          "size": 121378
+        },
+        {
+          "filename": "orjson-3.13.0-cp314-cp314-win_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "83705c12b4afde10c62a5dd3fe6fdb21b7900bd0dcd5af1c85612ae94d0ee590",
+          "yanked": false,
+          "size": 126123
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-macosx_10_15_x86_64.macosx_11_0_arm64.macosx_10_15_universal2.whl",
+          "requires_python": ">=3.10",
+          "sha256": "5ef4d4157392a0439b74f7e49e5636b4ea43d9616bd0884effc0195fffcaa2d5",
+          "yanked": false,
+          "size": 223305
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-macosx_15_0_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "84d87e322e1674408f85adea63f11aa19201eba082755aec20ebc217f493bbd2",
+          "yanked": false,
+          "size": 123515
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-manylinux_2_39_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "8c2ac5c09b017c484df1b4c68b2cf250b4e8ba08204cb58e7cd6cbbc71a9c902",
+          "yanked": false,
+          "size": 129222
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-manylinux_2_39_armv7l.whl",
+          "requires_python": ">=3.10",
+          "sha256": "51d11525bc3ca736fa97ce4e4c7da9999cc00bf261522bede43b4e7531bd7965",
+          "yanked": false,
+          "size": 113152
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-manylinux_2_39_i686.whl",
+          "requires_python": ">=3.10",
+          "sha256": "ac81530647c3423107cf61c3481e91f57134e9ddfb6ef83f5150ccbdcbc3a3ee",
+          "yanked": false,
+          "size": 130749
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-manylinux_2_39_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "0526a3456db67b264c6d661b5f090077f326b6cd074d0ef53a72763595dec5d7",
+          "yanked": false,
+          "size": 130471
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-musllinux_1_2_aarch64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "dd61e64802d51d1e4f16531c64536354fc3bc67932dc0cff254044f72bf0f187",
+          "yanked": false,
+          "size": 134793
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-musllinux_1_2_x86_64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "c5e3ccaac3106e8fa6e2f2f6962449d7c757d7b067e41b395a19d6f0d6cec892",
+          "yanked": false,
+          "size": 126711
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-win_amd64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "7804dd1d6161da0e53b284c2aebf20f23e78eaac617300803e1467d1828d987f",
+          "yanked": false,
+          "size": 121496
+        },
+        {
+          "filename": "orjson-3.13.0-cp315-cp315-win_arm64.whl",
+          "requires_python": ">=3.10",
+          "sha256": "f5c05a8fee59309f537590a1ff12d3c1009c485e96a50a9ac60dd085c09d0fc0",
+          "yanked": false,
+          "size": 126260
+        },
+        {
+          "filename": "orjson-3.13.0.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "d1de5eb04485110c5da4c657e49168995d55e076b1ce60f1a042e254f4186c4f",
+          "yanked": false,
+          "size": 2732604
+        }
+      ]
+    },
+    {
+      "package": "pyasn1",
+      "url": "https://pypi.org/pypi/pyasn1/json",
+      "retrieved_at_utc": "2026-12-11T18:29:08.1901143Z",
+      "latest": "0.6.5",
+      "requires_python": ">=3.8",
+      "requires_dist": null,
+      "latest_files": [
+        {
+          "filename": "pyasn1-0.6.5-py3-none-any.whl",
+          "requires_python": ">=3.8",
+          "sha256": "4017b0fce125096b8573b39c989fdb1a4b19cf761e683398184550fea0e66587",
+          "yanked": false,
+          "size": 84807
+        },
+        {
+          "filename": "pyasn1-0.6.5.tar.gz",
+          "requires_python": ">=3.8",
+          "sha256": "6b11616a6bcf3a40e635f082bb232fa57b5e0dd7f517bd7ddd69ec3794508a47",
+          "yanked": false,
+          "size": 155152
+        }
+      ]
+    },
+    {
+      "package": "pytest",
+      "url": "https://pypi.org/pypi/pytest/json",
+      "retrieved_at_utc": "2026-12-11T18:29:08.2017221Z",
+      "latest": "9.2.0",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "colorama>=0.4; sys_platform == \"win32\"",
+        "exceptiongroup>=1; python_version < \"3.11\"",
+        "iniconfig>=2",
+        "packaging>=24",
+        "pluggy<2,>=1.6",
+        "pygments>=2.15",
+        "tomli>=2; python_version < \"3.11\"",
+        "argcomplete; extra == \"dev\"",
+        "asynctest; python_version < \"3.11\" and extra == \"dev\"",
+        "attrs>=23.1; extra == \"dev\"",
+        "coverage>=7.5; extra == \"dev\"",
+        "hypothesis>=6.75; extra == \"dev\"",
+        "mock; extra == \"dev\"",
+        "numpy>=1.26; extra == \"dev\"",
+        "pexpect>=4.9; extra == \"dev\"",
+        "pytest-xdist>=3.5; extra == \"dev\"",
+        "pyyaml; extra == \"dev\"",
+        "requests; extra == \"dev\"",
+        "setuptools; extra == \"dev\"",
+        "xmlschema; extra == \"dev\""
+      ],
+      "latest_files": [
+        {
+          "filename": "pytest-9.2.0-py3-none-any.whl",
+          "requires_python": ">=3.10",
+          "sha256": "07acdcf88ec174f907dc01af70bf52d49b014bbab03faeeade31c96b18c2e588",
+          "yanked": false,
+          "size": 411776
+        },
+        {
+          "filename": "pytest-9.2.0.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "97c4f3b1f3c7414aa36465e09b8220f1d03627993bd51b1282e193753c80557b",
+          "yanked": false,
+          "size": 1797555
+        }
+      ]
+    },
+    {
+      "package": "oauthlib",
+      "url": "https://pypi.org/pypi/oauthlib/json",
+      "retrieved_at_utc": "2026-12-11T18:29:08.4629259Z",
+      "latest": "4.0.1",
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "cryptography>=3.0.0; extra == \"rsa\"",
+        "cryptography>=3.0.0; extra == \"signedtoken\"",
+        "pyjwt<3,>=2.0.0; extra == \"signedtoken\"",
+        "blinker>=1.4.0; extra == \"signals\""
+      ],
+      "latest_files": [
+        {
+          "filename": "oauthlib-4.0.1-py3-none-any.whl",
+          "requires_python": ">=3.9",
+          "sha256": "498a298876e996301950a5b053d12c31628bb7b895db03666430c69ce182eb61",
+          "yanked": false,
+          "size": 161934
+        },
+        {
+          "filename": "oauthlib-4.0.1.tar.gz",
+          "requires_python": ">=3.9",
+          "sha256": "3d73febdb6faa00f277c81fb04be7b7586fb96fc3b7f0b9c772dada69a25ede7",
+          "yanked": false,
+          "size": 191219
+        }
+      ]
+    },
+    {
+      "package": "opentelemetry-api",
+      "url": "https://pypi.org/pypi/opentelemetry-api/json",
+      "retrieved_at_utc": "2026-12-11T18:29:08.8160585Z",
+      "latest": "1.46.1",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "typing-extensions>=4.5.0"
+      ],
+      "latest_files": [
+        {
+          "filename": "opentelemetry_api-1.46.1-py3-none-any.whl",
+          "requires_python": ">=3.10",
+          "sha256": "d1250d198381c8e55dc42239e073a9c413cd4149281419971ab766f9e8e2e4b5",
+          "yanked": false,
+          "size": 65371
+        },
+        {
+          "filename": "opentelemetry_api-1.46.1.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "070965952c8c5c5fe4784b19c1a413aaa9d4f9e0651bc3cbac4aa8a74888acd9",
+          "yanked": false,
+          "size": 85301
+        }
+      ]
+    },
+    {
+      "package": "google-cloud-vision",
+      "url": "https://pypi.org/pypi/google-cloud-vision/json",
+      "retrieved_at_utc": "2026-12-11T18:29:09.1823193Z",
+      "latest": "3.16.0",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "google-api-core[grpc]<3.0.0,>=2.28.0",
+        "google-auth!=2.24.0,!=2.25.0,<3.0.0,>=2.14.1",
+        "grpcio<2.0.0,>=1.59.0",
+        "grpcio<2.0.0,>=1.75.1; python_version >= \"3.14\"",
+        "proto-plus<2.0.0,>=1.26.1",
+        "protobuf<8.0.0,>=6.33.5"
+      ],
+      "latest_files": [
+        {
+          "filename": "google_cloud_vision-3.16.0-py3-none-any.whl",
+          "requires_python": ">=3.10",
+          "sha256": "90c1cbca060fc9b27383d8f0005b573257cd572212399dd836f0b537898b3a34",
+          "yanked": false,
+          "size": 540111
+        },
+        {
+          "filename": "google_cloud_vision-3.16.0.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "dcbf584b7911f7379cab88fbf9c32bc8d19f16718f9594d7fd65af23246b01b0",
+          "yanked": false,
+          "size": 580781
+        }
+      ]
+    },
+    {
+      "package": "qdrant-client",
+      "url": "https://pypi.org/pypi/qdrant-client/json",
+      "retrieved_at_utc": "2026-12-11T18:29:09.1855550Z",
+      "latest": "1.20.1",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "fastembed<0.10,>=0.9; extra == \"fastembed\"",
+        "fastembed-gpu<0.10,>=0.9; extra == \"fastembed-gpu\"",
+        "grpcio>=1.41.0",
+        "httpx[http2]>=0.20.0",
+        "numpy>=1.21; python_version == \"3.11\"",
+        "numpy<2.3.0,>=1.21; python_version == \"3.10\"",
+        "numpy>=1.26; python_version == \"3.12\"",
+        "numpy>=2.1.0; python_version == \"3.13\"",
+        "numpy>=2.3.0; python_version >= \"3.14\"",
+        "portalocker<5.0,>=2.7.0",
+        "protobuf>=3.20.0",
+        "pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8",
+        "urllib3<3,>=1.26.14"
+      ],
+      "latest_files": [
+        {
+          "filename": "qdrant_client-1.20.1-py3-none-any.whl",
+          "requires_python": ">=3.10",
+          "sha256": "23f0fd869d8a489d5b991aa4bb78d38c43daf6c1175a67a817b9f94422fd4fe4",
+          "yanked": false,
+          "size": 472031
+        },
+        {
+          "filename": "qdrant_client-1.20.1.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "086bdc16b0421e79ed947bce905359e75730ef3c6cff13c92adbbf0bb7bbf445",
+          "yanked": false,
+          "size": 417960
+        }
+      ]
+    },
+    {
+      "package": "pre-commit",
+      "url": "https://pypi.org/pypi/pre-commit/json",
+      "retrieved_at_utc": "2026-12-11T18:29:09.2339683Z",
+      "latest": "4.7.0",
+      "requires_python": ">=3.11",
+      "requires_dist": [
+        "cfgv>=2.0.0",
+        "identify>=1.0.0",
+        "nodeenv>=0.11.1",
+        "pyyaml>=5.1",
+        "virtualenv>=20.10.0"
+      ],
+      "latest_files": [
+        {
+          "filename": "pre_commit-4.7.0-py2.py3-none-any.whl",
+          "requires_python": ">=3.11",
+          "sha256": "2e229038ad3656081b70c27913157e4b636ef306f643f024a8a8e3f0f7b2f877",
+          "yanked": false,
+          "size": 226261
+        },
+        {
+          "filename": "pre_commit-4.7.0.tar.gz",
+          "requires_python": ">=3.11",
+          "sha256": "1f3deee12b914c8fa184bd2b5953391c2e4f36763e403d4a23dc9983fa7c6e86",
+          "yanked": false,
+          "size": 198120
+        }
+      ]
+    },
+    {
+      "package": "pytest-asyncio",
+      "url": "https://pypi.org/pypi/pytest-asyncio/json",
+      "retrieved_at_utc": "2026-12-11T18:29:09.6280028Z",
+      "latest": "1.5.0",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "backports-asyncio-runner<2,>=1.1; python_version < \"3.11\"",
+        "pytest>=8.4",
+        "typing-extensions>=4.12; python_version < \"3.13\"",
+        "sphinx>=5.3; extra == \"docs\"",
+        "sphinx-rtd-theme>=1; extra == \"docs\"",
+        "sphinx-tabs>=3.5; extra == \"docs\"",
+        "coverage>=6.2; extra == \"testing\"",
+        "hypothesis>=5.7.1; extra == \"testing\""
+      ],
+      "latest_files": [
+        {
+          "filename": "pytest_asyncio-1.5.0-py3-none-any.whl",
+          "requires_python": ">=3.10",
+          "sha256": "557f255ee03cc84f84a8d5f438bc9c6e0f714bf86970ae743c7ecb5a38d7e07d",
+          "yanked": false,
+          "size": 17215
+        },
+        {
+          "filename": "pytest_asyncio-1.5.0.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "92c8fa83ca419fd0d4bd6a34df6520dae435841d3733c319343249492adf37f7",
+          "yanked": false,
+          "size": 146227
+        }
+      ]
+    },
+    {
+      "package": "pytest-mock",
+      "url": "https://pypi.org/pypi/pytest-mock/json",
+      "retrieved_at_utc": "2026-12-11T18:29:09.8541397Z",
+      "latest": "3.17.0",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "pytest>=6.2.5",
+        "pre-commit; extra == \"dev\"",
+        "pytest-asyncio; extra == \"dev\"",
+        "tox; extra == \"dev\""
+      ],
+      "latest_files": [
+        {
+          "filename": "pytest_mock-3.17.0-py3-none-any.whl",
+          "requires_python": ">=3.10",
+          "sha256": "1b82aa4b37137248bd687055e109723debeb07b489de1565297dc9589c5f2d6b",
+          "yanked": false,
+          "size": 11248
+        },
+        {
+          "filename": "pytest_mock-3.17.0.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "e36576e0985e01027e999891e7a966c67822d40c89ef1b4c8b6e22737e3590b4",
+          "yanked": false,
+          "size": 43064
+        }
+      ]
+    },
+    {
+      "package": "pytest-cov",
+      "url": "https://pypi.org/pypi/pytest-cov/json",
+      "retrieved_at_utc": "2026-12-11T18:29:09.8619857Z",
+      "latest": "7.1.0",
+      "requires_python": ">=3.9",
+      "requires_dist": [
+        "coverage[toml]>=7.10.6",
+        "pluggy>=1.2",
+        "pytest>=7",
+        "process-tests; extra == \"testing\"",
+        "pytest-xdist; extra == \"testing\"",
+        "virtualenv; extra == \"testing\""
+      ],
+      "latest_files": [
+        {
+          "filename": "pytest_cov-7.1.0-py3-none-any.whl",
+          "requires_python": ">=3.9",
+          "sha256": "a0461110b7865f9a271aa1b51e516c9a95de9d696734a2f71e3e78f46e1d4678",
+          "yanked": false,
+          "size": 22876
+        },
+        {
+          "filename": "pytest_cov-7.1.0.tar.gz",
+          "requires_python": ">=3.9",
+          "sha256": "30674f2b5f6351aa09702a9c8c364f6a01c27aae0c1366ae8016160d1efc56b2",
+          "yanked": false,
+          "size": 55592
+        }
+      ]
+    },
+    {
+      "package": "grpcio-status",
+      "url": "https://pypi.org/pypi/grpcio-status/json",
+      "retrieved_at_utc": "2026-12-11T18:29:10.1609872Z",
+      "latest": "1.86.0",
+      "requires_python": ">=3.10",
+      "requires_dist": [
+        "protobuf<8.0.0,>=6.33.5",
+        "grpcio>=1.86.0",
+        "googleapis-common-protos>=1.5.5"
+      ],
+      "latest_files": [
+        {
+          "filename": "grpcio_status-1.86.0-py3-none-any.whl",
+          "requires_python": ">=3.10",
+          "sha256": "e3610b6908dd5e691dd1fc208124974d584be573db427fb59f374954289c10ef",
+          "yanked": false,
+          "size": 15376
+        },
+        {
+          "filename": "grpcio_status-1.86.0.tar.gz",
+          "requires_python": ">=3.10",
+          "sha256": "a7d261bb492c9a27ba6b9e2eacaade019e7420b16c4bf8bf26ad1235e786bc60",
+          "yanked": false,
+          "size": 14501
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-394h-qwmc-48pf",
+      "aliases": [
+        "BIT-virtualenv-2026-113718",
+        "CVE-2026-113718",
+        "PYSEC-2026-4377"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "dev"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-394h-qwmc-48pf",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-394h-qwmc-48pf",
+      "retrieved_at_utc": "2026-12-11T18:29:26.7844141Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-5vjq-rrrf-7h2q",
+      "aliases": [
+        "BIT-virtualenv-2026-113726",
+        "CVE-2026-113726",
+        "PYSEC-2026-4385"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "dev"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.4"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.4"
+      ],
+      "official_record_id": "GHSA-5vjq-rrrf-7h2q",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-5vjq-rrrf-7h2q",
+      "retrieved_at_utc": "2026-12-11T18:29:28.3623078Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-6w3r-xr62-4xcp",
+      "aliases": [
+        "BIT-virtualenv-2026-113723",
+        "CVE-2026-113723",
+        "PYSEC-2026-4382"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "dev"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-6w3r-xr62-4xcp",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-6w3r-xr62-4xcp",
+      "retrieved_at_utc": "2026-12-11T18:29:29.5119298Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-8rjx-v5ww-45pp",
+      "aliases": [
+        "BIT-virtualenv-2026-113776",
+        "CVE-2026-113776",
+        "PYSEC-2026-4387"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "dev"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "20.26.6"
+              },
+              {
+                "fixed": "21.14.2"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.2"
+      ],
+      "official_record_id": "GHSA-8rjx-v5ww-45pp",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-8rjx-v5ww-45pp",
+      "retrieved_at_utc": "2026-12-11T18:29:29.9072451Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-c947-3pg5-gm8q",
+      "aliases": [
+        "BIT-virtualenv-2026-113732",
+        "CVE-2026-113732",
+        "PYSEC-2026-4386"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "dev"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.2"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.2"
+      ],
+      "official_record_id": "GHSA-c947-3pg5-gm8q",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-c947-3pg5-gm8q",
+      "retrieved_at_utc": "2026-12-11T18:29:30.8506818Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-c978-59m8-c77v",
+      "aliases": [
+        "BIT-virtualenv-2026-113722",
+        "CVE-2026-113722",
+        "PYSEC-2026-4381"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "dev"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-c978-59m8-c77v",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-c978-59m8-c77v",
+      "retrieved_at_utc": "2026-12-11T18:29:30.8454426Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-vxj4-q4g9-crj7",
+      "aliases": [
+        "BIT-virtualenv-2026-113725",
+        "CVE-2026-113725",
+        "PYSEC-2026-4384"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "dev"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.7"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.7"
+      ],
+      "official_record_id": "GHSA-vxj4-q4g9-crj7",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-vxj4-q4g9-crj7",
+      "retrieved_at_utc": "2026-12-11T18:29:34.9137985Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "pytest",
+      "installed": "8.4.2",
+      "id": "GHSA-6w46-j5rx-g56g",
+      "aliases": [
+        "CVE-2025-71176",
+        "PYSEC-2026-1845"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "dev",
+        "test"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "9.0.3"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "9.0.3"
+      ],
+      "official_record_id": "GHSA-6w46-j5rx-g56g",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-6w46-j5rx-g56g",
+      "retrieved_at_utc": "2026-12-11T18:29:29.5115526Z",
+      "latest_registry_version": "9.2.0",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pytest"
+          ],
+          [
+            "tenant-rag",
+            "pytest-asyncio",
+            "pytest"
+          ],
+          [
+            "tenant-rag",
+            "pytest-cov",
+            "pytest"
+          ],
+          [
+            "tenant-rag",
+            "pytest-mock",
+            "pytest"
+          ]
+        ],
+        "test": [
+          [
+            "tenant-rag",
+            "pytest"
+          ],
+          [
+            "tenant-rag",
+            "pytest-asyncio",
+            "pytest"
+          ],
+          [
+            "tenant-rag",
+            "pytest-cov",
+            "pytest"
+          ],
+          [
+            "tenant-rag",
+            "pytest-mock",
+            "pytest"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-43mp-35q3-x3fq",
+      "aliases": [
+        "BIT-virtualenv-2026-113724",
+        "CVE-2026-113724",
+        "PYSEC-2026-4383"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "dev"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-43mp-35q3-x3fq",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-43mp-35q3-x3fq",
+      "retrieved_at_utc": "2026-12-11T18:29:28.2049457Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-4f8h-vr72-p32c",
+      "aliases": [
+        "BIT-virtualenv-2026-113713",
+        "CVE-2026-113713",
+        "PYSEC-2026-4372"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "dev"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "21.14.8"
+              },
+              {
+                "fixed": "21.14.10"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.10"
+      ],
+      "official_record_id": "GHSA-4f8h-vr72-p32c",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-4f8h-vr72-p32c",
+      "retrieved_at_utc": "2026-12-11T18:29:28.1644377Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-558c-9hv2-4prj",
+      "aliases": [
+        "BIT-virtualenv-2026-113721",
+        "CVE-2026-113721",
+        "PYSEC-2026-4380"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "dev"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-558c-9hv2-4prj",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-558c-9hv2-4prj",
+      "retrieved_at_utc": "2026-12-11T18:29:28.1750099Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-cw65-gx24-rc82",
+      "aliases": [
+        "BIT-virtualenv-2026-113716",
+        "CVE-2026-113716",
+        "PYSEC-2026-4375"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "dev"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-cw65-gx24-rc82",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-cw65-gx24-rc82",
+      "retrieved_at_utc": "2026-12-11T18:29:31.2435062Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-fc2g-4w5p-6whm",
+      "aliases": [
+        "BIT-virtualenv-2026-113720",
+        "CVE-2026-113720",
+        "PYSEC-2026-4379"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "dev"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-fc2g-4w5p-6whm",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-fc2g-4w5p-6whm",
+      "retrieved_at_utc": "2026-12-11T18:29:32.3292247Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-hhxq-47xx-j5xx",
+      "aliases": [
+        "BIT-virtualenv-2026-113719",
+        "CVE-2026-113719",
+        "PYSEC-2026-4378"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "dev"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-hhxq-47xx-j5xx",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-hhxq-47xx-j5xx",
+      "retrieved_at_utc": "2026-12-11T18:29:33.7852025Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-494p-63j8-28p3",
+      "aliases": [
+        "BIT-virtualenv-2026-113714",
+        "CVE-2026-113714",
+        "PYSEC-2026-4373"
+      ],
+      "severity": "LOW",
+      "profiles": [
+        "dev"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-494p-63j8-28p3",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-494p-63j8-28p3",
+      "retrieved_at_utc": "2026-12-11T18:29:28.3443693Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-cx28-75q4-x26q",
+      "aliases": [
+        "BIT-virtualenv-2026-113717",
+        "CVE-2026-113717",
+        "PYSEC-2026-4376"
+      ],
+      "severity": "LOW",
+      "profiles": [
+        "dev"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-cx28-75q4-x26q",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-cx28-75q4-x26q",
+      "retrieved_at_utc": "2026-12-11T18:29:32.4748834Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "virtualenv",
+      "installed": "21.13.0",
+      "id": "GHSA-qmx5-4p3x-wvqf",
+      "aliases": [
+        "BIT-virtualenv-2026-113715",
+        "CVE-2026-113715",
+        "PYSEC-2026-4374"
+      ],
+      "severity": "LOW",
+      "profiles": [
+        "dev"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "21.14.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "21.14.9"
+      ],
+      "official_record_id": "GHSA-qmx5-4p3x-wvqf",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-qmx5-4p3x-wvqf",
+      "retrieved_at_utc": "2026-12-11T18:29:33.8570601Z",
+      "latest_registry_version": "21.17.4",
+      "paths": {
+        "dev": [
+          [
+            "tenant-rag",
+            "pre-commit",
+            "virtualenv"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "orjson",
+      "installed": "3.12.0",
+      "id": "GHSA-8w9h-qcf8-jg86",
+      "aliases": [
+        "CVE-2026-111182",
+        "PYSEC-2026-4403"
+      ],
+      "severity": "UNKNOWN",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "2.0.10"
+              },
+              {
+                "last_affected": "3.13.0"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": true,
+      "fixed_versions": [],
+      "official_record_id": "PYSEC-2026-4403",
+      "official_url": "https://api.osv.dev/v1/vulns/PYSEC-2026-4403",
+      "retrieved_at_utc": "2026-12-11T18:29:56.6018536Z",
+      "latest_registry_version": "3.13.0",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "orjson"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "orjson"
+          ]
+        ]
+      },
+      "action": "QUARANTINE",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "orjson",
+      "installed": "3.12.0",
+      "id": "GHSA-gxwc-9pfr-x84p",
+      "aliases": [
+        "CVE-2026-111186",
+        "PYSEC-2026-4404"
+      ],
+      "severity": "UNKNOWN",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        []
+      ],
+      "latest_reported_affected": true,
+      "fixed_versions": [],
+      "official_record_id": "PYSEC-2026-4404",
+      "official_url": "https://api.osv.dev/v1/vulns/PYSEC-2026-4404",
+      "retrieved_at_utc": "2026-12-11T18:29:56.6019419Z",
+      "latest_registry_version": "3.13.0",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "orjson"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "orjson"
+          ]
+        ]
+      },
+      "action": "QUARANTINE",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "orjson",
+      "installed": "3.12.0",
+      "id": "GHSA-x24x-6cph-g679",
+      "aliases": [
+        "CVE-2026-120506",
+        "PYSEC-2026-4406"
+      ],
+      "severity": "UNKNOWN",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "3.8.4"
+              },
+              {
+                "last_affected": "3.8.9"
+              },
+              {
+                "introduced": "3.10.6"
+              },
+              {
+                "last_affected": "3.13.0"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": true,
+      "fixed_versions": [],
+      "official_record_id": "PYSEC-2026-4406",
+      "official_url": "https://api.osv.dev/v1/vulns/PYSEC-2026-4406",
+      "retrieved_at_utc": "2026-12-11T18:29:56.9259018Z",
+      "latest_registry_version": "3.13.0",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "orjson"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "orjson"
+          ]
+        ]
+      },
+      "action": "QUARANTINE",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "orjson",
+      "installed": "3.12.0",
+      "id": "GHSA-xx49-6mph-j9xm",
+      "aliases": [
+        "CVE-2026-111189",
+        "PYSEC-2026-4405"
+      ],
+      "severity": "UNKNOWN",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "3.5.0"
+              },
+              {
+                "last_affected": "3.13.0"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": true,
+      "fixed_versions": [],
+      "official_record_id": "PYSEC-2026-4405",
+      "official_url": "https://api.osv.dev/v1/vulns/PYSEC-2026-4405",
+      "retrieved_at_utc": "2026-12-11T18:29:56.9241029Z",
+      "latest_registry_version": "3.13.0",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "orjson"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "orjson"
+          ]
+        ]
+      },
+      "action": "QUARANTINE",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "chromadb",
+      "installed": "1.5.9",
+      "id": "GHSA-36p7-vc44-83pf",
+      "aliases": [
+        "CVE-2026-45833",
+        "PYSEC-2026-3814"
+      ],
+      "severity": "CRITICAL",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0.4.17"
+              },
+              {
+                "last_affected": "1.5.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": true,
+      "fixed_versions": [],
+      "official_record_id": "GHSA-36p7-vc44-83pf",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-36p7-vc44-83pf",
+      "retrieved_at_utc": "2026-12-11T18:29:26.8044065Z",
+      "latest_registry_version": "1.5.9",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb"
+          ]
+        ]
+      },
+      "action": "QUARANTINE",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "chromadb",
+      "installed": "1.5.9",
+      "id": "GHSA-f4j7-r4q5-qw2c",
+      "aliases": [
+        "CVE-2026-45829",
+        "PYSEC-2026-311"
+      ],
+      "severity": "CRITICAL",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "1.0.0"
+              },
+              {
+                "last_affected": "1.5.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": true,
+      "fixed_versions": [],
+      "official_record_id": "GHSA-f4j7-r4q5-qw2c",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-f4j7-r4q5-qw2c",
+      "retrieved_at_utc": "2026-12-11T18:29:32.4748458Z",
+      "latest_registry_version": "1.5.9",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb"
+          ]
+        ]
+      },
+      "action": "QUARANTINE",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "chromadb",
+      "installed": "1.5.9",
+      "id": "GHSA-2wm9-hf6c-p5cr",
+      "aliases": [
+        "CVE-2026-45830",
+        "PYSEC-2026-3813"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0.4.17"
+              },
+              {
+                "last_affected": "1.5.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": true,
+      "fixed_versions": [],
+      "official_record_id": "GHSA-2wm9-hf6c-p5cr",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-2wm9-hf6c-p5cr",
+      "retrieved_at_utc": "2026-12-11T18:29:26.7844188Z",
+      "latest_registry_version": "1.5.9",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb"
+          ]
+        ]
+      },
+      "action": "QUARANTINE",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "chromadb",
+      "installed": "1.5.9",
+      "id": "GHSA-xph7-9rjv-w5fr",
+      "aliases": [
+        "CVE-2026-45831",
+        "PYSEC-2026-3815"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0.5.0"
+              },
+              {
+                "last_affected": "1.5.9"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": true,
+      "fixed_versions": [],
+      "official_record_id": "GHSA-xph7-9rjv-w5fr",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-xph7-9rjv-w5fr",
+      "retrieved_at_utc": "2026-12-11T18:29:34.9022137Z",
+      "latest_registry_version": "1.5.9",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb"
+          ]
+        ]
+      },
+      "action": "QUARANTINE",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "oauthlib",
+      "installed": "3.3.1",
+      "id": "GHSA-3jp2-3mrg-2vxc",
+      "aliases": [
+        "CVE-2026-49272"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "3.3.0"
+              },
+              {
+                "fixed": "4.0.1"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "4.0.1"
+      ],
+      "official_record_id": "GHSA-3jp2-3mrg-2vxc",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-3jp2-3mrg-2vxc",
+      "retrieved_at_utc": "2026-12-11T18:29:26.8022124Z",
+      "latest_registry_version": "4.0.1",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "kubernetes",
+            "requests-oauthlib",
+            "oauthlib"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "kubernetes",
+            "requests-oauthlib",
+            "oauthlib"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "oauthlib",
+      "installed": "3.3.1",
+      "id": "GHSA-7984-qgvg-3j9c",
+      "aliases": [
+        "CVE-2026-118669"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "4.0.0"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "4.0.0"
+      ],
+      "official_record_id": "GHSA-7984-qgvg-3j9c",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-7984-qgvg-3j9c",
+      "retrieved_at_utc": "2026-12-11T18:29:29.5118757Z",
+      "latest_registry_version": "4.0.1",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "kubernetes",
+            "requests-oauthlib",
+            "oauthlib"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "kubernetes",
+            "requests-oauthlib",
+            "oauthlib"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "protobuf",
+      "installed": "4.25.9",
+      "id": "GHSA-7gcm-g887-7qv7",
+      "aliases": [
+        "CVE-2026-0994",
+        "PYSEC-2026-1805"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "full",
+        "ocr",
+        "vectorstores",
+        "test"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "6.30.0rc1"
+              },
+              {
+                "fixed": "6.33.5"
+              }
+            ]
+          }
+        ],
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "5.29.6"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "5.29.6",
+        "6.33.5"
+      ],
+      "official_record_id": "GHSA-7gcm-g887-7qv7",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-7gcm-g887-7qv7",
+      "retrieved_at_utc": "2026-12-11T18:29:29.5129208Z",
+      "latest_registry_version": "7.37.0",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "qdrant-client",
+            "protobuf"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "onnxruntime",
+            "protobuf"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-exporter-otlp-proto-grpc",
+            "googleapis-common-protos",
+            "protobuf"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-exporter-otlp-proto-grpc",
+            "opentelemetry-proto",
+            "protobuf"
+          ]
+        ],
+        "ocr": [
+          [
+            "tenant-rag",
+            "google-cloud-vision",
+            "protobuf"
+          ],
+          [
+            "tenant-rag",
+            "google-cloud-vision",
+            "google-api-core",
+            "protobuf"
+          ],
+          [
+            "tenant-rag",
+            "google-cloud-vision",
+            "proto-plus",
+            "protobuf"
+          ],
+          [
+            "tenant-rag",
+            "google-cloud-vision",
+            "google-api-core",
+            "googleapis-common-protos",
+            "protobuf"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "qdrant-client",
+            "protobuf"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "onnxruntime",
+            "protobuf"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-exporter-otlp-proto-grpc",
+            "googleapis-common-protos",
+            "protobuf"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-exporter-otlp-proto-grpc",
+            "opentelemetry-proto",
+            "protobuf"
+          ]
+        ],
+        "test": [
+          [
+            "tenant-rag",
+            "qdrant-client",
+            "protobuf"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "oauthlib",
+      "installed": "3.3.1",
+      "id": "GHSA-hj66-6f7g-4r5v",
+      "aliases": [
+        "CVE-2026-49264",
+        "PYSEC-2026-4113"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0.6.1"
+              },
+              {
+                "fixed": "4.0.0"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "4.0.0"
+      ],
+      "official_record_id": "GHSA-hj66-6f7g-4r5v",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-hj66-6f7g-4r5v",
+      "retrieved_at_utc": "2026-12-11T18:29:33.6678132Z",
+      "latest_registry_version": "4.0.1",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "kubernetes",
+            "requests-oauthlib",
+            "oauthlib"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "kubernetes",
+            "requests-oauthlib",
+            "oauthlib"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "oauthlib",
+      "installed": "3.3.1",
+      "id": "GHSA-xpv3-w29h-x7cv",
+      "aliases": [
+        "CVE-2026-49265",
+        "PYSEC-2026-4114"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "3.0.0"
+              },
+              {
+                "fixed": "4.0.0"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "4.0.0"
+      ],
+      "official_record_id": "GHSA-xpv3-w29h-x7cv",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-xpv3-w29h-x7cv",
+      "retrieved_at_utc": "2026-12-11T18:29:35.2088175Z",
+      "latest_registry_version": "4.0.1",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "kubernetes",
+            "requests-oauthlib",
+            "oauthlib"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "kubernetes",
+            "requests-oauthlib",
+            "oauthlib"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "opentelemetry-api",
+      "installed": "1.45.0",
+      "id": "GHSA-mf5v-w3w3-f6cg",
+      "aliases": [
+        "CVE-2026-126360"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "1.45.2"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "1.45.2"
+      ],
+      "official_record_id": "GHSA-mf5v-w3w3-f6cg",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-mf5v-w3w3-f6cg",
+      "retrieved_at_utc": "2026-12-11T18:29:33.6669947Z",
+      "latest_registry_version": "1.46.1",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-exporter-otlp-proto-grpc",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-sdk",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-sdk",
+            "opentelemetry-semantic-conventions",
+            "opentelemetry-api"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-exporter-otlp-proto-grpc",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-sdk",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-sdk",
+            "opentelemetry-semantic-conventions",
+            "opentelemetry-api"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "opentelemetry-api",
+      "installed": "1.45.0",
+      "id": "GHSA-xcq7-p3pf-p88h",
+      "aliases": [
+        "CVE-2026-114603"
+      ],
+      "severity": "MODERATE",
+      "profiles": [
+        "full",
+        "vectorstores"
+      ],
+      "class": "non_blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "1.45.1"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "1.45.1"
+      ],
+      "official_record_id": "GHSA-xcq7-p3pf-p88h",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-xcq7-p3pf-p88h",
+      "retrieved_at_utc": "2026-12-11T18:29:34.9022054Z",
+      "latest_registry_version": "1.46.1",
+      "paths": {
+        "full": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-exporter-otlp-proto-grpc",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-sdk",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-sdk",
+            "opentelemetry-semantic-conventions",
+            "opentelemetry-api"
+          ]
+        ],
+        "vectorstores": [
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-exporter-otlp-proto-grpc",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-sdk",
+            "opentelemetry-api"
+          ],
+          [
+            "tenant-rag",
+            "chromadb",
+            "opentelemetry-sdk",
+            "opentelemetry-semantic-conventions",
+            "opentelemetry-api"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "pyasn1",
+      "installed": "0.6.4",
+      "id": "GHSA-2qm8-x737-gmw5",
+      "aliases": [
+        "CVE-2026-119196"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "ocr"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "0.6.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "0.6.5"
+      ],
+      "official_record_id": "GHSA-2qm8-x737-gmw5",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-2qm8-x737-gmw5",
+      "retrieved_at_utc": "2026-12-11T18:29:26.7845592Z",
+      "latest_registry_version": "0.6.5",
+      "paths": {
+        "ocr": [
+          [
+            "tenant-rag",
+            "google-cloud-vision",
+            "google-auth",
+            "pyasn1-modules",
+            "pyasn1"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "pyasn1",
+      "installed": "0.6.4",
+      "id": "GHSA-9m75-vc3g-4x39",
+      "aliases": [
+        "CVE-2026-119195"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "ocr"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "0.6.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "0.6.5"
+      ],
+      "official_record_id": "GHSA-9m75-vc3g-4x39",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-9m75-vc3g-4x39",
+      "retrieved_at_utc": "2026-12-11T18:29:30.9991128Z",
+      "latest_registry_version": "0.6.5",
+      "paths": {
+        "ocr": [
+          [
+            "tenant-rag",
+            "google-cloud-vision",
+            "google-auth",
+            "pyasn1-modules",
+            "pyasn1"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "pyasn1",
+      "installed": "0.6.4",
+      "id": "GHSA-fm9c-5rcf-2q5p",
+      "aliases": [
+        "CVE-2026-119194"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "ocr"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0.3.3"
+              },
+              {
+                "fixed": "0.6.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "0.6.5"
+      ],
+      "official_record_id": "GHSA-fm9c-5rcf-2q5p",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-fm9c-5rcf-2q5p",
+      "retrieved_at_utc": "2026-12-11T18:29:32.4742531Z",
+      "latest_registry_version": "0.6.5",
+      "paths": {
+        "ocr": [
+          [
+            "tenant-rag",
+            "google-cloud-vision",
+            "google-auth",
+            "pyasn1-modules",
+            "pyasn1"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    },
+    {
+      "package": "pyasn1",
+      "installed": "0.6.4",
+      "id": "GHSA-mm57-4v3p-rchx",
+      "aliases": [
+        "CVE-2026-119197"
+      ],
+      "severity": "HIGH",
+      "profiles": [
+        "ocr"
+      ],
+      "class": "blocking",
+      "affected_ranges": [
+        [
+          {
+            "type": "ECOSYSTEM",
+            "events": [
+              {
+                "introduced": "0"
+              },
+              {
+                "fixed": "0.6.5"
+              }
+            ]
+          }
+        ]
+      ],
+      "latest_reported_affected": null,
+      "fixed_versions": [
+        "0.6.5"
+      ],
+      "official_record_id": "GHSA-mm57-4v3p-rchx",
+      "official_url": "https://api.osv.dev/v1/vulns/GHSA-mm57-4v3p-rchx",
+      "retrieved_at_utc": "2026-12-11T18:29:33.6680436Z",
+      "latest_registry_version": "0.6.5",
+      "paths": {
+        "ocr": [
+          [
+            "tenant-rag",
+            "google-cloud-vision",
+            "google-auth",
+            "pyasn1-modules",
+            "pyasn1"
+          ]
+        ]
+      },
+      "action": "UPGRADE_OR_REMOVE_TRANSITIVE_PATH_PENDING_RESOLUTION",
+      "qualification": "Pre-remediation evidence only; paths derived from lock edges constrained to actual installed package list, not full marker/feature exploitability proof."
+    }
+  ],
+  "qualification": "Official source metadata and current advisory ranges captured; actual fixed compatibility/resolver matrix and lock delta pending. Latest absent from explicit affected version list is UNKNOWN, not proof of patch. Prefer a PyPI-ecosystem affected record over generic CVE metadata."
+}

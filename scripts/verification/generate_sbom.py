@@ -51,6 +51,7 @@ def build_cyclonedx_sbom(
     *,
     repo_root: Path = ROOT,
     dist_dir: Path | None = None,
+    scope: str = "runtime",
 ) -> dict[str, Any]:
     """Build a CycloneDX 1.5 JSON document from installed distributions."""
     try:
@@ -86,7 +87,10 @@ def build_cyclonedx_sbom(
         components.append(comp)
 
     artifacts = _dist_hashes(dist_dir)
-    properties = [{"name": "tenantrag:git_sha", "value": _git_sha(repo_root)}]
+    properties = [
+        {"name": "tenantrag:git_sha", "value": _git_sha(repo_root)},
+        {"name": "tenantrag:environment_scope", "value": scope},
+    ]
     properties.extend(
         {
             "name": f"tenantrag:artifact:{art['name']}:sha256",
@@ -130,9 +134,10 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--dist-dir", type=Path, default=None)
     parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--scope", choices=("build", "runtime"), default="runtime")
     args = parser.parse_args(argv)
 
-    sbom = build_cyclonedx_sbom(repo_root=args.root.resolve(), dist_dir=args.dist_dir)
+    sbom = build_cyclonedx_sbom(repo_root=args.root.resolve(), dist_dir=args.dist_dir, scope=args.scope)
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
     print(f"Wrote CycloneDX SBOM ({len(sbom['components'])} components) to {args.output}")

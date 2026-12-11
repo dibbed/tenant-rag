@@ -22,7 +22,7 @@ git clone https://github.com/dibbed/tenant-rag.git
 cd tenant-rag
 
 # Recommended reproducible environment with uv:
-python -m pip install "uv==0.12.19"
+python -m pip install "uv==0.13.14"
 uv sync --frozen --extra vectorstores --extra dev --extra test
 
 # Or standard venv + pip:

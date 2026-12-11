@@ -136,7 +136,7 @@ fi
 if wants deps; then
   UV_BIN="${UV:-uv}"
   if ! command -v "$UV_BIN" >/dev/null 2>&1; then
-    echo "error: uv is required for locked dependency verification (install uv==0.12.19)" >&2
+    echo "error: uv is required for locked dependency verification (install uv==0.13.14)" >&2
     BLOCKING_FAILED=1
   else
     blocking "$UV_BIN" lock --check

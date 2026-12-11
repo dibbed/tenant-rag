@@ -26,6 +26,8 @@ SERVER_URL = os.getenv("TEST_QDRANT_URL", "")
 @pytest.mark.asyncio
 @pytest.mark.parametrize("backend,dependency", [("faiss", "faiss"), ("chromadb", "chromadb"), ("qdrant", "qdrant_client"), ("qdrant_server", "qdrant_client")])
 async def test_tenant_backend_same_ids_concurrent_search_delete_and_reset(backend, dependency, tmp_path: Path, monkeypatch):
+    if backend == "chromadb":
+        pytest.skip("Phase 7: Chroma backend excluded by accepted support contract; historical test retained")
     pytest.importorskip(dependency)
     monkeypatch.setattr(settings.multi_tenant, "enabled", True)
     remote = backend == "qdrant_server"

@@ -1,0 +1,534 @@
+{
+  "status": "pass",
+  "task": "P7-02-04",
+  "recorded_at_utc": "2026-12-11T20:38:53.215375+00:00",
+  "pr": 22,
+  "pr_head": "d708a722c41efa48617a4bb3eac4ba36c2a344c0",
+  "checkout_merge_sha": "79ce14cd22c762dcba92320b94a56286055783c4",
+  "runs": [
+    {
+      "databaseId": 48869376872,
+      "headSha": "d708a722c41efa48617a4bb3eac4ba36c2a344c0",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872",
+      "jobs": [
+        {
+          "name": "PostgreSQL Verification",
+          "databaseId": 150281427896,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281427896"
+        },
+        {
+          "name": "Container Build Check",
+          "databaseId": 150281428217,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428217"
+        },
+        {
+          "name": "Optional Extra Audit (vectorstores)",
+          "databaseId": 150281428251,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428251"
+        },
+        {
+          "name": "Tests (Python 3.12)",
+          "databaseId": 150281428262,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428262"
+        },
+        {
+          "name": "Dependency Vulnerability Check",
+          "databaseId": 150281428264,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428264"
+        },
+        {
+          "name": "Static Analysis (mypy, blocking)",
+          "databaseId": 150281428380,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428380"
+        },
+        {
+          "name": "Optional Extra Audit (offline)",
+          "databaseId": 150281428416,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428416"
+        },
+        {
+          "name": "Static Analysis (ruff, blocking)",
+          "databaseId": 150281428425,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428425"
+        },
+        {
+          "name": "Security Regression Suite (Python 3.12)",
+          "databaseId": 150281428460,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428460"
+        },
+        {
+          "name": "Tests (Python 3.11)",
+          "databaseId": 150281428489,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428489"
+        },
+        {
+          "name": "Security Regression Suite (Python 3.11)",
+          "databaseId": 150281428549,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428549"
+        },
+        {
+          "name": "Optional Extra Audit (ocr)",
+          "databaseId": 150281428560,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428560"
+        },
+        {
+          "name": "Optional Extra Audit (dev)",
+          "databaseId": 150281428595,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428595"
+        },
+        {
+          "name": "Optional Extra Audit (test)",
+          "databaseId": 150281428598,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428598"
+        },
+        {
+          "name": "Release Toolchain Audit",
+          "databaseId": 150281428627,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428627"
+        },
+        {
+          "name": "Static Analysis (bandit, blocking)",
+          "databaseId": 150281428658,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428658"
+        },
+        {
+          "name": "Optional Extra Audit (hf)",
+          "databaseId": 150281428679,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428679"
+        },
+        {
+          "name": "Optional Extra Audit (full)",
+          "databaseId": 150281428713,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428713"
+        },
+        {
+          "name": "Optional Extra Audit (ml)",
+          "databaseId": 150281428717,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428717"
+        },
+        {
+          "name": "Optional Extra Audit (docs)",
+          "databaseId": 150281428974,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150281428974"
+        },
+        {
+          "name": "Verification Summary",
+          "databaseId": 150285112159,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376872/job/150285112159"
+        }
+      ]
+    },
+    {
+      "databaseId": 48869376881,
+      "headSha": "d708a722c41efa48617a4bb3eac4ba36c2a344c0",
+      "status": "completed",
+      "conclusion": "success",
+      "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376881",
+      "jobs": [
+        {
+          "name": "build",
+          "databaseId": 150281426995,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376881/job/150281426995"
+        },
+        {
+          "name": "smoke (3.12, sdist)",
+          "databaseId": 150281870591,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376881/job/150281870591"
+        },
+        {
+          "name": "smoke (3.11, sdist)",
+          "databaseId": 150281870656,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376881/job/150281870656"
+        },
+        {
+          "name": "smoke (3.11, wheel)",
+          "databaseId": 150281870705,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376881/job/150281870705"
+        },
+        {
+          "name": "smoke (3.12, wheel)",
+          "databaseId": 150281870741,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376881/job/150281870741"
+        },
+        {
+          "name": "release-gate",
+          "databaseId": 150283593301,
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376881/job/150283593301"
+        },
+        {
+          "name": "publish",
+          "databaseId": 150283594074,
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48869376881/job/150283594074"
+        }
+      ]
+    }
+  ],
+  "reports": [
+    {
+      "name": "container.json",
+      "original_sha256": "29a22f4772877bf23a1f43830211f330ee3ce62aec35af249c1d34aa9f6e426b",
+      "status": "pass",
+      "summary": "built in 155 s; ready after 18 s; health HTTP 200 (healthy); HEALTHCHECK healthy; requests without credentials: HTTP 401, 401; runtime UID 10001",
+      "counts": null
+    },
+    {
+      "name": "dependency-audit.json",
+      "original_sha256": "ee484b81a908508b1a61c4153c623219f5cf3900668c98d71e00754148df3606",
+      "status": "pass",
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "secret-scan.json",
+      "original_sha256": "4d1c34aa3ccf87e901716bc57bafd2139759326d3f4bd71dfc5e842e0e719888",
+      "status": "pass",
+      "summary": null,
+      "counts": null
+    },
+    {
+      "name": "optional-extra-dev.json",
+      "original_sha256": "e993f38c165150af51e0a0751cff2886e9330185faf6f9711e957143419f2a98",
+      "status": "pass",
+      "summary": "175 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "optional-extra-docs.json",
+      "original_sha256": "98b86a904f56a5ceeef019b48ce2e925a55bc9d3f86df7ba7207ed5fd5571b87",
+      "status": "pass",
+      "summary": "165 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "optional-extra-full.json",
+      "original_sha256": "f6434579be92c2725ad2fb4895ad5510dc3c649d2e27926083a220a9b95f4c9e",
+      "status": "pass",
+      "summary": "157 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "optional-extra-hf.json",
+      "original_sha256": "14a916a432855565c4d51dba5e75c345cd014e112fa7c7dde650fe2f0e81e926",
+      "status": "pass",
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "optional-extra-ml.json",
+      "original_sha256": "8db2ca3fca487e069066a6d0a1e2c3d97f0e496a2db3376b4b5737e378b1743e",
+      "status": "pass",
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "optional-extra-ocr.json",
+      "original_sha256": "0575a9fbebf59053f3be2905fc5478f9e3a0812233f0cb1e05e296d903aa7041",
+      "status": "pass",
+      "summary": "172 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "optional-extra-offline.json",
+      "original_sha256": "fe4eaad20e601e2b74bcdbf40be110220a2869cea2711dd22cca2239cfbbe3d6",
+      "status": "pass",
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "optional-extra-test.json",
+      "original_sha256": "5509686dc403b8c3ff67301fafd4ceba00273c733fcde07e8ba391cc54318744",
+      "status": "pass",
+      "summary": "169 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "optional-extra-vectorstores.json",
+      "original_sha256": "c6a62da7d482efc49141da5521aa9c6392f96d9656311f0a2ce447b89d43d021",
+      "status": "pass",
+      "summary": "157 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "postgresql.json",
+      "original_sha256": "c68a4a234f2e814f4efac769043dc25b8e229620399df772b4b150575482108c",
+      "status": "pass",
+      "summary": "Alembic head plus real PostgreSQL RLS/auth verification passed",
+      "counts": null
+    },
+    {
+      "name": "release-toolchain-audit.json",
+      "original_sha256": "ae17a2f7445d549e6f18c547760bbe3ffd52a65f6ec68621aa5967b74064ad8e",
+      "status": "pass",
+      "summary": "50 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    {
+      "name": "security-py3.11.json",
+      "original_sha256": "2295c3c309615e7f1dcede3e71f936fa80556b4180143bfd52a1c5b54cd91b5e",
+      "status": "pass",
+      "summary": "404 passed, 0 failed, 0 errors, 0 skipped",
+      "counts": {
+        "collected": 404,
+        "error": 0,
+        "failed": 0,
+        "passed": 404,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "name": "security-py3.12.json",
+      "original_sha256": "f045c79e8047c2b3d23efe2149fe573cbca2c63abe1977dd25d6ba645dcbb5a2",
+      "status": "pass",
+      "summary": "404 passed, 0 failed, 0 errors, 0 skipped",
+      "counts": {
+        "collected": 404,
+        "error": 0,
+        "failed": 0,
+        "passed": 404,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "name": "static-bandit.json",
+      "original_sha256": "6dea33ee118c27d8a24fc29ccdb7add38c5cb0cafdbf7b5f02f2dd79e605fbe2",
+      "status": "pass",
+      "summary": "89 findings: 0 high, 0 medium, 89 low severity",
+      "counts": null
+    },
+    {
+      "name": "static-mypy.json",
+      "original_sha256": "c296a036fdd14daf66f3fa1a395025646f7116683edebaef2ea0a53abaa4f3fc",
+      "status": "pass",
+      "summary": "0 errors in 0 files",
+      "counts": null
+    },
+    {
+      "name": "static-ruff.json",
+      "original_sha256": "0d03c2ae8397197dfde500ec82b973d5dbf8256ddf35b7d5461933f3c222211f",
+      "status": "pass",
+      "summary": "0 findings in 0 files",
+      "counts": null
+    },
+    {
+      "name": "rag-eval-py3.11.json",
+      "original_sha256": "f21ff4b90a8a0926f58dd63636ace4605f31c475911f3766c22bc4751741778f",
+      "status": "passed",
+      "summary": null,
+      "counts": null
+    },
+    {
+      "name": "tests-py3.11.json",
+      "original_sha256": "7004b1baa2a8ef2c80453104ae1a7281f8af4020223293e4feaa0db745b5c1e8",
+      "status": "pass",
+      "summary": "1346 passed, 0 failed, 0 errors, 36 skipped",
+      "counts": {
+        "collected": 1382,
+        "error": 0,
+        "failed": 0,
+        "passed": 1346,
+        "skipped": 36,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    {
+      "name": "rag-eval-py3.12.json",
+      "original_sha256": "71fb3e9b594a3ee5e106b14bcec401e82e5e9273a3b8c2a4e75830c3912ec404",
+      "status": "passed",
+      "summary": null,
+      "counts": null
+    },
+    {
+      "name": "tests-py3.12.json",
+      "original_sha256": "69fcffae3aa1108784e33d9681a29cbe7930efed0cbfe4c1abe160ca5270f006",
+      "status": "pass",
+      "summary": "1346 passed, 0 failed, 0 errors, 36 skipped",
+      "counts": {
+        "collected": 1382,
+        "error": 0,
+        "failed": 0,
+        "passed": 1346,
+        "skipped": 36,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    }
+  ],
+  "postgresql_real": {
+    "job_id": 150281427896,
+    "passed": 23,
+    "skipped": 0,
+    "errors": 0,
+    "skips_resolved_in_separate_job": [
+      "tests/postgres/test_phase5_postgres.py::test_alembic_database_is_at_repository_head",
+      "tests/postgres/test_phase5_postgres.py::test_all_tenant_tables_have_rls_enabled",
+      "tests/postgres/test_phase5_postgres.py::test_api_key_multi_worker_revocation",
+      "tests/postgres/test_phase5_postgres.py::test_auth_bootstrap_functions_work_for_runtime_role_without_tenant_context",
+      "tests/postgres/test_phase5_postgres.py::test_concurrent_duplicate_user",
+      "tests/postgres/test_phase5_postgres.py::test_cross_tenant_rls_delete",
+      "tests/postgres/test_phase5_postgres.py::test_cross_tenant_rls_update",
+      "tests/postgres/test_phase5_postgres.py::test_pg_connection_pool_reuse_and_rollback_context_isolation",
+      "tests/postgres/test_phase5_postgres.py::test_pg_create_api_key_without_user_flushes_auto_owner",
+      "tests/postgres/test_phase5_postgres.py::test_pg_deactivated_user_api_key_and_role_downgrade",
+      "tests/postgres/test_phase5_postgres.py::test_quota_concurrent_limit",
+      "tests/postgres/test_phase5_postgres.py::test_rls_blocks_unscoped_repository_query",
+      "tests/postgres/test_phase5_postgres.py::test_runtime_cannot_forge_system_admin_context",
+      "tests/postgres/test_phase5_postgres.py::test_runtime_role_is_default_deny_without_tenant_context",
+      "tests/postgres/test_phase5_postgres.py::test_runtime_role_is_not_privileged_to_bypass_rls",
+      "tests/postgres/test_phase5_postgres.py::test_runtime_uses_narrow_system_function_for_cross_tenant_listing",
+      "tests/postgres/test_phase5_postgres.py::test_session_logout_cross_worker",
+      "tests/postgres/test_phase5_postgres.py::test_session_validate_cross_worker",
+      "tests/postgres/test_phase5_postgres.py::test_sqlite_migration_failure_rollback",
+      "tests/postgres/test_phase5_postgres.py::test_sqlite_migration_refuses_nonempty_target",
+      "tests/postgres/test_phase5_postgres.py::test_tenant_context_limits_select_and_with_check_blocks_cross_tenant_insert",
+      "tests/postgres/test_phase5_postgres.py::test_tenant_create_rollback",
+      "tests/postgres/test_phase5_postgres.py::test_usage_atomic_increment"
+    ]
+  },
+  "remaining_full_suite_skips": [
+    "tests/e2e/test_vector_store_e2e_comprehensive.py::TestCompleteWorkflowE2E::test_chroma_complete_workflow",
+    "tests/e2e/test_vector_store_e2e_comprehensive.py::TestErrorHandlingE2E::test_search_failure_recovery",
+    "tests/e2e/test_vector_store_e2e_comprehensive.py::TestPerformanceE2E::test_concurrent_operations_performance",
+    "tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]",
+    "tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]",
+    "tests/integration/test_migrate_faiss_to_chroma.py::test_migrate_faiss_to_chroma",
+    "tests/integration/test_phase4_quality_integration.py::TestPhase4QualityIntegration::test_qa_chain_quality_metrics_integration",
+    "tests/integration/test_vector_store_integrations.py::test_chroma_store_ingest_and_search",
+    "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreEmbeddingIntegration::test_chroma_with_embeddings",
+    "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreLoaderIntegration::test_store_with_url_loader",
+    "tests/integration/test_vector_store_rag_integration.py::TestVectorStorePerformanceIntegration::test_concurrent_operations",
+    "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreQAIntegration::test_store_with_qa_generator",
+    "tests/unit/test_chroma_hybrid.py::test_chroma_hybrid_search_returns_results"
+  ],
+  "windows": "windows-verification.json",
+  "package": "package-verification.json",
+  "qualification": "P7-02-04 complete for d708a72 behavior. No public release or exact-main verification. Version bump and P7-02-05 release checks remain."
+}

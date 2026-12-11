@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING
 
 from filelock import FileLock, Timeout
 
+from ragbot.configs.store_policy import require_supported_store
+
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
@@ -20,17 +22,15 @@ if TYPE_CHECKING:
 @contextmanager
 def serving_owner(settings: Settings) -> Iterator[None]:
     """Fail before opening tenant stores if another local API owner exists."""
+    provider = require_supported_store(str(settings.vector_db))
     if not settings.multi_tenant.enabled:
         yield
         return
 
     roots = {Path(settings.data_dir).resolve()}
-    provider = str(settings.vector_db).lower()
     cfg = settings.store
     if provider == "faiss":
         roots.add(Path(cfg.store_path or settings.store_path).resolve())
-    elif provider in ("chroma", "chromadb"):
-        roots.add(Path(cfg.chroma_persist_directory).resolve())
     elif provider == "qdrant" and cfg.qdrant_path:
         roots.add(Path(cfg.qdrant_path).resolve())
 

@@ -10,7 +10,7 @@ import pytest
 import yaml
 
 PINNED_ACTION = re.compile(r"^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+@[0-9a-f]{40}$")
-BLOCKING_JOBS = ("tests", "security-suite", "dependency-audit", "container", "summary")
+BLOCKING_JOBS = ("tests", "security-suite", "dependency-audit", "optional-extras-audit", "release-toolchain-audit", "container", "summary")
 
 
 @pytest.fixture(scope="module")
@@ -117,14 +117,16 @@ def test_the_container_check_always_removes_its_containers(workflow):
     assert cleanup[0].get("if") == "always()"
 
 
-def test_optional_extras_are_audited_separately_and_non_blocking(workflow):
+def test_optional_extras_are_audited_separately_and_blocking(workflow):
     job = workflow["jobs"]["optional-extras-audit"]
     assert set(job["strategy"]["matrix"]["extra"]) == {
         "dev", "test", "full", "offline", "ocr", "ml", "hf", "vectorstores", "docs"
     }
-    audit_steps = [step for step in job["steps"] if step.get("name") == "Audit optional extra (report-only)"]
+    audit_steps = [step for step in job["steps"] if step.get("name") == "Audit optional extra (blocking)"]
     assert len(audit_steps) == 1
-    assert audit_steps[0].get("continue-on-error") is True
+    assert not audit_steps[0].get("continue-on-error")
+    assert "--fail-on low" in _run_text(job)
+    assert "--strict-ci" in _run_text(workflow["jobs"]["summary"])
 
 
 def test_dependency_gate_checks_lock_and_export_drift(workflow):

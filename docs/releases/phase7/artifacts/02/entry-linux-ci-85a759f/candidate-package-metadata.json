@@ -1,0 +1,391 @@
+[
+  {
+    "package": "pytest",
+    "version": "9.0.3",
+    "requires_python": ">=3.10",
+    "requires_dist": [
+      "colorama>=0.4; sys_platform == \"win32\"",
+      "exceptiongroup>=1; python_version < \"3.11\"",
+      "iniconfig>=1.0.1",
+      "packaging>=22",
+      "pluggy<2,>=1.5",
+      "pygments>=2.7.2",
+      "tomli>=1; python_version < \"3.11\"",
+      "argcomplete; extra == \"dev\"",
+      "attrs>=19.2; extra == \"dev\"",
+      "hypothesis>=3.56; extra == \"dev\"",
+      "mock; extra == \"dev\"",
+      "requests; extra == \"dev\"",
+      "setuptools; extra == \"dev\"",
+      "xmlschema; extra == \"dev\""
+    ],
+    "retrieved_at_utc": "2026-12-11T18:32:25.5062513Z",
+    "url": "https://pypi.org/pypi/pytest/9.0.3/json",
+    "files": [
+      {
+        "filename": "pytest-9.0.3-py3-none-any.whl",
+        "sha256": "2c5efc453d45394fdd706ade797c0a81091eccd1d6e4bccfcd476e2b8e0ab5d9",
+        "yanked": false,
+        "requires_python": ">=3.10"
+      },
+      {
+        "filename": "pytest-9.0.3.tar.gz",
+        "sha256": "b86ada508af81d19edeb213c681b1d48246c1a91d304c6c81a427674c17eb91c",
+        "yanked": false,
+        "requires_python": ">=3.10"
+      }
+    ],
+    "status": "success"
+  },
+  {
+    "package": "virtualenv",
+    "version": "21.14.10",
+    "requires_python": ">=3.9",
+    "requires_dist": [
+      "distlib<1,>=0.4.3",
+      "filelock<5,>=3.24.2; python_version >= \"3.10\"",
+      "filelock<=3.19.1,>=3.19.1; python_version < \"3.10\"",
+      "packaging>=26.3",
+      "platformdirs<5,>=4.4",
+      "python-discovery>=1.6.1",
+      "typing-extensions>=4.16; python_version < \"3.11\""
+    ],
+    "retrieved_at_utc": "2026-12-11T18:32:25.5118536Z",
+    "url": "https://pypi.org/pypi/virtualenv/21.14.10/json",
+    "files": [
+      {
+        "filename": "virtualenv-21.14.10-py3-none-any.whl",
+        "sha256": "bf4a0f9671731d097e017e41280aa05e1e1adcd536b0e804fceb3179947ad50e",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "virtualenv-21.14.10.tar.gz",
+        "sha256": "f733501a49404c91b5bb1d34d107073b8f4b93a9a1ddb7e9a950eb8ce60f38ad",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      }
+    ],
+    "status": "success"
+  },
+  {
+    "package": "protobuf",
+    "version": "6.33.5",
+    "requires_python": ">=3.9",
+    "requires_dist": null,
+    "retrieved_at_utc": "2026-12-11T18:32:25.4917496Z",
+    "url": "https://pypi.org/pypi/protobuf/6.33.5/json",
+    "files": [
+      {
+        "filename": "protobuf-6.33.5-cp310-abi3-win32.whl",
+        "sha256": "d71b040839446bac0f4d162e758bea99c8251161dae9d0983a3b88dee345153b",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "protobuf-6.33.5-cp310-abi3-win_amd64.whl",
+        "sha256": "3093804752167bcab3998bec9f1048baae6e29505adaf1afd14a37bddede533c",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "protobuf-6.33.5-cp39-abi3-macosx_10_9_universal2.whl",
+        "sha256": "a5cb85982d95d906df1e2210e58f8e4f1e3cdc088e52c921a041f9c9a0386de5",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "protobuf-6.33.5-cp39-abi3-manylinux2014_aarch64.whl",
+        "sha256": "9b71e0281f36f179d00cbcb119cb19dec4d14a81393e5ea220f64b286173e190",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "protobuf-6.33.5-cp39-abi3-manylinux2014_s390x.whl",
+        "sha256": "8afa18e1d6d20af15b417e728e9f60f3aa108ee76f23c3b2c07a2c3b546d3afd",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "protobuf-6.33.5-cp39-abi3-manylinux2014_x86_64.whl",
+        "sha256": "cbf16ba3350fb7b889fca858fb215967792dc125b35c7976ca4818bee3521cf0",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "protobuf-6.33.5-cp39-cp39-win32.whl",
+        "sha256": "a3157e62729aafb8df6da2c03aa5c0937c7266c626ce11a278b6eb7963c4e37c",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "protobuf-6.33.5-cp39-cp39-win_amd64.whl",
+        "sha256": "8f04fa32763dcdb4973d537d6b54e615cc61108c7cb38fe59310c3192d29510a",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "protobuf-6.33.5-py3-none-any.whl",
+        "sha256": "69915a973dd0f60f31a08b8318b73eab2bd6a392c79184b3612226b0a3f8ec02",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "protobuf-6.33.5.tar.gz",
+        "sha256": "6ddcac2a081f8b7b9642c09406bc6a4290128fce5f471cddd165960bb9119e5c",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      }
+    ],
+    "status": "success"
+  },
+  {
+    "package": "protobuf",
+    "version": "5.29.6",
+    "requires_python": ">=3.8",
+    "requires_dist": null,
+    "retrieved_at_utc": "2026-12-11T18:32:25.4917496Z",
+    "url": "https://pypi.org/pypi/protobuf/5.29.6/json",
+    "files": [
+      {
+        "filename": "protobuf-5.29.6-cp310-abi3-win32.whl",
+        "sha256": "62e8a3114992c7c647bce37dcc93647575fc52d50e48de30c6fcb28a6a291eb1",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6-cp310-abi3-win_amd64.whl",
+        "sha256": "7e6ad413275be172f67fdee0f43484b6de5a904cc1c3ea9804cb6fe2ff366eda",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6-cp38-abi3-macosx_10_9_universal2.whl",
+        "sha256": "b5a169e664b4057183a34bdc424540e86eea47560f3c123a0d64de4e137f9269",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6-cp38-abi3-manylinux2014_aarch64.whl",
+        "sha256": "a8866b2cff111f0f863c1b3b9e7572dc7eaea23a7fae27f6fc613304046483e6",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6-cp38-abi3-manylinux2014_x86_64.whl",
+        "sha256": "e3387f44798ac1106af0233c04fb8abf543772ff241169946f698b3a9a3d3ab9",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6-cp38-cp38-win32.whl",
+        "sha256": "36ade6ff88212e91aef4e687a971a11d7d24d6948a66751abc1b3238648f5d05",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6-cp38-cp38-win_amd64.whl",
+        "sha256": "831e2da16b6cc9d8f1654c041dd594eda43391affd3c03a91bea7f7f6da106d6",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6-cp39-cp39-win32.whl",
+        "sha256": "cb4c86de9cd8a7f3a256b9744220d87b847371c6b2f10bde87768918ef33ba49",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6-cp39-cp39-win_amd64.whl",
+        "sha256": "76e07e6567f8baf827137e8d5b8204b6c7b6488bbbff1bf0a72b383f77999c18",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6-py3-none-any.whl",
+        "sha256": "6b9edb641441b2da9fa8f428760fc136a49cf97a52076010cf22a2ff73438a86",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "protobuf-5.29.6.tar.gz",
+        "sha256": "da9ee6a5424b6b30fd5e45c5ea663aef540ca95f9ad99d1e887e819cdf9b8723",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      }
+    ],
+    "status": "success"
+  },
+  {
+    "package": "qdrant-client",
+    "version": "1.19.1",
+    "requires_python": ">=3.10",
+    "requires_dist": [
+      "fastembed<0.9,>=0.8; extra == \"fastembed\"",
+      "fastembed-gpu<0.9,>=0.8; extra == \"fastembed-gpu\"",
+      "grpcio>=1.41.0",
+      "httpx[http2]>=0.20.0",
+      "numpy>=1.21; python_version == \"3.11\"",
+      "numpy<2.3.0,>=1.21; python_version == \"3.10\"",
+      "numpy>=1.26; python_version == \"3.12\"",
+      "numpy>=2.1.0; python_version == \"3.13\"",
+      "numpy>=2.3.0; python_version >= \"3.14\"",
+      "portalocker<4.0,>=2.7.0",
+      "protobuf>=3.20.0",
+      "pydantic!=2.0.*,!=2.1.*,!=2.2.0,>=1.10.8",
+      "urllib3<3,>=1.26.14"
+    ],
+    "retrieved_at_utc": "2026-12-11T18:32:26.6227722Z",
+    "url": "https://pypi.org/pypi/qdrant-client/1.19.1/json",
+    "files": [
+      {
+        "filename": "qdrant_client-1.19.1-py3-none-any.whl",
+        "sha256": "fca1a96c3f90f5fff853f6ee6877838a5768a04c963df9891a655a63313af8a0",
+        "yanked": false,
+        "requires_python": ">=3.10"
+      },
+      {
+        "filename": "qdrant_client-1.19.1.tar.gz",
+        "sha256": "8f1d851a8463ce8cc11cf39ed8a9c9fb4b5f9de60e9a096ff56da42d1f074907",
+        "yanked": false,
+        "requires_python": ">=3.10"
+      }
+    ],
+    "status": "success"
+  },
+  {
+    "package": "opentelemetry-api",
+    "version": "1.45.2",
+    "requires_python": ">=3.10",
+    "requires_dist": [
+      "typing-extensions>=4.5.0"
+    ],
+    "retrieved_at_utc": "2026-12-11T18:32:26.6227722Z",
+    "url": "https://pypi.org/pypi/opentelemetry-api/1.45.2/json",
+    "files": [
+      {
+        "filename": "opentelemetry_api-1.45.2-py3-none-any.whl",
+        "sha256": "2cbd737377e710ee740d261c94e93fa0f08e6d037c18f17513cc0a2d94479a34",
+        "yanked": false,
+        "requires_python": ">=3.10"
+      },
+      {
+        "filename": "opentelemetry_api-1.45.2.tar.gz",
+        "sha256": "d7b0008e21e5fd61cbe7a7f34ca3b6905a78ab677d9bc395e299359c75cda6b4",
+        "yanked": false,
+        "requires_python": ">=3.10"
+      }
+    ],
+    "status": "success"
+  },
+  {
+    "package": "pyasn1",
+    "version": "0.6.5",
+    "requires_python": ">=3.8",
+    "requires_dist": null,
+    "retrieved_at_utc": "2026-12-11T18:32:26.6236750Z",
+    "url": "https://pypi.org/pypi/pyasn1/0.6.5/json",
+    "files": [
+      {
+        "filename": "pyasn1-0.6.5-py3-none-any.whl",
+        "sha256": "4017b0fce125096b8573b39c989fdb1a4b19cf761e683398184550fea0e66587",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      },
+      {
+        "filename": "pyasn1-0.6.5.tar.gz",
+        "sha256": "6b11616a6bcf3a40e635f082bb232fa57b5e0dd7f517bd7ddd69ec3794508a47",
+        "yanked": false,
+        "requires_python": ">=3.8"
+      }
+    ],
+    "status": "success"
+  },
+  {
+    "package": "oauthlib",
+    "version": "4.0.1",
+    "requires_python": ">=3.9",
+    "requires_dist": [
+      "cryptography>=3.0.0; extra == \"rsa\"",
+      "cryptography>=3.0.0; extra == \"signedtoken\"",
+      "pyjwt<3,>=2.0.0; extra == \"signedtoken\"",
+      "blinker>=1.4.0; extra == \"signals\""
+    ],
+    "retrieved_at_utc": "2026-12-11T18:32:26.6231780Z",
+    "url": "https://pypi.org/pypi/oauthlib/4.0.1/json",
+    "files": [
+      {
+        "filename": "oauthlib-4.0.1-py3-none-any.whl",
+        "sha256": "498a298876e996301950a5b053d12c31628bb7b895db03666430c69ce182eb61",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "oauthlib-4.0.1.tar.gz",
+        "sha256": "3d73febdb6faa00f277c81fb04be7b7586fb96fc3b7f0b9c772dada69a25ede7",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      }
+    ],
+    "status": "success"
+  },
+  {
+    "package": "pytest-asyncio",
+    "version": "1.1.0",
+    "requires_python": ">=3.9",
+    "requires_dist": [
+      "backports-asyncio-runner<2,>=1.1; python_version < \"3.11\"",
+      "pytest<9,>=8.2",
+      "typing-extensions>=4.12; python_version < \"3.10\"",
+      "sphinx>=5.3; extra == \"docs\"",
+      "sphinx-rtd-theme>=1; extra == \"docs\"",
+      "coverage>=6.2; extra == \"testing\"",
+      "hypothesis>=5.7.1; extra == \"testing\""
+    ],
+    "retrieved_at_utc": "2026-12-11T18:32:27.2148771Z",
+    "url": "https://pypi.org/pypi/pytest-asyncio/1.1.0/json",
+    "files": [
+      {
+        "filename": "pytest_asyncio-1.1.0-py3-none-any.whl",
+        "sha256": "5fe2d69607b0bd75c656d1211f969cadba035030156745ee09e7d71740e58ecf",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      },
+      {
+        "filename": "pytest_asyncio-1.1.0.tar.gz",
+        "sha256": "796aa822981e01b68c12e4827b8697108f7205020f24b5793b3c41555dab68ea",
+        "yanked": false,
+        "requires_python": ">=3.9"
+      }
+    ],
+    "status": "success"
+  },
+  {
+    "package": "google-cloud-vision",
+    "version": "3.7.2",
+    "requires_python": ">=3.7",
+    "requires_dist": [
+      "google-api-core[grpc] !=2.0.*,!=2.1.*,!=2.10.*,!=2.2.*,!=2.3.*,!=2.4.*,!=2.5.*,!=2.6.*,!=2.7.*,!=2.8.*,!=2.9.*,<3.0.0dev,>=1.34.1",
+      "google-auth !=2.24.0,!=2.25.0,<3.0.0dev,>=2.14.1",
+      "proto-plus <2.0.0dev,>=1.22.3",
+      "protobuf !=3.20.0,!=3.20.1,!=4.21.0,!=4.21.1,!=4.21.2,!=4.21.3,!=4.21.4,!=4.21.5,<5.0.0dev,>=3.19.5"
+    ],
+    "retrieved_at_utc": "2026-12-11T18:32:27.4145198Z",
+    "url": "https://pypi.org/pypi/google-cloud-vision/3.7.2/json",
+    "files": [
+      {
+        "filename": "google_cloud_vision-3.7.2-py2.py3-none-any.whl",
+        "sha256": "a313088fcd9c016af0427c2447eea1ad01bc192ca4cc33babaace1be587bbf75",
+        "yanked": false,
+        "requires_python": ">=3.7"
+      },
+      {
+        "filename": "google-cloud-vision-3.7.2.tar.gz",
+        "sha256": "044330ad618c810333ff2296cd27ffd145f249638d1b35b270de6b460b00e8d2",
+        "yanked": false,
+        "requires_python": ">=3.7"
+      }
+    ],
+    "status": "success"
+  }
+]

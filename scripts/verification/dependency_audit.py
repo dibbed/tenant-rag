@@ -681,6 +681,8 @@ def main(argv: list[str] | None = None) -> int:
                 result = run_pip_audit(args.pip_audit, paths, output)
             except OSError as exc:
                 return _error(f"cannot run pip-audit: {exc}", args.report)
+            if result.returncode not in (0, 1):
+                return _error(f"pip-audit failed (exit code {result.returncode})", args.report)
             if not output.exists():
                 detail = (result.stderr or result.stdout).strip()[-800:]
                 return _error(f"pip-audit wrote no report (exit code {result.returncode}): {detail}", args.report)
@@ -709,6 +711,10 @@ def main(argv: list[str] | None = None) -> int:
         python=python_version,
         exceptions_path=shown_path,
     )
+    if args.command == "run" and result.returncode == 1 and not any(
+        report.get(key) for key in ("blocking", "accepted", "non_blocking")
+    ):
+        return _error("pip-audit returned failure without advisory evidence", args.report)
     return _finish(report, args.report)
 
 
