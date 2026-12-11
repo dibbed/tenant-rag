@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "tenant-rag"
-version = "2.0.0b1"
+version = "2.0.0b2"
 description = "Multi-tenant RAG microservice for SaaS backends with isolated vector storage and semantic caching."
 readme = "README.md"
 license = {text = "MIT"}

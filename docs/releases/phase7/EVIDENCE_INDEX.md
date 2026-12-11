@@ -218,3 +218,5 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [windows-3.12-installed.json](artifacts/02/supply-chain-gate-d708a72/windows-3.12-installed.json) SHA-256 `22a2aea194f15f2f3eda034d56c9859d8b29d5575752096de1eb6e9240d31576`
 
 - [windows-verification.json](artifacts/02/supply-chain-gate-d708a72/windows-verification.json) SHA-256 `2fc44f27304a0f921292ac57f079c30c2092e8d3646d6dfb8804eca03245bd6d`
+
+- [Beta 2 version preparation](artifacts/02/b2-preparation/version-preflight.json) SHA-256 `9692df803a3347d85b6d0f522d62a21b40ae12e552b76e60d75f4d8796cacd73`

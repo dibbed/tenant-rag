@@ -1162,22 +1162,41 @@
           "description": "Validate supported packages and compatibility before Beta 2",
           "scope": "Validate supported packages and compatibility before Beta 2",
           "files_read": [],
-          "files_changed": [],
+          "files_changed": [
+            "pyproject.toml",
+            "ragbot/__init__.py",
+            "uv.lock",
+            "README.md",
+            "README.fa.md",
+            "CHANGELOG.md"
+          ],
           "red_evidence": null,
           "green_evidence": null,
-          "commands": [],
-          "assertions": [],
+          "commands": [
+            "PyPI version JSON and remote tag preflight",
+            "uv lock --offline (failed missing cached platform metadata)",
+            "uv lock; uv lock --check; uv export --frozen --no-emit-project",
+            "exact lock and export comparison; version AST/TOML check"
+          ],
+          "assertions": [
+            "2.0.0b2 unused in registry and tags at preflight. Version surfaces and changelog prepared; all dependency versions and artifact hashes unchanged.",
+            "Prior candidate 21/21 CI and four fresh package smokes passed; do not certify new version until exact b2 runs pass."
+          ],
           "limitations": [
-            "Fresh profile OSV recheck pending due TLS failures; do not certify publication until resolved. Windows actual qualification, real services and exact CI pending."
+            "Fresh profile OSV recheck pending due TLS failures; do not certify publication until resolved. Windows actual qualification, real services and exact CI pending.",
+            "Offline lock attempt failed because macOS metadata absent in local cache; online targeted lock succeeded with verified unchanged dependency graph.",
+            "No exact b2 CI, merge, actual main, dry-run, upload or registry verification yet.",
+            "release_authorization is null; no public upload without explicit authorization for the version."
           ],
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [
             "artifacts/02/supply-chain-gate-d708a72/gate-verification.json",
             "artifacts/02/supply-chain-gate-d708a72/windows-verification.json",
-            "artifacts/02/supply-chain-gate-d708a72/package-verification.json"
+            "artifacts/02/supply-chain-gate-d708a72/package-verification.json",
+            "artifacts/02/b2-preparation/version-preflight.json"
           ],
-          "next_action": "Prepare unused 2.0.0b2; version-only change and required PR/exact-main CI, authorized dry run, OIDC upload and registry/tag verification. No publish before explicit release authorization.",
+          "next_action": "Run exact b2 PR verification and package checks. Then normal merge, exact-main CI, authorized dry run, authorized OIDC and public registry verification.",
           "depends_on": "P7-02-04"
         }
       ],
@@ -1309,7 +1328,8 @@
         "artifacts/02/supply-chain-gate-d708a72/package-verification.json",
         "artifacts/02/supply-chain-gate-d708a72/windows-3.11-installed.json",
         "artifacts/02/supply-chain-gate-d708a72/windows-3.12-installed.json",
-        "artifacts/02/supply-chain-gate-d708a72/windows-verification.json"
+        "artifacts/02/supply-chain-gate-d708a72/windows-verification.json",
+        "artifacts/02/b2-preparation/version-preflight.json"
       ],
       "started_at_utc": "2026-12-11T18:22:01.672562+00:00",
       "finished_at_utc": null,

@@ -10,7 +10,7 @@ from __future__ import annotations
 from importlib import import_module
 from typing import TYPE_CHECKING, Any
 
-__version__ = "2.0.0b1"
+__version__ = "2.0.0b2"
 __author__ = "TenantRAG Contributors"
 
 if TYPE_CHECKING:
