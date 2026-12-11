@@ -1,0 +1,62 @@
+{
+  "status": "pass",
+  "run_id": 48876189730,
+  "source_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+  "version": "2.0.0b2",
+  "kind": "dry-run",
+  "hashes": {
+    "tenant_rag-2.0.0b2-py3-none-any.whl": "100e46508a9139e8c86715b097a1ace658db8cb48415c35ddd24791b3b524398",
+    "tenant_rag-2.0.0b2.tar.gz": "b907e5f17eff3f82ef86b759327870d6d93eb368e8b4cde22fcbdc55a62442ac"
+  },
+  "profiles": [
+    {
+      "profile": "release-sbom",
+      "scope": "build",
+      "audit_packages": 50,
+      "sbom_components": 50,
+      "audit_sha256": "9d6047f6c60d034693f4b543ec7af026df5613ed782c5519231f10acfc4582e9",
+      "sbom_sha256": "444252b9fd2a343e714e528cb5735460a2d0598bc8abe6269b0917f27351c110"
+    },
+    {
+      "profile": "runtime-evidence-3.11-sdist",
+      "scope": "runtime",
+      "audit_packages": 151,
+      "sbom_components": 150,
+      "audit_sha256": "001fb309fac5e24c1636177d23375afa22e3e91912824c9e2e9e29824d4f3257",
+      "sbom_sha256": "6c95c5cc768da214ff5abca71c4e3f88f99d5c713b31b6c266f44e5079f2bc7a"
+    },
+    {
+      "profile": "runtime-evidence-3.11-wheel",
+      "scope": "runtime",
+      "audit_packages": 151,
+      "sbom_components": 150,
+      "audit_sha256": "001fb309fac5e24c1636177d23375afa22e3e91912824c9e2e9e29824d4f3257",
+      "sbom_sha256": "c0bb8df4de91cbdbb158a9585f73474cf930597749660bacc6647aa0b22b1b5a"
+    },
+    {
+      "profile": "runtime-evidence-3.12-sdist",
+      "scope": "runtime",
+      "audit_packages": 151,
+      "sbom_components": 150,
+      "audit_sha256": "d98fc05b90f559d920f558f6d3808319672e8df6abe192df349668a4d8b50757",
+      "sbom_sha256": "121b1482d36cc3a91858be32cf4128f07150ad56631c85af41c2f8b6422b3971"
+    },
+    {
+      "profile": "runtime-evidence-3.12-wheel",
+      "scope": "runtime",
+      "audit_packages": 151,
+      "sbom_components": 150,
+      "audit_sha256": "d98fc05b90f559d920f558f6d3808319672e8df6abe192df349668a4d8b50757",
+      "sbom_sha256": "033e2e614f8461f824337764af6168c17a211fe09e1f40ba69d16387045ed440"
+    }
+  ],
+  "jobs": {
+    "build": "success",
+    "smoke (3.12, sdist)": "success",
+    "smoke (3.12, wheel)": "success",
+    "smoke (3.11, wheel)": "success",
+    "smoke (3.11, sdist)": "success",
+    "release-gate": "skipped",
+    "publish": "skipped"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "source_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+  "workflow_run_id": 48872845285,
+  "services": [
+    {
+      "name": "PostgreSQL",
+      "tested_version": "17.12",
+      "image": "docker.io/library/postgres:17-alpine",
+      "pull_digest": "sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67",
+      "job_id": 150293659628,
+      "tests": {
+        "passed": 23,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    {
+      "name": "Redis",
+      "tested_version": "7.4.12",
+      "image": "docker.io/library/redis:7-alpine",
+      "pull_digest": "sha256:7f7d30b7fdd09467bac58198a1f166dd69789d348d4fe859cccb20e0cf287fbe",
+      "job_ids": [
+        150293660119,
+        150293660047
+      ],
+      "security_suite_each": {
+        "passed": 404,
+        "failed": 0,
+        "skipped": 0
+      }
+    }
+  ],
+  "limits": "Image pull digests and running versions from exact-main GitHub Actions job logs, not independent OCI signature verification. CI tags remain mutable at this release SHA. Select these immutable digest references for later disposable qualification, subject to availability/security recheck; no local production deployment claim."
+}

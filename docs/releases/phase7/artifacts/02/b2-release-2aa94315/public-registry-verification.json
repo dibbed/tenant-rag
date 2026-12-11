@@ -1,0 +1,78 @@
+{
+  "status": "pass",
+  "run_id": 48876784423,
+  "source_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+  "version": "2.0.0b2",
+  "kind": "published",
+  "hashes": {
+    "tenant_rag-2.0.0b2-py3-none-any.whl": "92a99a12dcf9f5d1829c8323d9a5ade09c7cd26d2cc65b9fa56009e4f96bcad5",
+    "tenant_rag-2.0.0b2.tar.gz": "a21b52aa2d46619711a1a1fb0f70ccf4c795091f8b2999274d9760308f181ab4"
+  },
+  "profiles": [
+    {
+      "profile": "release-sbom",
+      "scope": "build",
+      "audit_packages": 50,
+      "sbom_components": 50,
+      "audit_sha256": "9d6047f6c60d034693f4b543ec7af026df5613ed782c5519231f10acfc4582e9",
+      "sbom_sha256": "f3385fdc55bba15d384eb162037f515ab2a54feec5bd911337d5494e3b8a6ffe"
+    },
+    {
+      "profile": "runtime-evidence-3.11-sdist",
+      "scope": "runtime",
+      "audit_packages": 151,
+      "sbom_components": 150,
+      "audit_sha256": "001fb309fac5e24c1636177d23375afa22e3e91912824c9e2e9e29824d4f3257",
+      "sbom_sha256": "3d3fd7de5993fe0f1c11545403b86d4ea658702d8140f18a62dae8b61bbbfa9f"
+    },
+    {
+      "profile": "runtime-evidence-3.11-wheel",
+      "scope": "runtime",
+      "audit_packages": 151,
+      "sbom_components": 150,
+      "audit_sha256": "001fb309fac5e24c1636177d23375afa22e3e91912824c9e2e9e29824d4f3257",
+      "sbom_sha256": "746f5494e1eb24963bc1538d7ffeea2ce1a163bc70bef702f864387d002234cf"
+    },
+    {
+      "profile": "runtime-evidence-3.12-sdist",
+      "scope": "runtime",
+      "audit_packages": 151,
+      "sbom_components": 150,
+      "audit_sha256": "d98fc05b90f559d920f558f6d3808319672e8df6abe192df349668a4d8b50757",
+      "sbom_sha256": "7e407976bd31d403d45aaefe27f17413508d7e879d90df6c3778eab6ed07b4cb"
+    },
+    {
+      "profile": "runtime-evidence-3.12-wheel",
+      "scope": "runtime",
+      "audit_packages": 151,
+      "sbom_components": 150,
+      "audit_sha256": "d98fc05b90f559d920f558f6d3808319672e8df6abe192df349668a4d8b50757",
+      "sbom_sha256": "791152ba33e0776e871a303b24ee857f541e01f08ce2aab5f07cb359c3d182ae"
+    }
+  ],
+  "jobs": {
+    "build": "success",
+    "smoke (3.11, sdist)": "success",
+    "smoke (3.11, wheel)": "success",
+    "smoke (3.12, sdist)": "success",
+    "smoke (3.12, wheel)": "success",
+    "release-gate": "success",
+    "publish": "success"
+  },
+  "registry": [
+    {
+      "filename": "tenant_rag-2.0.0b2-py3-none-any.whl",
+      "sha256": "92a99a12dcf9f5d1829c8323d9a5ade09c7cd26d2cc65b9fa56009e4f96bcad5",
+      "size": 646009,
+      "upload_time_iso_8601": "2026-12-11T21:15:50.880422Z",
+      "url": "https://files.pythonhosted.org/packages/4b/08/f079997045195f4af26ec1c99c48ec4983af4d6058a1811522985f125ae8/tenant_rag-2.0.0b2-py3-none-any.whl"
+    },
+    {
+      "filename": "tenant_rag-2.0.0b2.tar.gz",
+      "sha256": "a21b52aa2d46619711a1a1fb0f70ccf4c795091f8b2999274d9760308f181ab4",
+      "size": 592673,
+      "upload_time_iso_8601": "2026-12-11T21:15:52.341206Z",
+      "url": "https://files.pythonhosted.org/packages/cd/f3/baf6bdb12c14b7f7d0218c681352b2ea4369669b6bb223ce75e94d201120/tenant_rag-2.0.0b2.tar.gz"
+    }
+  ]
+}

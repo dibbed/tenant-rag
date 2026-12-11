@@ -1,0 +1,10 @@
+{
+  "check": "postgresql",
+  "mode": "blocking",
+  "problems": [],
+  "source_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+  "status": "pass",
+  "summary": "Alembic head plus real PostgreSQL RLS/auth verification passed",
+  "title": "PostgreSQL Verification",
+  "workflow_run_id": "48872845285"
+}

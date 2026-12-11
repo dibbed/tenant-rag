@@ -3,7 +3,7 @@
   "plan_revision": "1.0.0",
   "project": "dibbed/tenant-rag",
   "target_version": "2.0.0",
-  "current_stage": "02",
+  "current_stage": "03",
   "stages": [
     {
       "id": "00",
@@ -633,11 +633,11 @@
       "depends_on": [
         "01"
       ],
-      "status": "ACTIVE",
+      "status": "PASSED",
       "entry_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
-      "exit_sha": null,
+      "exit_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
       "entry_version": "2.0.0b1",
-      "exit_version": null,
+      "exit_version": "2.0.0b2",
       "tasks": [
         {
           "id": "P7-02-01",
@@ -1158,7 +1158,7 @@
         },
         {
           "id": "P7-02-05",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Validate supported packages and compatibility before Beta 2",
           "scope": "Validate supported packages and compatibility before Beta 2",
           "files_read": [],
@@ -1171,7 +1171,7 @@
             "CHANGELOG.md"
           ],
           "red_evidence": null,
-          "green_evidence": null,
+          "green_evidence": "artifacts/02/b2-release-2aa94315/G02-verification.json",
           "commands": [
             "PyPI version JSON and remote tag preflight",
             "uv lock --offline (failed missing cached platform metadata)",
@@ -1180,23 +1180,83 @@
           ],
           "assertions": [
             "2.0.0b2 unused in registry and tags at preflight. Version surfaces and changelog prepared; all dependency versions and artifact hashes unchanged.",
-            "Prior candidate 21/21 CI and four fresh package smokes passed; do not certify new version until exact b2 runs pass."
+            "Prior candidate 21/21 CI and four fresh package smokes passed; do not certify new version until exact b2 runs pass.",
+            "Owner explicitly delegated all permissions in response to beta2 publication blocker. Beta2 authorization captured in pre-upload record; no stable GO inferred.",
+            "Normal PR #22 merge at 2aa94315; exact-main CI 21/21, Dry Run 5/5, actual publish 7/7. Public version 2.0.0b2 exists and both CDN files match actual upload artifacts/SBOM digests.",
+            "Historical 156 evidence digests verified on release SHA. Actual disposable CI PostgreSQL 17.12 and Redis 7.4.12 pull digests recorded.",
+            "Two actual public PyPI installs pass: constrained Linux Python 3.11.5 151 distributions incl project; ordinary Windows 3.12.8 133 distributions incl project. Both CLI aliases/import/pip check pass; SBOM exact inventory parity. Fresh union OSV 188 distinct exact name/version pairs zero advisories.",
+            "Public GitHub v2.0.0b2 is a prerelease at exact release SHA; all six downloaded assets match expected SHA-256 and sizes; latest stable remains v1.0.0."
           ],
           "limitations": [
-            "Fresh profile OSV recheck pending due TLS failures; do not certify publication until resolved. Windows actual qualification, real services and exact CI pending.",
-            "Offline lock attempt failed because macOS metadata absent in local cache; online targeted lock succeeded with verified unchanged dependency graph.",
-            "No exact b2 CI, merge, actual main, dry-run, upload or registry verification yet.",
-            "release_authorization is null; no public upload without explicit authorization for the version."
+            "Earlier transient OSV TLS failures resolved; original failed runs preserved. Offline lock attempt lacked cached macOS metadata; online lock succeeded without dependency changes.",
+            "Initial postpublication version-specific JSON and simple index propagation delay resolved; clean exact-name/version retry succeeded. Initial Windows failed job retained in registry-install evidence.",
+            "No independent signature/attestation verification claimed. 36 full-suite skips per interpreter: 23 PostgreSQL passed separately, 11 excluded Chroma, Qdrant real server conditional and OpenAI experimental. Stable gates remain pending."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
+          "commit_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+          "ci_run_ids": [
+            48871586713,
+            48871586664,
+            48872845285,
+            48876189730,
+            48876784423
+          ],
           "artifacts": [
             "artifacts/02/supply-chain-gate-d708a72/gate-verification.json",
             "artifacts/02/supply-chain-gate-d708a72/windows-verification.json",
             "artifacts/02/supply-chain-gate-d708a72/package-verification.json",
-            "artifacts/02/b2-preparation/version-preflight.json"
+            "artifacts/02/b2-preparation/version-preflight.json",
+            "artifacts/02/b2-release-2aa94315/authorization.json",
+            "artifacts/02/b2-release-2aa94315/dry-run-verification.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/container.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/dependency-audit.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-dev.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-docs.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-full.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-hf.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-ml.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-ocr.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-offline.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-test.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-vectorstores.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/postgresql.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/rag-eval-py3.11.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/rag-eval-py3.12.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/release-toolchain-audit.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/secret-scan.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/security-py3.11.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/security-py3.12.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/static-bandit.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/static-mypy.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/static-ruff.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/tests-py3.11.json",
+            "artifacts/02/b2-release-2aa94315/exact-main-ci/tests-py3.12.json",
+            "artifacts/02/b2-release-2aa94315/main-verification.json",
+            "artifacts/02/b2-release-2aa94315/pr-verification.json",
+            "artifacts/02/b2-release-2aa94315/pre-upload.json",
+            "artifacts/02/b2-release-2aa94315/public-registry-verification.json",
+            "artifacts/02/b2-release-2aa94315/publish-audits/release-sbom/build-audit.json",
+            "artifacts/02/b2-release-2aa94315/publish-audits/runtime-evidence-3.11-sdist/runtime-audit.json",
+            "artifacts/02/b2-release-2aa94315/publish-audits/runtime-evidence-3.11-wheel/runtime-audit.json",
+            "artifacts/02/b2-release-2aa94315/publish-audits/runtime-evidence-3.12-sdist/runtime-audit.json",
+            "artifacts/02/b2-release-2aa94315/publish-audits/runtime-evidence-3.12-wheel/runtime-audit.json",
+            "artifacts/02/b2-release-2aa94315/publish-sbom/release-sbom/sbom.cdx.json",
+            "artifacts/02/b2-release-2aa94315/publish-sbom/runtime-evidence-3.11-sdist/runtime-sbom.cdx.json",
+            "artifacts/02/b2-release-2aa94315/publish-sbom/runtime-evidence-3.11-wheel/runtime-sbom.cdx.json",
+            "artifacts/02/b2-release-2aa94315/publish-sbom/runtime-evidence-3.12-sdist/runtime-sbom.cdx.json",
+            "artifacts/02/b2-release-2aa94315/publish-sbom/runtime-evidence-3.12-wheel/runtime-sbom.cdx.json",
+            "artifacts/02/b2-release-2aa94315/service-provenance.json",
+            "artifacts/02/b2-release-2aa94315/SHA256SUMS.txt",
+            "artifacts/02/b2-release-2aa94315/G02-verification.json",
+            "artifacts/02/b2-release-2aa94315/github-verification.json",
+            "artifacts/02/b2-release-2aa94315/registry-install-verification.json",
+            "artifacts/02/b2-release-2aa94315/registry-linux-installed.json",
+            "artifacts/02/b2-release-2aa94315/registry-linux-sbom.cdx.json",
+            "artifacts/02/b2-release-2aa94315/registry-windows-installed.json",
+            "artifacts/02/b2-release-2aa94315/registry-windows-sbom.cdx.json",
+            "artifacts/02/b2-release-2aa94315/release-notes.md",
+            "artifacts/02/b2-release-2aa94315/skip-qualification.json"
           ],
-          "next_action": "Run exact b2 PR verification and package checks. Then normal merge, exact-main CI, authorized dry run, authorized OIDC and public registry verification.",
+          "next_action": "Closed; G02 beta checkpoint passed; proceed only to Stage 03.",
           "depends_on": "P7-02-04"
         }
       ],
@@ -1329,12 +1389,71 @@
         "artifacts/02/supply-chain-gate-d708a72/windows-3.11-installed.json",
         "artifacts/02/supply-chain-gate-d708a72/windows-3.12-installed.json",
         "artifacts/02/supply-chain-gate-d708a72/windows-verification.json",
-        "artifacts/02/b2-preparation/version-preflight.json"
+        "artifacts/02/b2-preparation/version-preflight.json",
+        "artifacts/02/b2-release-2aa94315/authorization.json",
+        "artifacts/02/b2-release-2aa94315/dry-run-verification.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/container.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/dependency-audit.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-dev.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-docs.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-full.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-hf.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-ml.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-ocr.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-offline.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-test.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/optional-extra-vectorstores.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/postgresql.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/rag-eval-py3.11.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/rag-eval-py3.12.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/release-toolchain-audit.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/secret-scan.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/security-py3.11.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/security-py3.12.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/static-bandit.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/static-mypy.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/static-ruff.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/tests-py3.11.json",
+        "artifacts/02/b2-release-2aa94315/exact-main-ci/tests-py3.12.json",
+        "artifacts/02/b2-release-2aa94315/main-verification.json",
+        "artifacts/02/b2-release-2aa94315/pr-verification.json",
+        "artifacts/02/b2-release-2aa94315/pre-upload.json",
+        "artifacts/02/b2-release-2aa94315/public-registry-verification.json",
+        "artifacts/02/b2-release-2aa94315/publish-audits/release-sbom/build-audit.json",
+        "artifacts/02/b2-release-2aa94315/publish-audits/runtime-evidence-3.11-sdist/runtime-audit.json",
+        "artifacts/02/b2-release-2aa94315/publish-audits/runtime-evidence-3.11-wheel/runtime-audit.json",
+        "artifacts/02/b2-release-2aa94315/publish-audits/runtime-evidence-3.12-sdist/runtime-audit.json",
+        "artifacts/02/b2-release-2aa94315/publish-audits/runtime-evidence-3.12-wheel/runtime-audit.json",
+        "artifacts/02/b2-release-2aa94315/publish-sbom/release-sbom/sbom.cdx.json",
+        "artifacts/02/b2-release-2aa94315/publish-sbom/runtime-evidence-3.11-sdist/runtime-sbom.cdx.json",
+        "artifacts/02/b2-release-2aa94315/publish-sbom/runtime-evidence-3.11-wheel/runtime-sbom.cdx.json",
+        "artifacts/02/b2-release-2aa94315/publish-sbom/runtime-evidence-3.12-sdist/runtime-sbom.cdx.json",
+        "artifacts/02/b2-release-2aa94315/publish-sbom/runtime-evidence-3.12-wheel/runtime-sbom.cdx.json",
+        "artifacts/02/b2-release-2aa94315/service-provenance.json",
+        "artifacts/02/b2-release-2aa94315/SHA256SUMS.txt",
+        "artifacts/02/b2-release-2aa94315/G02-verification.json",
+        "artifacts/02/b2-release-2aa94315/github-verification.json",
+        "artifacts/02/b2-release-2aa94315/registry-install-verification.json",
+        "artifacts/02/b2-release-2aa94315/registry-linux-installed.json",
+        "artifacts/02/b2-release-2aa94315/registry-linux-sbom.cdx.json",
+        "artifacts/02/b2-release-2aa94315/registry-windows-installed.json",
+        "artifacts/02/b2-release-2aa94315/registry-windows-sbom.cdx.json",
+        "artifacts/02/b2-release-2aa94315/release-notes.md",
+        "artifacts/02/b2-release-2aa94315/skip-qualification.json"
       ],
       "started_at_utc": "2026-12-11T18:22:01.672562+00:00",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-11T21:25:03.126550+00:00",
       "blockers": [],
-      "decision_record": [],
+      "decision_record": [
+        {
+          "date": "2026-12-11T21:20:05.750391+00:00",
+          "decision": "Owner-authorized Beta 2 uploaded from exact main 2aa94315 via OIDC after all pre-upload gates. Public CDN parity passed; independent installs and GitHub release remain mandatory. No stable certification."
+        },
+        {
+          "date": "2026-12-11T21:25:03.126550+00:00",
+          "decision": "G02 PASSED after actual PyPI publication, exact registry installs, 188-pair clean audit, public CDN parity, matching prerelease/tag and six downloaded assets. Release-scoped authorization recorded, not stable GO. Exact tested PostgreSQL/Redis digests selected as next-stage reference subject to fresh checks."
+        }
+      ],
       "completed_jobs": [
         {
           "id": "2526aaccac544021a71da29cf75431a0",
@@ -1364,15 +1483,15 @@
       "depends_on": [
         "02"
       ],
-      "status": "NOT_STARTED",
-      "entry_sha": null,
+      "status": "ACTIVE",
+      "entry_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
       "exit_sha": null,
-      "entry_version": null,
+      "entry_version": "2.0.0b2",
       "exit_version": null,
       "tasks": [
         {
           "id": "P7-03-01",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Audit persistence and acknowledgment boundaries",
           "scope": "Audit persistence and acknowledgment boundaries",
           "files_read": [],
@@ -1385,7 +1504,7 @@
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [],
-          "next_action": "Audit persistence and acknowledgment boundaries",
+          "next_action": "Trace actual document mutation, FAISS persistence, DB commits and acknowledgment/failure paths; write reproducible state contract and regression evidence before migration.",
           "depends_on": "G02"
         },
         {
@@ -1465,10 +1584,15 @@
         "G03"
       ],
       "evidence_refs": [],
-      "started_at_utc": null,
+      "started_at_utc": "2026-12-11T21:25:03.126550+00:00",
       "finished_at_utc": null,
       "blockers": [],
-      "decision_record": []
+      "decision_record": [
+        {
+          "date": "2026-12-11T21:25:03.126550+00:00",
+          "decision": "G02 passed. Stage 03 entry on immutable public b2 release lineage. Only synthetic/disposable roots and database; no changes to owner data/services."
+        }
+      ]
     },
     {
       "id": "04",
@@ -2340,6 +2464,6 @@
   "optional_backend_gates": {
     "faiss": "MANDATORY_PENDING",
     "qdrant": "CONDITIONAL_PENDING",
-    "chroma": "EXCLUDED_TARGET_PENDING_ENFORCEMENT"
+    "chroma": "EXCLUDED_WITH_ENFORCEMENT"
   }
 }

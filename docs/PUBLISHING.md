@@ -37,6 +37,8 @@ The owner authorized publication after merging Phase 6. The release preparation 
 - No retrieval defaults changed. The exploratory AI-reviewed results are released as research code, not as evidence for production adoption.
 - Use the existing exact-main verification and Trusted Publishing gate; no suppression, credentials workaround or forced publish. Verify public registry files and installed version before reporting success.
 
-## Phase 7 verification candidate (not yet released)
+## Phase 7 security and compatibility beta (published)
 
-All shipped extras and the release build environment must pass the strict supply-chain gate. Chroma is excluded from the candidate's install paths. CI now uses uv 0.13.14 (fix for GHSA-hq85-5cpj-mr62); the regenerated export retains identical locked versions and hashes. The candidate must complete all Stage 02 gates before a new beta can be authorized. Historical b1 warnings still apply to the published b1 distribution.
+All shipped extras and the release build environment must pass the strict supply-chain gate. Chroma is excluded from the candidate's install paths. CI now uses uv 0.13.14 (fix for GHSA-hq85-5cpj-mr62); the regenerated export retains identical locked versions and hashes. The Stage 02 checkpoint passed and 2.0.0b2 was published on 2026-12-11 UTC. Historical b1 warnings still apply to the published b1 distribution.
+
+[Beta 2 on PyPI](https://pypi.org/project/tenant-rag/2.0.0b2/) and [GitHub prerelease](https://github.com/dibbed/tenant-rag/releases/tag/v2.0.0b2) match exact release commit `2aa94315e259be708c853b9f8a0fb309c65462de`. Exact-main CI, dry run and OIDC publication succeeded; both public files and six release assets were verified by SHA-256. Fresh public installs on Linux 3.11.5 (constrained) and Windows 3.12.8 (ordinary) passed, with 188 distinct pairs clean in fresh OSV queries. G02 passes for security/compatibility beta only. Migration, recovery, concurrency, real-model and soak gates are pending. See [G02 evidence](releases/phase7/artifacts/02/b2-release-2aa94315/G02-verification.json).

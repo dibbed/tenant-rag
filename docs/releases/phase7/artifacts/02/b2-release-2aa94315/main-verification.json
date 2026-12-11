@@ -1,0 +1,289 @@
+{
+  "status": "pass",
+  "source_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+  "run_id": 48872845285,
+  "reports": [
+    {
+      "check": "container",
+      "python": "3.12.16",
+      "counts": null,
+      "summary": "built in 124 s; ready after 14 s; health HTTP 200 (healthy); HEALTHCHECK healthy; requests without credentials: HTTP 401, 401; runtime UID 10001",
+      "sha256": "7f8b0fffb878f353f95a4c179befef8f2c143329c2773ce4f82247d076bcb7dc",
+      "file": "main-ci\\verification-container\\container.json"
+    },
+    {
+      "check": "dependency-audit",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "6bd2c401a88e9c3edb278b1dfe9abb29d79239a2a321a933a98a1a58904000a5",
+      "file": "main-ci\\verification-dependency-audit\\dependency-audit.json"
+    },
+    {
+      "check": "secret-scan",
+      "python": null,
+      "counts": null,
+      "summary": null,
+      "sha256": "d1ae616026e76ac7c930829563eef338c49252ce1effc5a8cda6620c0fd8dc84",
+      "file": "main-ci\\verification-dependency-audit\\secret-scan.json"
+    },
+    {
+      "check": "optional-extra-dev",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "175 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "456555e6dd20e9a290e2dc0834f9c8b763bff31454c4fab953e4d41e0c1e7e9f",
+      "file": "main-ci\\verification-optional-extra-dev\\optional-extra-dev.json"
+    },
+    {
+      "check": "optional-extra-docs",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "165 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "85e3b87a75f0ed9033b6177988d8021045ae840ac7edbb79bdf32970a58fc0af",
+      "file": "main-ci\\verification-optional-extra-docs\\optional-extra-docs.json"
+    },
+    {
+      "check": "optional-extra-full",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "157 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "4b7ecf612d0e5cf1bd20e064523d03a48039773a5a21bb082b6d2f907842b5df",
+      "file": "main-ci\\verification-optional-extra-full\\optional-extra-full.json"
+    },
+    {
+      "check": "optional-extra-hf",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "86c906f10d2239beaa34b9946ecccf7a326b7879146ba7b24b6fbc1349b89b1e",
+      "file": "main-ci\\verification-optional-extra-hf\\optional-extra-hf.json"
+    },
+    {
+      "check": "optional-extra-ml",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "346a8c1b4e226473984660bc99a666d7910332d58a5e85b1c6521abfe39d6d5f",
+      "file": "main-ci\\verification-optional-extra-ml\\optional-extra-ml.json"
+    },
+    {
+      "check": "optional-extra-ocr",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "172 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "a05e1dc5c7baa02bf2b4289fa71ade9de332bb24f07a5f998f96ec7edfa481ec",
+      "file": "main-ci\\verification-optional-extra-ocr\\optional-extra-ocr.json"
+    },
+    {
+      "check": "optional-extra-offline",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "d365068ec1aa0f91064f18e4d132b9d24bb1c46a8192e7205f0e2bf26da8cc06",
+      "file": "main-ci\\verification-optional-extra-offline\\optional-extra-offline.json"
+    },
+    {
+      "check": "optional-extra-test",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "169 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "46ee111decb03256f822276a8b7a3c7fe01936f7df03fa6cdf681ec5e39c989d",
+      "file": "main-ci\\verification-optional-extra-test\\optional-extra-test.json"
+    },
+    {
+      "check": "optional-extra-vectorstores",
+      "python": "3.11.18",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "157 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "546efc98fbc66aaf2429f9b7254adf9045c4fcd7585ea5b8bb5570380b8574f8",
+      "file": "main-ci\\verification-optional-extra-vectorstores\\optional-extra-vectorstores.json"
+    },
+    {
+      "check": "postgresql",
+      "python": null,
+      "counts": null,
+      "summary": "Alembic head plus real PostgreSQL RLS/auth verification passed",
+      "sha256": "43b5b124c22aee8a09585ced5d04eace1070b08815d1e6af2681e96693d5c3f3",
+      "file": "main-ci\\verification-postgresql\\postgresql.json"
+    },
+    {
+      "check": "release-toolchain-audit",
+      "python": "3.12.16",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "summary": "50 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "sha256": "6a4035bc76539d6a26ebc389d94a825419040e6f3652dc615f458a3eabbc46ee",
+      "file": "main-ci\\verification-release-toolchain-audit\\release-toolchain-audit.json"
+    },
+    {
+      "check": "security-suite",
+      "python": "3.11.18",
+      "counts": {
+        "collected": 404,
+        "error": 0,
+        "failed": 0,
+        "passed": 404,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "summary": "404 passed, 0 failed, 0 errors, 0 skipped",
+      "sha256": "84fbffe56b73eefec58c4c90c49e774d4191918ad2ad22f337c8d17f2eae11b3",
+      "file": "main-ci\\verification-security-py3.11\\security-py3.11.json"
+    },
+    {
+      "check": "security-suite",
+      "python": "3.12.16",
+      "counts": {
+        "collected": 404,
+        "error": 0,
+        "failed": 0,
+        "passed": 404,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "summary": "404 passed, 0 failed, 0 errors, 0 skipped",
+      "sha256": "a4134493e7623c15d253aa63ea48ecda1a9e8311bc2f88f304c025b1d8a4e380",
+      "file": "main-ci\\verification-security-py3.12\\security-py3.12.json"
+    },
+    {
+      "check": "static-bandit",
+      "python": "3.12.16",
+      "counts": null,
+      "summary": "89 findings: 0 high, 0 medium, 89 low severity",
+      "sha256": "ea27354c025c2dff88bf24b7b29cb7bebf55fad5f5234d8f789680be55f385d9",
+      "file": "main-ci\\verification-static-bandit\\static-bandit.json"
+    },
+    {
+      "check": "static-mypy",
+      "python": "3.12.16",
+      "counts": null,
+      "summary": "0 errors in 0 files",
+      "sha256": "14879ec32b2084d8b7faf4218a6e070d0158df07d5ba720d2472a0ae181a7152",
+      "file": "main-ci\\verification-static-mypy\\static-mypy.json"
+    },
+    {
+      "check": "static-ruff",
+      "python": "3.12.16",
+      "counts": null,
+      "summary": "0 findings in 0 files",
+      "sha256": "c9fc7e7a2ede56c94066c2f203ea78f29b7411f080bfd3baf9acadc8caf35bf9",
+      "file": "main-ci\\verification-static-ruff\\static-ruff.json"
+    },
+    {
+      "check": "rag-eval",
+      "python": "3.11",
+      "counts": null,
+      "summary": null,
+      "sha256": "c5626e85018d2ae0794a17cfc951e38c32a204f0c677751ccbd7ed67c8f8f6a0",
+      "file": "main-ci\\verification-tests-py3.11\\rag-eval-py3.11.json"
+    },
+    {
+      "check": "tests",
+      "python": "3.11.18",
+      "counts": {
+        "collected": 1382,
+        "error": 0,
+        "failed": 0,
+        "passed": 1346,
+        "skipped": 36,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "summary": "1346 passed, 0 failed, 0 errors, 36 skipped",
+      "sha256": "1edf98b32b25ba305d67b4079ac7bd10518d7f8de806db02e9c4053f9b755a04",
+      "file": "main-ci\\verification-tests-py3.11\\tests-py3.11.json"
+    },
+    {
+      "check": "rag-eval",
+      "python": "3.12",
+      "counts": null,
+      "summary": null,
+      "sha256": "634ec4db7d1e2bd7e5ffd563c5a209928963cb6def65a54b24aad8b9ea19f3f4",
+      "file": "main-ci\\verification-tests-py3.12\\rag-eval-py3.12.json"
+    },
+    {
+      "check": "tests",
+      "python": "3.12.16",
+      "counts": {
+        "collected": 1382,
+        "error": 0,
+        "failed": 0,
+        "passed": 1346,
+        "skipped": 36,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "summary": "1346 passed, 0 failed, 0 errors, 36 skipped",
+      "sha256": "5c2e3c5879ca07554fbd2004e32294d6f26941fdf58cfd8d4600bb17c3cd2c1c",
+      "file": "main-ci\\verification-tests-py3.12\\tests-py3.12.json"
+    }
+  ]
+}
