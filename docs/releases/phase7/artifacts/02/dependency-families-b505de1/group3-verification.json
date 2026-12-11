@@ -1,0 +1,75 @@
+{
+  "task": "P7-02-03",
+  "group": "virtualenv-precommit",
+  "status": "PARTIAL_VERIFIED_MATRIX_PENDING",
+  "source_sha": "4865d909a3d02ae002e3dc1d4ba23ffb728fbccc",
+  "recorded_at_utc": "2026-12-11T19:53:21.224687+00:00",
+  "platform": "WSL2 Ubuntu 22.04",
+  "python": "3.12.14",
+  "uv": "0.12.19",
+  "lock_delta": {
+    "removed": [
+      [
+        "virtualenv",
+        "21.13.0"
+      ]
+    ],
+    "added": [
+      [
+        "virtualenv",
+        "21.14.13"
+      ]
+    ]
+  },
+  "core_export_parity": true,
+  "source_hashes": {
+    "pyproject.toml": "f1c463dce09d74d1ae7bde963f088f65c79f45b9afb858b180c72656e680f6de",
+    "uv.lock": "253970d225252fa21d789d31105b0af31e6136fbb370113e01fc55c74caec48e",
+    "requirements.txt": "871b8e84e977175f9336010759d4305ae5bfc66edb6647776a90a94b3d779cb9"
+  },
+  "actual_install": {
+    "packages": 203,
+    "pip_check": "pass",
+    "smoke": "virtualenv creation, pre-commit CLI and isolated interpreter"
+  },
+  "targeted_tests": {
+    "tests": 46,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 46,
+    "sha256": "f4ccad825a5ac745c772fbe8feac9445ad8029cd27b38e95d48488c7aa58a9e3",
+    "skip_nodes": []
+  },
+  "jobs": {
+    "test": {
+      "id": "b472bc889ea4458da20bc54407dbc8d3",
+      "exit": 0
+    },
+    "osv": {
+      "id": "2e431d4d7263427aacff2428f2f2aff3",
+      "exit": 0,
+      "classifier_exit": 1
+    }
+  },
+  "audit": {
+    "status": "fail",
+    "blocking": 4,
+    "non_blocking": 0,
+    "lookup_errors": 0
+  },
+  "limitations": [
+    "Combined dev+test+ocr installed profile, not separate profile or Python/OS matrix certification.",
+    "No live network backend/paid provider qualification; full security and exact CI remain pending."
+  ],
+  "commands": [
+    "uv lock targeted --upgrade-package virtualenv==21.14.13",
+    "uv lock --check",
+    "uv export --frozen --no-emit-project",
+    "uv sync --frozen --no-install-project --python 3.12.14 --extra dev --extra test --extra ocr",
+    "uv pip check --python .venv/bin/python",
+    "virtualenv creation, pre-commit CLI and isolated interpreter",
+    "pytest targeted regression modules",
+    "Official OSV querybatch exact installed inventory and existing policy classifier"
+  ]
+}
