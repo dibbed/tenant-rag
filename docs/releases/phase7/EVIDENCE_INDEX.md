@@ -18,3 +18,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [`security-collection-3.11.json`](artifacts/00/baseline-cc823f3/security-collection-3.11.json) SHA-256 `ba97718d1d1c5564c05bdae8c5f35583eddb5a937d769a25283c3f123832ae81`
 - [`security-collection-3.12.json`](artifacts/00/baseline-cc823f3/security-collection-3.12.json) SHA-256 `a512f991d3424eb37c6751285cf046ece35513a366c8dd2ae67848dc1b0cfd2b`
 - [`surface_inventory.json`](artifacts/00/baseline-cc823f3/surface_inventory.json) SHA-256 `31c4d2fb8f6b95b9d1a7b6181486033665140510b681f770c2ec09c001d96030`
+
+## G00 closure
+
+- [Exact-main verification](artifacts/00/closure-d99d2ba/g00-verification.json) SHA-256 `3ca778c8c245bf1be68657a7e108083e57ee22c66dd4be8f20138d109fcb1c33`

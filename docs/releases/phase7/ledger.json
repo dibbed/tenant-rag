@@ -3,17 +3,17 @@
   "plan_revision": "1.0.0",
   "project": "dibbed/tenant-rag",
   "target_version": "2.0.0",
-  "current_stage": "00",
+  "current_stage": "01",
   "stages": [
     {
       "id": "00",
       "name": "Inventory and freeze",
       "depends_on": [],
-      "status": "VERIFYING",
+      "status": "PASSED",
       "entry_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
-      "exit_sha": null,
+      "exit_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
       "entry_version": "2.0.0b1",
-      "exit_version": null,
+      "exit_version": "2.0.0b1",
       "tasks": [
         {
           "id": "P7-00-01",
@@ -45,13 +45,16 @@
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
           "ci_run_ids": [
-            48819418165
+            48819418165,
+            48833911511,
+            48836395351
           ],
           "artifacts": [
             "artifacts/00/baseline-cc823f3/repository.json",
-            "artifacts/00/baseline-cc823f3/package-verification.json"
+            "artifacts/00/baseline-cc823f3/package-verification.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "Start"
         },
         {
@@ -104,12 +107,16 @@
             "Static surface/defaults inventory; detailed support and threat contract deferred to Stage 01."
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
-          "ci_run_ids": [],
+          "ci_run_ids": [
+            48833911511,
+            48836395351
+          ],
           "artifacts": [
             "artifacts/00/baseline-cc823f3/surface_inventory.json",
-            "artifacts/00/baseline-cc823f3/environment.json"
+            "artifacts/00/baseline-cc823f3/environment.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "P7-00-01"
         },
         {
@@ -178,7 +185,9 @@
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
           "ci_run_ids": [
-            48819418165
+            48819418165,
+            48833911511,
+            48836395351
           ],
           "artifacts": [
             "artifacts/00/baseline-cc823f3/ci_summary.json",
@@ -189,9 +198,10 @@
             "artifacts/00/baseline-cc823f3/security-collection-3.11.json",
             "artifacts/00/baseline-cc823f3/security-collection-3.12.json",
             "artifacts/00/baseline-cc823f3/local-rag-eval-3.11.json",
-            "artifacts/00/baseline-cc823f3/local-rag-eval-3.12.json"
+            "artifacts/00/baseline-cc823f3/local-rag-eval-3.12.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "P7-00-02"
         },
         {
@@ -212,14 +222,17 @@
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
           "ci_run_ids": [
-            48819418165
+            48819418165,
+            48833911511,
+            48836395351
           ],
           "artifacts": [
             "skip_register.json",
             "SKIP_REGISTER.md",
-            "artifacts/00/baseline-cc823f3/postgres_node_evidence.json"
+            "artifacts/00/baseline-cc823f3/postgres_node_evidence.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "P7-00-03"
         },
         {
@@ -240,12 +253,16 @@
             "Human review count zero. Exposed second split. No research adoption approval."
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
-          "ci_run_ids": [],
+          "ci_run_ids": [
+            48833911511,
+            48836395351
+          ],
           "artifacts": [
             "artifacts/00/baseline-cc823f3/research_identity.json",
-            "artifacts/00/baseline-cc823f3/corpus-verification.json"
+            "artifacts/00/baseline-cc823f3/corpus-verification.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "P7-00-04"
         }
       ],
@@ -271,17 +288,20 @@
         "artifacts/00/baseline-cc823f3/surface_inventory.json",
         "skip_register.json",
         "SKIP_REGISTER.md",
-        "PLAN.md"
+        "PLAN.md",
+        "artifacts/00/closure-d99d2ba/g00-verification.json"
       ],
       "started_at_utc": "2026-12-11T17:03:43.085336+00:00",
-      "finished_at_utc": null,
-      "blockers": [
-        "Evidence-only branch review, required PR CI, normal merge and exact-main reconciliation pending. G00 is not yet passed."
-      ],
+      "finished_at_utc": "2026-12-11T17:35:31.489820+00:00",
+      "blockers": [],
       "decision_record": [
         {
           "date": "2026-12-11T17:09:46.747307+00:00",
           "decision": "Use exact-source Linux CI and a fresh isolated Windows environment. Do not copy the full owner-provided master plan into the public repo; record its SHA-256 and exact ordered task register. No scope or publication approval inferred."
+        },
+        {
+          "date": "2026-12-11T17:35:31.489820+00:00",
+          "decision": "G00 passed after PR #20 normal merge, exact merged main CI 48836395351 success, 23 raw main report summaries verified and all 16 original canonical digests verified. No executable diff. Closure recorded in evidence-only follow-up on Stage 01 branch to avoid a self-referential CI closure loop."
         }
       ],
       "active_jobs": [],
@@ -304,15 +324,15 @@
       "depends_on": [
         "00"
       ],
-      "status": "NOT_STARTED",
-      "entry_sha": null,
+      "status": "ACTIVE",
+      "entry_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
       "exit_sha": null,
-      "entry_version": null,
+      "entry_version": "2.0.0b1",
       "exit_version": null,
       "tasks": [
         {
           "id": "P7-01-01",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Define exact supported deployment profiles",
           "scope": "Define exact supported deployment profiles",
           "files_read": [],
@@ -405,7 +425,7 @@
         "G01"
       ],
       "evidence_refs": [],
-      "started_at_utc": null,
+      "started_at_utc": "2026-12-11T17:35:31.489820+00:00",
       "finished_at_utc": null,
       "blockers": [],
       "decision_record": []
