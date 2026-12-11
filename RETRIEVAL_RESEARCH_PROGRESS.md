@@ -44,11 +44,11 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=20; FIXED_VERIFIED=15; I
 | RR-34 | Report generation | FIXED_VERIFIED | Machine-readable artifacts and interim report, evidence index, methodology, security/scale/limitations and dataset cards. |
 | RR-35 | Unit/regression tests | FIXED_VERIFIED | New finite/aligned neural output and timeout tests; combined focused suite 326 passes (8 warnings) on final local source; Ruff/Bandit passed. |
 | RR-36 | Integration/security tests | FIXED_VERIFIED | Current focused combined 374 pass/1 skip (network Qdrant stopped); separate actual 4-backend matrix 4 pass, Redis/backend/ratelimit 10 pass. Prior exact HEAD 46f2b4a security 400 per Python and real PostgreSQL 23 pass. Fresh complete CI tracked RR-37. |
-| RR-37 | CI gates | IN_PROGRESS | Exact 1129b50 CI 48647102640 all 20 jobs success: 1268 passed/36 skipped per Python, security 400 per Python, PostgreSQL 23; package 48647102286 success. Fresh runtime commit requires CI. |
-| RR-38 | Final regression audit | IN_PROGRESS | 44 fresh affected tests pass; full Ruff, changed runtime Bandit pass; security manifest 402, no removals. Six-arm HTTP artifacts validated. Fresh exact-head full CI pending; deployment boundaries explicitly retained. |
+| RR-37 | CI gates | IN_PROGRESS | 645a051 verification 48803248143 failed newly disclosed orjson 3.12.0 advisories (four blocking, no fixed version); remove unused core requirement, regenerate lock/export without version changes; fresh exact-head CI required. |
+| RR-38 | Final regression audit | IN_PROGRESS | 645a051 local 489 passed/6 skipped (5 Redis unavailable, 1 network Qdrant stopped), Ruff/Bandit passed; fresh dependency remediation and CI outstanding. Optional Chroma transitive advisory and distributed boundaries retained. |
 | RR-39 | Documentation | FIXED_VERIFIED | Bilingual READMEs and changelog, methodology/report/evidence/limitations. Historical results preserved. |
 | RR-40 | Research transparency | FIXED_VERIFIED | Raw historical outputs, corpus hashes, pinned model and environment, commands, limitations and negative results committed; no fabricated independent judgment. |
-| RR-41 | Release readiness | BLOCKED | AI-reviewed exploratory evidence, zero independent human review and no untouched release holdout; no justified default adoption. Distributed/real LLM serving and fresh runtime CI pending. No version/tag/release change. |
+| RR-41 | Release readiness | BLOCKED | No independent human gold or untouched release holdout, no justified default adoption; new unpatched orjson advisories remain transitive in optional Chroma extras; fresh CI/deployment requirements pending. No version/tag/release change. |
 | RR-42 | Community follow-up | FIXED_VERIFIED | COMMUNITY_FOLLOWUP_DRAFT.md prepared; not posted. |
 
 ## Evidence and continuation
@@ -73,3 +73,7 @@ See [live backend and V3 completion report](docs/research/retrieval-optimization
 ## HTTP runtime checkpoint
 
 See [HTTP runtime continuation](docs/research/retrieval-optimization/HTTP_RUNTIME_CONTINUATION_REPORT.md). Owner-authorized AI-only scope completed, independent release requirement remains unmet; six serving arms completed. Local runtime tests verified; final exact-head CI and deployment boundaries tracked separately.
+
+## Dependency disclosure checkpoint
+
+New 2026-12-10 upstream disclosure; core dependency removed without an exception. See [security verification pipeline](docs/features/security-verification-pipeline/README.md#2026-12-11-orjson-disclosure). Optional Chroma remains affected. No owner environment uninstall performed.

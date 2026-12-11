@@ -4,6 +4,8 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+- Remove unused core orjson requirement after four newly disclosed blocking advisories; regenerate core requirements and lock without changing package versions. Chroma optional extras retain the vulnerable transitive dependency; document NO-GO for untrusted workloads. No advisory suppression.
+
 - Complete six-arm scoped HTTP serving benchmark and validated resource/quality analysis. Add validated experimental RRF/linear opt-in with legacy default unchanged; serialize native reranker work per serving loop, redact tested failure logs and guard stale local tenant semantic answers in Redis-configured deployments. Add two security regressions. No default or release changes.
 
 - Complete frozen V3 exploratory reranker and 36-call generation probes; record paired statistics and AI semantic review. Fix Redis tenant exact-query stale L1 and concurrent initialization, and Qdrant scoped clear persistence; add real Redis and four-backend integration matrix. No default or release changes.
