@@ -324,7 +324,7 @@
       "depends_on": [
         "00"
       ],
-      "status": "ACTIVE",
+      "status": "BLOCKED",
       "entry_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
       "exit_sha": null,
       "entry_version": "2.0.0b1",
@@ -332,20 +332,61 @@
       "tasks": [
         {
           "id": "P7-01-01",
-          "status": "IN_PROGRESS",
+          "status": "BLOCKED",
           "description": "Define exact supported deployment profiles",
           "scope": "Define exact supported deployment profiles",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "pyproject.toml",
+            "ragbot/cli.py",
+            "ragbot/configs/migrate.py",
+            "ragbot/main.py",
+            "ragbot/api/app.py",
+            "ragbot/api/routes/__init__.py",
+            "ragbot/api/routes/query.py",
+            "ragbot/api/routes/documents.py",
+            "ragbot/api/routes/health.py",
+            "ragbot/api/dependencies.py",
+            "ragbot/api/access_mode.py",
+            "ragbot/api/serving_topology.py",
+            "ragbot/configs/settings.py",
+            "ragbot/rag/store/factory.py",
+            "ragbot/rag/qa/chain.py",
+            "ragbot/rag/loaders/advanced_loaders.py",
+            "ragbot/services/document_service.py",
+            "ragbot/outputs/health_endpoints.py",
+            "ragbot/outputs/metrics.py",
+            "README.md",
+            "README.fa.md",
+            "docs/API.md",
+            "docs/DEPLOYMENT.md",
+            "docs/configuration.md",
+            "docs/VECTOR_STORES.md",
+            "SECURITY.md",
+            "docs/adr/0006-single-owner-tenant-serving.md",
+            "env.example",
+            "ragbot/configs/env.example"
+          ],
+          "files_changed": [
+            "docs/releases/phase7/SUPPORT_MATRIX.md",
+            "docs/releases/phase7/support_matrix.json"
+          ],
           "red_evidence": null,
           "green_evidence": null,
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "109 proposed rows: 63 stable required, 35 experimental, 11 unsupported; 6 entrypoints, 9 declared extras plus core, 35 CLI names (30 active, 5 legacy-only) and 7 mounted application routes accounted for.",
+            "29 exact-source Git blob digests verified; all task references and documentation paths resolve."
+          ],
+          "limitations": [
+            "Draft classifications are not stable certification. Explicit owner acceptance of D-SCOPE, D-BACKEND, D-PROVIDER, D-OCR, D-EXTENSION, D-RESEARCH remains pending. Earlier oversized request and tool refusal did not complete the matrix; current normal inventory/documentation steps succeeded. No required real-service or release qualification claimed."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Define exact supported deployment profiles",
+          "artifacts": [
+            "SUPPORT_MATRIX.md",
+            "support_matrix.json"
+          ],
+          "next_action": "Record explicit owner decision on all material proposed scope changes, resolve any requested revisions, then ratify P7-01-01 and continue P7-01-02.",
           "depends_on": "G00"
         },
         {
@@ -424,11 +465,21 @@
       "required_gates": [
         "G01"
       ],
-      "evidence_refs": [],
+      "evidence_refs": [
+        "SUPPORT_MATRIX.md",
+        "support_matrix.json"
+      ],
       "started_at_utc": "2026-12-11T17:35:31.489820+00:00",
       "finished_at_utc": null,
-      "blockers": [],
-      "decision_record": []
+      "blockers": [
+        "P7-01-01: six material product-scope decisions need explicit owner acceptance per the master plan. Proposed inventory complete; G01 not passed."
+      ],
+      "decision_record": [
+        {
+          "date": "2026-12-11T17:51:44.559083+00:00",
+          "decision": "Completed proposed support inventory and verification. No scope or release approval inferred from general instruction to continue. No dependency or runtime changes. Await explicit acceptance before P7-01-02."
+        }
+      ]
     },
     {
       "id": "02",

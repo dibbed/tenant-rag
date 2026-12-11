@@ -22,3 +22,8 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 ## G00 closure
 
 - [Exact-main verification](artifacts/00/closure-d99d2ba/g00-verification.json) SHA-256 `3ca778c8c245bf1be68657a7e108083e57ee22c66dd4be8f20138d109fcb1c33`
+
+## Stage 01 proposed matrix (not approved)
+
+- [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md) SHA-256 `52040c0850462169918e48f2f98193b6f2fddb5fa899230d05ddacda056e5fcd`
+- [support_matrix.json](support_matrix.json) SHA-256 `77f1462220fa0c62c6db53bf135431b59ff9f62851e15dd552f4076e24ddadf8`
