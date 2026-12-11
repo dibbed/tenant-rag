@@ -33,7 +33,7 @@ env:
   PIP_DISABLE_PIP_VERSION_CHECK: "1"
   PYTHONUNBUFFERED: "1"
   REPORTS_DIR: verification-reports
-  UV_VERSION: "0.12.19"
+  UV_VERSION: "0.13.14"
 
 jobs:
   tests:
@@ -475,7 +475,7 @@ jobs:
         with:
           pattern: verification-*
           path: ${{ env.REPORTS_DIR }}
-          merge-multiple: true
+          merge-multiple: false
       - name: Write the Verification Summary
         if: always()
         env:

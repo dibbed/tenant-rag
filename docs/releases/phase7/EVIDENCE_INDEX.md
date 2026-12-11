@@ -148,3 +148,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [linux-matrix-verification.json](artifacts/02/dependency-families-b505de1/linux-matrix-verification.json) SHA-256 `2db51c763a0ed53c548c62a4108b64020c59698a591c3c24c68c9ccb01f09ddb`
 
 - [Supply-chain gate local verification](artifacts/02/supply-chain-gate-local/verification.json) SHA-256 `e4596dafcf31cee6ae788df38300d5714473390b6ed752610180a52cab7952f1`
+
+- [linux-union-osv-recheck.json](artifacts/02/supply-chain-gate-local/linux-union-osv-recheck.json) SHA-256 `05e577b1fb9b0d78522d93c73d4a23d5afa9a0989ba3e63a3e035d26ed0f6808`
+
+- [uv-toolchain-remediation.json](artifacts/02/supply-chain-gate-local/uv-toolchain-remediation.json) SHA-256 `bb16334e2e6eaffb061c5a4e9397ced52b31942075808eac75b9d0d75a79ee8f`

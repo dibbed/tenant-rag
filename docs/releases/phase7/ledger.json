@@ -1067,10 +1067,19 @@
           "files_changed": [
             ".github/workflows/ci.yml",
             ".github/workflows/publish.yml",
+            "Makefile",
+            "docs/ONBOARDING.fa.md",
+            "docs/ONBOARDING.md",
+            "docs/PUBLISHING.md",
+            "docs/features/security-verification-pipeline/README.md",
+            "requirements.txt",
             "scripts/verification/dependency_audit.py",
-            "scripts/verification/summary.py",
-            "scripts/verification/stamp_ci_reports.py",
+            "scripts/verification/generate_sbom.py",
             "scripts/verification/requirements-release-tools.txt",
+            "scripts/verification/stamp_ci_reports.py",
+            "scripts/verification/summary.py",
+            "scripts/verification/verify_install_audit.py",
+            "scripts/verify_pipeline.sh",
             "tests/verification/test_phase7_supply_chain_gate.py",
             "tests/verification/test_workflow_config.py"
           ],
@@ -1083,21 +1092,30 @@
             "All shipped extras now blocking via strict CI summary; exact source SHA and workflow run ID required.",
             "Release toolchain is installed and audited in CI and publish build job before building with no isolation; actual build still pending verification.",
             "Missing, stale, duplicate, non-blocking or unsafe evidence fails strict summary; old local summary mode retained for non-release diagnostics.",
-            "Existing OIDC and exact-main release gate retained; no publish performed."
+            "Existing OIDC and exact-main release gate retained; no publish performed.",
+            "First PR #22 exact head d3009a1 CI: all jobs except Release Toolchain Audit and Verification Summary passed; strict gate correctly blocked critical uv advisory.",
+            "218 exact Linux installed pairs refreshed against OSV: 0 advisories.",
+            "uv 0.13.14 installed; lock check and equivalent regenerated export verified; actual fresh package runtime audit and separate build/runtime SBOM wired; 67 targeted tests and Ruff pass."
           ],
           "limitations": [
             "No actual remote CI execution for this new implementation yet.",
             "Actual release tooling audit/build and fresh install audit not yet verified; OSV TLS failures remain from prior matrix.",
             "Fresh Windows qualification, real PostgreSQL/Redis tests and no-skip service gate still pending.",
             "Run identity checks and audit policy tested with synthetic reports; no claim of external certification.",
-            "Current strict policy rejects every advisory or exception; intentionally conservative, no risk acceptance used."
+            "Current strict policy rejects every advisory or exception; intentionally conservative, no risk acceptance used.",
+            "Remote patched candidate verification and package smoke still pending; Windows tests remain pending."
           ],
           "commit_sha": null,
-          "ci_run_ids": [],
-          "artifacts": [
-            "artifacts/02/supply-chain-gate-local/verification.json"
+          "ci_run_ids": [
+            48867910997,
+            48867910908
           ],
-          "next_action": "Verify actual CI, release-toolchain environment, packaging and service gates; resolve audit networking; do not close P7-02-04 or begin P7-02-05 until acceptance evidence is complete.",
+          "artifacts": [
+            "artifacts/02/supply-chain-gate-local/verification.json",
+            "artifacts/02/supply-chain-gate-local/linux-union-osv-recheck.json",
+            "artifacts/02/supply-chain-gate-local/uv-toolchain-remediation.json"
+          ],
+          "next_action": "Verify patched CI and publish dry-run smoke; resolve any real findings before Stage 02 closure.",
           "depends_on": "P7-02-03"
         },
         {

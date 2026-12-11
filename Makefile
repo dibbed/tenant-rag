@@ -11,7 +11,7 @@ help:  ## Show this help message
 ## 🚀 Setup & Development
 setup:  ## Install the locked development/test environment
 	@echo "📦 Installing uv and locked Python dependencies..."
-	@python -m pip install "uv==0.12.19"
+	@python -m pip install "uv==0.13.14"
 	@uv sync --frozen --extra dev --extra test
 	@echo "\n✅ Locked development environment ready in .venv"
 

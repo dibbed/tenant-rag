@@ -1,0 +1,238 @@
+{
+  "task": "P7-02-04",
+  "recorded_at_utc": "2026-12-11T20:29:25.305177+00:00",
+  "status": "PATCHED_LOCAL_REMOTE_RECHECK_PENDING",
+  "red_ci": [
+    {
+      "conclusion": "failure",
+      "databaseId": 48867910997,
+      "headSha": "d3009a1e401c78f5350396e9c8cdbf813ba5f746",
+      "jobs": [
+        {
+          "name": "Release Toolchain Audit",
+          "databaseId": 150276158482,
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276158482"
+        },
+        {
+          "name": "Tests (Python 3.12)",
+          "databaseId": 150276158834,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276158834"
+        },
+        {
+          "name": "Static Analysis (ruff, blocking)",
+          "databaseId": 150276158849,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276158849"
+        },
+        {
+          "name": "Dependency Vulnerability Check",
+          "databaseId": 150276158916,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276158916"
+        },
+        {
+          "name": "PostgreSQL Verification",
+          "databaseId": 150276158996,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276158996"
+        },
+        {
+          "name": "Optional Extra Audit (full)",
+          "databaseId": 150276159004,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159004"
+        },
+        {
+          "name": "Container Build Check",
+          "databaseId": 150276159035,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159035"
+        },
+        {
+          "name": "Optional Extra Audit (hf)",
+          "databaseId": 150276159036,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159036"
+        },
+        {
+          "name": "Security Regression Suite (Python 3.12)",
+          "databaseId": 150276159067,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159067"
+        },
+        {
+          "name": "Static Analysis (mypy, blocking)",
+          "databaseId": 150276159100,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159100"
+        },
+        {
+          "name": "Static Analysis (bandit, blocking)",
+          "databaseId": 150276159115,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159115"
+        },
+        {
+          "name": "Tests (Python 3.11)",
+          "databaseId": 150276159190,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159190"
+        },
+        {
+          "name": "Optional Extra Audit (docs)",
+          "databaseId": 150276159202,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159202"
+        },
+        {
+          "name": "Optional Extra Audit (test)",
+          "databaseId": 150276159215,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159215"
+        },
+        {
+          "name": "Optional Extra Audit (ocr)",
+          "databaseId": 150276159259,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159259"
+        },
+        {
+          "name": "Optional Extra Audit (offline)",
+          "databaseId": 150276159286,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159286"
+        },
+        {
+          "name": "Security Regression Suite (Python 3.11)",
+          "databaseId": 150276159301,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159301"
+        },
+        {
+          "name": "Optional Extra Audit (dev)",
+          "databaseId": 150276159324,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159324"
+        },
+        {
+          "name": "Optional Extra Audit (vectorstores)",
+          "databaseId": 150276159397,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159397"
+        },
+        {
+          "name": "Optional Extra Audit (ml)",
+          "databaseId": 150276159664,
+          "status": "completed",
+          "conclusion": "success",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150276159664"
+        },
+        {
+          "name": "Verification Summary",
+          "databaseId": 150280434668,
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997/job/150280434668"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910997"
+    },
+    {
+      "conclusion": "failure",
+      "databaseId": 48867910908,
+      "headSha": "d3009a1e401c78f5350396e9c8cdbf813ba5f746",
+      "jobs": [
+        {
+          "name": "build",
+          "databaseId": 150276157530,
+          "status": "completed",
+          "conclusion": "failure",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910908/job/150276157530"
+        },
+        {
+          "name": "smoke",
+          "databaseId": 150276628881,
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910908/job/150276628881"
+        },
+        {
+          "name": "release-gate",
+          "databaseId": 150276628899,
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910908/job/150276628899"
+        },
+        {
+          "name": "publish",
+          "databaseId": 150276630683,
+          "status": "completed",
+          "conclusion": "skipped",
+          "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910908/job/150276630683"
+        }
+      ],
+      "status": "completed",
+      "url": "https://github.com/dibbed/tenant-rag/actions/runs/48867910908"
+    }
+  ],
+  "root_cause": {
+    "package": "uv",
+    "version": "0.12.19",
+    "id": "GHSA-hq85-5cpj-mr62",
+    "severity": "CRITICAL",
+    "fixed_in": "0.13.4",
+    "chosen_version": "0.13.14"
+  },
+  "lock_check": "pass",
+  "lock_sha256": "7cb9707c19f87a7d255b09bfbd6f3aeba6ccb0f35d8ae9e2013d28d328b8f865",
+  "export_check": "9 equivalent platform marker rewrites; versions and hashes unchanged; regenerated with uv 0.13.14",
+  "local_tests": {
+    "passed": 67,
+    "failed": 0,
+    "ruff": "pass",
+    "new_runtime_audit_tests": 2
+  },
+  "linux_union_recheck": "linux-union-osv-recheck.json",
+  "source_hashes_lf": {
+    ".github/workflows/ci.yml": "d66f448f9c689506e74a8d631573402542ac95e00741bf554462f750cb06ef2b",
+    ".github/workflows/publish.yml": "9a0e779e762421eff76e115095126d20af7b972285e14fcdb0c8ef65e3ecbb9d",
+    "Makefile": "4f8f662e8795010a5ed628b847551bc00a591c9aef79bea00bc32d797ae5c76c",
+    "requirements.txt": "923e6f2ac3b4ab2757c1848b19ec161d6a2017726b8cc0271e36ce622be48f17",
+    "scripts/verification/requirements-release-tools.txt": "be1d9f6ed69a896512ca0b7a0b3faf1f907f580a1c90fa6b95e5aa4ec4fa5787",
+    "scripts/verify_pipeline.sh": "1e1fb87056821346ff91f85b1b983833eeaca84c220862bc2a5fdebf9aacd0ba",
+    "scripts/verification/generate_sbom.py": "d8ac187a80ebe48f801b31cedea9bdb52eae7373a1c46a64c10e43cdc69672ac",
+    "scripts/verification/verify_install_audit.py": "239420c6fb41540891fbbcdcc80850240a891fc7ef7f33d6d1e8d0a6a2dff14e",
+    "tests/verification/test_phase7_supply_chain_gate.py": "52eff939a9c85fe8a76756535efee90c72d3bb3f0c3e19f360facee8ed3f5d79",
+    "docs/ONBOARDING.md": "a432a394fd18b166111ecb81f1334e8a1d57a11f3d2fdc6084ece349413fe594",
+    "docs/ONBOARDING.fa.md": "0dfdd471d8fa2970bf1347e9da271e60a3bdbb26dc78c68dc0bed5bfc8b02918",
+    "docs/PUBLISHING.md": "fa66cdbb4b427eea2897e36e3f125b42164082603efc85c896c8322e806a94ca",
+    "docs/features/security-verification-pipeline/README.md": "e1f434309cc631ff614a38cc71d24dafdca81b64b67a3790b0f4dc2c2d79d9b9"
+  },
+  "limitations": [
+    "First remote CI completed with only toolchain audit and summary failing; publish build failed at audit, downstream jobs skipped.",
+    "Patched toolchain and actual fresh-runtime audit/SBOM jobs require new remote verification; no release authorization.",
+    "Windows local qualification remains pending."
+  ]
+}

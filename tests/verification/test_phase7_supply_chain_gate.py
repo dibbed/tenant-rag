@@ -107,3 +107,30 @@ def test_failed_or_skipped_required_job_fails_even_with_green_report(summary, st
     needs["optional-extras-audit"]["result"] = "skipped"
     monkeypatch.setenv("NEEDS_JSON", json.dumps(needs))
     assert run_gate(summary, strict_reports) == 1
+
+
+def test_fresh_runtime_audit_must_cover_actual_installed_inventory(verification_script):
+    check = verification_script("verify_install_audit")
+    report = {
+        "status": "pass", "fail_on": "low", "packages": ["foo==1.0"],
+        "blocking": [], "accepted": [], "non_blocking": [], "lookup_errors": [],
+        "skipped": [{"name": "tenant-rag", "reason": "local release candidate"}],
+        "problems": [], "exceptions": {"invalid": []},
+    }
+    installed = {"tenant-rag": "2.0.0b2", "foo": "1.0"}
+    assert check.install_audit_problems(report, installed, "2.0.0b2") == []
+    assert check.install_audit_problems(report, {**installed, "bar": "1.0"}, "2.0.0b2")
+    assert check.install_audit_problems(report, installed, "2.0.0b3")
+    report["skipped"].append({"name": "foo", "reason": "unavailable"})
+    assert check.install_audit_problems(report, installed, "2.0.0b2")
+
+
+def test_runtime_audit_never_accepts_dependency_version_mismatch(verification_script):
+    check = verification_script("verify_install_audit")
+    report = {
+        "status": "pass", "fail_on": "low", "packages": ["foo==1.0", "tenant-rag==2.0.0b2"],
+        "blocking": [], "accepted": [], "non_blocking": [], "lookup_errors": [],
+        "skipped": [], "problems": [], "exceptions": {"invalid": []},
+    }
+    installed = {"tenant-rag": "2.0.0b2", "foo": "1.1"}
+    assert check.install_audit_problems(report, installed, "2.0.0b2")
