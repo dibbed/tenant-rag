@@ -10,6 +10,7 @@ from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from ragbot import __version__
 from ragbot.api.access_mode import log_access_mode_warnings
 from ragbot.api.edge.config import (
     build_rate_limiter,
@@ -120,7 +121,7 @@ def create_app(lifespan_context: Any = lifespan) -> FastAPI:
     app = FastAPI(
         title="TenantRAG API",
         description="Multi-Tenant RAG Microservice for SaaS Backends",
-        version="1.0.0",
+        version=__version__,
         lifespan=lifespan_context,
     )
 
