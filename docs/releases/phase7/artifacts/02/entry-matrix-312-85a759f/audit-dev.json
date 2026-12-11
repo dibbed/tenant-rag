@@ -1,0 +1,500 @@
+{
+  "schema": 1,
+  "check": "dependency-audit",
+  "title": "Dependency Vulnerability Check",
+  "mode": "blocking",
+  "tool": "Direct official OSV querybatch + exact project audit classifier",
+  "python": "3.12.14",
+  "fail_on": "high",
+  "status": "fail",
+  "summary": "175 packages audited: 7 blocking, 0 accepted, 10 non-blocking advisories",
+  "counts": {
+    "CRITICAL": 0,
+    "HIGH": 7,
+    "MODERATE": 7,
+    "LOW": 3,
+    "UNKNOWN": 0
+  },
+  "blocking": [
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-394h-qwmc-48pf",
+      "aliases": [
+        "BIT-virtualenv-2026-113718",
+        "CVE-2026-113718",
+        "PYSEC-2026-4377"
+      ],
+      "severity": "HIGH",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Xonsh activation literals depend on the script decoding codec",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-5vjq-rrrf-7h2q",
+      "aliases": [
+        "BIT-virtualenv-2026-113726",
+        "CVE-2026-113726",
+        "PYSEC-2026-4385"
+      ],
+      "severity": "HIGH",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.4"
+      ],
+      "summary": "virtualenv activate runs commands from the environment name in zsh with PROMPT_SUBST",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-6w3r-xr62-4xcp",
+      "aliases": [
+        "BIT-virtualenv-2026-113723",
+        "CVE-2026-113723",
+        "PYSEC-2026-4382"
+      ],
+      "severity": "HIGH",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Bash prompt values can change meaning under older compatibility modes",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-8rjx-v5ww-45pp",
+      "aliases": [
+        "BIT-virtualenv-2026-113776",
+        "CVE-2026-113776",
+        "PYSEC-2026-4387"
+      ],
+      "severity": "HIGH",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.2"
+      ],
+      "summary": "virtualenv activation scripts run code from a path that contains a placeholder name",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-c947-3pg5-gm8q",
+      "aliases": [
+        "BIT-virtualenv-2026-113732",
+        "CVE-2026-113732",
+        "PYSEC-2026-4386"
+      ],
+      "severity": "HIGH",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.2"
+      ],
+      "summary": "virtualenv activate.fish runs commands from a path or prompt with a backslash before a quote",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-c978-59m8-c77v",
+      "aliases": [
+        "BIT-virtualenv-2026-113722",
+        "CVE-2026-113722",
+        "PYSEC-2026-4381"
+      ],
+      "severity": "HIGH",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Generated POSIX console launchers interpret destination paths as shell syntax",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-vxj4-q4g9-crj7",
+      "aliases": [
+        "BIT-virtualenv-2026-113725",
+        "CVE-2026-113725",
+        "PYSEC-2026-4384"
+      ],
+      "severity": "HIGH",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.7"
+      ],
+      "summary": "virtualenv bash activate runs commands from an environment name with a backslash before $",
+      "exception": null
+    }
+  ],
+  "accepted": [],
+  "non_blocking": [
+    {
+      "package": "pytest",
+      "version": "8.4.2",
+      "id": "GHSA-6w46-j5rx-g56g",
+      "aliases": [
+        "CVE-2025-71176",
+        "PYSEC-2026-1845"
+      ],
+      "severity": "MODERATE",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "9.0.3"
+      ],
+      "summary": "pytest has vulnerable tmpdir handling",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-43mp-35q3-x3fq",
+      "aliases": [
+        "BIT-virtualenv-2026-113724",
+        "CVE-2026-113724",
+        "PYSEC-2026-4383"
+      ],
+      "severity": "MODERATE",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Deletion recovery can change a symlink target's mode",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-4f8h-vr72-p32c",
+      "aliases": [
+        "BIT-virtualenv-2026-113713",
+        "CVE-2026-113713",
+        "PYSEC-2026-4372"
+      ],
+      "severity": "MODERATE",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.10"
+      ],
+      "summary": "virtualenv: Temporary app-data can leave dangling seed package links",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-558c-9hv2-4prj",
+      "aliases": [
+        "BIT-virtualenv-2026-113721",
+        "CVE-2026-113721",
+        "PYSEC-2026-4380"
+      ],
+      "severity": "MODERATE",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Generated files can follow existing destination links",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-cw65-gx24-rc82",
+      "aliases": [
+        "BIT-virtualenv-2026-113716",
+        "CVE-2026-113716",
+        "PYSEC-2026-4375"
+      ],
+      "severity": "MODERATE",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Builtin creation follows linked environment directories",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-fc2g-4w5p-6whm",
+      "aliases": [
+        "BIT-virtualenv-2026-113720",
+        "CVE-2026-113720",
+        "PYSEC-2026-4379"
+      ],
+      "severity": "MODERATE",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Seeded files retain permissions from an older cache",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-hhxq-47xx-j5xx",
+      "aliases": [
+        "BIT-virtualenv-2026-113719",
+        "CVE-2026-113719",
+        "PYSEC-2026-4378"
+      ],
+      "severity": "MODERATE",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Seed replacement does not contain metadata deletion paths",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-494p-63j8-28p3",
+      "aliases": [
+        "BIT-virtualenv-2026-113714",
+        "CVE-2026-113714",
+        "PYSEC-2026-4373"
+      ],
+      "severity": "LOW",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Downloaded wheel selection and caching precede verification",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-cx28-75q4-x26q",
+      "aliases": [
+        "BIT-virtualenv-2026-113717",
+        "CVE-2026-113717",
+        "PYSEC-2026-4376"
+      ],
+      "severity": "LOW",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Pip seeding with download omits wheel digest verification",
+      "exception": null
+    },
+    {
+      "package": "virtualenv",
+      "version": "21.13.0",
+      "id": "GHSA-qmx5-4p3x-wvqf",
+      "aliases": [
+        "BIT-virtualenv-2026-113715",
+        "CVE-2026-113715",
+        "PYSEC-2026-4374"
+      ],
+      "severity": "LOW",
+      "severity_source": "GitHub advisory",
+      "fix_versions": [
+        "21.14.9"
+      ],
+      "summary": "virtualenv: Venv configuration readback can reinterpret path boundaries",
+      "exception": null
+    }
+  ],
+  "packages": [
+    "accelerate==1.15.0",
+    "aiohappyeyeballs==2.7.1",
+    "aiohttp==3.14.4",
+    "aiosignal==1.4.0",
+    "alembic==1.13.2",
+    "annotated-doc==0.0.5",
+    "annotated-types==0.8.0",
+    "anthropic==0.28.1",
+    "anyio==4.15.1",
+    "asyncpg==0.31.0",
+    "attrs==26.1.0",
+    "bandit==1.7.9",
+    "bcrypt==4.1.3",
+    "beautifulsoup4==4.12.3",
+    "blis==0.7.11",
+    "catalogue==2.0.10",
+    "certifi==2026.11.20",
+    "cffi==2.1.1",
+    "cfgv==3.5.0",
+    "charset-normalizer==3.5.1",
+    "click==8.5.0",
+    "cloudpathlib==0.25.0",
+    "cloudpickle==3.1.2",
+    "confection==0.1.5",
+    "coverage==7.16.1",
+    "cryptography==50.0.1",
+    "cuda-bindings==13.4.3",
+    "cuda-pathfinder==1.8.2",
+    "cuda-toolkit==13.0.3.0",
+    "cymem==2.0.13",
+    "distlib==0.4.3",
+    "distro==1.9.0",
+    "docstring-parser==0.16",
+    "et-xmlfile==2.0.0",
+    "factory-boy==3.3.0",
+    "faiss-cpu==1.12.0",
+    "fake-useragent==1.5.1",
+    "faker==40.39.0",
+    "fastapi==0.141.1",
+    "filelock==4.3.3",
+    "frozenlist==1.8.0",
+    "fsspec==2026.9.0",
+    "grafana-api==1.0.3",
+    "greenlet==3.5.6",
+    "h11==0.16.0",
+    "healthcheck==1.3.3",
+    "hf-xet==1.6.0",
+    "httpcore==1.0.9",
+    "httpx==0.27.0",
+    "huggingface-hub==1.33.0",
+    "hypothesis==6.104.2",
+    "identify==2.6.20",
+    "idna==3.20",
+    "iniconfig==2.3.0",
+    "instructor==1.3.3",
+    "jinja2==3.1.6",
+    "jiter==0.4.2",
+    "joblib==1.6.0",
+    "langcodes==3.5.1",
+    "langdetect==1.0.9",
+    "loguru==0.7.2",
+    "lxml==6.1.3",
+    "mako==1.4.3",
+    "markdown-it-py==4.2.0",
+    "markdown==3.8.1",
+    "markupsafe==3.0.3",
+    "mdurl==0.1.2",
+    "mpmath==1.3.0",
+    "multidict==6.9.1",
+    "murmurhash==1.0.15",
+    "mypy-extensions==1.1.0",
+    "mypy==1.10.1",
+    "narwhals==2.30.0",
+    "networkx==3.7",
+    "nodeenv==1.11.0",
+    "numpy==1.26.4",
+    "nvidia-cublas==13.1.1.3",
+    "nvidia-cuda-cupti==13.0.85",
+    "nvidia-cuda-nvrtc==13.0.88",
+    "nvidia-cuda-runtime==13.0.96",
+    "nvidia-cudnn-cu13==9.24.0.43",
+    "nvidia-cufft==12.0.0.61",
+    "nvidia-cufile==1.15.1.6",
+    "nvidia-curand==10.4.0.35",
+    "nvidia-cusolver==12.0.4.66",
+    "nvidia-cusparse==12.6.3.3",
+    "nvidia-cusparselt-cu13==0.8.1",
+    "nvidia-nccl-cu13==2.30.7",
+    "nvidia-nvjitlink==13.4.92",
+    "nvidia-nvshmem-cu13==3.4.5",
+    "nvidia-nvtx==13.0.85",
+    "ollama==0.2.1",
+    "openai==1.99.9",
+    "openpyxl==3.1.2",
+    "packaging==26.3",
+    "pandas==2.2.2",
+    "pillow==13.0.0",
+    "platformdirs==4.12.0",
+    "pluggy==1.6.0",
+    "pre-commit==3.7.1",
+    "preshed==3.0.13",
+    "prometheus-client==0.20.0",
+    "propcache==0.5.4",
+    "psutil==5.9.8",
+    "pycparser==3.0",
+    "pydantic-core==2.46.5",
+    "pydantic-settings==2.15.0",
+    "pydantic==2.13.5",
+    "pygments==2.21.0",
+    "pyjwt==2.15.0",
+    "pymupdf==1.24.5",
+    "pymupdfb==1.24.3",
+    "pypdf==6.21.4",
+    "pytesseract==0.3.10",
+    "pytest-asyncio==1.1.0",
+    "pytest-cov==5.0.0",
+    "pytest-mock==3.14.0",
+    "pytest==8.4.2",
+    "python-dateutil==2.9.0.post0",
+    "python-discovery==1.6.1",
+    "python-docx==1.2.0",
+    "python-dotenv==1.2.2",
+    "python-multipart==0.0.32",
+    "python-pptx==0.6.23",
+    "pytz==2026.4",
+    "pyyaml==6.0.3",
+    "redis==5.0.7",
+    "regex==2026.9.10",
+    "requests==2.34.2",
+    "rich==13.9.4",
+    "ruff==0.12.12",
+    "safetensors==0.8.0",
+    "scikit-learn==1.9.1",
+    "scipy==1.17.1",
+    "sentence-transformers==6.1.0",
+    "setuptools==84.2.1",
+    "shellingham==1.5.4",
+    "six==1.17.0",
+    "smart-open==7.7.1",
+    "sniffio==1.3.1",
+    "sortedcontainers==2.4.0",
+    "soupsieve==4.1.4",
+    "spacy-legacy==3.0.12",
+    "spacy-loggers==1.0.5",
+    "spacy==3.7.5",
+    "sqlalchemy==2.0.31",
+    "srsly==2.5.3",
+    "starlette==1.7.0",
+    "stevedore==5.9.1",
+    "structlog==24.1.0",
+    "sympy==1.14.0",
+    "tenacity==8.5.0",
+    "thinc==8.2.5",
+    "threadpoolctl==3.7.0",
+    "tiktoken==0.7.0",
+    "tokenizers==0.23.2",
+    "torch==2.14.0",
+    "tqdm==4.70.1",
+    "transformers==5.17.0",
+    "triton==3.8.0",
+    "typer-slim==0.24.0",
+    "typer==0.27.2",
+    "types-markdown==3.10.2.20260712",
+    "typing-extensions==4.16.0",
+    "typing-inspection==0.4.4",
+    "tzdata==2026.4",
+    "urllib3==2.8.0",
+    "uvicorn==0.30.1",
+    "uvloop==0.22.1",
+    "virtualenv==21.13.0",
+    "wasabi==1.1.3",
+    "weasel==0.4.3",
+    "wrapt==2.5.0",
+    "xlsxwriter==3.2.9",
+    "yarl==1.25.1"
+  ],
+  "skipped": [],
+  "exceptions": {
+    "path": ".github/dependency-audit-exceptions.json",
+    "valid": 0,
+    "invalid": [],
+    "unused": []
+  },
+  "problems": [
+    "7 advisory(ies) of severity HIGH or higher, or of unknown severity, without an accepted exception"
+  ],
+  "lookup_errors": [],
+  "qualification": "Actual installed distribution inventory from WSL isolated locked sync, audited using fresh direct OSV batch query."
+}

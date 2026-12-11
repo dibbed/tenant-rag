@@ -47,7 +47,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 ## Stage 02 entry audit (partial, not gate pass)
 
-- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `11972e79be3edeeec47dd0963228c70b3dbf45ad72f2a0c3a67cf368fec6905a`
+- [DEPENDENCY_REMEDIATION.md](DEPENDENCY_REMEDIATION.md) SHA-256 `722f313dc17d9f5e3683e05d15076b8e1bc27bc6479bd11fa9d9afcb4ebbff0c`
 - [audit-core.json](artifacts/02/entry-linux-ci-85a759f/audit-core.json) SHA-256 `d80920ed4d8e6a271660c3889ad7fb521ebc143e5c84ebc08082eabf902704e2`
 - [audit-dev.json](artifacts/02/entry-linux-ci-85a759f/audit-dev.json) SHA-256 `45a3b1b55f7a73e7ac8e3d034a8fc4cd94afd59c3f0d0adc2a0c6e649ca22f39`
 - [audit-docs.json](artifacts/02/entry-linux-ci-85a759f/audit-docs.json) SHA-256 `ec76a483b51568b91220f8ddc849bb3b5d0d74f95fb8689f3c6a5c14845749f1`
@@ -66,3 +66,40 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [execution-summary.json](artifacts/02/wsl-core-312-85a759f/execution-summary.json) SHA-256 `664d208bb4a813538edc8a42f05d3cc1a6f60ebcafb64b5e00165ee79df74100`
 - [source-provenance.json](artifacts/02/wsl-core-312-85a759f/source-provenance.json) SHA-256 `5528a0aa2f1256f13abfd58569db3bb38ba099847630d6c2764b2f374b9da6b1`
 - [uv-provenance.json](artifacts/02/wsl-core-312-85a759f/uv-provenance.json) SHA-256 `9969d975d9a9962de9e4ca29a1527146c7f3479a3c7b1d1f5903892b26027fdc`
+
+## P7-02-01 verified inventory and proposed delta
+
+- [audit-core.json](artifacts/02/entry-matrix-312-85a759f/audit-core.json) SHA-256 `9e967392265c9d96ec87247b4d72d00cc229c8b4d9822edc6ae9b4535256a6be`
+- [audit-dev.json](artifacts/02/entry-matrix-312-85a759f/audit-dev.json) SHA-256 `6bd2e19b9257425977ef12d62a0b02e247bc8bd16fa77c595c6b1447d2322c0a`
+- [audit-docs.json](artifacts/02/entry-matrix-312-85a759f/audit-docs.json) SHA-256 `9264fb885a939f3404eaf0534def724771f3cc2396b3730a488a8d3c61f002b8`
+- [audit-full.json](artifacts/02/entry-matrix-312-85a759f/audit-full.json) SHA-256 `4b500f7fb2a942c12dc00b6f5e355f6d460e50c2b1616838369f1e95465a614d`
+- [audit-hf.json](artifacts/02/entry-matrix-312-85a759f/audit-hf.json) SHA-256 `9e967392265c9d96ec87247b4d72d00cc229c8b4d9822edc6ae9b4535256a6be`
+- [audit-ml.json](artifacts/02/entry-matrix-312-85a759f/audit-ml.json) SHA-256 `9e967392265c9d96ec87247b4d72d00cc229c8b4d9822edc6ae9b4535256a6be`
+- [audit-ocr.json](artifacts/02/entry-matrix-312-85a759f/audit-ocr.json) SHA-256 `d7e0e80def0fcb2daa820a685f7761007ab6fbebf11d59feeb32352456fc6168`
+- [audit-offline.json](artifacts/02/entry-matrix-312-85a759f/audit-offline.json) SHA-256 `9e967392265c9d96ec87247b4d72d00cc229c8b4d9822edc6ae9b4535256a6be`
+- [audit-summary.json](artifacts/02/entry-matrix-312-85a759f/audit-summary.json) SHA-256 `a4bc6686c557e13bebb467d9456d34061484cf949bf04e61026cc0d6c9b9caee`
+- [audit-test.json](artifacts/02/entry-matrix-312-85a759f/audit-test.json) SHA-256 `04f509649a4d5214d4d8f4616f81d851a849b10c0479eb2f946c6b6a4d45bc9f`
+- [audit-vectorstores.json](artifacts/02/entry-matrix-312-85a759f/audit-vectorstores.json) SHA-256 `4b500f7fb2a942c12dc00b6f5e355f6d460e50c2b1616838369f1e95465a614d`
+- [core-installed.json](artifacts/02/entry-matrix-312-85a759f/core-installed.json) SHA-256 `f2fda5dcb8599a7fa9d50e8d5eccff523a2abef42992da6f9829325ab3696fba`
+- [dev-installed.json](artifacts/02/entry-matrix-312-85a759f/dev-installed.json) SHA-256 `2cdc2a1e1f4de36fd94a6e45eabbb2e29dba0c1b9bffaeeafa8cd43dfef3b6be`
+- [docs-installed.json](artifacts/02/entry-matrix-312-85a759f/docs-installed.json) SHA-256 `44fb1c3b7df6d7b1f9886b006023ddc61c3f84cb0cfa8942b35c21a50c7871c6`
+- [execution-summary.json](artifacts/02/entry-matrix-312-85a759f/execution-summary.json) SHA-256 `8a0072f8d127f9f719c0ffbc13bdeb1730a62a57ed101e44f8312a92455e7843`
+- [full-installed.json](artifacts/02/entry-matrix-312-85a759f/full-installed.json) SHA-256 `16a0449bc80b4d089d3b783314d70e6afb7ef09246cee129a3da2a532de3c27c`
+- [hf-installed.json](artifacts/02/entry-matrix-312-85a759f/hf-installed.json) SHA-256 `f2fda5dcb8599a7fa9d50e8d5eccff523a2abef42992da6f9829325ab3696fba`
+- [installed-summary.json](artifacts/02/entry-matrix-312-85a759f/installed-summary.json) SHA-256 `018bb6a4d1113877b22dc9e37b56cd71a7703806c3bcdd58add557962391c52e`
+- [ml-installed.json](artifacts/02/entry-matrix-312-85a759f/ml-installed.json) SHA-256 `f2fda5dcb8599a7fa9d50e8d5eccff523a2abef42992da6f9829325ab3696fba`
+- [ocr-installed.json](artifacts/02/entry-matrix-312-85a759f/ocr-installed.json) SHA-256 `f10853e05aeda6eb438d8ab11df3d967066c3dfedb1cbd946df7e583a6c077fe`
+- [offline-installed.json](artifacts/02/entry-matrix-312-85a759f/offline-installed.json) SHA-256 `f2fda5dcb8599a7fa9d50e8d5eccff523a2abef42992da6f9829325ab3696fba`
+- [reverse-dependency-trees.json](artifacts/02/entry-matrix-312-85a759f/reverse-dependency-trees.json) SHA-256 `ece7121ecbc4fd6969ed0c367d75dec41ee39a5139b1b99a685516bcabf2e158`
+- [test-installed.json](artifacts/02/entry-matrix-312-85a759f/test-installed.json) SHA-256 `b5b732e47f3030332ecf06f040851a2d93c87b466d03bdf865aeb74f39e2b03e`
+- [vectorstores-installed.json](artifacts/02/entry-matrix-312-85a759f/vectorstores-installed.json) SHA-256 `16a0449bc80b4d089d3b783314d70e6afb7ef09246cee129a3da2a532de3c27c`
+- [windows-resolution-summary.json](artifacts/02/entry-matrix-312-85a759f/windows-resolution-summary.json) SHA-256 `236175b121a5479245a4fb1fe7a6db95d61d39ca7e879fc7c6d655cf2638b84b`
+- [windows-uv-provenance.json](artifacts/02/entry-matrix-312-85a759f/windows-uv-provenance.json) SHA-256 `5cefcc6680793932226dcee6278d0566d8b8221bbf53abc6ec0e8591b7657bcd`
+- [candidate-lock-audit.json](artifacts/02/proposed-lock-85a759f/candidate-lock-audit.json) SHA-256 `33beb05e9c05ca47a5ae5ddcda42e0656c12e2f67f1b9a42974d95dfdac43958`
+- [networkx-3.6.1.json](artifacts/02/proposed-lock-85a759f/networkx-3.6.1.json) SHA-256 `4d8ffda8782576892aefa6ce05296d624e6da05a82d8ddc11711702829817a7d`
+- [official-query-evidence.json](artifacts/02/proposed-lock-85a759f/official-query-evidence.json) SHA-256 `9da46420b99f3b47b3f092752935b84591aadc4280494c66cb332129afe50730`
+- [proposed-lock-delta.json](artifacts/02/proposed-lock-85a759f/proposed-lock-delta.json) SHA-256 `2e5858e30561a1f0d103318896c65cb0b95f7bb3848d5d69e5d3cfca7a45c02b`
+- [pyproject.toml.proposed.diff.json](artifacts/02/proposed-lock-85a759f/pyproject.toml.proposed.diff.json) SHA-256 `20a27f8d8ac50a27dd52f85f28516d1c6f4c19be017f02bbfb81bcd82cf98595`
+- [rejected-candidate-audit.json](artifacts/02/proposed-lock-85a759f/rejected-candidate-audit.json) SHA-256 `f9fc0a24842096f4f8292dac8858a9e9c48f9f39e75ec431dab29c224fe77146`
+- [uv.lock.proposed.diff.json](artifacts/02/proposed-lock-85a759f/uv.lock.proposed.diff.json) SHA-256 `1f0815c74ef65de50239c6c81e06711cc64b7beae44c8cb63df8a818d465681a`
+- [virtualenv-21.14.13.json](artifacts/02/proposed-lock-85a759f/virtualenv-21.14.13.json) SHA-256 `057ee31de5399f23001a1edb6bca30f3c2bb8acf2efe186f96bf30da26082510`

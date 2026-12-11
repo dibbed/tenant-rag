@@ -1,0 +1,11 @@
+{
+  "osv_response": {},
+  "retrieved_at_utc": "2026-12-11T19:00:01.7039705Z",
+  "query": {
+    "package": {
+      "name": "networkx",
+      "ecosystem": "PyPI"
+    },
+    "version": "3.6.1"
+  }
+}

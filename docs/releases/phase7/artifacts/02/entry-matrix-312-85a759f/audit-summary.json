@@ -1,0 +1,82 @@
+[
+  {
+    "profile": "core",
+    "status": "pass",
+    "packages": 150,
+    "blocking": 0,
+    "nonblocking": 0,
+    "lookup_errors": 0
+  },
+  {
+    "profile": "dev",
+    "status": "fail",
+    "packages": 175,
+    "blocking": 7,
+    "nonblocking": 10,
+    "lookup_errors": 0
+  },
+  {
+    "profile": "test",
+    "status": "fail",
+    "packages": 169,
+    "blocking": 1,
+    "nonblocking": 1,
+    "lookup_errors": 0
+  },
+  {
+    "profile": "full",
+    "status": "fail",
+    "packages": 187,
+    "blocking": 11,
+    "nonblocking": 4,
+    "lookup_errors": 0
+  },
+  {
+    "profile": "vectorstores",
+    "status": "fail",
+    "packages": 187,
+    "blocking": 11,
+    "nonblocking": 4,
+    "lookup_errors": 0
+  },
+  {
+    "profile": "ocr",
+    "status": "fail",
+    "packages": 171,
+    "blocking": 5,
+    "nonblocking": 0,
+    "lookup_errors": 0
+  },
+  {
+    "profile": "offline",
+    "status": "pass",
+    "packages": 150,
+    "blocking": 0,
+    "nonblocking": 0,
+    "lookup_errors": 0
+  },
+  {
+    "profile": "ml",
+    "status": "pass",
+    "packages": 150,
+    "blocking": 0,
+    "nonblocking": 0,
+    "lookup_errors": 0
+  },
+  {
+    "profile": "hf",
+    "status": "pass",
+    "packages": 150,
+    "blocking": 0,
+    "nonblocking": 0,
+    "lookup_errors": 0
+  },
+  {
+    "profile": "docs",
+    "status": "pass",
+    "packages": 165,
+    "blocking": 0,
+    "nonblocking": 0,
+    "lookup_errors": 0
+  }
+]

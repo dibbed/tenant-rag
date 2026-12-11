@@ -91,3 +91,35 @@ No version bump, publish, dependency remediation or new runtime claim in this en
 - [Linux 3.11 entry inventory](artifacts/02/entry-linux-ci-85a759f/entry-dependency-inventory.json) and ten per-profile audit JSON files.
 - [Official advisory/registry review](artifacts/02/entry-linux-ci-85a759f/official-dependency-review.json), [candidate metadata](artifacts/02/entry-linux-ci-85a759f/candidate-package-metadata.json).
 - [WSL core 3.12 audit](artifacts/02/wsl-core-312-85a759f/audit-core-3.12.json), [execution summary](artifacts/02/wsl-core-312-85a759f/execution-summary.json).
+
+## P7-02-01 completed inventory and proposed remediation
+
+2026-12-11T19:01:11.646548+00:00 UTC. All ten actual isolated Linux Python 3.12 profiles synced and pip-check passed. Direct official OSV querybatch from Windows audited exact installed versions with unchanged source classifier after WSL network truncation; 255 batch queries plus two supplemental, 61 primary and five alias records, no lookup errors. Windows 20 locked hashed dry-run resolutions passed (not installed audits).
+
+| Profile | Installed | Blocking | Nonblocking | Status |
+|---|---:|---:|---:|---|
+| core | 150 | 0 | 0 | pass |
+| dev | 175 | 7 | 10 | fail |
+| test | 169 | 1 | 1 | fail |
+| full | 187 | 11 | 4 | fail |
+| vectorstores | 187 | 11 | 4 | fail |
+| ocr | 171 | 5 | 0 | fail |
+| offline | 150 | 0 | 0 | pass |
+| ml | 150 | 0 | 0 | pass |
+| hf | 150 | 0 | 0 | pass |
+| docs | 165 | 0 | 0 | pass |
+
+Candidate universal lock: 249 -> 221 entries including project, 220 distinct dependency/version pairs; eight updates, 28 package names removed, zero observed advisories. Candidate virtualenv 21.14.10 rejected for newly observed GHSA-cx6f-vjhg-g3cc; verified 21.14.13. Retain all platform variants including networkx 3.6.1 and 3.7. Proposed patches and hashes in proposed-lock-85a759f, NOT applied.
+
+| Package family | Action | Rationale |
+|---|---|---|
+| chromadb/orjson | QUARANTINE | No verified safe latest path; remove from advertised installs, reject configuration before use, preserve data/history. |
+| oauthlib | REMOVE | No remaining dependency path after Chroma exclusion in candidate. |
+| protobuf/google SDK | UPGRADE | protobuf 6.33.5; google-cloud-vision 3.16.0 and compatible google-api-core required by resolver. |
+| pyasn1 | UPGRADE | 0.6.5 |
+| pytest/pytest-asyncio | UPGRADE | 9.0.3/1.5.0 compatible metadata; actual regression tests required. |
+| virtualenv | UPGRADE | 21.14.13 verified current query. |
+| opentelemetry-api | UPGRADE | 1.45.2; still required by upgraded Google SDK. |
+| Unchanged core | KEEP | Preserve versions unless a fresh issue requires change. |
+
+No risk accepted. No version bump or dependency implementation yet. P7-02-02 next, followed by incremental family changes, installed candidate audits, Python floor and service/image qualification.

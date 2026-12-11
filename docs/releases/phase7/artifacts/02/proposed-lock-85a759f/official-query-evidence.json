@@ -1,0 +1,3104 @@
+{
+  "method": "OSV querybatch (Windows), exact installed WSL inventories, exact source policy classifier; no altered severity policy",
+  "queries": 255,
+  "supplemental_queries": 2,
+  "raw_records": 61,
+  "alias_lookups": 5,
+  "files": {
+    "query-plan.json": {
+      "sha256": "94261558ab0f9d6d19a30da2680a3131fab4a9c089a32c544ac1e5bb3fe1f6c8",
+      "bytes": 171241
+    },
+    "batch-results.json": {
+      "sha256": "7f2e2d1d5fa9524a3c71875dcba83b4ff475402deadec1a71832a8a5d2e0dd75",
+      "bytes": 65078
+    },
+    "records.json": {
+      "sha256": "b35b8104236204aa7e3abc7a74f93f4500236c491fa778138c1a628c977040fb",
+      "bytes": 569594
+    },
+    "alias-records.json": {
+      "sha256": "d1fcf37ecd2857a1d22a7d045a73efdff4f51f587bea7208781a647365130b60",
+      "bytes": 13949
+    }
+  },
+  "responses": [
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6696064Z",
+      "query": {
+        "package": {
+          "name": "accelerate",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.15.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6732571Z",
+      "query": {
+        "package": {
+          "name": "aiohappyeyeballs",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.7.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6732808Z",
+      "query": {
+        "package": {
+          "name": "aiohttp",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.14.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6732892Z",
+      "query": {
+        "package": {
+          "name": "aioresponses",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.7.9"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6732966Z",
+      "query": {
+        "package": {
+          "name": "aiosignal",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.4.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733082Z",
+      "query": {
+        "package": {
+          "name": "alembic",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.13.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733158Z",
+      "query": {
+        "package": {
+          "name": "annotated-doc",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.0.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733242Z",
+      "query": {
+        "package": {
+          "name": "annotated-types",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.8.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733315Z",
+      "query": {
+        "package": {
+          "name": "anthropic",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.28.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733414Z",
+      "query": {
+        "package": {
+          "name": "anyio",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.15.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733496Z",
+      "query": {
+        "package": {
+          "name": "asyncpg",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.31.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733575Z",
+      "query": {
+        "package": {
+          "name": "attrs",
+          "ecosystem": "PyPI"
+        },
+        "version": "26.1.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733646Z",
+      "query": {
+        "package": {
+          "name": "babel",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.18.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733727Z",
+      "query": {
+        "package": {
+          "name": "backoff",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.2.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733824Z",
+      "query": {
+        "package": {
+          "name": "backrefs",
+          "ecosystem": "PyPI"
+        },
+        "version": "8.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6733902Z",
+      "query": {
+        "package": {
+          "name": "bandit",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.7.9"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6734671Z",
+      "query": {
+        "package": {
+          "name": "bcrypt",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.1.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6734788Z",
+      "query": {
+        "package": {
+          "name": "beautifulsoup4",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.12.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6734866Z",
+      "query": {
+        "package": {
+          "name": "blis",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.7.11"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6734934Z",
+      "query": {
+        "package": {
+          "name": "build",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.6.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735004Z",
+      "query": {
+        "package": {
+          "name": "catalogue",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.0.10"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735068Z",
+      "query": {
+        "package": {
+          "name": "certifi",
+          "ecosystem": "PyPI"
+        },
+        "version": "2026.11.20"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735132Z",
+      "query": {
+        "package": {
+          "name": "cffi",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.1.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735195Z",
+      "query": {
+        "package": {
+          "name": "cfgv",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.5.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735269Z",
+      "query": {
+        "package": {
+          "name": "charset-normalizer",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.5.1"
+      }
+    },
+    {
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-2wm9-hf6c-p5cr",
+            "modified": "2026-09-10T12:25:31.394776Z"
+          },
+          {
+            "id": "GHSA-36p7-vc44-83pf",
+            "modified": "2026-09-10T12:25:44.502926Z"
+          },
+          {
+            "id": "GHSA-f4j7-r4q5-qw2c",
+            "modified": "2026-10-05T21:45:03.620198Z"
+          },
+          {
+            "id": "GHSA-xph7-9rjv-w5fr",
+            "modified": "2026-09-10T12:25:45.51014Z"
+          },
+          {
+            "id": "PYSEC-2026-311",
+            "modified": "2026-07-01T20:22:50.354214Z"
+          },
+          {
+            "id": "PYSEC-2026-3813",
+            "modified": "2026-09-10T12:15:06.103369Z"
+          },
+          {
+            "id": "PYSEC-2026-3814",
+            "modified": "2026-09-10T12:15:04.042216Z"
+          },
+          {
+            "id": "PYSEC-2026-3815",
+            "modified": "2026-09-10T12:15:06.245023Z"
+          }
+        ]
+      },
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735353Z",
+      "query": {
+        "package": {
+          "name": "chromadb",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.5.9"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735435Z",
+      "query": {
+        "package": {
+          "name": "click",
+          "ecosystem": "PyPI"
+        },
+        "version": "8.5.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735533Z",
+      "query": {
+        "package": {
+          "name": "cloudpathlib",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.25.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735625Z",
+      "query": {
+        "package": {
+          "name": "cloudpickle",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.1.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735779Z",
+      "query": {
+        "package": {
+          "name": "colorama",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.4.6"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735882Z",
+      "query": {
+        "package": {
+          "name": "confection",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.1.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6735945Z",
+      "query": {
+        "package": {
+          "name": "coverage",
+          "ecosystem": "PyPI"
+        },
+        "version": "7.16.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6736008Z",
+      "query": {
+        "package": {
+          "name": "cryptography",
+          "ecosystem": "PyPI"
+        },
+        "version": "50.0.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6736075Z",
+      "query": {
+        "package": {
+          "name": "cuda-bindings",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.4.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6736138Z",
+      "query": {
+        "package": {
+          "name": "cuda-pathfinder",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.8.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6736201Z",
+      "query": {
+        "package": {
+          "name": "cuda-toolkit",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.0.3.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6736269Z",
+      "query": {
+        "package": {
+          "name": "cymem",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.0.13"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6736331Z",
+      "query": {
+        "package": {
+          "name": "distlib",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.4.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6736394Z",
+      "query": {
+        "package": {
+          "name": "distro",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.9.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:49.6736462Z",
+      "query": {
+        "package": {
+          "name": "docstring-parser",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.16"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5162317Z",
+      "query": {
+        "package": {
+          "name": "durationpy",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.11"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5162658Z",
+      "query": {
+        "package": {
+          "name": "easyocr",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.7.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5162790Z",
+      "query": {
+        "package": {
+          "name": "et-xmlfile",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.0.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5162894Z",
+      "query": {
+        "package": {
+          "name": "factory-boy",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.3.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163003Z",
+      "query": {
+        "package": {
+          "name": "faiss-cpu",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.12.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163098Z",
+      "query": {
+        "package": {
+          "name": "fake-useragent",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.5.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163196Z",
+      "query": {
+        "package": {
+          "name": "faker",
+          "ecosystem": "PyPI"
+        },
+        "version": "40.39.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163297Z",
+      "query": {
+        "package": {
+          "name": "fastapi",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.141.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163386Z",
+      "query": {
+        "package": {
+          "name": "filelock",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.3.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163534Z",
+      "query": {
+        "package": {
+          "name": "flatbuffers",
+          "ecosystem": "PyPI"
+        },
+        "version": "25.12.19"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163628Z",
+      "query": {
+        "package": {
+          "name": "frozenlist",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.8.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163754Z",
+      "query": {
+        "package": {
+          "name": "fsspec",
+          "ecosystem": "PyPI"
+        },
+        "version": "2026.9.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163862Z",
+      "query": {
+        "package": {
+          "name": "ghp-import",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.1.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5163961Z",
+      "query": {
+        "package": {
+          "name": "google-api-core",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.25.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164095Z",
+      "query": {
+        "package": {
+          "name": "google-api-core",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.46.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164202Z",
+      "query": {
+        "package": {
+          "name": "google-auth",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.58.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164294Z",
+      "query": {
+        "package": {
+          "name": "google-cloud-vision",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.16.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164385Z",
+      "query": {
+        "package": {
+          "name": "google-cloud-vision",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.7.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164485Z",
+      "query": {
+        "package": {
+          "name": "googleapis-common-protos",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.75.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164581Z",
+      "query": {
+        "package": {
+          "name": "grafana-api",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.0.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164671Z",
+      "query": {
+        "package": {
+          "name": "greenlet",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.5.6"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164767Z",
+      "query": {
+        "package": {
+          "name": "grpcio",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.84.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164857Z",
+      "query": {
+        "package": {
+          "name": "grpcio-status",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.62.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5164953Z",
+      "query": {
+        "package": {
+          "name": "h11",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.16.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5165049Z",
+      "query": {
+        "package": {
+          "name": "h2",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.4.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5165139Z",
+      "query": {
+        "package": {
+          "name": "healthcheck",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.3.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5165237Z",
+      "query": {
+        "package": {
+          "name": "hf-xet",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.6.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5165351Z",
+      "query": {
+        "package": {
+          "name": "hpack",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.2.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5165499Z",
+      "query": {
+        "package": {
+          "name": "httpcore",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.0.9"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5165693Z",
+      "query": {
+        "package": {
+          "name": "httptools",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.8.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5165822Z",
+      "query": {
+        "package": {
+          "name": "httpx",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.27.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5165914Z",
+      "query": {
+        "package": {
+          "name": "huggingface-hub",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.33.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5166009Z",
+      "query": {
+        "package": {
+          "name": "hyperframe",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.1.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5166100Z",
+      "query": {
+        "package": {
+          "name": "hypothesis",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.104.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5166191Z",
+      "query": {
+        "package": {
+          "name": "identify",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.6.20"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5166285Z",
+      "query": {
+        "package": {
+          "name": "idna",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.20"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5166374Z",
+      "query": {
+        "package": {
+          "name": "imageio",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.37.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5166470Z",
+      "query": {
+        "package": {
+          "name": "importlib-resources",
+          "ecosystem": "PyPI"
+        },
+        "version": "7.1.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5166561Z",
+      "query": {
+        "package": {
+          "name": "iniconfig",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.3.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:50.5166650Z",
+      "query": {
+        "package": {
+          "name": "instructor",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.3.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3370966Z",
+      "query": {
+        "package": {
+          "name": "jinja2",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.1.6"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371070Z",
+      "query": {
+        "package": {
+          "name": "jiter",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.4.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371104Z",
+      "query": {
+        "package": {
+          "name": "joblib",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.6.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371136Z",
+      "query": {
+        "package": {
+          "name": "jsonschema",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.26.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371159Z",
+      "query": {
+        "package": {
+          "name": "jsonschema-specifications",
+          "ecosystem": "PyPI"
+        },
+        "version": "2025.9.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371183Z",
+      "query": {
+        "package": {
+          "name": "kubernetes",
+          "ecosystem": "PyPI"
+        },
+        "version": "36.0.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371212Z",
+      "query": {
+        "package": {
+          "name": "langcodes",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.5.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371235Z",
+      "query": {
+        "package": {
+          "name": "langdetect",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.0.9"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371265Z",
+      "query": {
+        "package": {
+          "name": "lazy-loader",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.6"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371299Z",
+      "query": {
+        "package": {
+          "name": "loguru",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.7.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371322Z",
+      "query": {
+        "package": {
+          "name": "lxml",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.1.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371351Z",
+      "query": {
+        "package": {
+          "name": "mako",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.4.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371380Z",
+      "query": {
+        "package": {
+          "name": "markdown",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.8.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371415Z",
+      "query": {
+        "package": {
+          "name": "markdown-it-py",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.2.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371455Z",
+      "query": {
+        "package": {
+          "name": "markupsafe",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.0.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371500Z",
+      "query": {
+        "package": {
+          "name": "mdurl",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.1.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371533Z",
+      "query": {
+        "package": {
+          "name": "mergedeep",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.3.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371558Z",
+      "query": {
+        "package": {
+          "name": "mkdocs",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.6.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371582Z",
+      "query": {
+        "package": {
+          "name": "mkdocs-get-deps",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.2.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371612Z",
+      "query": {
+        "package": {
+          "name": "mkdocs-material",
+          "ecosystem": "PyPI"
+        },
+        "version": "9.7.7"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371636Z",
+      "query": {
+        "package": {
+          "name": "mkdocs-material-extensions",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.3.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371660Z",
+      "query": {
+        "package": {
+          "name": "mmh3",
+          "ecosystem": "PyPI"
+        },
+        "version": "5.3.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371690Z",
+      "query": {
+        "package": {
+          "name": "mpmath",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.3.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371714Z",
+      "query": {
+        "package": {
+          "name": "multidict",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.9.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371744Z",
+      "query": {
+        "package": {
+          "name": "murmurhash",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.0.15"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371769Z",
+      "query": {
+        "package": {
+          "name": "mypy",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.10.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371793Z",
+      "query": {
+        "package": {
+          "name": "mypy-extensions",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.1.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371821Z",
+      "query": {
+        "package": {
+          "name": "narwhals",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.30.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371843Z",
+      "query": {
+        "package": {
+          "name": "networkx",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.7"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371933Z",
+      "query": {
+        "package": {
+          "name": "ninja",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.13.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371967Z",
+      "query": {
+        "package": {
+          "name": "nodeenv",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.11.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3371991Z",
+      "query": {
+        "package": {
+          "name": "numpy",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.26.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3372020Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cublas",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.1.1.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3372045Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cuda-cupti",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.0.85"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3372074Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cuda-nvrtc",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.0.88"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3372099Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cuda-runtime",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.0.96"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3372124Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cudnn-cu13",
+          "ecosystem": "PyPI"
+        },
+        "version": "9.24.0.43"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3372152Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cufft",
+          "ecosystem": "PyPI"
+        },
+        "version": "12.0.0.61"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3372176Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cufile",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.15.1.6"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:51.3372204Z",
+      "query": {
+        "package": {
+          "name": "nvidia-curand",
+          "ecosystem": "PyPI"
+        },
+        "version": "10.4.0.35"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887715Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cusolver",
+          "ecosystem": "PyPI"
+        },
+        "version": "12.0.4.66"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887765Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cusparse",
+          "ecosystem": "PyPI"
+        },
+        "version": "12.6.3.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887781Z",
+      "query": {
+        "package": {
+          "name": "nvidia-cusparselt-cu13",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.8.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887804Z",
+      "query": {
+        "package": {
+          "name": "nvidia-nccl-cu13",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.30.7"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887818Z",
+      "query": {
+        "package": {
+          "name": "nvidia-nvjitlink",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.4.92"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887838Z",
+      "query": {
+        "package": {
+          "name": "nvidia-nvshmem-cu13",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.4.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887853Z",
+      "query": {
+        "package": {
+          "name": "nvidia-nvtx",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.0.85"
+      }
+    },
+    {
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-3jp2-3mrg-2vxc",
+            "modified": "2026-11-05T21:15:09.240948Z"
+          },
+          {
+            "id": "GHSA-7984-qgvg-3j9c",
+            "modified": "2026-10-30T23:15:08.286894Z"
+          },
+          {
+            "id": "GHSA-hj66-6f7g-4r5v",
+            "modified": "2026-10-13T16:00:32.098776Z"
+          },
+          {
+            "id": "GHSA-xpv3-w29h-x7cv",
+            "modified": "2026-10-13T16:00:32.097492Z"
+          },
+          {
+            "id": "PYSEC-2026-4113",
+            "modified": "2026-10-01T17:45:09.269008Z"
+          },
+          {
+            "id": "PYSEC-2026-4114",
+            "modified": "2026-10-01T17:45:10.985894Z"
+          }
+        ]
+      },
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887876Z",
+      "query": {
+        "package": {
+          "name": "oauthlib",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.3.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887892Z",
+      "query": {
+        "package": {
+          "name": "ollama",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.2.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887905Z",
+      "query": {
+        "package": {
+          "name": "onnxruntime",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.30.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887924Z",
+      "query": {
+        "package": {
+          "name": "openai",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.99.9"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887938Z",
+      "query": {
+        "package": {
+          "name": "opencv-python-headless",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.11.0.86"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887958Z",
+      "query": {
+        "package": {
+          "name": "openpyxl",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.1.2"
+      }
+    },
+    {
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-mf5v-w3w3-f6cg",
+            "modified": "2026-11-13T17:00:03.925479Z"
+          },
+          {
+            "id": "GHSA-xcq7-p3pf-p88h",
+            "modified": "2026-10-22T16:30:40.999595Z"
+          }
+        ]
+      },
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887972Z",
+      "query": {
+        "package": {
+          "name": "opentelemetry-api",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.45.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1887986Z",
+      "query": {
+        "package": {
+          "name": "opentelemetry-api",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.45.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888005Z",
+      "query": {
+        "package": {
+          "name": "opentelemetry-exporter-otlp-proto-grpc",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.15.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888019Z",
+      "query": {
+        "package": {
+          "name": "opentelemetry-proto",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.15.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888039Z",
+      "query": {
+        "package": {
+          "name": "opentelemetry-sdk",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.45.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888053Z",
+      "query": {
+        "package": {
+          "name": "opentelemetry-semantic-conventions",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.66b0"
+      }
+    },
+    {
+      "result": {
+        "vulns": [
+          {
+            "id": "PYSEC-2026-4403",
+            "modified": "2026-12-10T22:15:04.395705Z"
+          },
+          {
+            "id": "PYSEC-2026-4404",
+            "modified": "2026-12-10T22:15:04.398576Z"
+          },
+          {
+            "id": "PYSEC-2026-4405",
+            "modified": "2026-12-10T22:15:04.393891Z"
+          },
+          {
+            "id": "PYSEC-2026-4406",
+            "modified": "2026-12-10T22:15:04.382273Z"
+          }
+        ]
+      },
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888068Z",
+      "query": {
+        "package": {
+          "name": "orjson",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.12.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888088Z",
+      "query": {
+        "package": {
+          "name": "overrides",
+          "ecosystem": "PyPI"
+        },
+        "version": "7.7.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888102Z",
+      "query": {
+        "package": {
+          "name": "packaging",
+          "ecosystem": "PyPI"
+        },
+        "version": "26.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888121Z",
+      "query": {
+        "package": {
+          "name": "paginate",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.5.7"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888135Z",
+      "query": {
+        "package": {
+          "name": "pandas",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.2.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888156Z",
+      "query": {
+        "package": {
+          "name": "pathspec",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.1.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888171Z",
+      "query": {
+        "package": {
+          "name": "pillow",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.0.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888185Z",
+      "query": {
+        "package": {
+          "name": "platformdirs",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.12.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888203Z",
+      "query": {
+        "package": {
+          "name": "pluggy",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.6.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888218Z",
+      "query": {
+        "package": {
+          "name": "portalocker",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.10.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888255Z",
+      "query": {
+        "package": {
+          "name": "pre-commit",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.7.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888270Z",
+      "query": {
+        "package": {
+          "name": "preshed",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.0.13"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888300Z",
+      "query": {
+        "package": {
+          "name": "prometheus-client",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.20.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888322Z",
+      "query": {
+        "package": {
+          "name": "propcache",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.5.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888343Z",
+      "query": {
+        "package": {
+          "name": "proto-plus",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.28.2"
+      }
+    },
+    {
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-7gcm-g887-7qv7",
+            "modified": "2026-09-10T03:50:32.795512Z"
+          },
+          {
+            "id": "PYSEC-2026-1805",
+            "modified": "2026-07-07T17:48:07.140464Z"
+          }
+        ]
+      },
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888377Z",
+      "query": {
+        "package": {
+          "name": "protobuf",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.25.9"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888399Z",
+      "query": {
+        "package": {
+          "name": "protobuf",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.33.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888436Z",
+      "query": {
+        "package": {
+          "name": "psutil",
+          "ecosystem": "PyPI"
+        },
+        "version": "5.9.8"
+      }
+    },
+    {
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-2qm8-x737-gmw5",
+            "modified": "2026-10-30T23:15:04.525223Z"
+          },
+          {
+            "id": "GHSA-9m75-vc3g-4x39",
+            "modified": "2026-10-30T23:15:07.377922Z"
+          },
+          {
+            "id": "GHSA-fm9c-5rcf-2q5p",
+            "modified": "2026-10-30T23:15:06.423863Z"
+          },
+          {
+            "id": "GHSA-mm57-4v3p-rchx",
+            "modified": "2026-10-30T23:15:06.620587Z"
+          }
+        ]
+      },
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888456Z",
+      "query": {
+        "package": {
+          "name": "pyasn1",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.6.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888484Z",
+      "query": {
+        "package": {
+          "name": "pyasn1",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.6.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:52.1888503Z",
+      "query": {
+        "package": {
+          "name": "pyasn1-modules",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.4.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069057Z",
+      "query": {
+        "package": {
+          "name": "pybase64",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.5.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069152Z",
+      "query": {
+        "package": {
+          "name": "pyclipper",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.4.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069178Z",
+      "query": {
+        "package": {
+          "name": "pycparser",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069206Z",
+      "query": {
+        "package": {
+          "name": "pydantic",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.13.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069228Z",
+      "query": {
+        "package": {
+          "name": "pydantic-core",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.46.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069262Z",
+      "query": {
+        "package": {
+          "name": "pydantic-settings",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.15.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069290Z",
+      "query": {
+        "package": {
+          "name": "pygments",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.21.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069315Z",
+      "query": {
+        "package": {
+          "name": "pyjwt",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.15.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069347Z",
+      "query": {
+        "package": {
+          "name": "pymdown-extensions",
+          "ecosystem": "PyPI"
+        },
+        "version": "12.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069374Z",
+      "query": {
+        "package": {
+          "name": "pymupdf",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.24.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069400Z",
+      "query": {
+        "package": {
+          "name": "pymupdfb",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.24.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069420Z",
+      "query": {
+        "package": {
+          "name": "pypdf",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.21.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069449Z",
+      "query": {
+        "package": {
+          "name": "pypika",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.51.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069470Z",
+      "query": {
+        "package": {
+          "name": "pyproject-hooks",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.3.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069504Z",
+      "query": {
+        "package": {
+          "name": "pytesseract",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.3.10"
+      }
+    },
+    {
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-6w46-j5rx-g56g",
+            "modified": "2026-09-10T03:50:32.768043Z"
+          },
+          {
+            "id": "PYSEC-2026-1845",
+            "modified": "2026-07-07T17:47:51.848748Z"
+          }
+        ]
+      },
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069528Z",
+      "query": {
+        "package": {
+          "name": "pytest",
+          "ecosystem": "PyPI"
+        },
+        "version": "8.4.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069550Z",
+      "query": {
+        "package": {
+          "name": "pytest",
+          "ecosystem": "PyPI"
+        },
+        "version": "9.0.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069580Z",
+      "query": {
+        "package": {
+          "name": "pytest-asyncio",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.1.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069603Z",
+      "query": {
+        "package": {
+          "name": "pytest-asyncio",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.5.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069633Z",
+      "query": {
+        "package": {
+          "name": "pytest-cov",
+          "ecosystem": "PyPI"
+        },
+        "version": "5.0.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069652Z",
+      "query": {
+        "package": {
+          "name": "pytest-mock",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.14.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069683Z",
+      "query": {
+        "package": {
+          "name": "python-bidi",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.6.11"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069709Z",
+      "query": {
+        "package": {
+          "name": "python-dateutil",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.9.0.post0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069738Z",
+      "query": {
+        "package": {
+          "name": "python-discovery",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.6.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069758Z",
+      "query": {
+        "package": {
+          "name": "python-docx",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.2.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069786Z",
+      "query": {
+        "package": {
+          "name": "python-dotenv",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.2.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069809Z",
+      "query": {
+        "package": {
+          "name": "python-multipart",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.0.32"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069838Z",
+      "query": {
+        "package": {
+          "name": "python-pptx",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.6.23"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069860Z",
+      "query": {
+        "package": {
+          "name": "pytz",
+          "ecosystem": "PyPI"
+        },
+        "version": "2026.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069895Z",
+      "query": {
+        "package": {
+          "name": "pywin32",
+          "ecosystem": "PyPI"
+        },
+        "version": "312"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069927Z",
+      "query": {
+        "package": {
+          "name": "pyyaml",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.0.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069950Z",
+      "query": {
+        "package": {
+          "name": "pyyaml-env-tag",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4069979Z",
+      "query": {
+        "package": {
+          "name": "qdrant-client",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.19.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4070004Z",
+      "query": {
+        "package": {
+          "name": "redis",
+          "ecosystem": "PyPI"
+        },
+        "version": "5.0.7"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4070033Z",
+      "query": {
+        "package": {
+          "name": "referencing",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.37.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4070055Z",
+      "query": {
+        "package": {
+          "name": "regex",
+          "ecosystem": "PyPI"
+        },
+        "version": "2026.9.10"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4070082Z",
+      "query": {
+        "package": {
+          "name": "requests",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.34.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4070096Z",
+      "query": {
+        "package": {
+          "name": "requests-oauthlib",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.0.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4070115Z",
+      "query": {
+        "package": {
+          "name": "rich",
+          "ecosystem": "PyPI"
+        },
+        "version": "13.9.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:53.4070130Z",
+      "query": {
+        "package": {
+          "name": "rpds-py",
+          "ecosystem": "PyPI"
+        },
+        "version": "2026.6.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036018Z",
+      "query": {
+        "package": {
+          "name": "ruff",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.12.12"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036076Z",
+      "query": {
+        "package": {
+          "name": "safetensors",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.8.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036100Z",
+      "query": {
+        "package": {
+          "name": "scikit-image",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.26.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036115Z",
+      "query": {
+        "package": {
+          "name": "scikit-learn",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.9.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036136Z",
+      "query": {
+        "package": {
+          "name": "scipy",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.17.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036151Z",
+      "query": {
+        "package": {
+          "name": "sentence-transformers",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.1.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036172Z",
+      "query": {
+        "package": {
+          "name": "setuptools",
+          "ecosystem": "PyPI"
+        },
+        "version": "84.2.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036186Z",
+      "query": {
+        "package": {
+          "name": "shapely",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.1.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036200Z",
+      "query": {
+        "package": {
+          "name": "shellingham",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.5.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036221Z",
+      "query": {
+        "package": {
+          "name": "six",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.17.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036236Z",
+      "query": {
+        "package": {
+          "name": "smart-open",
+          "ecosystem": "PyPI"
+        },
+        "version": "7.7.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036258Z",
+      "query": {
+        "package": {
+          "name": "sniffio",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.3.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036272Z",
+      "query": {
+        "package": {
+          "name": "sortedcontainers",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.4.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036291Z",
+      "query": {
+        "package": {
+          "name": "soupsieve",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.1.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036305Z",
+      "query": {
+        "package": {
+          "name": "spacy",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.7.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036324Z",
+      "query": {
+        "package": {
+          "name": "spacy-legacy",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.0.12"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036338Z",
+      "query": {
+        "package": {
+          "name": "spacy-loggers",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.0.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036356Z",
+      "query": {
+        "package": {
+          "name": "sqlalchemy",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.0.31"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036370Z",
+      "query": {
+        "package": {
+          "name": "srsly",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.5.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036389Z",
+      "query": {
+        "package": {
+          "name": "starlette",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.7.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036403Z",
+      "query": {
+        "package": {
+          "name": "stevedore",
+          "ecosystem": "PyPI"
+        },
+        "version": "5.9.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036423Z",
+      "query": {
+        "package": {
+          "name": "structlog",
+          "ecosystem": "PyPI"
+        },
+        "version": "24.1.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036436Z",
+      "query": {
+        "package": {
+          "name": "sympy",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.14.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036454Z",
+      "query": {
+        "package": {
+          "name": "tenacity",
+          "ecosystem": "PyPI"
+        },
+        "version": "8.5.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036468Z",
+      "query": {
+        "package": {
+          "name": "thinc",
+          "ecosystem": "PyPI"
+        },
+        "version": "8.2.5"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036487Z",
+      "query": {
+        "package": {
+          "name": "threadpoolctl",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.7.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036500Z",
+      "query": {
+        "package": {
+          "name": "tifffile",
+          "ecosystem": "PyPI"
+        },
+        "version": "2026.3.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036519Z",
+      "query": {
+        "package": {
+          "name": "tiktoken",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.7.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036532Z",
+      "query": {
+        "package": {
+          "name": "tokenizers",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.23.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036551Z",
+      "query": {
+        "package": {
+          "name": "torch",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.14.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036564Z",
+      "query": {
+        "package": {
+          "name": "torchvision",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.29.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036583Z",
+      "query": {
+        "package": {
+          "name": "tqdm",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.70.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036597Z",
+      "query": {
+        "package": {
+          "name": "transformers",
+          "ecosystem": "PyPI"
+        },
+        "version": "5.17.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036616Z",
+      "query": {
+        "package": {
+          "name": "triton",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.8.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036630Z",
+      "query": {
+        "package": {
+          "name": "typer",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.27.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036649Z",
+      "query": {
+        "package": {
+          "name": "typer-slim",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.24.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036662Z",
+      "query": {
+        "package": {
+          "name": "types-markdown",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.10.2.20260712"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036683Z",
+      "query": {
+        "package": {
+          "name": "typing-extensions",
+          "ecosystem": "PyPI"
+        },
+        "version": "4.16.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036696Z",
+      "query": {
+        "package": {
+          "name": "typing-inspection",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.4.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:55.2036715Z",
+      "query": {
+        "package": {
+          "name": "tzdata",
+          "ecosystem": "PyPI"
+        },
+        "version": "2026.4"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285622Z",
+      "query": {
+        "package": {
+          "name": "urllib3",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.8.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285674Z",
+      "query": {
+        "package": {
+          "name": "uvicorn",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.30.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285697Z",
+      "query": {
+        "package": {
+          "name": "uvloop",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.22.1"
+      }
+    },
+    {
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-394h-qwmc-48pf",
+            "modified": "2026-11-18T12:11:02.144706Z"
+          },
+          {
+            "id": "GHSA-43mp-35q3-x3fq",
+            "modified": "2026-11-18T12:10:52.514839Z"
+          },
+          {
+            "id": "GHSA-494p-63j8-28p3",
+            "modified": "2026-11-18T12:10:49.565642Z"
+          },
+          {
+            "id": "GHSA-558c-9hv2-4prj",
+            "modified": "2026-11-18T12:10:56.790021Z"
+          },
+          {
+            "id": "GHSA-5vjq-rrrf-7h2q",
+            "modified": "2026-11-18T12:10:39.867666Z"
+          },
+          {
+            "id": "GHSA-6w3r-xr62-4xcp",
+            "modified": "2026-11-18T12:10:38.476413Z"
+          },
+          {
+            "id": "GHSA-8rjx-v5ww-45pp",
+            "modified": "2026-11-18T12:11:04.341356Z"
+          },
+          {
+            "id": "GHSA-c947-3pg5-gm8q",
+            "modified": "2026-11-18T12:10:36.23335Z"
+          },
+          {
+            "id": "GHSA-c978-59m8-c77v",
+            "modified": "2026-11-18T12:10:51.899471Z"
+          },
+          {
+            "id": "GHSA-cw65-gx24-rc82",
+            "modified": "2026-11-18T12:11:04.388986Z"
+          },
+          {
+            "id": "GHSA-cx28-75q4-x26q",
+            "modified": "2026-11-18T12:11:02.02089Z"
+          },
+          {
+            "id": "GHSA-fc2g-4w5p-6whm",
+            "modified": "2026-11-18T12:11:01.943005Z"
+          },
+          {
+            "id": "GHSA-hhxq-47xx-j5xx",
+            "modified": "2026-11-18T12:11:06.983073Z"
+          },
+          {
+            "id": "GHSA-qmx5-4p3x-wvqf",
+            "modified": "2026-11-18T12:10:44.781421Z"
+          },
+          {
+            "id": "GHSA-vxj4-q4g9-crj7",
+            "modified": "2026-11-18T12:10:58.337631Z"
+          },
+          {
+            "id": "PYSEC-2026-4372",
+            "modified": "2026-11-18T12:10:36.831511Z"
+          },
+          {
+            "id": "PYSEC-2026-4373",
+            "modified": "2026-11-18T12:10:49.565642Z"
+          },
+          {
+            "id": "PYSEC-2026-4374",
+            "modified": "2026-11-18T12:10:44.781421Z"
+          },
+          {
+            "id": "PYSEC-2026-4375",
+            "modified": "2026-11-18T12:11:04.388986Z"
+          },
+          {
+            "id": "PYSEC-2026-4376",
+            "modified": "2026-11-18T12:11:02.02089Z"
+          },
+          {
+            "id": "PYSEC-2026-4377",
+            "modified": "2026-11-18T12:11:02.144706Z"
+          },
+          {
+            "id": "PYSEC-2026-4378",
+            "modified": "2026-11-18T12:11:06.983073Z"
+          },
+          {
+            "id": "PYSEC-2026-4379",
+            "modified": "2026-11-18T12:11:01.943005Z"
+          },
+          {
+            "id": "PYSEC-2026-4380",
+            "modified": "2026-11-18T12:10:56.790021Z"
+          },
+          {
+            "id": "PYSEC-2026-4381",
+            "modified": "2026-11-18T12:10:51.899471Z"
+          },
+          {
+            "id": "PYSEC-2026-4382",
+            "modified": "2026-11-18T12:10:38.476413Z"
+          },
+          {
+            "id": "PYSEC-2026-4383",
+            "modified": "2026-11-18T12:10:52.514839Z"
+          },
+          {
+            "id": "PYSEC-2026-4384",
+            "modified": "2026-11-18T12:10:58.337631Z"
+          },
+          {
+            "id": "PYSEC-2026-4385",
+            "modified": "2026-11-18T12:10:39.867666Z"
+          },
+          {
+            "id": "PYSEC-2026-4386",
+            "modified": "2026-11-18T12:10:36.23335Z"
+          },
+          {
+            "id": "PYSEC-2026-4387",
+            "modified": "2026-11-18T12:11:04.341356Z"
+          }
+        ]
+      },
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285714Z",
+      "query": {
+        "package": {
+          "name": "virtualenv",
+          "ecosystem": "PyPI"
+        },
+        "version": "21.13.0"
+      }
+    },
+    {
+      "result": {
+        "vulns": [
+          {
+            "id": "GHSA-cx6f-vjhg-g3cc",
+            "modified": "2026-11-25T10:10:37.819342Z"
+          },
+          {
+            "id": "PYSEC-2026-4402",
+            "modified": "2026-11-25T10:10:37.819342Z"
+          }
+        ]
+      },
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285735Z",
+      "query": {
+        "package": {
+          "name": "virtualenv",
+          "ecosystem": "PyPI"
+        },
+        "version": "21.14.10"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285750Z",
+      "query": {
+        "package": {
+          "name": "wasabi",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.1.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285769Z",
+      "query": {
+        "package": {
+          "name": "watchdog",
+          "ecosystem": "PyPI"
+        },
+        "version": "6.0.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285783Z",
+      "query": {
+        "package": {
+          "name": "watchfiles",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.3.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285801Z",
+      "query": {
+        "package": {
+          "name": "weasel",
+          "ecosystem": "PyPI"
+        },
+        "version": "0.4.3"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285815Z",
+      "query": {
+        "package": {
+          "name": "websocket-client",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.9.2"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285833Z",
+      "query": {
+        "package": {
+          "name": "websockets",
+          "ecosystem": "PyPI"
+        },
+        "version": "17.1"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285845Z",
+      "query": {
+        "package": {
+          "name": "win32-setctime",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.2.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285865Z",
+      "query": {
+        "package": {
+          "name": "wrapt",
+          "ecosystem": "PyPI"
+        },
+        "version": "2.5.0"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285878Z",
+      "query": {
+        "package": {
+          "name": "xlsxwriter",
+          "ecosystem": "PyPI"
+        },
+        "version": "3.2.9"
+      }
+    },
+    {
+      "result": {},
+      "retrieved_at_utc": "2026-12-11T18:57:57.4285898Z",
+      "query": {
+        "package": {
+          "name": "yarl",
+          "ecosystem": "PyPI"
+        },
+        "version": "1.25.1"
+      }
+    }
+  ],
+  "record_digest_note": "Full raw official records retained locally; hashes above. All query responses included; candidate lock is not installed certification."
+}
