@@ -26,3 +26,13 @@ Create the pypi environment in GitHub repository settings, restrict deployments 
 4. Verify the release on PyPI, test a fresh pip install tenant-rag==VERSION, and create matching release notes and tag.
 
 Publishing is never triggered by pushes or pull requests. Failed checks must not be bypassed. The existing source checkout is still required for the repository's Alembic migration workflow and example configuration; the installed package alone is not a verified production deployment.
+
+
+## 2.0 beta scope
+
+The owner authorized publication after merging Phase 6. The release preparation selects a **public beta for core evaluation** because stable-release criteria remain unmet. The version is `2.0.0b1` (PEP 440 beta, not a stable version); 2.x denotes the deployment compatibility change. This does not close the stable-release gate RR-41. Do not claim independent human gold, an untouched final holdout, better production relevance, or production-ready distributed serving.
+
+- Use a fresh Python 3.11/3.12 environment, core only, default FAISS, synthetic data and one worker/replica per dataset. Existing multi-worker deployments must migrate to one owner before considering the beta.
+- The optional locked `full`, `vectorstores`, `ocr`, `dev` and `test` environments have reported advisories. Chroma/orjson has no supported patched path at this checkpoint. Other findings include protobuf, pyasn1, virtualenv and pytest. Do not install those extras for untrusted workloads. Their report-only status is not a clean audit or permission to expose them.
+- No retrieval defaults changed. The exploratory AI-reviewed results are released as research code, not as evidence for production adoption.
+- Use the existing exact-main verification and Trusted Publishing gate; no suppression, credentials workaround or forced publish. Verify public registry files and installed version before reporting success.

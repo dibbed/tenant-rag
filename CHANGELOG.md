@@ -4,6 +4,10 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+## 2.0.0b1 - 2026-12-11 (beta candidate)
+
+- Publication authorized by the owner; core-only evaluation pre-release selected; the 2.x boundary reflects the incompatible single-worker tenant deployment requirement. Stable release and default adoption remain blocked. Optional dependency advisories are not waived. Publication requires exact-main CI, clean artifact checks and OIDC.
+
 - Enforce single-worker multi-tenant CLI serving and exclusive local API ownership of configured data/index roots. Existing multi-worker deployments must migrate to WORKERS=1 and one replica per dataset. Remote and direct-library multi-writer operation remains unsupported; see ADR-0006.
 
 - Report failed tenant cache invalidation accurately, serialize local writes/clear and recover Redis on explicit retry; verify independent process reads across successful scoped clear. Fence local generation on index revision; remove fabricated runtime relevance/quality observations. Ten new tests including two security regressions. Distributed mutation guarantees remain unverified.

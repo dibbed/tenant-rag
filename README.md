@@ -10,6 +10,8 @@
 
 **Published:** [TenantRAG 1.0.0](https://pypi.org/project/tenant-rag/1.0.0/) · [release and verified artifacts](https://github.com/dibbed/tenant-rag/releases/tag/v1.0.0). Install the package with `pip install tenant-rag==1.0.0`; use the source checkout for the [PostgreSQL/Alembic deployment workflow](docs/ONBOARDING.md).
 
+**2.0.0b1 beta (core-only evaluation):** this is a pre-release for local evaluation, not a production or stable-release recommendation. Use one worker and one owner per dataset; the launcher rejects multiple tenant workers. The core dependency audit passed at the merged checkpoint. Do **not** install optional extras `full`, `vectorstores`, `ocr`, `dev`, or `test` for untrusted workloads: their locked dependency sets have unresolved advisories, including unpatched Chroma/orjson. Use synthetic data, the default FAISS backend and no multi-host writers. Read [beta scope and migration](docs/PUBLISHING.md#20-beta-scope). A stable release and retrieval-default adoption remain NO-GO; AI-reviewed research is not independent human gold.
+
 TenantRAG is an API-first Python microservice providing Retrieval-Augmented Generation (RAG) designed specifically for multi-tenant SaaS architectures. It provides directory-partitioned vector stores per tenant, tenant-scoped semantic caching, API keys stored as salted scrypt hashes, and native support for local and cloud LLMs.
 
 > [!NOTE]
@@ -34,7 +36,7 @@ TenantRAG is an API-first Python microservice providing Retrieval-Augmented Gene
 
 These are reported results on the versioned held-out split using a deterministic feature-hashing embedder and offline scoring. They are not live-model quality, production latency or an independent benchmark. BM25 is competitive on this corpus; more components do not automatically improve all metrics. [Methodology and known gaps](docs/reviews/tenant-rag-hardening/rag-evaluation-report.md).
 
-**Unreleased research:** [Phase 6 interim report](docs/research/retrieval-optimization/FINAL_RESEARCH_REPORT.md) compares conventional RRF and linear fusion, a pinned local cross-encoder, and a grouped synthetic pilot. The new fusion strategies are offline research only; the released 1.0.0 results and default retrieval strategy are unchanged.
+**Phase 6 exploratory research:** [Final scoped acceptance](docs/research/retrieval-optimization/FINAL_PHASE6_ACCEPTANCE.md). RRF and linear fusion are validated opt-ins; the legacy strategy remains the default. No independent human gold or untouched final holdout is claimed.
 
 ## Quickstart (source checkout)
 

@@ -17,6 +17,7 @@ try:
 except ImportError:
     FASTAPI_AVAILABLE = False
 
+from ragbot import __version__
 from ragbot.outputs.health import HealthStatus, health_checker
 from ragbot.outputs.logger import logger
 from ragbot.services.graceful_degradation import graceful_degradation
@@ -384,7 +385,7 @@ def create_health_app() -> Any | None:
     app = FastAPI(
         title="RAGBot Health API",
         description="Health monitoring endpoints for RAGBot",
-        version="1.0.0",
+        version=__version__,
     )
 
     # Initialize health endpoints

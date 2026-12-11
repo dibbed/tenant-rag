@@ -26,6 +26,7 @@ try:
 except ImportError:
     PROMETHEUS_AVAILABLE = False
 
+from ragbot import __version__
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 
@@ -98,7 +99,7 @@ class MetricsManager:
         )
         self._metrics["app_info"].info(
             {
-                "version": "1.0.0",
+                "version": __version__,
                 "vector_db": settings.vector_db,
                 "llm_provider": settings.llm.provider,
                 "embedding_provider": settings.embedding.provider,
