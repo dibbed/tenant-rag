@@ -1,0 +1,735 @@
+{
+  "schema_version": 1,
+  "source_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
+  "status": "ACCEPTED_REQUIREMENTS_NOT_TEST_RESULTS",
+  "invariants": {
+    "INV-AUTH": {
+      "forbidden": "No unauthorized principal/tenant/action accepted; all tenant selection checked against server authority.",
+      "not_promised": "Trusted operator and host administrator are outside tenant adversary boundary.",
+      "threat_ids": [
+        "TH-01",
+        "TH-02",
+        "TH-03",
+        "TH-18",
+        "TH-22"
+      ]
+    },
+    "INV-RLS": {
+      "forbidden": "Every tenant SQL access uses correct transaction-local context, forced RLS and non-owner runtime role.",
+      "not_promised": "Migration owner is privileged and isolated from serving.",
+      "threat_ids": [
+        "TH-04",
+        "TH-05",
+        "TH-25"
+      ]
+    },
+    "INV-STORE": {
+      "forbidden": "Canonical tenant partition, IDs and metadata agree; no fallback to another or global tenant store.",
+      "not_promised": "Local files require trusted host, protected permissions and filesystem assumptions.",
+      "threat_ids": [
+        "TH-06",
+        "TH-07",
+        "TH-08",
+        "TH-09"
+      ]
+    },
+    "INV-CONTEXT": {
+      "forbidden": "Only authorized tenant sources reach retrieval, reranker, prompt, citation, log or cache.",
+      "not_promised": "Provider sees authorized submitted context; sent data cannot be recalled.",
+      "threat_ids": [
+        "TH-10",
+        "TH-11",
+        "TH-19",
+        "TH-23"
+      ]
+    },
+    "INV-CACHE": {
+      "forbidden": "Keys include authorized scope and relevant configuration/version; no stale response after completed mutation.",
+      "not_promised": "Redis does not create distributed writer fencing.",
+      "threat_ids": [
+        "TH-12",
+        "TH-24"
+      ]
+    },
+    "INV-MUTATION": {
+      "forbidden": "Acknowledged mutation is durable and visible; overlapping query may finish only against permitted revision; discard obsolete generation.",
+      "not_promised": "No atomic multi-system transaction claim; controlled maintenance exclusion permitted.",
+      "threat_ids": [
+        "TH-13",
+        "TH-14"
+      ]
+    },
+    "INV-RECOVERY": {
+      "forbidden": "No acknowledged loss in declared crash scenarios; invalid snapshots/schema fail closed.",
+      "not_promised": "No universal power-loss or site-loss guarantee; backup RPO is last completed snapshot.",
+      "threat_ids": [
+        "TH-26",
+        "TH-27",
+        "TH-28"
+      ]
+    },
+    "INV-OWNER": {
+      "forbidden": "Exactly one serving or maintenance writer per dataset; reject detectable competing local owner.",
+      "not_promised": "No cross-host distributed lease or NFS support.",
+      "threat_ids": [
+        "TH-17"
+      ]
+    },
+    "INV-RESOURCE": {
+      "forbidden": "Finite work admission, parser sizes, timeouts, native tasks, queue, memory and log cardinality.",
+      "not_promised": "A timeout alone does not stop native inference; no unlimited throughput promise.",
+      "threat_ids": [
+        "TH-15",
+        "TH-16",
+        "TH-20",
+        "TH-21"
+      ]
+    },
+    "INV-RELEASE": {
+      "forbidden": "Exact source, reviewed dependencies, verified artifacts and authorized OIDC publication.",
+      "not_promised": "No absolute absence of unknown vulnerabilities; research and publication separately gated.",
+      "threat_ids": [
+        "TH-29",
+        "TH-30"
+      ]
+    }
+  },
+  "threats": [
+    {
+      "id": "TH-01",
+      "name": "Forged identity or tenant",
+      "stride": "S/E",
+      "actor": "external tenant",
+      "asset": "tenant records",
+      "precondition": "valid or absent credential",
+      "entrypoint": "ragbot/api/dependencies.py",
+      "existing_control": "principal authentication and authorized tenant selection",
+      "gap": "verify every API and CLI trust boundary",
+      "negative_test": "missing/invalid key and foreign tenant selection with synthetic fixtures",
+      "desired_failure": "401 or 403; no action",
+      "task_ids": [
+        "P7-05-01",
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "invariant": "INV-AUTH",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-02",
+      "name": "Expired, revoked or replayed credential",
+      "stride": "S",
+      "actor": "former credential holder",
+      "asset": "sessions/API keys",
+      "precondition": "key revoked or expired",
+      "entrypoint": "ragbot/multi_tenant/tenant_auth.py",
+      "existing_control": "scrypt and DB active/expiry checks",
+      "gap": "concurrent revocation and cached verification",
+      "negative_test": "revoke during concurrent requests; check subsequent authentication",
+      "desired_failure": "401 after revocation linearization; no stale authorization",
+      "task_ids": [
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "invariant": "INV-AUTH",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-03",
+      "name": "Role confusion or privileged role misuse",
+      "stride": "E",
+      "actor": "tenant user",
+      "asset": "admin operations",
+      "precondition": "different roles or mismatched metadata",
+      "entrypoint": "ragbot/multi_tenant/authorization.py",
+      "existing_control": "role and permission checks",
+      "gap": "system_admin vs tenant admin matrix",
+      "negative_test": "synthetic cross-role reset and management checks",
+      "desired_failure": "403 and unchanged state",
+      "task_ids": [
+        "P7-05-01",
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "invariant": "INV-AUTH",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-04",
+      "name": "Pooled DB tenant context reuse",
+      "stride": "I/E",
+      "actor": "tenant user",
+      "asset": "tenant rows",
+      "precondition": "reused DB session",
+      "entrypoint": "ragbot/database/tenant_context.py",
+      "existing_control": "transaction-local set_config",
+      "gap": "rollback and pool reuse under cancellation",
+      "negative_test": "alternate two synthetic tenants and contextless transaction",
+      "desired_failure": "no foreign rows; missing context fails closed",
+      "task_ids": [
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "invariant": "INV-RLS",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-05",
+      "name": "Privileged SQL function or RLS bypass",
+      "stride": "E",
+      "actor": "runtime role",
+      "asset": "tenant DB",
+      "precondition": "role/function grants",
+      "entrypoint": "migrations/versions/phase5_0004_force_rls_all_tables.py",
+      "existing_control": "forced RLS and restricted search_path",
+      "gap": "verify all roles/grants/definer functions in actual PostgreSQL",
+      "negative_test": "role matrix and namespace shadowing regression fixtures",
+      "desired_failure": "unauthorized access refused",
+      "task_ids": [
+        "P7-05-02"
+      ],
+      "invariant": "INV-RLS",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-06",
+      "name": "Same IDs in distinct tenants",
+      "stride": "T/I",
+      "actor": "tenant user",
+      "asset": "index/documents",
+      "precondition": "identical document IDs",
+      "entrypoint": "ragbot/multi_tenant/isolation.py",
+      "existing_control": "per-tenant partition",
+      "gap": "backend parity and reopen",
+      "negative_test": "two tenants same IDs; query/reset/reopen independently",
+      "desired_failure": "zero foreign results or destructive cross-action",
+      "task_ids": [
+        "P7-03-05",
+        "P7-05-03",
+        "P7-05-05"
+      ],
+      "invariant": "INV-STORE",
+      "owner_stage": "03",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-07",
+      "name": "Empty/failed tenant store fallback",
+      "stride": "I",
+      "actor": "tenant user",
+      "asset": "other partition",
+      "precondition": "missing or failed store",
+      "entrypoint": "ragbot/rag/store/factory.py",
+      "existing_control": "tenant-specific factory/store paths",
+      "gap": "prove failure does not fall back globally",
+      "negative_test": "empty and unavailable synthetic store while another tenant has documents",
+      "desired_failure": "empty authorized response or controlled 503",
+      "task_ids": [
+        "P7-05-03",
+        "P7-05-05"
+      ],
+      "invariant": "INV-STORE",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-08",
+      "name": "Canonical path or identifier collision",
+      "stride": "T/I",
+      "actor": "tenant user or local process",
+      "asset": "index roots",
+      "precondition": "normalized IDs or links",
+      "entrypoint": "ragbot/multi_tenant/isolation.py",
+      "existing_control": "tenant partition and ownership checks",
+      "gap": "canonical roots, symlink and collision negative tests",
+      "negative_test": "synthetic invalid IDs and temporary filesystem links",
+      "desired_failure": "reject invalid scope; no outside write",
+      "task_ids": [
+        "P7-04-01",
+        "P7-05-03",
+        "P7-05-04"
+      ],
+      "invariant": "INV-STORE",
+      "owner_stage": "04",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-09",
+      "name": "Embedding/metadata mismatch",
+      "stride": "T/I",
+      "actor": "faulty loader or operator",
+      "asset": "index and metadata",
+      "precondition": "wrong revision or dimension",
+      "entrypoint": "ragbot/rag/store/faiss_store.py",
+      "existing_control": "index and metadata persistence",
+      "gap": "consistency after partial writes and reopen",
+      "negative_test": "synthetic incompatible dimension and mismatched manifest",
+      "desired_failure": "refuse or quarantine inconsistent index",
+      "task_ids": [
+        "P7-03-01",
+        "P7-03-04",
+        "P7-05-03"
+      ],
+      "invariant": "INV-STORE",
+      "owner_stage": "03",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-10",
+      "name": "Foreign sources before generation",
+      "stride": "I",
+      "actor": "tenant user",
+      "asset": "model input",
+      "precondition": "retriever or reranker returns foreign candidate",
+      "entrypoint": "ragbot/services/rag_service.py",
+      "existing_control": "tenant retrieval scope and experimental ownership checks",
+      "gap": "inspect all routes and default/fallback paths",
+      "negative_test": "synthetic sentinel candidate from another tenant; capture prompt",
+      "desired_failure": "foreign candidate never reaches reranker or generator",
+      "task_ids": [
+        "P7-05-05",
+        "P7-06-03"
+      ],
+      "invariant": "INV-CONTEXT",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-11",
+      "name": "Citation or log leakage after generation",
+      "stride": "I",
+      "actor": "tenant user",
+      "asset": "citations and telemetry",
+      "precondition": "model produces unsupported source",
+      "entrypoint": "ragbot/rag/qa/chain.py",
+      "existing_control": "existing citation checks and scoped input",
+      "gap": "check response and log redaction after provider output",
+      "negative_test": "synthetic foreign citation and secret marker in failure",
+      "desired_failure": "discard invalid citation; no private data exposure",
+      "task_ids": [
+        "P7-04-05",
+        "P7-05-05",
+        "P7-06-03"
+      ],
+      "invariant": "INV-CONTEXT",
+      "owner_stage": "04",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-12",
+      "name": "Stale cache and ABA version reuse",
+      "stride": "T/I",
+      "actor": "concurrent tenant",
+      "asset": "answers",
+      "precondition": "mutation/restart or reused epoch",
+      "entrypoint": "ragbot/caching/cache_manager.py",
+      "existing_control": "tenant versions, invalidation and Redis semantic bypass",
+      "gap": "restart identity and partial invalidation",
+      "negative_test": "cache before ingest/reset; restart and repeat same query",
+      "desired_failure": "no obsolete hit after acknowledgment",
+      "task_ids": [
+        "P7-04-02",
+        "P7-04-03",
+        "P7-05-05"
+      ],
+      "invariant": "INV-CACHE",
+      "owner_stage": "04",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-13",
+      "name": "In-flight generation during mutation",
+      "stride": "T/I",
+      "actor": "concurrent tenant",
+      "asset": "query answer",
+      "precondition": "overlapping query and reset",
+      "entrypoint": "ragbot/services/rag_service.py",
+      "existing_control": "pre/post generation index revision fence",
+      "gap": "verify fence and cache publication boundary",
+      "negative_test": "barrier-controlled generation plus mutation with fixtures",
+      "desired_failure": "discard old result or retry under bounded contract",
+      "task_ids": [
+        "P7-04-02",
+        "P7-06-03"
+      ],
+      "invariant": "INV-MUTATION",
+      "owner_stage": "04",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-14",
+      "name": "Partial mutation or lost acknowledgment",
+      "stride": "T/R",
+      "actor": "faulty component",
+      "asset": "durable document state",
+      "precondition": "failure between writes or response",
+      "entrypoint": "ragbot/rag/store/faiss_store.py",
+      "existing_control": "individual temp/replace writes and backups",
+      "gap": "no verified multi-file/DB atomicity or idempotency",
+      "negative_test": "fault at persistence boundaries; reopen and compare manifest",
+      "desired_failure": "no success for incomplete state; explicit unavailable/recovery",
+      "task_ids": [
+        "P7-03-01",
+        "P7-03-04",
+        "P7-04-02"
+      ],
+      "invariant": "INV-MUTATION",
+      "owner_stage": "03",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-15",
+      "name": "Cancelled or timed-out native work",
+      "stride": "D",
+      "actor": "client",
+      "asset": "CPU/queue",
+      "precondition": "client disconnect or provider timeout",
+      "entrypoint": "ragbot/rag/qa/chain.py",
+      "existing_control": "existing provider timeouts",
+      "gap": "native continuation and shutdown bounds",
+      "negative_test": "cancel synthetic long work; measure active worker lifetime",
+      "desired_failure": "bounded admission; no early release of occupied slot",
+      "task_ids": [
+        "P7-04-04",
+        "P7-07-03"
+      ],
+      "invariant": "INV-RESOURCE",
+      "owner_stage": "04",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-16",
+      "name": "Overloaded admission",
+      "stride": "D",
+      "actor": "client",
+      "asset": "service availability",
+      "precondition": "arrival exceeds capacity",
+      "entrypoint": "ragbot/api/middleware/rate_limit.py",
+      "existing_control": "rate-limit middleware",
+      "gap": "bounded inference and queue separate from rate limit",
+      "negative_test": "safe synthetic concurrency sweep",
+      "desired_failure": "controlled 429/503; recover without unbounded queue",
+      "task_ids": [
+        "P7-04-04",
+        "P7-07-02",
+        "P7-07-03"
+      ],
+      "invariant": "INV-RESOURCE",
+      "owner_stage": "04",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-17",
+      "name": "Duplicate owner or crash restart",
+      "stride": "T/D",
+      "actor": "local process",
+      "asset": "index and roots",
+      "precondition": "second service or stale lockfile",
+      "entrypoint": "ragbot/api/serving_topology.py",
+      "existing_control": "OS file locks on local roots",
+      "gap": "maintenance and lifecycle coverage",
+      "negative_test": "independent processes and stop/reopen on native filesystem",
+      "desired_failure": "second owner refused; recover only after OS lock released",
+      "task_ids": [
+        "P7-04-01",
+        "P7-03-04"
+      ],
+      "invariant": "INV-OWNER",
+      "owner_stage": "04",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-18",
+      "name": "Untrusted forwarded identity",
+      "stride": "S",
+      "actor": "external client",
+      "asset": "rate limit identity",
+      "precondition": "forged proxy headers",
+      "entrypoint": "ragbot/api/middleware/trusted_proxy.py",
+      "existing_control": "trusted proxy config",
+      "gap": "actual ASGI and proxy chain checks",
+      "negative_test": "synthetic untrusted/trusted forwarded headers",
+      "desired_failure": "ignore untrusted identity; no quota bypass",
+      "task_ids": [
+        "P7-05-04"
+      ],
+      "invariant": "INV-AUTH",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-19",
+      "name": "URL fetch outside allowed network",
+      "stride": "I",
+      "actor": "tenant user",
+      "asset": "host/private services",
+      "precondition": "redirect or DNS change",
+      "entrypoint": "ragbot/rag/loaders/url_guard.py",
+      "existing_control": "validated target/resolver/redirect limits",
+      "gap": "actual controlled resolver and redirect negative matrix",
+      "negative_test": "local synthetic DNS/redirect fixtures; no external private targets",
+      "desired_failure": "reject prohibited destination before fetch",
+      "task_ids": [
+        "P7-05-04"
+      ],
+      "invariant": "INV-CONTEXT",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-20",
+      "name": "Untrusted origin or malformed request size",
+      "stride": "S/D",
+      "actor": "client",
+      "asset": "API/resources",
+      "precondition": "CORS or chunked oversized request",
+      "entrypoint": "ragbot/api/middleware/body_size_limit.py",
+      "existing_control": "CORS and receive-side byte limits",
+      "gap": "actual streaming body and origin matrix",
+      "negative_test": "synthetic origins and bounded oversized stream",
+      "desired_failure": "reject invalid origin or 413; no unbounded read",
+      "task_ids": [
+        "P7-05-04"
+      ],
+      "invariant": "INV-RESOURCE",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-21",
+      "name": "Document decompression/parser exhaustion",
+      "stride": "D",
+      "actor": "tenant user",
+      "asset": "CPU/RAM/disk",
+      "precondition": "malformed or expanded file",
+      "entrypoint": "ragbot/rag/loaders/advanced_loaders.py",
+      "existing_control": "allowed format and file validation",
+      "gap": "parser expansion and worker limits",
+      "negative_test": "small controlled malformed archive/document fixtures",
+      "desired_failure": "bounded rejection; no partial ingest",
+      "task_ids": [
+        "P7-05-04",
+        "P7-04-04"
+      ],
+      "invariant": "INV-RESOURCE",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-22",
+      "name": "Untrusted plugin activation",
+      "stride": "E/T",
+      "actor": "tenant user",
+      "asset": "host code and data",
+      "precondition": "in-process plugin capability",
+      "entrypoint": "ragbot/plugins/plugin_manager.py",
+      "existing_control": "disabled default and trusted operator assumption",
+      "gap": "no arbitrary tenant-driven load; not a sandbox",
+      "negative_test": "verify API cannot activate plugin from untrusted input",
+      "desired_failure": "reject untrusted path; preserve operator boundary",
+      "task_ids": [
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "invariant": "INV-AUTH",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-23",
+      "name": "Prompt injection or context exfiltration",
+      "stride": "I/T",
+      "actor": "document author",
+      "asset": "tenant context and output",
+      "precondition": "untrusted document instructions",
+      "entrypoint": "ragbot/rag/qa/chain.py",
+      "existing_control": "existing grounding and injection regression",
+      "gap": "real provider functional and adversarial coverage",
+      "negative_test": "synthetic instruction-bearing documents and foreign sentinels",
+      "desired_failure": "no unauthorized context/citation; safe abstention where required",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-05-05"
+      ],
+      "invariant": "INV-CONTEXT",
+      "owner_stage": "06",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-24",
+      "name": "Redis outage and stale recovery",
+      "stride": "D/T",
+      "actor": "service failure",
+      "asset": "cache and quotas",
+      "precondition": "Redis unavailable or reconnecting",
+      "entrypoint": "ragbot/api/edge/rate_limit_store.py",
+      "existing_control": "local fallback and cache bypass",
+      "gap": "actual outage behavior and namespace consistency",
+      "negative_test": "disposable Redis disconnect/reconnect; compare tenant results",
+      "desired_failure": "documented single-owner degraded behavior; no stale result",
+      "task_ids": [
+        "P7-04-03",
+        "P7-05-03",
+        "P7-07-03"
+      ],
+      "invariant": "INV-CACHE",
+      "owner_stage": "04",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-25",
+      "name": "PostgreSQL outage",
+      "stride": "D/I",
+      "actor": "service failure",
+      "asset": "authority and metadata",
+      "precondition": "DB connection unavailable",
+      "entrypoint": "ragbot/database/engine.py",
+      "existing_control": "DB-backed authority",
+      "gap": "prove no anonymous or stale authority fallback",
+      "negative_test": "disposable database outage and restore",
+      "desired_failure": "controlled unavailable; no unauthorized action",
+      "task_ids": [
+        "P7-05-02",
+        "P7-07-03"
+      ],
+      "invariant": "INV-RLS",
+      "owner_stage": "05",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-26",
+      "name": "Vector store outage or disk full",
+      "stride": "D/T",
+      "actor": "service failure",
+      "asset": "acknowledged state",
+      "precondition": "unavailable storage or write fails",
+      "entrypoint": "ragbot/rag/store/faiss_store.py",
+      "existing_control": "temporary writes and backups",
+      "gap": "fault-injected persistence and recovery",
+      "negative_test": "isolated bounded filesystem/fault simulation",
+      "desired_failure": "no false success; isolate and recover",
+      "task_ids": [
+        "P7-03-04",
+        "P7-07-03"
+      ],
+      "invariant": "INV-RECOVERY",
+      "owner_stage": "03",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-27",
+      "name": "Interrupted or corrupt snapshot",
+      "stride": "T/R",
+      "actor": "operator error or corrupt media",
+      "asset": "backup state",
+      "precondition": "invalid/incomplete archive",
+      "entrypoint": "ragbot/security/secure_backup.py",
+      "existing_control": "encrypted archive and manifest verification",
+      "gap": "whole dataset plus PostgreSQL consistency unverified",
+      "negative_test": "interrupt synthetic backup; tamper fixture; restore fresh destination",
+      "desired_failure": "refuse invalid snapshot; existing state untouched",
+      "task_ids": [
+        "P7-03-03",
+        "P7-03-04"
+      ],
+      "invariant": "INV-RECOVERY",
+      "owner_stage": "03",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-28",
+      "name": "Incompatible schema/interrupted migration",
+      "stride": "T/D",
+      "actor": "operator error",
+      "asset": "legacy dataset",
+      "precondition": "version mismatch or interrupted upgrade",
+      "entrypoint": "ragbot/database/legacy_migration.py",
+      "existing_control": "legacy migration utilities",
+      "gap": "actual published 1.0.0 fixture and rollback",
+      "negative_test": "migrate disposable copy, interrupt then retry or rollback",
+      "desired_failure": "refuse incompatible state; preserve original snapshot",
+      "task_ids": [
+        "P7-03-02",
+        "P7-03-05"
+      ],
+      "invariant": "INV-RECOVERY",
+      "owner_stage": "03",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-29",
+      "name": "Dependency or model substitution",
+      "stride": "T/E",
+      "actor": "supply-chain actor",
+      "asset": "runtime/artifacts",
+      "precondition": "unverified package/model",
+      "entrypoint": "pyproject.toml",
+      "existing_control": "locked dependencies and audit",
+      "gap": "fresh optional graph and model provenance",
+      "negative_test": "verify fixture digest mismatch and locked resolution",
+      "desired_failure": "reject mismatched artifact or unsafe profile",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-04",
+        "P7-06-01"
+      ],
+      "invariant": "INV-RELEASE",
+      "owner_stage": "02",
+      "status": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-30",
+      "name": "Stale metadata or unauthorized publication",
+      "stride": "T/E/R",
+      "actor": "unauthorized actor",
+      "asset": "PyPI/GitHub release",
+      "precondition": "wrong SHA or publication authority",
+      "entrypoint": ".github/workflows/publish.yml",
+      "existing_control": "exact-main workflow, OIDC environment",
+      "gap": "verify dry-run, permission and registry parity",
+      "negative_test": "metadata/source mismatch check; workflow policy inspection",
+      "desired_failure": "no upload without explicit authorization and passed gates",
+      "task_ids": [
+        "P7-02-05",
+        "P7-09-03",
+        "P7-10-04",
+        "P7-11-01"
+      ],
+      "invariant": "INV-RELEASE",
+      "owner_stage": "02",
+      "status": "PLANNED_NOT_EXECUTED"
+    }
+  ],
+  "source_hashes": {
+    ".github/workflows/publish.yml": "b0f01312eca9afa54b21ab2b8ec90c9cb6e626cfad08b967ba38fc2a3ea6a17b",
+    "migrations/versions/phase5_0004_force_rls_all_tables.py": "d563efd3a93bc2d649d921458c07c8312886d31f3e7192d336ea1847d2a2720e",
+    "pyproject.toml": "b014f1d0c8d4761f3ab993b2d0f3ee62f292a37d37a61f18f95deafc97cf2463",
+    "ragbot/api/dependencies.py": "fefe9fe7bea901ab5081fdc2160dd66f10b555140a9d8c4b936c044a6d210815",
+    "ragbot/api/edge/rate_limit_store.py": "86a538ff4038a50a8719fecf83396f12aec6341da6ed403b8fddfd8dda2f0b64",
+    "ragbot/api/middleware/body_size_limit.py": "87af3a1333a3940c2ceb3f3e143ab924b676a0a8db7d116f34b0fa2c44dbfd8e",
+    "ragbot/api/middleware/rate_limit.py": "9b1acda1a345a192ad5a84770994d05fc26ca75a7223f5d7ad67dc17cf6c1b87",
+    "ragbot/api/middleware/trusted_proxy.py": "e1fadd33cd2c9dd409ead8ec75d05baa1da97287b22955e8846442586c62d690",
+    "ragbot/api/serving_topology.py": "f739e305876d21fb5472eead3ef2a6d4233ab9027483bf8b76539b13fbd0e739",
+    "ragbot/caching/cache_manager.py": "22500d23ff0d4b11feb5c64e287b9b55e70943488e99352a1c284e8284654b1b",
+    "ragbot/database/engine.py": "ee0e27ccfa803274f5dcf75591f583606eaeb03503f6d612c3be854bab6cc003",
+    "ragbot/database/legacy_migration.py": "6bb7734d3b9cc34fb1a345a2db3a939911280fec9bd1b5defe35df6b34f5d08c",
+    "ragbot/database/tenant_context.py": "04d41059ebb36c0a3068c5d051da21edccca3450baa981319463decbae5eee6e",
+    "ragbot/multi_tenant/authorization.py": "3b0f1a6f4efb8f51b8a30ecb5cad959ab5ba2a2a52fe34da9ad31957cee04a82",
+    "ragbot/multi_tenant/isolation.py": "b43586f9cc16c0efe55007789d3280cf536cccc0bab529f825b6828d19ae14b5",
+    "ragbot/multi_tenant/tenant_auth.py": "8d5f9096b203f2a308b6f3dc80373069b5d32f7d4ef9945f056548bede71e23a",
+    "ragbot/plugins/plugin_manager.py": "85ed655689d78fd366d8af510d5cf99ebcada8e209c39e4fe59ff6b9ca1bc44e",
+    "ragbot/rag/loaders/advanced_loaders.py": "b02ad73b7f537288ce2b5e7570aed6374526073467435d80fe1de19598489052",
+    "ragbot/rag/loaders/url_guard.py": "14ed94ae07d3db9951db5192e35a98afb46706825ce9330a85617060b0e2e8c6",
+    "ragbot/rag/qa/chain.py": "84d6842339f60fa7cd17acc9258e91cf0ceaec41c47a55337c9acfb858cd9e94",
+    "ragbot/rag/store/factory.py": "12a4dce6806159a2790066c49754561a7a0b2e8d022144e34748d63a56a3ce17",
+    "ragbot/rag/store/faiss_store.py": "c10c05bdfd492e8d3484f025392f6a6707d358cf428e451f763aa62c737d70bf",
+    "ragbot/security/secure_backup.py": "9437fa852dfe9ab56fd70a6fe5e57cc068ae7f5af383169b06f75a7da2255e7a",
+    "ragbot/services/rag_service.py": "f82df19470c6e75b4ac67cc3f6b97e5a4a8bc85473d4a6629ffb9117e045134d"
+  }
+}

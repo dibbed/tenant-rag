@@ -3,7 +3,7 @@
   "plan_revision": "1.0.0",
   "source_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
   "created_at_utc": "2026-12-11T17:40:13.330461+00:00",
-  "status": "PROPOSED_NOT_APPROVED",
+  "status": "ACCEPTED_TARGET_NOT_CERTIFIED",
   "rows": [
     {
       "id": "SM-001",
@@ -2943,38 +2943,56 @@
     {
       "id": "D-SCOPE",
       "proposal": "Approve the narrow authenticated Linux CPU reference with local FAISS, PostgreSQL, Redis on/off, one serving owner, and Windows local/developer support. Untested OS, shared filesystem and distributed writers outside stable scope.",
-      "status": "PENDING",
-      "requires_explicit_owner_approval": true
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
     },
     {
       "id": "D-BACKEND",
       "proposal": "Qdrant qualifies only if secure dependency and actual server recovery gates pass. Chroma excluded from the reference until safe dependency and recovery evidence exists. If unresolved at Stage 02, restrict affected install paths and preserve user data and documented export/migration options.",
-      "status": "PENDING",
-      "requires_explicit_owner_approval": true
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
     },
     {
       "id": "D-PROVIDER",
       "proposal": "Require real local CPU embedding and generation through the HTTP API. Other provider adapters retain their existing code and configuration, conditional experimental until real qualification. No paid calls without budget authorization or silent changes to defaults.",
-      "status": "PENDING",
-      "requires_explicit_owner_approval": true
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
     },
     {
       "id": "D-OCR",
       "proposal": "OCR disabled in minimum stable reference. Optional engine profiles may qualify only after safe package graph and bounded real engine tests; otherwise document and enforce exclusions without deleting user files.",
-      "status": "PENDING",
-      "requires_explicit_owner_approval": true
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
     },
     {
       "id": "D-EXTENSION",
       "proposal": "Trusted operator-only plugins and non-reference analytics and advanced tooling experimental; no new compatibility guarantee without tests. Preserve supported CLI aliases and required migration workflow.",
-      "status": "PENDING",
-      "requires_explicit_owner_approval": true
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
     },
     {
       "id": "D-RESEARCH",
       "proposal": "Approve separate scoped stable core criteria while retaining historical RR-41 research NO-GO. Legacy retrieval default unchanged; no independent review or distributed support claim.",
-      "status": "PENDING",
-      "requires_explicit_owner_approval": true
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
     }
   ],
   "counts": {
@@ -2989,12 +3007,13 @@
     "network": "Explicit trusted proxy and origin configuration; public sanitized health; restrict docs and operator metrics at network boundary; no unmounted route claims",
     "providers": "Explicit hf_local and sentence_transformers reference proposal, pinned revisions and token/resource limits to freeze before qualification; existing defaults unchanged",
     "versions": "Exact service versions and official image digests selected in Stage 02; separately test Python floor",
-    "qualification": "PROPOSED_NOT_APPROVED"
+    "qualification": "ACCEPTED_TARGET_NOT_CERTIFIED",
+    "linux_test_environment": "WSL2 Ubuntu 22.04.5 native Linux filesystem plus Ubuntu 24.04 CI; WSL is a local integration lane, not production certification. Python 3.10 system interpreter preserved; isolated supported Python via later Stage 02 tooling."
   },
   "gates": {
     "stable_core": "NOT_STARTED",
     "retrieval_adoption": "NOT_APPROVED_RR41_BLOCKED",
-    "distributed_deployment": "NOT_APPROVED",
+    "distributed_deployment": "EXCLUDED_PENDING_ENFORCEMENT",
     "optional_backends": "PENDING_SECURITY_AND_REAL_SERVICE",
     "release_authorization": null
   },
@@ -3051,5 +3070,6 @@
       "task": "P7-05-01"
     }
   ],
-  "qualification": "Proposed target, not current stable certification. All material changes require explicit owner acceptance. Planned test jobs are not existing successful CI jobs. No removal or dependency changes authorized by this record."
+  "qualification": "Accepted target scope under owner-delegated technical authority; not current certification. Conditional backends/providers/engines require their actual gates. No publication authorization.",
+  "scope_decision_at_utc": "2026-12-11T17:56:04.423371+00:00"
 }

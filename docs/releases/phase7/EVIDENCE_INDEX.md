@@ -23,7 +23,20 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 - [Exact-main verification](artifacts/00/closure-d99d2ba/g00-verification.json) SHA-256 `3ca778c8c245bf1be68657a7e108083e57ee22c66dd4be8f20138d109fcb1c33`
 
-## Stage 01 proposed matrix (not approved)
+## Stage 01 accepted target scope (not certified)
 
-- [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md) SHA-256 `52040c0850462169918e48f2f98193b6f2fddb5fa899230d05ddacda056e5fcd`
-- [support_matrix.json](support_matrix.json) SHA-256 `77f1462220fa0c62c6db53bf135431b59ff9f62851e15dd552f4076e24ddadf8`
+- [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md) SHA-256 `c71c005c089252e7f5700516e1c37d38ff8f880564cb779f9ebf71af56281353`
+- [support_matrix.json](support_matrix.json) SHA-256 `669ebd359040d9bbed4d064a2353406247eb3fa18f67f16de61273879e62b06b`
+
+- [WSL inventory](artifacts/01/wsl-inventory.json) SHA-256 `6039cc02ee4c199906118d2875e096dc3d9f9144e90c543bfded05b13f2f650b`
+
+## G01 frozen planning artifacts
+
+- [THREAT_MODEL.md](THREAT_MODEL.md) SHA-256 `b56cf85f003adaa52985ba704bf0546d6d4f795063826e7abf3af15e12baafa4`
+- [threat_model.json](threat_model.json) SHA-256 `c8417bfb36de7ce3d31a36b37fc956c099953b2b60c36ed508f3460376963ba0`
+- [ACCEPTANCE_CONTRACT.md](ACCEPTANCE_CONTRACT.md) SHA-256 `17e86f20ac3e2efceff411fd135adf10bf12a34cd1896a401ff53a1505cd0aad`
+- [acceptance_protocol.json](acceptance_protocol.json) SHA-256 `ad4bfd30c4731494a9ec06a9726d3f46f0f97790cf6c847838abb9ea4f828e21`
+- [DATA_CONSISTENCY_CONTRACT.md](DATA_CONSISTENCY_CONTRACT.md) SHA-256 `a166c35a606794719620f9f70ab19b7c533b857444691daf0a990b3e90bf3f65`
+- [data_consistency_contract.json](data_consistency_contract.json) SHA-256 `21117776d05fc1ffc491a21a7faf5663db863d723703d1e148068535e9298a7d`
+- [requirement_traceability.json](requirement_traceability.json) SHA-256 `b4a62b5041764e723bcfe5925c7e3d4b0eea85ee5bf4387861c2dd5502182545`
+- [0007-scoped-stable-core-and-recovery-contract.md](../../adr/0007-scoped-stable-core-and-recovery-contract.md) SHA-256 `40a0a3a759f64a7b2088798d7b1fe6365a61aaea37f14e295492902248897d2f`
