@@ -1545,15 +1545,24 @@ class RAGService:
             question, conversation_history
         )
 
-        # Check semantic cache first (disabled for ambiguous short follow-ups that depend on prior turn)
-        if self.semantic_cache and retrieval_query == question:
+        # A local semantic-answer cache has no cross-process invalidation protocol.
+        # Redis exact-query helpers are separate; never reuse local tenant answers
+        # in a Redis-configured deployment, including Redis connection failures.
+        use_semantic_cache = (
+            self.semantic_cache is not None
+            and retrieval_query == question
+            and not (tenant_id is not None and settings.enable_redis)
+        )
+        if use_semantic_cache and self.semantic_cache is not None:
             try:
                 cached_result = await self.semantic_cache.get_similar_answer(
                     question,
                     tenant_id=tenant_id,
                     **cache_ctx,
                 )
-                if cached_result:
+                if cached_result and cache_ctx == self._cache_version_context(
+                    tenant_id=tenant_id, has_retriever=retriever is not None
+                ):
                     logger.info("Found semantically similar answer in cache")
                     cached_qr = QueryResult(
                         answer=cached_result.answer,
@@ -1589,7 +1598,7 @@ class RAGService:
                         )
                     return cached_qr
             except Exception as e:
-                logger.warning(f"Error checking semantic cache: {e}")
+                logger.warning("Error checking semantic cache", error_type=type(e).__name__)
                 self.component_error_counts["semantic_cache"] += 1
 
         try:
@@ -1888,7 +1897,14 @@ class RAGService:
             )
 
             # Cache the result in semantic cache if confidence is high enough and standalone
-            if self.semantic_cache and confidence_score > 0.7 and retrieval_query == question:
+            if (
+                use_semantic_cache
+                and self.semantic_cache is not None
+                and confidence_score > 0.7
+                and cache_ctx == self._cache_version_context(
+                    tenant_id=tenant_id, has_retriever=retriever is not None
+                )
+            ):
                 try:
                     await self.semantic_cache.cache_answer(
                         query=question,
@@ -1907,7 +1923,7 @@ class RAGService:
                     )
                     logger.debug("Answer cached in semantic cache")
                 except Exception as e:
-                    logger.warning(f"Failed to cache answer: {e}")
+                    logger.warning("Failed to cache answer", error_type=type(e).__name__)
                     self.component_error_counts["semantic_cache"] += 1
 
             # Track tenant usage without storing raw plaintext queries in audit logs
@@ -2772,12 +2788,22 @@ class RAGService:
             )
             or "default"
         )
+        strategy = "advanced" if has_retriever else "basic"
+        cfg = settings.advanced_retrieval
+        if has_retriever and cfg.experimental_fusion != "legacy":
+            # Experimental scores and windows are not interchangeable with legacy cache entries.
+            strategy = (
+                f"experimental:{cfg.experimental_fusion}:{cfg.experimental_candidate_window}:"
+                f"{cfg.experimental_sparse_weight}:{cfg.experimental_normalization}:{cfg.experimental_rank_constant}:"
+                f"{cfg.enable_hybrid}:{cfg.keyword_search_enabled}:{cfg.enable_expansion}:"
+                f"{cfg.enable_reranking}:{cfg.reranker_model}:{cfg.reranker_threshold}"
+            )
         return {
             "index_version": index_version,
             "embedding_model": emb_model,
             # Entries produced before pre-generation ownership filtering are stale.
             "prompt_version": "v3_tenant_context_boundary",
-            "retrieval_strategy": "advanced" if has_retriever else "basic",
+            "retrieval_strategy": strategy,
         }
 
     def _contextualize_retrieval_query(

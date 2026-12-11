@@ -4,6 +4,8 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+- Complete six-arm scoped HTTP serving benchmark and validated resource/quality analysis. Add validated experimental RRF/linear opt-in with legacy default unchanged; serialize native reranker work per serving loop, redact tested failure logs and guard stale local tenant semantic answers in Redis-configured deployments. Add two security regressions. No default or release changes.
+
 - Complete frozen V3 exploratory reranker and 36-call generation probes; record paired statistics and AI semantic review. Fix Redis tenant exact-query stale L1 and concurrent initialization, and Qdrant scoped clear persistence; add real Redis and four-backend integration matrix. No default or release changes.
 
 - Freeze a separate, explicitly single-model AI-reviewed V3 exploratory corpus and protocol before scoring; preserve the pending independent-review candidate and release gate. Record 1,200 real retrieval rows and 18 local Qwen generation calls including negative results. Fix metadata reranking short-batch score validation/timeout and full-text deduplication, with six red-to-green regressions. No production strategy default or release change.

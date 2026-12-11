@@ -259,8 +259,8 @@ class AdvancedRetriever:
                     retrieval_metadata["errors"].append("expansion_timeout")
                     retrieval_metadata["stages"]["expansion"] = "timeout"
                 except Exception as e:
-                    logger.warning(f"Query expansion failed: {e}")
-                    retrieval_metadata["errors"].append(f"expansion_error: {e!s}")
+                    logger.warning("Query expansion failed", error_type=type(e).__name__)
+                    retrieval_metadata["errors"].append(f"expansion_error: {type(e).__name__}")
                     retrieval_metadata["stages"]["expansion"] = "failed"
             else:
                 retrieval_metadata["stages"]["expansion"] = "disabled"
@@ -304,8 +304,8 @@ class AdvancedRetriever:
                         merged.append(doc)
 
                 except Exception as e:
-                    logger.warning(f"Search failed for query '{q}': {e}")
-                    retrieval_metadata["errors"].append(f"search_error: {e!s}")
+                    logger.warning("Search failed", error_type=type(e).__name__, query_length=len(q))
+                    retrieval_metadata["errors"].append(f"search_error: {type(e).__name__}")
 
             initial_results = merged
             retrieval_metadata["stages"]["search"] = "success"
@@ -339,7 +339,7 @@ class AdvancedRetriever:
 
                 except Exception as e:
                     logger.warning(
-                        f"Rerank with metadata failed, trying basic rerank: {e}"
+                        "Rerank with metadata failed, trying basic rerank", error_type=type(e).__name__
                     )
                     try:
                         final_results = await asyncio.wait_for(
@@ -348,7 +348,7 @@ class AdvancedRetriever:
                         )
                         retrieval_metadata["stages"]["reranking"] = "success_basic"
                     except Exception as e2:
-                        logger.warning(f"Basic rerank also failed: {e2}")
+                        logger.warning("Basic rerank also failed", error_type=type(e2).__name__)
                         retrieval_metadata["errors"].append(f"rerank_error: {e2!s}")
                         retrieval_metadata["stages"]["reranking"] = "failed"
                         final_results = initial_results[:top_k]
@@ -424,9 +424,9 @@ class AdvancedRetriever:
 
         except Exception as e:
             metrics_manager.record_error("advanced_retrieval", "retriever")
-            logger.error(f"Advanced retrieval failed: {e}")
+            logger.error("Advanced retrieval failed", error_type=type(e).__name__, query_length=len(query))
             raise RetrievalError(
-                f"Failed to retrieve documents: {e!s}", query=query, details=str(e)
+                "Failed to retrieve documents", details=type(e).__name__
             ) from e
 
     async def _basic_search(self, query: str, top_k: int) -> list[VectorDocument]:

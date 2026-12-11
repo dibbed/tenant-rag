@@ -148,3 +148,18 @@ Configures the trusted in-process plugin loader and hook executor.
 | `PLUGINS_AUTO_LOAD` | `boolean` | `false` | Automatically load all plugins from the directory at startup. |
 | `PLUGINS_ALLOW_DYNAMIC_LOADING` | `boolean` | `true` | Allow runtime plugin loading and reloading via CLI or API. |
 
+### Experimental retrieval fusion (opt-in)
+
+These flags are research-backed options, not a recommendation to change the default. Restart the service after configuration changes. The legacy threshold and query-length weighting are not comparable with experimental scores.
+
+| Environment variable | Default | Allowed values |
+|---|---|---|
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_FUSION` | `legacy` | `legacy`, `rrf`, `linear` |
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_CANDIDATE_WINDOW` | `10` | 1 through 50 per arm |
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_SPARSE_WEIGHT` | `0.9` | 0 through 1, finite; linear only |
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_NORMALIZATION` | `rank` | `rank`, `minmax`; linear only |
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_RANK_CONSTANT` | `60` | 1 through 1000; RRF only |
+
+Experimental fusion requires advanced hybrid retrieval and a zero legacy min-hybrid-score threshold. It rejects missing or foreign tenant ownership labels before fusion; migrate/verify legacy unlabelled documents before opting in. It does not activate a new reranker or disable expansion automatically. Score ranges are not calibrated relevance probabilities. Keep existing defaults unless an independent evaluation justifies adoption.
+
+When `ENABLE_REDIS=true`, tenant-scoped RAG queries bypass the process-local semantic-answer cache because local index epochs cannot certify cross-worker invalidation. Exact-query Redis cache helpers and rate limiting remain distinct. This is not distributed synchronization of local vector stores; do not infer multi-writer consistency from Redis being enabled. Single-worker/local semantic cache behavior remains available with Redis disabled.

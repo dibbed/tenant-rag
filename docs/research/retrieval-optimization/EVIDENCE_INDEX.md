@@ -52,3 +52,7 @@ See [Phase 6 continuation report](PHASE6_CONTINUATION_REPORT.md) for exact comma
 ## V3 AI-assisted exploratory evidence
 
 See [V3_AI_REVIEW_REPORT.md](V3_AI_REVIEW_REPORT.md). Frozen protocol/labels commit 98143666223f2c5514e1388ec2656fc7c20f6f68. Raw AI submissions and 104 pair adjudications; 1,200 real retrieval rows (run_v3_ai_pilot retrieval); 18 real Qwen BF16 calls (run_v3_ai_local_generation --feasibility-only). No independent human labels or final holdout. Six metadata rerank/dedup red-to-green regressions; affected suite 51 passed. Prior exact-head CI 48627663174/48627663197 green; latest head needs fresh CI.
+
+## HTTP and runtime continuation
+
+See [HTTP_RUNTIME_CONTINUATION_REPORT.md](HTTP_RUNTIME_CONTINUATION_REPORT.md) and [artifacts/v3-http-combined.json](artifacts/v3-http-combined.json). Six arms, 252 measured HTTP rows; experimental fusion and per-loop contention regressions, local cache boundary tests. Prior exact 1129b50 CI green; fresh commit requires verification.

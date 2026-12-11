@@ -8,7 +8,13 @@ support, validation, and type safety using Pydantic Settings.
 from pathlib import Path
 from typing import Any, Literal
 
-from pydantic import AliasChoices, Field, ValidationInfo, field_validator
+from pydantic import (
+    AliasChoices,
+    Field,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 from pydantic_settings import BaseSettings as PydanticBaseSettings
 from pydantic_settings import SettingsConfigDict
 
@@ -607,6 +613,19 @@ class AdvancedRetrievalSettings(PydanticBaseSettings):
     min_hybrid_score: float = Field(
         default=0.0, description="Minimum hybrid score threshold"
     )
+
+    # Research-backed experimental options; legacy remains the default.
+    experimental_fusion: Literal["legacy", "rrf", "linear"] = Field(default="legacy")
+    experimental_candidate_window: int = Field(default=10, ge=1, le=50)
+    experimental_sparse_weight: float = Field(default=0.9, ge=0.0, le=1.0, allow_inf_nan=False)
+    experimental_normalization: Literal["rank", "minmax"] = Field(default="rank")
+    experimental_rank_constant: int = Field(default=60, ge=1, le=1000)
+
+    @model_validator(mode="after")
+    def _validate_experimental_fusion(self) -> "AdvancedRetrievalSettings":
+        if self.experimental_fusion != "legacy" and self.min_hybrid_score != 0:
+            raise ValueError("Experimental fusion requires min_hybrid_score=0; legacy thresholds are not comparable")
+        return self
 
     # Query expansion settings
     enable_expansion: bool = Field(default=True, description="Enable query expansion")

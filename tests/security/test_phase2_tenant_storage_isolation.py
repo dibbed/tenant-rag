@@ -476,3 +476,38 @@ def test_query_api_returns_503_when_tenant_storage_is_unavailable():
     assert response.status_code == status.HTTP_503_SERVICE_UNAVAILABLE
     assert response.json()["detail"] == "Tenant storage is unavailable"
     assert "/srv/data" not in response.text
+
+
+@pytest.mark.asyncio
+async def test_redis_configured_tenant_query_never_uses_local_semantic_answer(tenant_env, monkeypatch):
+    service, _, _ = tenant_env
+    monkeypatch.setattr(VectorStoreFactory, "create_store", HealthyFactory())
+    monkeypatch.setattr(settings, "enable_redis", True)
+    await _ingest(service, "tenant_b", BETA_TEXT)
+    service.semantic_cache.get_similar_answer.return_value = SimpleNamespace(
+        answer="stale answer from a different worker's local index epoch",
+        context=["old source"], confidence_score=1.0, metadata={}
+    )
+    result = await service.query_documents(QUESTION, tenant_id="tenant_b")
+    assert BETA_TEXT in result.answer
+    service.semantic_cache.get_similar_answer.assert_not_awaited()
+    service.semantic_cache.cache_answer.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_cache_hit_invalidated_while_lookup_awaits_is_not_returned(tenant_env, monkeypatch):
+    service, _, _ = tenant_env
+    monkeypatch.setattr(VectorStoreFactory, "create_store", HealthyFactory())
+    monkeypatch.setattr(settings, "enable_redis", False)
+    await _ingest(service, "tenant_b", BETA_TEXT)
+    version = ["v1"]
+    service.semantic_cache.get_index_version.side_effect = lambda _: version[0]
+
+    async def lookup(*_args, **_kwargs):
+        version[0] = "v2"
+        return SimpleNamespace(answer="stale", context=["old source"], confidence_score=1.0, metadata={})
+
+    service.semantic_cache.get_similar_answer.side_effect = lookup
+    result = await service.query_documents(QUESTION, tenant_id="tenant_b")
+    assert BETA_TEXT in result.answer
+    service.semantic_cache.cache_answer.assert_not_awaited()

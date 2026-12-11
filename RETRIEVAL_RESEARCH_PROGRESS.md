@@ -4,7 +4,7 @@ Base: `0b5f945a84c85e278bc09330d513e4de6c029915` (remote main). Branch `research
 
 This is an evidence-backed interim ledger, not the full definition of done. Statuses apply to scoped experiments as described, not generalized production claims. Some independent tasks ran concurrently; grouped pilot was created after v1 exploration, and fixed pilot configurations were chosen before pilot held-out scoring. V1 historical held-out outcomes were not used for new tuning. No post-pilot held-out tuning.
 
-Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=18; FIXED_VERIFIED=14; IN_PROGRESS=5; BLOCKED=1; REJECTED_WITH_EVIDENCE=3; TODO=0. Terminal scoped tasks: 36/42 (85.7%); not a measure of release readiness.
+Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=20; FIXED_VERIFIED=15; IN_PROGRESS=3; BLOCKED=1; REJECTED_WITH_EVIDENCE=2; TODO=0. Terminal scoped tasks: 38/42 (90.5%); not a measure of release readiness.
 
 | Task | Objective | Status | Evidence / remaining work |
 |---|---|---|---|
@@ -15,7 +15,7 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=18; FIXED_VERIFIED=14; I
 | RR-05 | Failure attribution | EXPERIMENT_COMPLETE | All 36 actual calls on prespecified 12 dev IDs, BM25/RRF/oracle, full retrospective AI semantic review and paired attribution; no independent grading or general generation claim. |
 | RR-06 | Language evaluation | EXPERIMENT_COMPLETE | Separate EN/FA v1 summaries; grouped pilot includes bilingual, no claim of external coverage. |
 | RR-07 | Corpus audit | EXPERIMENT_COMPLETE | Prior overlap/language review; both v1 and v2 gold/citation tenant IDs checked across 256 queries, no mismatches. Validator gaps in document-level scope and required checksums reproduced and patched; 7 isolated tests passed, full CI pending. |
-| RR-08 | Expanded corpus | IN_PROGRESS | Owner-authorized AI review complete 300/300 and frozen exploratory V3 fully scored; zero independent human reviews, no untouched release holdout. Original candidate preserved. |
+| RR-08 | Expanded corpus | EXPERIMENT_COMPLETE | Owner-authorized single-AI reviewer alternative complete: 300/300 and 104 flagged pairs; frozen V3 fully scored. Independent human requirement not met; original candidate preserved; release remains blocked. |
 | RR-09 | Frozen splits | FIXED_VERIFIED | V2 grouped pilot freeze remains valid; V3 AI exploratory snapshot/protocol committed pre-scoring (9814366), 198/97 primary rows; second split now evaluated, not untouched independent release holdout. |
 | RR-10 | Paired statistical analysis | EXPERIMENT_COMPLETE | Clustered 2000 bootstrap/sign-flip; Holm, effect sizes; 28 v1 clusters; four statistics tests passed. |
 | RR-11 | BM25 baseline | EXPERIMENT_COMPLETE | Actual existing k1/b and normalization; reproduced and matched windows. No arbitrary retuning or production changes. |
@@ -35,20 +35,20 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=18; FIXED_VERIFIED=14; I
 | RR-25 | Pre-fusion isolation audit | FIXED_VERIFIED | Controlled foreign-owner regressions plus actual FAISS/Chroma/local and network Qdrant tenant factory, identical IDs, concurrent searches, deletion/reset/reopen verified. Legacy unlabelled documents rely on partition; no universal or hostile-backend guarantee. |
 | RR-26 | Adversarial tenant evaluation | EXPERIMENT_COMPLETE | Earlier 384 conflicting-tenant combinations; new AI pilot 1,200 strategy/query rows with zero observed candidate scope violations. Foreign candidate tests and cache regressions; no broad API security proof. |
 | RR-27 | Cache consistency | FIXED_VERIFIED | Prior reranker cache regressions fixed. Five new red-to-green semantic cache version regressions: exact explicit namespace matching and generation boundary version bump. Full authorization/concurrency matrix outstanding under RR-28/36. |
-| RR-28 | Concurrency/failure handling | IN_PROGRESS | Real Redis stale L1, concurrent connection and manager initialization regressions fixed; outage, TTL, malformed payload and native rerank timeout tests verified. Distributed semantic cache, racing mutation/write/outage recovery and global model contention remain. |
-| RR-29 | Matched performance | IN_PROGRESS | 1800 V3 retrieval/rerank rows, full 36 actual generator calls, separate reranker RSS/load times, measured in-process generation E2E; per-arm cold resource and integrated model-serving latency/concurrent load remain. |
+| RR-28 | Concurrency/failure handling | IN_PROGRESS | Per-loop cross-tenant native inference lock/cancellation and redacted retrieval errors: four red-to-green tests; Redis-configured local semantic answers bypassed and stale epoch hit/write guard: two security regressions. Real Redis/TTL/outage/initialization previously passed. Distributed vector-store mutation, multi-process inference and atomic in-flight generation still unverified. |
+| RR-29 | Matched performance | EXPERIMENT_COMPLETE | Scoped six-arm HTTP serving benchmark complete: 252 requests, pinned neural models, separate process RSS/setup, widths 1/4/nominal 8, uncached/prime/warm, zero observed HTTP errors/scope violations; 36 local LLM calls separate. Not production LLM serving, sustained load, or multi-worker coherence. |
 | RR-30 | Corpus scalability | EXPERIMENT_COMPLETE | Prior 100/1000/10000 sequential sweep plus 1k/2,5,10 tenants and 10k/10 tenants, arrival widths 1/4/8, 24 matched queries/strategy/cell, 1152 rows, zero observed scope violations/errors. Synthetic in-process workload only; real server capacity not claimed. |
-| RR-31 | Pareto analysis | EXPERIMENT_COMPLETE | Combined frozen six-arm quality/latency Pareto, all seven Holm comparisons and explicit RSS/model-load limitations; no significant comparison after adjustment or default adoption. Deployment/resource Pareto unverified. |
-| RR-32 | Configuration | REJECTED_WITH_EVIDENCE | Validated opt-in ResearchConfig/CLI remains available; frozen V3 does not support production strategy adoption (seven-comparison Holm, three second-split clusters, generation limitations). No production strategy default change. |
+| RR-31 | Pareto analysis | EXPERIMENT_COMPLETE | Frozen six-arm exploratory quality/latency and descriptive quality/HTTP p95/RSS frontiers recorded, seven Holm comparisons; no significant adoption. Different quality and serving samples, no causal or production Pareto claim. |
+| RR-32 | Configuration | FIXED_VERIFIED | Explicit validated legacy/rrf/linear opt-in runtime settings, fixed windows, strict tenant scope, shared research primitive and cache identity; ten red-to-green tests. Existing defaults preserved; no production adoption claim. |
 | RR-33 | CLI | FIXED_VERIFIED | Public corpus-review and retrieval-research implemented; installed CLI audit/export/retrieval smoke passed in all four clean wheel/sdist Python 3.11/3.12 package jobs at 66b8e7a, run 48627663197. |
 | RR-34 | Report generation | FIXED_VERIFIED | Machine-readable artifacts and interim report, evidence index, methodology, security/scale/limitations and dataset cards. |
 | RR-35 | Unit/regression tests | FIXED_VERIFIED | New finite/aligned neural output and timeout tests; combined focused suite 326 passes (8 warnings) on final local source; Ruff/Bandit passed. |
 | RR-36 | Integration/security tests | FIXED_VERIFIED | Current focused combined 374 pass/1 skip (network Qdrant stopped); separate actual 4-backend matrix 4 pass, Redis/backend/ratelimit 10 pass. Prior exact HEAD 46f2b4a security 400 per Python and real PostgreSQL 23 pass. Fresh complete CI tracked RR-37. |
-| RR-37 | CI gates | IN_PROGRESS | Prior exact HEAD 46f2b4a run 48639139519 all 20 jobs success, full 1261 pass/34 skip each Python, security 400 each, PostgreSQL 23; package 48639139545 build and four clean install smoke jobs success. New commits require fresh CI. |
-| RR-38 | Final regression audit | IN_PROGRESS | Real backend regressions red-to-green, combined local focused suite 374 pass/1 skip, separate network matrix 4 pass, changed-file Ruff/Bandit passed. Fresh exact-head full CI and remaining deployment boundaries open. |
+| RR-37 | CI gates | IN_PROGRESS | Exact 1129b50 CI 48647102640 all 20 jobs success: 1268 passed/36 skipped per Python, security 400 per Python, PostgreSQL 23; package 48647102286 success. Fresh runtime commit requires CI. |
+| RR-38 | Final regression audit | IN_PROGRESS | 44 fresh affected tests pass; full Ruff, changed runtime Bandit pass; security manifest 402, no removals. Six-arm HTTP artifacts validated. Fresh exact-head full CI pending; deployment boundaries explicitly retained. |
 | RR-39 | Documentation | FIXED_VERIFIED | Bilingual READMEs and changelog, methodology/report/evidence/limitations. Historical results preserved. |
 | RR-40 | Research transparency | FIXED_VERIFIED | Raw historical outputs, corpus hashes, pinned model and environment, commands, limitations and negative results committed; no fabricated independent judgment. |
-| RR-41 | Release readiness | BLOCKED | AI-reviewed exploratory results, not independent gold; no justified production default adoption, full serving/distributed evidence and fresh CI pending. No release candidate, version/tag or publication change. |
+| RR-41 | Release readiness | BLOCKED | AI-reviewed exploratory evidence, zero independent human review and no untouched release holdout; no justified default adoption. Distributed/real LLM serving and fresh runtime CI pending. No version/tag/release change. |
 | RR-42 | Community follow-up | FIXED_VERIFIED | COMMUNITY_FOLLOWUP_DRAFT.md prepared; not posted. |
 
 ## Evidence and continuation
@@ -69,3 +69,7 @@ Local research branch fast-forwarded to 9d505484; see [neural reranking and runt
 ## Live backend and V3 completion checkpoint
 
 See [live backend and V3 completion report](docs/research/retrieval-optimization/LIVE_BACKEND_AND_V3_COMPLETION_REPORT.md). Five scoped tasks resolved; remaining five in progress and release blocked. Separate unverified working-tree changes are not part of this checkpoint.
+
+## HTTP runtime checkpoint
+
+See [HTTP runtime continuation](docs/research/retrieval-optimization/HTTP_RUNTIME_CONTINUATION_REPORT.md). Owner-authorized AI-only scope completed, independent release requirement remains unmet; six serving arms completed. Local runtime tests verified; final exact-head CI and deployment boundaries tracked separately.

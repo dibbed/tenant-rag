@@ -7,8 +7,10 @@ import contextlib
 import copy
 import hashlib
 import json
+import threading
 import time
 from typing import Any
+from weakref import WeakValueDictionary
 
 import numpy as np
 
@@ -27,6 +29,22 @@ try:
 except ImportError:
     CrossEncoder = None
     CROSS_ENCODER_AVAILABLE = False
+
+
+# Bound native work across tenant-specific reranker instances within each serving loop.
+# Weak values allow completed loops/locks to be collected; no tenant data is shared.
+_INFERENCE_LOCKS: WeakValueDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = WeakValueDictionary()
+_INFERENCE_LOCKS_GUARD = threading.Lock()
+
+
+def _loop_inference_lock() -> asyncio.Lock:
+    loop = asyncio.get_running_loop()
+    with _INFERENCE_LOCKS_GUARD:
+        lock = _INFERENCE_LOCKS.get(loop)
+        if lock is None:
+            lock = asyncio.Lock()
+            _INFERENCE_LOCKS[loop] = lock
+        return lock
 
 
 class CrossEncoderReranker:
@@ -104,7 +122,6 @@ class CrossEncoderReranker:
         self._rerank_cache: dict[str, list[VectorDocument]] = {}
         self._cache_max_size = int(getattr(adv_settings, "rerank_cache_size", 50))
         self._cache_generation = 0
-        self._prediction_lock = asyncio.Lock()
         self._prediction_worker: asyncio.Task[list[float]] | None = None
 
         logger.info(
@@ -235,7 +252,7 @@ class CrossEncoderReranker:
 
         except TimeoutError:
             logger.warning(
-                f"Reranking timeout after {self.rerank_timeout}s for: {query}"
+                "Reranking timed out", timeout=self.rerank_timeout, query_length=len(query)
             )
             try:
                 metrics_manager.record_error("reranking", "timeout")
@@ -255,7 +272,7 @@ class CrossEncoderReranker:
             return documents[:top_k] if top_k else documents
 
         except Exception as e:
-            logger.error(f"Reranking failed: {e} for query: {query}")
+            logger.error("Reranking failed", error_type=type(e).__name__, query_length=len(query))
             try:
                 metrics_manager.record_error("reranking", "error")
 
@@ -272,7 +289,7 @@ class CrossEncoderReranker:
             except Exception as e2:
                 logger.warning(f"Failed to record error metrics: {e2}")
             raise DocumentProcessingError(
-                f"Failed to rerank documents: {e!s}",
+                "Failed to rerank documents",
                 document_type="reranking",
                 source=query,
             ) from e
@@ -332,7 +349,7 @@ class CrossEncoderReranker:
             return [doc for doc, score in filtered_docs], False
 
         except Exception as e:
-            logger.warning(f"CrossEncoder reranking failed: {e}, using fallback")
+            logger.warning("CrossEncoder reranking failed, using fallback", error_type=type(e).__name__)
             return await self._fallback_reranking(query, documents, top_k), True
 
     def _predict_scores(self, pairs: list[tuple[str, str]]) -> list[float]:
@@ -350,18 +367,19 @@ class CrossEncoderReranker:
         A timed-out caller cannot stop native CPU inference. Keep the lock until
         that worker finishes; cancelled waiters never enqueue another worker.
         """
-        await self._prediction_lock.acquire()
+        prediction_lock = _loop_inference_lock()
+        await prediction_lock.acquire()
         try:
             worker = asyncio.create_task(asyncio.to_thread(self._predict_scores, pairs))
         except BaseException:
-            self._prediction_lock.release()
+            prediction_lock.release()
             raise
 
         self._prediction_worker = worker
 
         def finished(task: asyncio.Task[list[float]]) -> None:
             self._prediction_worker = None
-            self._prediction_lock.release()
+            prediction_lock.release()
             if not task.cancelled():
                 task.exception()  # Observe errors even if the original caller timed out.
 
@@ -468,7 +486,7 @@ class CrossEncoderReranker:
             return [doc for doc, _ in ranked_docs]
 
         except Exception as e:
-            logger.error(f"Fallback reranking failed: {e}")
+            logger.error("Fallback reranking failed", error_type=type(e).__name__)
             return documents[:top_k] if top_k else documents
 
     async def rerank_with_metadata(
@@ -598,7 +616,7 @@ class CrossEncoderReranker:
             return scores
 
         except Exception as e:
-            logger.warning(f"CrossEncoder semantic score failed: {e}, using fallback")
+            logger.warning("CrossEncoder semantic score failed, using fallback", error_type=type(e).__name__)
             return await self._fallback_semantic_scores(query, documents)
 
     async def _fallback_semantic_scores(
@@ -677,7 +695,7 @@ class CrossEncoderReranker:
             return scores
 
         except Exception as e:
-            logger.error(f"Fallback semantic scoring failed: {e}")
+            logger.error("Fallback semantic scoring failed", error_type=type(e).__name__)
             return [0.0 for _ in documents]
 
     async def _calculate_metadata_scores(
@@ -762,7 +780,7 @@ class CrossEncoderReranker:
             return scores
 
         except Exception as e:
-            logger.warning(f"Metadata scoring failed: {e}")
+            logger.warning("Metadata scoring failed", error_type=type(e).__name__)
             return [0.0 for _ in documents]
 
     def get_reranker_info(self) -> dict[str, Any]:
