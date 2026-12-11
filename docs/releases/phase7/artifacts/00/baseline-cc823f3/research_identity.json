@@ -1,0 +1,98 @@
+{
+  "source_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "freeze_sha": "98143666223f2c5514e1388ec2656fc7c20f6f68",
+  "changed_v3_paths_since_freeze": [],
+  "manifest_sha256": {
+    "evals/bilingual_corpus_v1/manifest.json": "43c8b5ec82ff6f493807d49ce069a007c1acf151bca83d3d2351c93951a9b94e",
+    "evals/bilingual_corpus_v2_pilot/manifest.json": "7529f45c6363d675451b5065155424be71804943c12ed2d1a02284330c76a8aa",
+    "evals/bilingual_corpus_v3_ai_reviewed_pilot/manifest.json": "b547c561742ca39773da7401e1b42db24969b3c3ec3cecfa0b2b63cc8a03ce99",
+    "evals/bilingual_corpus_v3_candidate/manifest.json": "8a33716faf24aea0ff265ceb1bde2e20661643f5db5a71e17ac8e97762afe578"
+  },
+  "historical_human_review_count": 0,
+  "v3_second_split_exposed": true,
+  "actual_verifier_status": "PASSED_WITH_EXPECTED_V3_RELEASE_REJECTION",
+  "source_artifact_checks": [
+    {
+      "source": "v3-ai-pilot-retrieval.json",
+      "sha256": "7f0809bc443d300b5b4aea6c5af65fde46955c86b06e76c7813edb372d951f38",
+      "matches": true,
+      "analysis": "v3-ai-pilot-combined-analysis.json"
+    },
+    {
+      "source": "v3-ai-pilot-rerank-mmarco.json",
+      "sha256": "2f2da3ca3992cfd53a62581e13b5adbcb5d9862ea04e39e78bce7a5f18d90c0c",
+      "matches": true,
+      "analysis": "v3-ai-pilot-combined-analysis.json"
+    },
+    {
+      "source": "v3-ai-pilot-rerank-horizon.json",
+      "sha256": "aa9cf7618d5d467cf92e133b39c5efb7a1ad5846dc8df6548badfb45f0dcd521",
+      "matches": true,
+      "analysis": "v3-ai-pilot-combined-analysis.json"
+    },
+    {
+      "source": "v3-ai-pilot-local-generation-sample6.json",
+      "sha256": "98731088e8db297e7a85d28d19091b7ddae1a871ecf1badb085985266cb34142",
+      "matches": true,
+      "analysis": "v3-ai-pilot-combined-analysis.json"
+    },
+    {
+      "source": "v3-ai-pilot-local-generation-remaining6.json",
+      "sha256": "95f6b86baa0ffc4923d3d3e921f9781751fd94e8cb368877b4cbe7cd0070a351",
+      "matches": true,
+      "analysis": "v3-ai-pilot-combined-analysis.json"
+    },
+    {
+      "source": "v3-ai-generation-semantic-review.json",
+      "sha256": "309b2f9442dda14fe540c540c277534dd98a1ad6d03d22d0f52ba4b69f9a0e3a",
+      "matches": true,
+      "analysis": "v3-ai-pilot-combined-analysis.json"
+    },
+    {
+      "source": "v3-http-bm25.json",
+      "sha256": "5b4d605b3d9d4f0b7294b0364eb038f12cb68ac4e93fda460ca238511f755c0f",
+      "matches": true,
+      "analysis": "v3-http-combined.json"
+    },
+    {
+      "source": "v3-http-dense_e5.json",
+      "sha256": "c2e22ef502e9dd4179b2e4e7a360cab29e3504ba49feff930b3b6556d8f268c6",
+      "matches": true,
+      "analysis": "v3-http-combined.json"
+    },
+    {
+      "source": "v3-http-rrf_e5.json",
+      "sha256": "5b26147f4c86f7b96f687992855d66f8dfb74ff83bdd7b92ecee62327fecdaf6",
+      "matches": true,
+      "analysis": "v3-http-combined.json"
+    },
+    {
+      "source": "v3-http-rank_linear_e5_0.9.json",
+      "sha256": "6db099b550dbc289e325b345b070a486c0b671465d7f37937e575f9257cf70f2",
+      "matches": true,
+      "analysis": "v3-http-combined.json"
+    },
+    {
+      "source": "v3-http-rrf_mmarco.json",
+      "sha256": "e24af8a14b24cf17abbed6726161a8906990dcf49473b51994b3cb27de7f0eb4",
+      "matches": true,
+      "analysis": "v3-http-combined.json"
+    },
+    {
+      "source": "v3-http-rrf_horizon.json",
+      "sha256": "e1c5ed8701e88f3a12aad91679b425ba47f7091a5819cf42846dba77de80e061",
+      "matches": true,
+      "analysis": "v3-http-combined.json"
+    }
+  ],
+  "verified_corpora": [
+    "bilingual_corpus_v1",
+    "bilingual_corpus_v2_pilot"
+  ],
+  "v3_snapshot_summary": {
+    "documents": 120,
+    "queries": 300,
+    "primary_queries": 295,
+    "human_review_count": 0
+  }
+}

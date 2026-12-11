@@ -1,0 +1,5 @@
+# Execution log
+
+- 2026-12-11T17:03:43.085336+00:00: started Stage 00 only; verified source/tag/registry and existing CI, opened topic branch. First evidence generation failed due to truncated PyPI JSON (IncompleteRead); retried with PowerShell successfully. No runtime, lock, owner service, historical artifact or owner-prompt mutation.
+- 2026-12-11T17:09:46.747307+00:00: fresh isolated core job succeeded; 132 packages compatible, OSV audit clean, V1/V2 verified, V3 snapshot verified but release verifier rejects V3 as intended. Verified twelve historical source digests, no frozen changes. Existing 4-worker deployment examples recorded as a later defect. Test matrix job a77cd88dc1df4bd48f1af2df929cb154 running; gate remains ACTIVE.
+- 2026-12-11T17:13:11.030280+00:00: both isolated jobs exited 0. Full collection 1335 and security manifest 404 for both Python versions, deterministic RAG gate and six cache probes each. Exact PostgreSQL skip IDs reconciled; reports sanitized and persisted. Stage 00 tasks verified; G00 VERIFYING pending PR CI/merge.

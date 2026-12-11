@@ -1,0 +1,55 @@
+{
+  "observed_at_utc": "2026-12-11T17:03:43.085336+00:00",
+  "head": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "origin_main": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "tag_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "branch": "phase7/00-baseline",
+  "tracked_files": 587,
+  "owner_untracked_present": true,
+  "version": "2.0.0b1",
+  "registry": {
+    "version": "2.0.0b1",
+    "files": [
+      {
+        "filename": "tenant_rag-2.0.0b1-py3-none-any.whl",
+        "size": 645651,
+        "yanked": false,
+        "sha256": "301dcdd6db11b6bf2f7b7031ea938a3aa8b8c71bae9ffc753101ee3bd8caa7b9"
+      },
+      {
+        "filename": "tenant_rag-2.0.0b1.tar.gz",
+        "size": 591693,
+        "yanked": false,
+        "sha256": "f5bfd86f452611111c69ebb2ace91759a930b49116b8c9c3013b7bc61311c39d"
+      }
+    ]
+  },
+  "protection": {
+    "admin_protection": true,
+    "required_checks": [
+      "Tests (Python 3.11)",
+      "Tests (Python 3.12)",
+      "Security Regression Suite (Python 3.11)",
+      "Security Regression Suite (Python 3.12)",
+      "Dependency Vulnerability Check",
+      "Container Build Check",
+      "Verification Summary",
+      "PostgreSQL Verification",
+      "Static Analysis (ruff, blocking)",
+      "Static Analysis (mypy, blocking)",
+      "Static Analysis (bandit, blocking)"
+    ]
+  },
+  "open_prs": [
+    {
+      "headRefName": "docs/growth-tenant-isolation-case-study-20261209",
+      "number": 16,
+      "title": "docs: publish a practical two-tenant isolation case study"
+    }
+  ],
+  "ci_run": 48819418165,
+  "publish_runs": [
+    48819454727,
+    48820774614
+  ]
+}

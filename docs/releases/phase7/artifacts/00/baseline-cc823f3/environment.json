@@ -1,0 +1,71 @@
+{
+  "observed_at_utc": "2026-12-11T17:03:43.085336+00:00",
+  "os": "Windows-10-10.0.19045-SP0",
+  "cpu": "Intel Core i3-12100F",
+  "logical_cores": 8,
+  "ram_gib": 15.82,
+  "free_ram_gib_observed": 5.21,
+  "disk_free_bytes": 106133696512,
+  "python_versions": {
+    "3.11": "Python 3.11.9",
+    "3.12": "Python 3.12.8"
+  },
+  "uv": "uv 0.8.4 (e176e1714 2025-07-30)",
+  "docker_cli_available": false,
+  "wsl_distribution": "Ubuntu-22.04",
+  "existing_service_ports_observed": [
+    5432,
+    6379
+  ],
+  "postgres_client": "17.0.5.0",
+  "limitations": [
+    "Owner PostgreSQL server version not queried; observed client 17.0.5.0, existing listener not used for tests.",
+    "Local Docker CLI missing; Linux CI container job passed.",
+    "Model snapshot directory presence only; no weight or production provider qualification.",
+    "Python 3.11.5 floor not separately run; local 3.11.9/3.12.8 and exact-source CI verified, scope decision in G01."
+  ],
+  "model_cache_revisions": [
+    {
+      "model": "intfloat/multilingual-e5-small",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "snapshot_directory_present": true,
+      "qualification": "directory presence only; no model executed or downloaded",
+      "historical_license": "MIT",
+      "license_evidence": "docs/research/retrieval-optimization/artifacts/neural-dense-dev.json"
+    },
+    {
+      "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+      "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+      "snapshot_directory_present": true,
+      "qualification": "directory presence only; no model executed or downloaded",
+      "historical_license": "Apache-2.0",
+      "license_evidence": "docs/research/retrieval-optimization/artifacts/e5-reranker-dev.json"
+    },
+    {
+      "model": "Horizon-Labs/multilingual-reranker-small",
+      "revision": "ab6e3ce89956cd33d919807137848b90a5cce77d",
+      "snapshot_directory_present": true,
+      "qualification": "directory presence only; no model executed or downloaded",
+      "historical_license": "Apache-2.0",
+      "license_evidence": "docs/research/retrieval-optimization/artifacts/second-reranker-dev.json"
+    },
+    {
+      "model": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "snapshot_directory_present": true,
+      "qualification": "directory presence only; no model executed or downloaded",
+      "cached_model_card_license": "apache-2.0",
+      "license_qualification": "Cached model card metadata only; official license/revision and weight provenance must be reverified in Stage 06."
+    }
+  ],
+  "redis_owner_binary_version": "5.0.14.1 (observed executable version, not a live integration test)",
+  "test_resource_plan": {
+    "owner_ports_reserved": [
+      5432,
+      6379
+    ],
+    "local_tests": "Archive exact Git SHA to unique temp root; separate venvs; no service URLs injected; no destructive test against owner processes",
+    "future_services": "Disposable CI services or isolated loopback instances with unique ports and scoped IDs; verify ownership before start.",
+    "reference_linux": "CI Ubuntu 24.04; local WSL Ubuntu 22.04; Docker CLI unavailable on Windows"
+  }
+}

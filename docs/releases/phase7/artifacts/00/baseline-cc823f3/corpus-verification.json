@@ -1,0 +1,72 @@
+{
+  "bilingual_corpus_v1": {
+    "result": "verified",
+    "details": {
+      "version": "bilingual_corpus_v1",
+      "documents": 48,
+      "dev_queries": 100,
+      "heldout_queries": 60,
+      "total_queries": 160,
+      "verified": true
+    }
+  },
+  "bilingual_corpus_v2_pilot": {
+    "result": "verified",
+    "details": {
+      "version": "bilingual_corpus_v2_pilot",
+      "documents": 48,
+      "dev_queries": 64,
+      "heldout_queries": 32,
+      "total_queries": 96,
+      "verified": true
+    }
+  },
+  "bilingual_corpus_v3_candidate": {
+    "result": "expected rejection by release corpus verifier",
+    "reason": "Unverified query in release corpus: v3_sso_provisioning_01 (pending)"
+  },
+  "bilingual_corpus_v3_ai_reviewed_pilot": {
+    "result": "expected rejection by release corpus verifier",
+    "reason": "Unverified query in release corpus: v3_sso_provisioning_01 (ai_reviewed)"
+  },
+  "v3_snapshot": {
+    "version": "bilingual_corpus_v3_ai_reviewed_pilot",
+    "status": "AI_REVIEWED_EXPLORATORY_NOT_RELEASE",
+    "license": "MIT",
+    "created_at": "2026-12-10",
+    "source_manifest_sha256": "8a33716faf24aea0ff265ceb1bde2e20661643f5db5a71e17ac8e97762afe578",
+    "source_version": "bilingual_corpus_v3_candidate",
+    "review_artifact_sha256": {
+      "v3-ai-review-alpha.json": "626e37e829630661fcc5df22ad0e6d7bfd833c793192c1f6f0ec27ce356b0d53",
+      "v3-ai-review-beta.json": "a79af453700477b295a0ec6602e2753b7cac53fd7178927346b0ac162582d834",
+      "v3-semantic-screen.json": "493026844c9b01cdcc4b241ad25e0ae78f15ed9f5ef9577bd0157a7d0779f2ab",
+      "v3-ai-pair-adjudication.json": "df9a02da985396871aaf8ab45e09f9cf91c281b91e6c6761387ddd2b2eeaf76f"
+    },
+    "review_type": "AI_ASSISTED_SINGLE_MODEL_REVIEW",
+    "independent_human_review_count": 0,
+    "independence_verified": false,
+    "counts": {
+      "documents": 120,
+      "queries": 300,
+      "primary_queries": 295,
+      "splits": {
+        "dev": {
+          "primary": 198,
+          "excluded": 2
+        },
+        "heldout": {
+          "primary": 97,
+          "excluded": 3
+        }
+      }
+    },
+    "scope": "Frozen for exploratory AI-reviewed pilot only. NOT a final held-out/release corpus.",
+    "sha256": {
+      "adjudication.json": "97f26ba9db9f364fbc5e11677072001846a72acec30a5649e23af6c6b5059686",
+      "corpus_docs.jsonl": "f8287c587825304204aa2daf4a28b00db7e2e92048f4df4fa78cc7571547167d",
+      "dev_queries.jsonl": "ef41b33e530e5ee7877adb2e3490c2941db6a3bc1bf6eec0f4c417e504f44356",
+      "heldout_queries.jsonl": "7029062c246ecd48383fd744f498619f7c0bfca76197f7e7f18bd376c556e309",
+      "protocol.json": "ab59f5de9098698ac4f78c17a2de880884e0eb978e163bb77c1dba2c56dc4e4c"
+    }
+  }
+}

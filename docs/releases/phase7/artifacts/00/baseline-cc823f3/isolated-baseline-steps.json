@@ -1,0 +1,51 @@
+{
+  "source_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "started_utc": "2026-12-11T17:04:25.8265158Z",
+  "steps": [
+    {
+      "name": "uv lock --check",
+      "utc": "2026-12-11T17:04:25.8894990Z",
+      "exit_code": 0
+    },
+    {
+      "name": "uv export frozen core",
+      "utc": "2026-12-11T17:04:25.9966400Z",
+      "exit_code": 0
+    },
+    {
+      "name": "core export parity",
+      "utc": "2026-12-11T17:04:26.0776023Z",
+      "exit_code": 0
+    },
+    {
+      "name": "isolated locked core sync",
+      "utc": "2026-12-11T17:04:33.8532928Z",
+      "exit_code": 0
+    },
+    {
+      "name": "uv pip check",
+      "utc": "2026-12-11T17:04:34.0750744Z",
+      "exit_code": 0
+    },
+    {
+      "name": "actual corpus and frozen snapshot verifiers",
+      "utc": "2026-12-11T17:04:59.7656166Z",
+      "exit_code": 0
+    },
+    {
+      "name": "audit venv",
+      "utc": "2026-12-11T17:04:59.8040624Z",
+      "exit_code": 0
+    },
+    {
+      "name": "audit tooling install",
+      "utc": "2026-12-11T17:05:03.0664873Z",
+      "exit_code": 0
+    },
+    {
+      "name": "fresh Windows core dependency audit",
+      "utc": "2026-12-11T17:06:00.7465301Z",
+      "exit_code": 0
+    }
+  ]
+}
