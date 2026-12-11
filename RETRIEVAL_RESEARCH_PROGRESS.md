@@ -4,7 +4,7 @@ Base: `0b5f945a84c85e278bc09330d513e4de6c029915` (remote main). Branch `research
 
 This is an evidence-backed interim ledger, not the full definition of done. Statuses apply to scoped experiments as described, not generalized production claims. Some independent tasks ran concurrently; grouped pilot was created after v1 exploration, and fixed pilot configurations were chosen before pilot held-out scoring. V1 historical held-out outcomes were not used for new tuning. No post-pilot held-out tuning.
 
-Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=20; FIXED_VERIFIED=16; IN_PROGRESS=2; BLOCKED=1; REJECTED_WITH_EVIDENCE=2; TODO=0. Terminal scoped tasks: 39/42 (92.9%); not a measure of release readiness.
+Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=20; FIXED_VERIFIED=18; IN_PROGRESS=0; BLOCKED=1; REJECTED_WITH_EVIDENCE=2; TODO=0. Terminal scoped tasks: 41/42 (97.6%); not a measure of release readiness.
 
 | Task | Objective | Status | Evidence / remaining work |
 |---|---|---|---|
@@ -44,11 +44,11 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=20; FIXED_VERIFIED=16; I
 | RR-34 | Report generation | FIXED_VERIFIED | Machine-readable artifacts and interim report, evidence index, methodology, security/scale/limitations and dataset cards. |
 | RR-35 | Unit/regression tests | FIXED_VERIFIED | New finite/aligned neural output and timeout tests; combined focused suite 326 passes (8 warnings) on final local source; Ruff/Bandit passed. |
 | RR-36 | Integration/security tests | FIXED_VERIFIED | Current focused combined 374 pass/1 skip (network Qdrant stopped); separate actual 4-backend matrix 4 pass, Redis/backend/ratelimit 10 pass. Prior exact HEAD 46f2b4a security 400 per Python and real PostgreSQL 23 pass. Fresh complete CI tracked RR-37. |
-| RR-37 | CI gates | IN_PROGRESS | Exact c7248ef verification 48808772210 all 20 jobs success, 1294 passed/36 skipped per Python, security 404 each, PostgreSQL 23, core dependency audit 150 packages/zero advisories; package 48808771954 build/four smoke tests pass. New topology commit requires exact-head CI. |
-| RR-38 | Final regression audit | IN_PROGRESS | Prior c7248ef exact CI green and 504 local passes/1 skip; topology + entrypoint tests 12 pass; current combined 516 passed/1 skip, full Ruff and changed Bandit pass; local MyPy timed out, CI gate mandatory. Fresh network Qdrant archive remains truncated after alternate URL/range attempts, previous actual network pass retained. |
+| RR-37 | CI gates | FIXED_VERIFIED | Exact implementation f849dfce1dd7335bece6bc25821938c8a76700c4: verification 48811646676 all 20 jobs success, 1298 passed/36 skipped per Python, security 404/no skips each, PostgreSQL 23, core dependency audit 150 packages/zero advisories; package 48811646580 build/four smoke tests success. Optional reports still contain findings. |
+| RR-38 | Final regression audit | FIXED_VERIFIED | Scoped final implementation f849dfc: combined local 516 pass/1 skip, real Redis 9 pass, full CI green including MyPy; frozen corpus unchanged, all 12 aggregate source hashes verified, secret scan 583 files/zero findings. Prior real network Qdrant pass preserved; fresh archive download mismatch rejected. Multi-host operation unsupported under ADR-0006. |
 | RR-39 | Documentation | FIXED_VERIFIED | Bilingual READMEs and changelog, methodology/report/evidence/limitations. Historical results preserved. |
 | RR-40 | Research transparency | FIXED_VERIFIED | Raw historical outputs, corpus hashes, pinned model and environment, commands, limitations and negative results committed; no fabricated independent judgment. |
-| RR-41 | Release readiness | BLOCKED | NO-GO for default adoption/release: independent human gold absent, no untouched release holdout, optional Chroma advisories unpatched, final topology CI pending. Distributed rollout rejected (ADR-0006). No main/version/tag/release change. |
+| RR-41 | Release readiness | BLOCKED | Final NO-GO decision: independent human gold absent, no untouched release holdout, optional dependency advisories unpatched, no justified default adoption. Single-owner scoped implementation CI green; distributed rollout rejected. No main/version/tag/release change. |
 | RR-42 | Community follow-up | FIXED_VERIFIED | COMMUNITY_FOLLOWUP_DRAFT.md prepared; not posted. |
 
 ## Evidence and continuation
@@ -85,3 +85,7 @@ See [runtime concurrency audit](docs/research/retrieval-optimization/RUNTIME_CON
 ## Single-owner serving scope decision
 
 [ADR-0006](docs/adr/0006-single-owner-tenant-serving.md) defines supported single-owner serving and rejects distributed rollout. Exact c7248ef CI green. New source has local topology proof; exact new CI mandatory. No human review or distributed guarantee fabricated.
+
+## Final scoped engineering acceptance
+
+[Final acceptance report](docs/research/retrieval-optimization/FINAL_PHASE6_ACCEPTANCE.md). All engineering tasks have a terminal scoped disposition; release remains blocked. Verification evidence refers to exact implementation f849dfc; subsequent evidence-only documentation commit does not change executable code.

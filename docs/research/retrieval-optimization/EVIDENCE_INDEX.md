@@ -60,3 +60,7 @@ See [HTTP_RUNTIME_CONTINUATION_REPORT.md](HTTP_RUNTIME_CONTINUATION_REPORT.md) a
 ## Runtime concurrency and metric integrity
 
 [Audit](RUNTIME_CONCURRENCY_AUDIT.md): exact previous CI green, 504 current-source local passes/1 skip, nine real Redis tests, four metric integrity regressions, two security regressions. Fresh Qdrant archive truncated; no pin bypass. Distributed scope and release gates open.
+
+## Final scoped acceptance
+
+[Final acceptance](FINAL_PHASE6_ACCEPTANCE.md): exact implementation f849dfc, all 20 verification jobs and package smoke checks passed. 41/42 terminal scoped ledger tasks, no in-progress items, release NO-GO.
