@@ -3,17 +3,17 @@
   "plan_revision": "1.0.0",
   "project": "dibbed/tenant-rag",
   "target_version": "2.0.0",
-  "current_stage": "00",
+  "current_stage": "01",
   "stages": [
     {
       "id": "00",
       "name": "Inventory and freeze",
       "depends_on": [],
-      "status": "VERIFYING",
+      "status": "PASSED",
       "entry_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
-      "exit_sha": null,
+      "exit_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
       "entry_version": "2.0.0b1",
-      "exit_version": null,
+      "exit_version": "2.0.0b1",
       "tasks": [
         {
           "id": "P7-00-01",
@@ -45,13 +45,16 @@
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
           "ci_run_ids": [
-            48819418165
+            48819418165,
+            48833911511,
+            48836395351
           ],
           "artifacts": [
             "artifacts/00/baseline-cc823f3/repository.json",
-            "artifacts/00/baseline-cc823f3/package-verification.json"
+            "artifacts/00/baseline-cc823f3/package-verification.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "Start"
         },
         {
@@ -104,12 +107,16 @@
             "Static surface/defaults inventory; detailed support and threat contract deferred to Stage 01."
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
-          "ci_run_ids": [],
+          "ci_run_ids": [
+            48833911511,
+            48836395351
+          ],
           "artifacts": [
             "artifacts/00/baseline-cc823f3/surface_inventory.json",
-            "artifacts/00/baseline-cc823f3/environment.json"
+            "artifacts/00/baseline-cc823f3/environment.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "P7-00-01"
         },
         {
@@ -178,7 +185,9 @@
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
           "ci_run_ids": [
-            48819418165
+            48819418165,
+            48833911511,
+            48836395351
           ],
           "artifacts": [
             "artifacts/00/baseline-cc823f3/ci_summary.json",
@@ -189,9 +198,10 @@
             "artifacts/00/baseline-cc823f3/security-collection-3.11.json",
             "artifacts/00/baseline-cc823f3/security-collection-3.12.json",
             "artifacts/00/baseline-cc823f3/local-rag-eval-3.11.json",
-            "artifacts/00/baseline-cc823f3/local-rag-eval-3.12.json"
+            "artifacts/00/baseline-cc823f3/local-rag-eval-3.12.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "P7-00-02"
         },
         {
@@ -212,14 +222,17 @@
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
           "ci_run_ids": [
-            48819418165
+            48819418165,
+            48833911511,
+            48836395351
           ],
           "artifacts": [
             "skip_register.json",
             "SKIP_REGISTER.md",
-            "artifacts/00/baseline-cc823f3/postgres_node_evidence.json"
+            "artifacts/00/baseline-cc823f3/postgres_node_evidence.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "P7-00-03"
         },
         {
@@ -240,12 +253,16 @@
             "Human review count zero. Exposed second split. No research adoption approval."
           ],
           "commit_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
-          "ci_run_ids": [],
+          "ci_run_ids": [
+            48833911511,
+            48836395351
+          ],
           "artifacts": [
             "artifacts/00/baseline-cc823f3/research_identity.json",
-            "artifacts/00/baseline-cc823f3/corpus-verification.json"
+            "artifacts/00/baseline-cc823f3/corpus-verification.json",
+            "artifacts/00/closure-d99d2ba/g00-verification.json"
           ],
-          "next_action": "Stage gate review and CI pending; no further implementation under this task.",
+          "next_action": "Closed at G00; re-open only if evidence invalidated.",
           "depends_on": "P7-00-04"
         }
       ],
@@ -271,17 +288,20 @@
         "artifacts/00/baseline-cc823f3/surface_inventory.json",
         "skip_register.json",
         "SKIP_REGISTER.md",
-        "PLAN.md"
+        "PLAN.md",
+        "artifacts/00/closure-d99d2ba/g00-verification.json"
       ],
       "started_at_utc": "2026-12-11T17:03:43.085336+00:00",
-      "finished_at_utc": null,
-      "blockers": [
-        "Evidence-only branch review, required PR CI, normal merge and exact-main reconciliation pending. G00 is not yet passed."
-      ],
+      "finished_at_utc": "2026-12-11T17:35:31.489820+00:00",
+      "blockers": [],
       "decision_record": [
         {
           "date": "2026-12-11T17:09:46.747307+00:00",
           "decision": "Use exact-source Linux CI and a fresh isolated Windows environment. Do not copy the full owner-provided master plan into the public repo; record its SHA-256 and exact ordered task register. No scope or publication approval inferred."
+        },
+        {
+          "date": "2026-12-11T17:35:31.489820+00:00",
+          "decision": "G00 passed after PR #20 normal merge, exact merged main CI 48836395351 success, 23 raw main report summaries verified and all 16 original canonical digests verified. No executable diff. Closure recorded in evidence-only follow-up on Stage 01 branch to avoid a self-referential CI closure loop."
         }
       ],
       "active_jobs": [],
@@ -304,111 +324,285 @@
       "depends_on": [
         "00"
       ],
-      "status": "NOT_STARTED",
-      "entry_sha": null,
+      "status": "VERIFYING",
+      "entry_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
       "exit_sha": null,
-      "entry_version": null,
+      "entry_version": "2.0.0b1",
       "exit_version": null,
       "tasks": [
         {
           "id": "P7-01-01",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Define exact supported deployment profiles",
           "scope": "Define exact supported deployment profiles",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "pyproject.toml",
+            "ragbot/cli.py",
+            "ragbot/configs/migrate.py",
+            "ragbot/main.py",
+            "ragbot/api/app.py",
+            "ragbot/api/routes/__init__.py",
+            "ragbot/api/routes/query.py",
+            "ragbot/api/routes/documents.py",
+            "ragbot/api/routes/health.py",
+            "ragbot/api/dependencies.py",
+            "ragbot/api/access_mode.py",
+            "ragbot/api/serving_topology.py",
+            "ragbot/configs/settings.py",
+            "ragbot/rag/store/factory.py",
+            "ragbot/rag/qa/chain.py",
+            "ragbot/rag/loaders/advanced_loaders.py",
+            "ragbot/services/document_service.py",
+            "ragbot/outputs/health_endpoints.py",
+            "ragbot/outputs/metrics.py",
+            "README.md",
+            "README.fa.md",
+            "docs/API.md",
+            "docs/DEPLOYMENT.md",
+            "docs/configuration.md",
+            "docs/VECTOR_STORES.md",
+            "SECURITY.md",
+            "docs/adr/0006-single-owner-tenant-serving.md",
+            "env.example",
+            "ragbot/configs/env.example"
+          ],
+          "files_changed": [
+            "docs/releases/phase7/SUPPORT_MATRIX.md",
+            "docs/releases/phase7/support_matrix.json"
+          ],
           "red_evidence": null,
-          "green_evidence": null,
+          "green_evidence": {
+            "kind": "contract-document-validation",
+            "qualification": "Only planning artifact validation; no claim that future runtime gates passed."
+          },
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "109 proposed rows: 63 stable required, 35 experimental, 11 unsupported; 6 entrypoints, 9 declared extras plus core, 35 CLI names (30 active, 5 legacy-only) and 7 mounted application routes accounted for.",
+            "29 exact-source Git blob digests verified; all task references and documentation paths resolve.",
+            "All six scope decisions recorded under delegated authority; original RR-41 remains blocked; no default adoption."
+          ],
+          "limitations": [
+            "Target contract accepted, not certification. WSL missing supported interpreter and service tooling; Stage 02 selects/install isolated tools as permitted. No new release or provider spending."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Define exact supported deployment profiles",
+          "artifacts": [
+            "SUPPORT_MATRIX.md",
+            "support_matrix.json",
+            "artifacts/01/wsl-inventory.json"
+          ],
+          "next_action": "G01 review pending.",
           "depends_on": "G00"
         },
         {
           "id": "P7-01-02",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Threat model and invariants",
           "scope": "Threat model and invariants",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            ".github/workflows/publish.yml",
+            "migrations/versions/phase5_0004_force_rls_all_tables.py",
+            "pyproject.toml",
+            "ragbot/api/dependencies.py",
+            "ragbot/api/edge/rate_limit_store.py",
+            "ragbot/api/middleware/body_size_limit.py",
+            "ragbot/api/middleware/rate_limit.py",
+            "ragbot/api/middleware/trusted_proxy.py",
+            "ragbot/api/serving_topology.py",
+            "ragbot/caching/cache_manager.py",
+            "ragbot/database/engine.py",
+            "ragbot/database/legacy_migration.py",
+            "ragbot/database/tenant_context.py",
+            "ragbot/multi_tenant/authorization.py",
+            "ragbot/multi_tenant/isolation.py",
+            "ragbot/multi_tenant/tenant_auth.py",
+            "ragbot/plugins/plugin_manager.py",
+            "ragbot/rag/loaders/advanced_loaders.py",
+            "ragbot/rag/loaders/url_guard.py",
+            "ragbot/rag/qa/chain.py",
+            "ragbot/rag/store/factory.py",
+            "ragbot/rag/store/faiss_store.py",
+            "ragbot/security/secure_backup.py",
+            "ragbot/services/rag_service.py"
+          ],
+          "files_changed": [
+            "docs/releases/phase7/THREAT_MODEL.md",
+            "docs/releases/phase7/threat_model.json"
+          ],
           "red_evidence": null,
-          "green_evidence": null,
+          "green_evidence": {
+            "kind": "contract-document-validation",
+            "qualification": "Only planning artifact validation; no claim that future runtime gates passed."
+          },
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "30 threats mapped to 10 invariants, real source paths and future task IDs."
+          ],
+          "limitations": [
+            "Controls identified statically; no negative test claimed executed."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Threat model and invariants",
+          "artifacts": [
+            "THREAT_MODEL.md",
+            "threat_model.json"
+          ],
+          "next_action": "G01 review pending.",
           "depends_on": "P7-01-01"
         },
         {
           "id": "P7-01-03",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Freeze SLO, benchmark protocol and measurement budget",
           "scope": "Freeze SLO, benchmark protocol and measurement budget",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "docs/releases/phase7/artifacts/00/baseline-cc823f3/environment.json",
+            "docs/releases/phase7/artifacts/01/wsl-inventory.json",
+            "ragbot/configs/settings.py"
+          ],
+          "files_changed": [
+            "docs/releases/phase7/acceptance_protocol.json",
+            "docs/releases/phase7/ACCEPTANCE_CONTRACT.md"
+          ],
           "red_evidence": null,
-          "green_evidence": null,
+          "green_evidence": {
+            "kind": "contract-document-validation",
+            "qualification": "Only planning artifact validation; no claim that future runtime gates passed."
+          },
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "Five workloads and seeded schedule frozen; exact nominal resource, security, durability, latency and 24h soak targets defined. 120 real quality cases balanced by language/category; no retrospective tuning."
+          ],
+          "limitations": [
+            "Model/revision historical cache presence only, provenance and actual provider path pending. Targets not measured. WSL resource constraints and no paid calls."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Freeze SLO, benchmark protocol and measurement budget",
+          "artifacts": [
+            "acceptance_protocol.json",
+            "ACCEPTANCE_CONTRACT.md"
+          ],
+          "next_action": "G01 review pending.",
           "depends_on": "P7-01-02"
         },
         {
           "id": "P7-01-04",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Data consistency, durability and rollback contract",
           "scope": "Data consistency, durability and rollback contract",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "ragbot/services/rag_service.py",
+            "ragbot/rag/store/faiss_store.py",
+            "ragbot/rag/store/qdrant_store.py",
+            "ragbot/caching/cache_manager.py",
+            "ragbot/api/serving_topology.py",
+            "ragbot/database/repositories.py",
+            "ragbot/database/legacy_migration.py",
+            "ragbot/security/secure_backup.py",
+            "scripts/backup.sh",
+            "scripts/migrate_sqlite_to_postgres.py",
+            "alembic.ini",
+            "docs/ONBOARDING.md",
+            "docs/adr/0006-single-owner-tenant-serving.md"
+          ],
+          "files_changed": [
+            "docs/releases/phase7/DATA_CONSISTENCY_CONTRACT.md",
+            "docs/releases/phase7/data_consistency_contract.json"
+          ],
           "red_evidence": null,
-          "green_evidence": null,
+          "green_evidence": {
+            "kind": "contract-document-validation",
+            "qualification": "Only planning artifact validation; no claim that future runtime gates passed."
+          },
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "Defined durable acknowledgment, revision/overlap, unknown outcome, fail-closed recovery, quiesced snapshots, RPO/RTO, actual version migration and rollback; mapped seven requirements to tasks and gates."
+          ],
+          "limitations": [
+            "Multi-file replacement, archive and local revisions do not establish atomicity; Stage 03/04 actual implementation and fault evidence mandatory. No migration executed in Stage 01."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Data consistency, durability and rollback contract",
+          "artifacts": [
+            "DATA_CONSISTENCY_CONTRACT.md",
+            "data_consistency_contract.json"
+          ],
+          "next_action": "G01 review pending.",
           "depends_on": "P7-01-03"
         },
         {
           "id": "P7-01-05",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Close planning decisions and freeze acceptance",
           "scope": "Close planning decisions and freeze acceptance",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "docs/releases/phase7/PLAN.md",
+            "docs/adr/README.md",
+            "docs/adr/0006-single-owner-tenant-serving.md",
+            "docs/releases/phase7/support_matrix.json",
+            "docs/releases/phase7/threat_model.json",
+            "docs/releases/phase7/acceptance_protocol.json",
+            "docs/releases/phase7/data_consistency_contract.json"
+          ],
+          "files_changed": [
+            "docs/releases/phase7/requirement_traceability.json",
+            "docs/adr/0007-scoped-stable-core-and-recovery-contract.md",
+            "docs/adr/README.md"
+          ],
           "red_evidence": null,
           "green_evidence": null,
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "189 mapped support/threat/durability/SLO/quality/protocol requirements; all task IDs and exact source hashes validated. Deterministic schedule preview verified. Separate gates and authorization recorded."
+          ],
+          "limitations": [
+            "No runtime test executed in planning stage; CI and exact-main review pending. Publication authorization not yet granted."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Close planning decisions and freeze acceptance",
+          "artifacts": [
+            "requirement_traceability.json",
+            "../../adr/0007-scoped-stable-core-and-recovery-contract.md"
+          ],
+          "next_action": "G01 review and exact-head/exact-main CI.",
           "depends_on": "P7-01-04"
         }
       ],
       "required_gates": [
         "G01"
       ],
-      "evidence_refs": [],
-      "started_at_utc": null,
+      "evidence_refs": [
+        "SUPPORT_MATRIX.md",
+        "support_matrix.json",
+        "artifacts/01/wsl-inventory.json",
+        "THREAT_MODEL.md",
+        "threat_model.json",
+        "acceptance_protocol.json",
+        "ACCEPTANCE_CONTRACT.md",
+        "DATA_CONSISTENCY_CONTRACT.md",
+        "data_consistency_contract.json",
+        "requirement_traceability.json",
+        "../../adr/0007-scoped-stable-core-and-recovery-contract.md"
+      ],
+      "started_at_utc": "2026-12-11T17:35:31.489820+00:00",
       "finished_at_utc": null,
-      "blockers": [],
-      "decision_record": []
+      "blockers": [
+        "Exact-head required PR CI, normal merge and exact-main post-merge CI pending."
+      ],
+      "decision_record": [
+        {
+          "date": "2026-12-11T17:51:44.559083+00:00",
+          "decision": "Completed proposed support inventory and verification. No scope or release approval inferred from general instruction to continue. No dependency or runtime changes. Await explicit acceptance before P7-01-02."
+        },
+        {
+          "date": "2026-12-11T17:56:04.423371+00:00",
+          "decision": "Owner delegated all technical decisions; accepted six scope decisions under original plan. WSL local integration lane selected; publication and spending not authorized by scope delegation."
+        },
+        {
+          "date": "2026-12-11T18:01:46.752248+00:00",
+          "decision": "Stage 01 target contract frozen v1.0.0; all six decisions accepted via owner delegation. No performance candidate measured; no runtime, dependency, or release changes. Reference WSL native Linux + Linux CI. Future release authorization remains separate."
+        }
+      ]
     },
     {
       "id": "02",
@@ -1496,7 +1690,12 @@
     }
   ],
   "stable_core_gate": "NOT_STARTED",
-  "retrieval_adoption_gate": "NOT_APPROVED",
-  "distributed_deployment_gate": "NOT_APPROVED",
-  "release_authorization": null
+  "retrieval_adoption_gate": "NOT_APPROVED_RR41_BLOCKED",
+  "distributed_deployment_gate": "EXCLUDED_PENDING_ENFORCEMENT",
+  "release_authorization": null,
+  "optional_backend_gates": {
+    "faiss": "MANDATORY_PENDING",
+    "qdrant": "CONDITIONAL_PENDING",
+    "chroma": "EXCLUDED_TARGET_PENDING_ENFORCEMENT"
+  }
 }

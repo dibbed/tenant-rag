@@ -10,3 +10,4 @@ This directory documents key architectural and security boundaries established i
 | [0004](0004-tenant-indexed-semantic-cache-invalidation.md) | Tenant-Indexed Semantic Cache with Synchronous Version Invalidation | Accepted |
 | [0005](0005-python311-lockfile-and-oidc-release-gates.md) | Python 3.11+ Baseline, Lockfile Parity, and Gated OIDC Release Pipeline | Accepted |
 | [0006](0006-single-owner-tenant-serving.md) | Single-owner tenant serving boundary | Accepted for scoped serving |
+| [0007](0007-scoped-stable-core-and-recovery-contract.md) | Scoped stable core and recovery contract | Accepted target, verification pending |

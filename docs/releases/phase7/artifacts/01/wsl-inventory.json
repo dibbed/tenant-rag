@@ -1,0 +1,25 @@
+{
+  "observed_at_utc": "2026-12-11T17:56:04.423371+00:00",
+  "distribution": "Ubuntu-22.04",
+  "os": "Ubuntu 22.04.5 LTS",
+  "wsl_version": 2,
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "system_python": "3.10.12",
+  "native_fs_stat": "ext2/ext3 family (stat output; exact ext4 subtype not asserted)",
+  "windows_mount_fs_stat": "v9fs",
+  "memory_mib": 7944,
+  "available_mib": 7375,
+  "swap_mib": 4096,
+  "root_disk_available_gib_rounded": 865,
+  "commands_in_path": {
+    "git": true,
+    "curl": true,
+    "uv": false,
+    "docker": false,
+    "redis-server": false,
+    "psql": false,
+    "python3.11": false,
+    "python3.12": false
+  },
+  "policy": "Use isolated native Linux workspace and supported interpreter only. No package install, root/system service changes or owner database access in Stage 01."
+}

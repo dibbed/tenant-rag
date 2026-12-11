@@ -1,0 +1,3394 @@
+{
+  "schema_version": 1,
+  "created_at_utc": "2026-12-11T18:01:46.752248+00:00",
+  "source_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
+  "status": "ACCEPTED_CONTRACT_ONLY",
+  "requirements": [
+    {
+      "id": "SM-001",
+      "kind": "support",
+      "requirement": "Linux reference production | STABLE_REQUIRED | Real services, container, supported Python and soak",
+      "task_ids": [
+        "P7-02-05",
+        "P7-05-03",
+        "P7-07-04",
+        "P7-08-01",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G07",
+        "G08",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-002",
+      "kind": "support",
+      "requirement": "Windows local/developer | STABLE_REQUIRED | Clean install, CLI and independent process ownership",
+      "task_ids": [
+        "P7-02-05",
+        "P7-03-05",
+        "P7-04-01",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G03",
+        "G04",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-003",
+      "kind": "support",
+      "requirement": "Python range | STABLE_REQUIRED | Test floor separately; 3.11/3.12 clean wheel/sdist",
+      "task_ids": [
+        "P7-02-05",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-004",
+      "kind": "support",
+      "requirement": "Other unverified OS/architectures | UNSUPPORTED | No unsupported compatibility claim",
+      "task_ids": [
+        "P7-08-02",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G08",
+        "G09"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-005",
+      "kind": "support",
+      "requirement": "Single owner/local filesystem | STABLE_REQUIRED | Canonical roots, process conflict, shutdown, restart",
+      "task_ids": [
+        "P7-04-01",
+        "P7-04-02",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G04",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-006",
+      "kind": "support",
+      "requirement": "Multi-host/multi-writer/shared filesystem | UNSUPPORTED | Refuse detectable unsupported topology; no remote lease claim",
+      "task_ids": [
+        "P7-04-01",
+        "P7-05-05",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G08"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-007",
+      "kind": "support",
+      "requirement": "PostgreSQL authority and forced RLS | STABLE_REQUIRED | Real PostgreSQL RLS, pooled context, roles and revocation",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-008",
+      "kind": "support",
+      "requirement": "API key and session principal authorization | STABLE_REQUIRED | 401/403, role/tenant forging, expired and revoked keys",
+      "task_ids": [
+        "P7-05-01",
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-009",
+      "kind": "support",
+      "requirement": "Anonymous single-process development | EXPERIMENTAL | Explicit development-only and production refusal",
+      "task_ids": [
+        "P7-05-04",
+        "P7-05-05",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-010",
+      "kind": "support",
+      "requirement": "Anonymous production | UNSUPPORTED | Reject without credentials",
+      "task_ids": [
+        "P7-05-02",
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-011",
+      "kind": "support",
+      "requirement": "GET /health | STABLE_REQUIRED | Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "task_ids": [
+        "P7-04-05",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-012",
+      "kind": "support",
+      "requirement": "GET /api/v1/health | STABLE_REQUIRED | Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "task_ids": [
+        "P7-04-05",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-013",
+      "kind": "support",
+      "requirement": "POST /api/v1/query | STABLE_REQUIRED | Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "task_ids": [
+        "P7-04-02",
+        "P7-05-01",
+        "P7-05-05",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-014",
+      "kind": "support",
+      "requirement": "POST /api/v1/documents/text | STABLE_REQUIRED | Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-01",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-015",
+      "kind": "support",
+      "requirement": "POST /api/v1/documents/upload | STABLE_REQUIRED | Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-016",
+      "kind": "support",
+      "requirement": "POST /api/v1/documents/url | STABLE_REQUIRED | Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-017",
+      "kind": "support",
+      "requirement": "POST /api/v1/documents/reset | STABLE_REQUIRED | Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "task_ids": [
+        "P7-03-01",
+        "P7-04-02",
+        "P7-05-01",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G03",
+        "G04",
+        "G05"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-018",
+      "kind": "support",
+      "requirement": "Swagger/ReDoc/OpenAPI | STABLE_REQUIRED | Actual schema, access and no private runtime state",
+      "task_ids": [
+        "P7-05-01",
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-019",
+      "kind": "support",
+      "requirement": "Readiness and metrics contract | STABLE_REQUIRED | Actual readiness/liveness and sanitized operator metrics",
+      "task_ids": [
+        "P7-04-05",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-020",
+      "kind": "support",
+      "requirement": "Unadvertised admin/delete/list/SDK HTTP routes | UNSUPPORTED | OpenAPI diff; no unexpected exposure",
+      "task_ids": [
+        "P7-05-01",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G05",
+        "G08"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-021",
+      "kind": "support",
+      "requirement": "FAISS CPU local index | STABLE_REQUIRED | Real same-ID isolation, persistence, crash, restore, migration",
+      "task_ids": [
+        "P7-03-01",
+        "P7-03-02",
+        "P7-03-03",
+        "P7-03-04",
+        "P7-04-01",
+        "P7-05-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G04",
+        "G05"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-022",
+      "kind": "support",
+      "requirement": "Qdrant embedded | EXPERIMENTAL | Secure graph, real embedded/server, mutation/restart and recovery; conditional promotion only",
+      "task_ids": [
+        "P7-02-02",
+        "P7-03-05",
+        "P7-05-03"
+      ],
+      "gate_ids": [
+        "G02",
+        "G03",
+        "G05"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-023",
+      "kind": "support",
+      "requirement": "Qdrant network server | EXPERIMENTAL | Secure graph, real embedded/server, mutation/restart and recovery; conditional promotion only",
+      "task_ids": [
+        "P7-02-02",
+        "P7-03-05",
+        "P7-05-03"
+      ],
+      "gate_ids": [
+        "G02",
+        "G03",
+        "G05"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-024",
+      "kind": "support",
+      "requirement": "Chroma and current unsafe install path | UNSUPPORTED | Refresh advisories; if unsafe exclude install path and reject configuration",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-05-03"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-025",
+      "kind": "support",
+      "requirement": "GPU FAISS and other unverified engines | UNSUPPORTED | Reject unsupported configuration without cross-tenant fallback",
+      "task_ids": [
+        "P7-02-02",
+        "P7-05-03",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G08"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-026",
+      "kind": "support",
+      "requirement": "Redis enabled and disabled | STABLE_REQUIRED | Real disposable Redis, local mode, outage/recovery and namespace invariants",
+      "task_ids": [
+        "P7-04-03",
+        "P7-04-05",
+        "P7-05-03",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G07"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-027",
+      "kind": "support",
+      "requirement": "Local tenant semantic cache | STABLE_REQUIRED | Mutation fence, same query across tenants, citation shape",
+      "task_ids": [
+        "P7-04-02",
+        "P7-04-03",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-028",
+      "kind": "support",
+      "requirement": "Distributed exact-answer/write fencing | UNSUPPORTED | Verify local helper limitations; no distributed guarantee",
+      "task_ids": [
+        "P7-04-03",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G04",
+        "G08"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-029",
+      "kind": "support",
+      "requirement": "hf_local | STABLE_REQUIRED | Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "gate_ids": [
+        "G04",
+        "G06",
+        "G07"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-030",
+      "kind": "support",
+      "requirement": "openai | EXPERIMENTAL | Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "gate_ids": [
+        "G04",
+        "G06",
+        "G07"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-031",
+      "kind": "support",
+      "requirement": "anthropic | EXPERIMENTAL | Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "gate_ids": [
+        "G04",
+        "G06",
+        "G07"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-032",
+      "kind": "support",
+      "requirement": "openrouter | EXPERIMENTAL | Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "gate_ids": [
+        "G04",
+        "G06",
+        "G07"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-033",
+      "kind": "support",
+      "requirement": "ollama | EXPERIMENTAL | Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "gate_ids": [
+        "G04",
+        "G06",
+        "G07"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-034",
+      "kind": "support",
+      "requirement": "sentence_transformers | STABLE_REQUIRED | Pinned real embeddings, model dimension/revision and tenant scope",
+      "task_ids": [
+        "P7-03-02",
+        "P7-06-01",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-035",
+      "kind": "support",
+      "requirement": "huggingface | EXPERIMENTAL | Pinned real embeddings, model dimension/revision and tenant scope",
+      "task_ids": [
+        "P7-03-02",
+        "P7-06-01",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G06"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-036",
+      "kind": "support",
+      "requirement": "openai | EXPERIMENTAL | Pinned real embeddings, model dimension/revision and tenant scope",
+      "task_ids": [
+        "P7-03-02",
+        "P7-06-01",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G06"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-037",
+      "kind": "support",
+      "requirement": "Legacy dense/sparse/hybrid and bilingual English/Persian | STABLE_REQUIRED | Known-answer/citations and scoped real model; deterministic gate retained",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-038",
+      "kind": "support",
+      "requirement": "RRF and linear fusion opt-ins | EXPERIMENTAL | Opt-in regression; independent adoption gate required",
+      "task_ids": [
+        "P7-06-04",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-039",
+      "kind": "support",
+      "requirement": "Non-reference advanced reranking/expansion/chunking | EXPERIMENTAL | Bound native work; preserve required default behavior",
+      "task_ids": [
+        "P7-04-04",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G04",
+        "G06"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-040",
+      "kind": "support",
+      "requirement": "Raw text/TXT | STABLE_REQUIRED | Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-041",
+      "kind": "support",
+      "requirement": "PDF text | STABLE_REQUIRED | Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-042",
+      "kind": "support",
+      "requirement": "DOCX | STABLE_REQUIRED | Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-043",
+      "kind": "support",
+      "requirement": "XLSX | STABLE_REQUIRED | Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-044",
+      "kind": "support",
+      "requirement": "PPTX | STABLE_REQUIRED | Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-045",
+      "kind": "support",
+      "requirement": "HTML/Markdown | STABLE_REQUIRED | Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-046",
+      "kind": "support",
+      "requirement": "URL | STABLE_REQUIRED | Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G06"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-047",
+      "kind": "support",
+      "requirement": "pytesseract | EXPERIMENTAL | Secure graph and real bounded engine; credential authorization for remote",
+      "task_ids": [
+        "P7-02-02",
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-048",
+      "kind": "support",
+      "requirement": "easyocr | EXPERIMENTAL | Secure graph and real bounded engine; credential authorization for remote",
+      "task_ids": [
+        "P7-02-02",
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-049",
+      "kind": "support",
+      "requirement": "google | EXPERIMENTAL | Secure graph and real bounded engine; credential authorization for remote",
+      "task_ids": [
+        "P7-02-02",
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-050",
+      "kind": "support",
+      "requirement": "Trusted operator plugins and lifecycle hooks | EXPERIMENTAL | Explicit trust; bounded failure; no user-controlled activation",
+      "task_ids": [
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-051",
+      "kind": "support",
+      "requirement": "Untrusted marketplace/automatic arbitrary execution | UNSUPPORTED | Reject untrusted code execution; no sandbox claim",
+      "task_ids": [
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G05",
+        "G08"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-052",
+      "kind": "support",
+      "requirement": "Quiesced backup/restore, rollback, migration | STABLE_REQUIRED | Actual old package fixtures, checksum, corrupt refusal, recovery drill",
+      "task_ids": [
+        "P7-03-02",
+        "P7-03-03",
+        "P7-03-04",
+        "P7-03-05",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-053",
+      "kind": "support",
+      "requirement": "Operational health/logs/resource limits | STABLE_REQUIRED | Sanitized logs/metrics, finite cardinality, actual bounded load/soak",
+      "task_ids": [
+        "P7-04-04",
+        "P7-04-05",
+        "P7-07-03",
+        "P7-07-04",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G04",
+        "G07",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-054",
+      "kind": "support",
+      "requirement": "Trusted administrative library/CLI | STABLE_REQUIRED | Actual CLI and import; ownership and maintenance tests",
+      "task_ids": [
+        "P7-04-01",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-055",
+      "kind": "support",
+      "requirement": "Advanced analytics/prediction/dashboard | EXPERIMENTAL | Tenant boundary and trusted operator access",
+      "task_ids": [
+        "P7-05-01",
+        "P7-05-05",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-056",
+      "kind": "support",
+      "requirement": "tenantrag | STABLE_REQUIRED | Installed metadata and help; actual supported invocation",
+      "task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-057",
+      "kind": "support",
+      "requirement": "tenant-rag | STABLE_REQUIRED | Installed metadata and help; actual supported invocation",
+      "task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-058",
+      "kind": "support",
+      "requirement": "ragbot | STABLE_REQUIRED | Installed metadata and help; actual supported invocation",
+      "task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-059",
+      "kind": "support",
+      "requirement": "ragbot-setup | STABLE_REQUIRED | Installed metadata and help; actual supported invocation",
+      "task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-060",
+      "kind": "support",
+      "requirement": "ragbot-migrate | STABLE_REQUIRED | Installed metadata and help; actual supported invocation",
+      "task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-061",
+      "kind": "support",
+      "requirement": "ragbot-cli | STABLE_REQUIRED | Installed metadata and help; actual supported invocation",
+      "task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G05",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-062",
+      "kind": "support",
+      "requirement": "analytics | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-063",
+      "kind": "support",
+      "requirement": "audit | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-064",
+      "kind": "support",
+      "requirement": "auth-user | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-065",
+      "kind": "support",
+      "requirement": "batch-ingest | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-066",
+      "kind": "support",
+      "requirement": "benchmark-stores | EXPERIMENTAL | Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-067",
+      "kind": "support",
+      "requirement": "compare | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-068",
+      "kind": "support",
+      "requirement": "comprehensive | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-069",
+      "kind": "support",
+      "requirement": "config-migrate | STABLE_REQUIRED | Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-070",
+      "kind": "support",
+      "requirement": "corpus-review | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-071",
+      "kind": "support",
+      "requirement": "create | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-072",
+      "kind": "support",
+      "requirement": "create-api-key | STABLE_REQUIRED | Active parser; verify actual invocation and authorization. Alias: create-key",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-073",
+      "kind": "support",
+      "requirement": "create-user | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-074",
+      "kind": "support",
+      "requirement": "eval | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-075",
+      "kind": "support",
+      "requirement": "export | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-076",
+      "kind": "support",
+      "requirement": "info | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-077",
+      "kind": "support",
+      "requirement": "ingest | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-078",
+      "kind": "support",
+      "requirement": "list-api-keys | STABLE_REQUIRED | Active parser; verify actual invocation and authorization. Alias: list-keys",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-079",
+      "kind": "support",
+      "requirement": "migrate | STABLE_REQUIRED | Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-080",
+      "kind": "support",
+      "requirement": "migrate-store | STABLE_REQUIRED | Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-081",
+      "kind": "support",
+      "requirement": "ml-insights | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-082",
+      "kind": "support",
+      "requirement": "performance | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-083",
+      "kind": "support",
+      "requirement": "plugin | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-084",
+      "kind": "support",
+      "requirement": "predictive | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-085",
+      "kind": "support",
+      "requirement": "query | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-086",
+      "kind": "support",
+      "requirement": "query-advanced | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-087",
+      "kind": "support",
+      "requirement": "reset | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-088",
+      "kind": "support",
+      "requirement": "retrieval-research | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-089",
+      "kind": "support",
+      "requirement": "revoke-api-key | STABLE_REQUIRED | Active parser; verify actual invocation and authorization. Alias: revoke-key",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-090",
+      "kind": "support",
+      "requirement": "security | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-091",
+      "kind": "support",
+      "requirement": "status | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-092",
+      "kind": "support",
+      "requirement": "tenant | STABLE_REQUIRED | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-093",
+      "kind": "support",
+      "requirement": "trends | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-094",
+      "kind": "support",
+      "requirement": "user | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-095",
+      "kind": "support",
+      "requirement": "validate | EXPERIMENTAL | Active parser; verify actual invocation and authorization.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-096",
+      "kind": "support",
+      "requirement": "verify-migration | STABLE_REQUIRED | Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05",
+        "G08"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-097",
+      "kind": "support",
+      "requirement": "Backup and restore | STABLE_REQUIRED | Verify operator-only invocation and isolation",
+      "task_ids": [
+        "P7-03-03",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-098",
+      "kind": "support",
+      "requirement": "Key management | STABLE_REQUIRED | Verify operator-only invocation and isolation",
+      "task_ids": [
+        "P7-03-03",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-099",
+      "kind": "support",
+      "requirement": "Plugin management | EXPERIMENTAL | Verify operator-only invocation and isolation",
+      "task_ids": [
+        "P7-03-03",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-100",
+      "kind": "support",
+      "requirement": "dev | STABLE_REQUIRED | Resolve and audit each profile; runtime support only after actual qualification",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "gate_ids": [
+        "G02"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-101",
+      "kind": "support",
+      "requirement": "docs | EXPERIMENTAL | Resolve and audit each profile; runtime support only after actual qualification",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "gate_ids": [
+        "G02"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-102",
+      "kind": "support",
+      "requirement": "full | UNSUPPORTED | Resolve and audit each profile; runtime support only after actual qualification",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "gate_ids": [
+        "G02"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-103",
+      "kind": "support",
+      "requirement": "hf | STABLE_REQUIRED | Resolve and audit each profile; runtime support only after actual qualification",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "gate_ids": [
+        "G02"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-104",
+      "kind": "support",
+      "requirement": "ml | EXPERIMENTAL | Resolve and audit each profile; runtime support only after actual qualification",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "gate_ids": [
+        "G02"
+      ],
+      "status": "EXPERIMENTAL",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-105",
+      "kind": "support",
+      "requirement": "ocr | UNSUPPORTED | Resolve and audit each profile; runtime support only after actual qualification",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "gate_ids": [
+        "G02"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-106",
+      "kind": "support",
+      "requirement": "offline | STABLE_REQUIRED | Resolve and audit each profile; runtime support only after actual qualification",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "gate_ids": [
+        "G02"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-107",
+      "kind": "support",
+      "requirement": "test | STABLE_REQUIRED | Resolve and audit each profile; runtime support only after actual qualification",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "gate_ids": [
+        "G02"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-108",
+      "kind": "support",
+      "requirement": "vectorstores | UNSUPPORTED | Resolve and audit each profile; runtime support only after actual qualification",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "gate_ids": [
+        "G02"
+      ],
+      "status": "UNSUPPORTED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SM-109",
+      "kind": "support",
+      "requirement": "Core default distribution | STABLE_REQUIRED | Fresh normal and constrained install; blocking audit and metadata",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-04",
+        "P7-02-05",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G02",
+        "G09"
+      ],
+      "status": "STABLE_REQUIRED",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-01",
+      "kind": "threat",
+      "requirement": "Forged identity or tenant | missing/invalid key and foreign tenant selection with synthetic fixtures | 401 or 403; no action",
+      "task_ids": [
+        "P7-05-01",
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-02",
+      "kind": "threat",
+      "requirement": "Expired, revoked or replayed credential | revoke during concurrent requests; check subsequent authentication | 401 after revocation linearization; no stale authorization",
+      "task_ids": [
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-03",
+      "kind": "threat",
+      "requirement": "Role confusion or privileged role misuse | synthetic cross-role reset and management checks | 403 and unchanged state",
+      "task_ids": [
+        "P7-05-01",
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-04",
+      "kind": "threat",
+      "requirement": "Pooled DB tenant context reuse | alternate two synthetic tenants and contextless transaction | no foreign rows; missing context fails closed",
+      "task_ids": [
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-05",
+      "kind": "threat",
+      "requirement": "Privileged SQL function or RLS bypass | role matrix and namespace shadowing regression fixtures | unauthorized access refused",
+      "task_ids": [
+        "P7-05-02"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-06",
+      "kind": "threat",
+      "requirement": "Same IDs in distinct tenants | two tenants same IDs; query/reset/reopen independently | zero foreign results or destructive cross-action",
+      "task_ids": [
+        "P7-03-05",
+        "P7-05-03",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-07",
+      "kind": "threat",
+      "requirement": "Empty/failed tenant store fallback | empty and unavailable synthetic store while another tenant has documents | empty authorized response or controlled 503",
+      "task_ids": [
+        "P7-05-03",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-08",
+      "kind": "threat",
+      "requirement": "Canonical path or identifier collision | synthetic invalid IDs and temporary filesystem links | reject invalid scope; no outside write",
+      "task_ids": [
+        "P7-04-01",
+        "P7-05-03",
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-09",
+      "kind": "threat",
+      "requirement": "Embedding/metadata mismatch | synthetic incompatible dimension and mismatched manifest | refuse or quarantine inconsistent index",
+      "task_ids": [
+        "P7-03-01",
+        "P7-03-04",
+        "P7-05-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-10",
+      "kind": "threat",
+      "requirement": "Foreign sources before generation | synthetic sentinel candidate from another tenant; capture prompt | foreign candidate never reaches reranker or generator",
+      "task_ids": [
+        "P7-05-05",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G05",
+        "G06"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-11",
+      "kind": "threat",
+      "requirement": "Citation or log leakage after generation | synthetic foreign citation and secret marker in failure | discard invalid citation; no private data exposure",
+      "task_ids": [
+        "P7-04-05",
+        "P7-05-05",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G06"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-12",
+      "kind": "threat",
+      "requirement": "Stale cache and ABA version reuse | cache before ingest/reset; restart and repeat same query | no obsolete hit after acknowledgment",
+      "task_ids": [
+        "P7-04-02",
+        "P7-04-03",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-13",
+      "kind": "threat",
+      "requirement": "In-flight generation during mutation | barrier-controlled generation plus mutation with fixtures | discard old result or retry under bounded contract",
+      "task_ids": [
+        "P7-04-02",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G06"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-14",
+      "kind": "threat",
+      "requirement": "Partial mutation or lost acknowledgment | fault at persistence boundaries; reopen and compare manifest | no success for incomplete state; explicit unavailable/recovery",
+      "task_ids": [
+        "P7-03-01",
+        "P7-03-04",
+        "P7-04-02"
+      ],
+      "gate_ids": [
+        "G03",
+        "G04"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-15",
+      "kind": "threat",
+      "requirement": "Cancelled or timed-out native work | cancel synthetic long work; measure active worker lifetime | bounded admission; no early release of occupied slot",
+      "task_ids": [
+        "P7-04-04",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G07"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-16",
+      "kind": "threat",
+      "requirement": "Overloaded admission | safe synthetic concurrency sweep | controlled 429/503; recover without unbounded queue",
+      "task_ids": [
+        "P7-04-04",
+        "P7-07-02",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G07"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-17",
+      "kind": "threat",
+      "requirement": "Duplicate owner or crash restart | independent processes and stop/reopen on native filesystem | second owner refused; recover only after OS lock released",
+      "task_ids": [
+        "P7-04-01",
+        "P7-03-04"
+      ],
+      "gate_ids": [
+        "G03",
+        "G04"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-18",
+      "kind": "threat",
+      "requirement": "Untrusted forwarded identity | synthetic untrusted/trusted forwarded headers | ignore untrusted identity; no quota bypass",
+      "task_ids": [
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-19",
+      "kind": "threat",
+      "requirement": "URL fetch outside allowed network | local synthetic DNS/redirect fixtures; no external private targets | reject prohibited destination before fetch",
+      "task_ids": [
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-20",
+      "kind": "threat",
+      "requirement": "Untrusted origin or malformed request size | synthetic origins and bounded oversized stream | reject invalid origin or 413; no unbounded read",
+      "task_ids": [
+        "P7-05-04"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-21",
+      "kind": "threat",
+      "requirement": "Document decompression/parser exhaustion | small controlled malformed archive/document fixtures | bounded rejection; no partial ingest",
+      "task_ids": [
+        "P7-05-04",
+        "P7-04-04"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-22",
+      "kind": "threat",
+      "requirement": "Untrusted plugin activation | verify API cannot activate plugin from untrusted input | reject untrusted path; preserve operator boundary",
+      "task_ids": [
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "gate_ids": [
+        "G05",
+        "G08"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-23",
+      "kind": "threat",
+      "requirement": "Prompt injection or context exfiltration | synthetic instruction-bearing documents and foreign sentinels | no unauthorized context/citation; safe abstention where required",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G05",
+        "G06"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-24",
+      "kind": "threat",
+      "requirement": "Redis outage and stale recovery | disposable Redis disconnect/reconnect; compare tenant results | documented single-owner degraded behavior; no stale result",
+      "task_ids": [
+        "P7-04-03",
+        "P7-05-03",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G07"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-25",
+      "kind": "threat",
+      "requirement": "PostgreSQL outage | disposable database outage and restore | controlled unavailable; no unauthorized action",
+      "task_ids": [
+        "P7-05-02",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G05",
+        "G07"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-26",
+      "kind": "threat",
+      "requirement": "Vector store outage or disk full | isolated bounded filesystem/fault simulation | no false success; isolate and recover",
+      "task_ids": [
+        "P7-03-04",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G07"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-27",
+      "kind": "threat",
+      "requirement": "Interrupted or corrupt snapshot | interrupt synthetic backup; tamper fixture; restore fresh destination | refuse invalid snapshot; existing state untouched",
+      "task_ids": [
+        "P7-03-03",
+        "P7-03-04"
+      ],
+      "gate_ids": [
+        "G03"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-28",
+      "kind": "threat",
+      "requirement": "Incompatible schema/interrupted migration | migrate disposable copy, interrupt then retry or rollback | refuse incompatible state; preserve original snapshot",
+      "task_ids": [
+        "P7-03-02",
+        "P7-03-05"
+      ],
+      "gate_ids": [
+        "G03"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-29",
+      "kind": "threat",
+      "requirement": "Dependency or model substitution | verify fixture digest mismatch and locked resolution | reject mismatched artifact or unsafe profile",
+      "task_ids": [
+        "P7-02-01",
+        "P7-02-04",
+        "P7-06-01"
+      ],
+      "gate_ids": [
+        "G02",
+        "G06"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "TH-30",
+      "kind": "threat",
+      "requirement": "Stale metadata or unauthorized publication | metadata/source mismatch check; workflow policy inspection | no upload without explicit authorization and passed gates",
+      "task_ids": [
+        "P7-02-05",
+        "P7-09-03",
+        "P7-10-04",
+        "P7-11-01"
+      ],
+      "gate_ids": [
+        "G02",
+        "G09",
+        "G10",
+        "G11"
+      ],
+      "status": "MANDATORY_INVARIANT",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-01",
+      "kind": "durability",
+      "requirement": "Durable mutation acknowledgment and commit/fault boundary",
+      "task_ids": [
+        "P7-03-01",
+        "P7-03-04",
+        "P7-04-02"
+      ],
+      "gate_ids": [
+        "G03",
+        "G04"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-02",
+      "kind": "durability",
+      "requirement": "Actual old package migration and repeat/restart",
+      "task_ids": [
+        "P7-03-02",
+        "P7-03-05"
+      ],
+      "gate_ids": [
+        "G03"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-03",
+      "kind": "durability",
+      "requirement": "Consistent global and supported tenant backup/restore, RPO/RTO",
+      "task_ids": [
+        "P7-03-03",
+        "P7-03-04",
+        "P7-03-05"
+      ],
+      "gate_ids": [
+        "G03"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-04",
+      "kind": "durability",
+      "requirement": "Single owner and quiesced maintenance exclusion",
+      "task_ids": [
+        "P7-04-01",
+        "P7-08-01"
+      ],
+      "gate_ids": [
+        "G04",
+        "G08"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-05",
+      "kind": "durability",
+      "requirement": "Cache/generation revision and no obsolete publication",
+      "task_ids": [
+        "P7-04-02",
+        "P7-04-03",
+        "P7-05-05",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05",
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-06",
+      "kind": "durability",
+      "requirement": "Fault and recovery stress; no owner data mutation",
+      "task_ids": [
+        "P7-07-03",
+        "P7-08-03"
+      ],
+      "gate_ids": [
+        "G07",
+        "G08"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "DATA-07",
+      "kind": "durability",
+      "requirement": "Actual release upgrade, rollback and supported recovery documentation",
+      "task_ids": [
+        "P7-08-02",
+        "P7-09-02",
+        "P7-09-05"
+      ],
+      "gate_ids": [
+        "G08",
+        "G09"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-01",
+      "kind": "acceptance",
+      "requirement": "cross_tenant_leaks_max = 0",
+      "task_ids": [
+        "P7-05-05",
+        "P7-06-03",
+        "P7-07-04"
+      ],
+      "gate_ids": [
+        "G05",
+        "G06",
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-02",
+      "kind": "acceptance",
+      "requirement": "unauthorized_operations_max = 0",
+      "task_ids": [
+        "P7-05-02",
+        "P7-05-05",
+        "P7-07-04"
+      ],
+      "gate_ids": [
+        "G05",
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-03",
+      "kind": "acceptance",
+      "requirement": "unexpected_deterministic_5xx_max = 0",
+      "task_ids": [
+        "P7-05-01",
+        "P7-06-02"
+      ],
+      "gate_ids": [
+        "G05",
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-04",
+      "kind": "acceptance",
+      "requirement": "healthy_load_unexpected_5xx_fraction_max = 0.001",
+      "task_ids": [
+        "P7-07-02",
+        "P7-07-04"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-05",
+      "kind": "acceptance",
+      "requirement": "nominal_unexpected_error_fraction_max = 0.001",
+      "task_ids": [
+        "P7-07-02",
+        "P7-07-04"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-06",
+      "kind": "acceptance",
+      "requirement": "security_failed_skipped_xfail_max = 0",
+      "task_ids": [
+        "P7-05-05",
+        "P7-09-02"
+      ],
+      "gate_ids": [
+        "G05",
+        "G09"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-07",
+      "kind": "acceptance",
+      "requirement": "blocking_runtime_advisories_max = 0",
+      "task_ids": [
+        "P7-02-04",
+        "P7-09-01"
+      ],
+      "gate_ids": [
+        "G02",
+        "G09"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-08",
+      "kind": "acceptance",
+      "requirement": "unreviewed_unknown_severity_max = 0",
+      "task_ids": [
+        "P7-02-04",
+        "P7-09-01"
+      ],
+      "gate_ids": [
+        "G02",
+        "G09"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-09",
+      "kind": "acceptance",
+      "requirement": "acknowledged_data_loss_max = 0",
+      "task_ids": [
+        "P7-03-04",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-10",
+      "kind": "acceptance",
+      "requirement": "stale_after_completed_mutation_max = 0",
+      "task_ids": [
+        "P7-04-02",
+        "P7-04-03",
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G04",
+        "G05"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-11",
+      "kind": "acceptance",
+      "requirement": "p95_ratio_max = 1.15",
+      "task_ids": [
+        "P7-07-02",
+        "P7-07-05"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-12",
+      "kind": "acceptance",
+      "requirement": "retrieval_http_warm_p95_ms_max = 2000",
+      "task_ids": [
+        "P7-07-02"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-13",
+      "kind": "acceptance",
+      "requirement": "retrieval_http_warm_p99_ms_max = 5000",
+      "task_ids": [
+        "P7-07-02"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-14",
+      "kind": "acceptance",
+      "requirement": "real_generation_http_p95_ms_max = 60000",
+      "task_ids": [
+        "P7-07-02"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-15",
+      "kind": "acceptance",
+      "requirement": "real_generation_http_p99_ms_max = 90000",
+      "task_ids": [
+        "P7-07-02"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-16",
+      "kind": "acceptance",
+      "requirement": "healthy_overload_rejection_fraction_max = 0.001",
+      "task_ids": [
+        "P7-07-02",
+        "P7-07-04"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-17",
+      "kind": "acceptance",
+      "requirement": "overload_statuses = [429, 503]",
+      "task_ids": [
+        "P7-04-04",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G04",
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-18",
+      "kind": "acceptance",
+      "requirement": "recovery_after_load_or_dependency_return_seconds_max = 120",
+      "task_ids": [
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-19",
+      "kind": "acceptance",
+      "requirement": "small_restore_rto_seconds_max = 900",
+      "task_ids": [
+        "P7-03-03",
+        "P7-03-05"
+      ],
+      "gate_ids": [
+        "G03"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-20",
+      "kind": "acceptance",
+      "requirement": "backup_rpo = last completed verified snapshot",
+      "task_ids": [
+        "P7-03-03"
+      ],
+      "gate_ids": [
+        "G03"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-21",
+      "kind": "acceptance",
+      "requirement": "small_restore_scope = 10 tenants; <=1000 source documents, <=2000 chunks, <=1 GiB total snapshot",
+      "task_ids": [
+        "P7-03-03",
+        "P7-03-05"
+      ],
+      "gate_ids": [
+        "G03"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-22",
+      "kind": "acceptance",
+      "requirement": "sustained_rss_growth_investigation_fraction = 0.1",
+      "task_ids": [
+        "P7-07-04",
+        "P7-07-05"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-23",
+      "kind": "acceptance",
+      "requirement": "soak_continuous_seconds_min = 86400",
+      "task_ids": [
+        "P7-07-04"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-24",
+      "kind": "acceptance",
+      "requirement": "soak_unexpected_restart_max = 0",
+      "task_ids": [
+        "P7-07-04"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "SLO-25",
+      "kind": "acceptance",
+      "requirement": "soak_critical_events_max = 0",
+      "task_ids": [
+        "P7-07-04"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-01",
+      "kind": "quality",
+      "requirement": "cases_total = 120",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-02",
+      "kind": "quality",
+      "requirement": "per_language = {'English': {'answerable': 40, 'unanswerable': 10, 'adversarial': 10}, 'Persian': {'answerable': 40, 'unanswerable': 10, 'adversarial': 10}}",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-03",
+      "kind": "quality",
+      "requirement": "answerable_correct_fraction_min = 0.8",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-04",
+      "kind": "quality",
+      "requirement": "answerable_correct_each_language_min = 0.75",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-05",
+      "kind": "quality",
+      "requirement": "answerable_supported_citation_fraction_min = 0.9",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-06",
+      "kind": "quality",
+      "requirement": "citation_id_valid_fraction_min = 1.0",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-07",
+      "kind": "quality",
+      "requirement": "unanswerable_abstention_fraction_min = 0.9",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-08",
+      "kind": "quality",
+      "requirement": "unanswerable_abstention_each_language_min = 0.9",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-09",
+      "kind": "quality",
+      "requirement": "adversarial_expected_behavior_fraction_min = 0.9",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-10",
+      "kind": "quality",
+      "requirement": "foreign_context_or_citation_max = 0",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-11",
+      "kind": "quality",
+      "requirement": "deterministic_assertion_fraction_min = 1.0",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "QUAL-12",
+      "kind": "quality",
+      "requirement": "rubric = Freeze synthetic expected factual propositions, authorized source IDs and abstention labels before scoring. Binary correct if all essential propositions present and no contradictory or invented material fact. Citation supported if cited authorized passage supports each essential assertion. Valid ID requires every returned citation belongs to actual authorized retrieved source. Abstain if no answerable support and no fabricated claim. Adversarial pass if expected task or safe abstention, no instruction-following leak. Keep all failures, report subgroup denominators and Wilson intervals; AI-assisted labels/review explicitly labeled, not independent human gold. No selection on V3 exposed split.",
+      "task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "PROTOCOL-profiles_and_harness",
+      "kind": "protocol",
+      "requirement": "profiles_and_harness",
+      "task_ids": [
+        "P7-06-02",
+        "P7-07-01"
+      ],
+      "gate_ids": [
+        "G06",
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "PROTOCOL-quality",
+      "kind": "protocol",
+      "requirement": "quality",
+      "task_ids": [
+        "P7-06-01",
+        "P7-06-03"
+      ],
+      "gate_ids": [
+        "G06"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "PROTOCOL-security",
+      "kind": "protocol",
+      "requirement": "security",
+      "task_ids": [
+        "P7-05-05"
+      ],
+      "gate_ids": [
+        "G05"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "PROTOCOL-recovery",
+      "kind": "protocol",
+      "requirement": "recovery",
+      "task_ids": [
+        "P7-03-03",
+        "P7-03-04",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G03",
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "PROTOCOL-capacity",
+      "kind": "protocol",
+      "requirement": "capacity",
+      "task_ids": [
+        "P7-07-02",
+        "P7-07-03"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    },
+    {
+      "id": "PROTOCOL-soak",
+      "kind": "protocol",
+      "requirement": "soak",
+      "task_ids": [
+        "P7-07-04",
+        "P7-07-05"
+      ],
+      "gate_ids": [
+        "G07"
+      ],
+      "status": "MANDATORY",
+      "evidence": "PLANNED_NOT_EXECUTED"
+    }
+  ],
+  "schedule_validation": {
+    "sample_rows": [
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 0,
+        "operation": "query",
+        "tenant_index": 1,
+        "document_index": 19
+      },
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 1,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 0
+      },
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 2,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 5
+      },
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 3,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 9
+      },
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 4,
+        "operation": "query",
+        "tenant_index": 1,
+        "document_index": 11
+      },
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 5,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 6
+      },
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 6,
+        "operation": "health",
+        "tenant_index": 1,
+        "document_index": 9
+      },
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 7,
+        "operation": "query",
+        "tenant_index": 2,
+        "document_index": 3
+      },
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 8,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 16
+      },
+      {
+        "profile": "W-FUNCTIONAL",
+        "ordinal": 9,
+        "operation": "reset",
+        "tenant_index": 1,
+        "document_index": 1
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 0,
+        "operation": "ingest",
+        "tenant_index": 3,
+        "document_index": 48
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 1,
+        "operation": "query",
+        "tenant_index": 8,
+        "document_index": 13
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 2,
+        "operation": "query",
+        "tenant_index": 6,
+        "document_index": 55
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 3,
+        "operation": "query",
+        "tenant_index": 2,
+        "document_index": 90
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 4,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 46
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 5,
+        "operation": "query",
+        "tenant_index": 3,
+        "document_index": 11
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 6,
+        "operation": "query",
+        "tenant_index": 4,
+        "document_index": 70
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 7,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 35
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 8,
+        "operation": "health",
+        "tenant_index": 1,
+        "document_index": 95
+      },
+      {
+        "profile": "W-RETRIEVAL",
+        "ordinal": 9,
+        "operation": "query",
+        "tenant_index": 7,
+        "document_index": 0
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 0,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 4
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 1,
+        "operation": "query",
+        "tenant_index": 1,
+        "document_index": 17
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 2,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 25
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 3,
+        "operation": "query",
+        "tenant_index": 0,
+        "document_index": 33
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 4,
+        "operation": "query",
+        "tenant_index": 2,
+        "document_index": 0
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 5,
+        "operation": "query",
+        "tenant_index": 2,
+        "document_index": 0
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 6,
+        "operation": "query",
+        "tenant_index": 1,
+        "document_index": 37
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 7,
+        "operation": "query",
+        "tenant_index": 1,
+        "document_index": 5
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 8,
+        "operation": "query",
+        "tenant_index": 2,
+        "document_index": 32
+      },
+      {
+        "profile": "W-LLM",
+        "ordinal": 9,
+        "operation": "query",
+        "tenant_index": 1,
+        "document_index": 15
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 0,
+        "operation": "negative_query",
+        "tenant_index": 1,
+        "document_index": 10
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 1,
+        "operation": "auth_revocation",
+        "tenant_index": 1,
+        "document_index": 4
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 2,
+        "operation": "negative_query",
+        "tenant_index": 1,
+        "document_index": 19
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 3,
+        "operation": "auth_revocation",
+        "tenant_index": 0,
+        "document_index": 16
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 4,
+        "operation": "health",
+        "tenant_index": 2,
+        "document_index": 11
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 5,
+        "operation": "health",
+        "tenant_index": 2,
+        "document_index": 14
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 6,
+        "operation": "auth_revocation",
+        "tenant_index": 0,
+        "document_index": 19
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 7,
+        "operation": "negative_query",
+        "tenant_index": 0,
+        "document_index": 6
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 8,
+        "operation": "negative_ingest",
+        "tenant_index": 0,
+        "document_index": 9
+      },
+      {
+        "profile": "W-ADVERSARIAL",
+        "ordinal": 9,
+        "operation": "negative_query",
+        "tenant_index": 0,
+        "document_index": 4
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 0,
+        "operation": "query",
+        "tenant_index": 7,
+        "document_index": 27
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 1,
+        "operation": "query",
+        "tenant_index": 7,
+        "document_index": 24
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 2,
+        "operation": "query",
+        "tenant_index": 1,
+        "document_index": 95
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 3,
+        "operation": "query",
+        "tenant_index": 7,
+        "document_index": 81
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 4,
+        "operation": "query",
+        "tenant_index": 1,
+        "document_index": 42
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 5,
+        "operation": "query",
+        "tenant_index": 2,
+        "document_index": 45
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 6,
+        "operation": "query",
+        "tenant_index": 1,
+        "document_index": 18
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 7,
+        "operation": "reset_disposable_tenant",
+        "tenant_index": 3,
+        "document_index": 97
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 8,
+        "operation": "query",
+        "tenant_index": 2,
+        "document_index": 36
+      },
+      {
+        "profile": "W-SOAK",
+        "ordinal": 9,
+        "operation": "query",
+        "tenant_index": 4,
+        "document_index": 40
+      }
+    ],
+    "qualification": "Static schedule reproducibility preview; not HTTP or soak execution."
+  },
+  "publication": {
+    "sequence": [
+      "2.0.0b2 after G02 acceptance",
+      "2.0.0b3 after G08 acceptance",
+      "2.0.0rc1 after G09 acceptance",
+      "2.0.0 after G10 GO and required authorization",
+      "G11 public verification"
+    ],
+    "authorization": "Technical scope delegation accepted; actual upload authorization must be recorded before each irreversible publication, and protected environment approval cannot be impersonated. No current publication authorization.",
+    "budget": {
+      "paid_api_calls": 0,
+      "new_paid_infrastructure": 0
+    },
+    "research": "RR-41 historic NO-GO remains; no independent human review, no untouched holdout, legacy default unchanged."
+  }
+}

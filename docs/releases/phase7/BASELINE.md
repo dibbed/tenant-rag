@@ -1,4 +1,4 @@
-# Stage 00 baseline (VERIFYING)
+# Stage 00 baseline (PASSED)
 
 Observed at 2026-12-11T17:13:11.030280+00:00; exact implementation source `cc823f348ff36fea8a0f3bd2fdc1f32d2924812a`; published 2.0.0b1.
 
@@ -20,4 +20,4 @@ Observed at 2026-12-11T17:13:11.030280+00:00; exact implementation source `cc823
 
 ## Gate decision
 
-Five inventory tasks have verified terminal evidence. G00 remains VERIFYING pending evidence-only commit, required PR CI, normal merge and exact-main reconciliation. No Stage 01 tasks started.
+Five inventory tasks have verified terminal evidence. G00 PASSED after [PR #20](https://github.com/dibbed/tenant-rag/pull/20) merged normally into `d99d2bac899d92d291bd1658b942f6f929e80c2e`. [PR CI 48833911511](https://github.com/dibbed/tenant-rag/actions/runs/48833911511) and [exact-main CI 48836395351](https://github.com/dibbed/tenant-rag/actions/runs/48836395351) each succeeded in all 20 jobs. All 23 raw report summaries per run and exact skip sets reconciled; 16 original canonical Git evidence digests verified. See [gate closure](../phase7/artifacts/00/closure-d99d2ba/g00-verification.json). No runtime change or publication. Stage 01 now active; later stages locked.

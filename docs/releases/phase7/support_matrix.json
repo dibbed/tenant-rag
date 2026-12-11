@@ -1,0 +1,3075 @@
+{
+  "schema_version": 1,
+  "plan_revision": "1.0.0",
+  "source_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
+  "created_at_utc": "2026-12-11T17:40:13.330461+00:00",
+  "status": "ACCEPTED_TARGET_NOT_CERTIFIED",
+  "rows": [
+    {
+      "id": "SM-001",
+      "category": "deployment",
+      "capability": "Linux reference production",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "MULTI_TENANT_ENABLED=true; WORKERS=1; VECTOR_DB=faiss; DATABASE_URL; ENABLE_REDIS on/off; local CPU provider; local filesystem",
+      "required_task_ids": [
+        "P7-02-05",
+        "P7-05-03",
+        "P7-07-04",
+        "P7-08-01",
+        "P7-09-02"
+      ],
+      "required_verification": "Real services, container, supported Python and soak",
+      "migration_impact": "Source checkout for migration until packaged path verified",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": "D-SCOPE",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "Load, stress and continuous soak",
+        "Reference deployment and operations",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-002",
+      "category": "deployment",
+      "capability": "Windows local/developer",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "Windows local CLI/import, storage/reopen and locks",
+      "required_task_ids": [
+        "P7-02-05",
+        "P7-03-05",
+        "P7-04-01",
+        "P7-09-02"
+      ],
+      "required_verification": "Clean install, CLI and independent process ownership",
+      "migration_impact": "No unattended Windows production claim",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": "D-SCOPE",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "Migration, persistence and recovery",
+        "Runtime owner, concurrency and cache",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-003",
+      "category": "deployment",
+      "capability": "Python range",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": ">=3.11.5,<3.13",
+      "required_task_ids": [
+        "P7-02-05",
+        "P7-09-02"
+      ],
+      "required_verification": "Test floor separately; 3.11/3.12 clean wheel/sdist",
+      "migration_impact": "Do not narrow without approval",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-004",
+      "category": "deployment",
+      "capability": "Other unverified OS/architectures",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "macOS and untested platforms",
+      "required_task_ids": [
+        "P7-08-02",
+        "P7-09-02"
+      ],
+      "required_verification": "No unsupported compatibility claim",
+      "migration_impact": "Preserve data; separate qualification",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": "D-SCOPE",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Reference deployment and operations",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-005",
+      "category": "deployment",
+      "capability": "Single owner/local filesystem",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "WORKERS=1; serving_owner; ASGI lifespan",
+      "required_task_ids": [
+        "P7-04-01",
+        "P7-04-02",
+        "P7-08-01"
+      ],
+      "required_verification": "Canonical roots, process conflict, shutdown, restart",
+      "migration_impact": "Stop service for maintenance or replacement",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-006",
+      "category": "deployment",
+      "capability": "Multi-host/multi-writer/shared filesystem",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "Multiple replicas/workers; shared NFS roots",
+      "required_task_ids": [
+        "P7-04-01",
+        "P7-05-05",
+        "P7-08-02"
+      ],
+      "required_verification": "Refuse detectable unsupported topology; no remote lease claim",
+      "migration_impact": "One owner per dataset; no HA claim",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": "D-SCOPE",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-007",
+      "category": "auth",
+      "capability": "PostgreSQL authority and forced RLS",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "MULTI_TENANT_ENABLED=true; DATABASE_URL; dedicated app/migration roles",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "required_verification": "Real PostgreSQL RLS, pooled context, roles and revocation",
+      "migration_impact": "Actual 1.0.0/b1 migration; preserve credential security",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-008",
+      "category": "auth",
+      "capability": "API key and session principal authorization",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "X-API-Key; Authorization; authorized X-Tenant-ID selection",
+      "required_task_ids": [
+        "P7-05-01",
+        "P7-05-02",
+        "P7-05-05"
+      ],
+      "required_verification": "401/403, role/tenant forging, expired and revoked keys",
+      "migration_impact": "Document actual compatibility",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-009",
+      "category": "auth",
+      "capability": "Anonymous single-process development",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "MULTI_TENANT_ENABLED=false; ENVIRONMENT=development; ALLOW_ANONYMOUS=true",
+      "required_task_ids": [
+        "P7-05-04",
+        "P7-05-05",
+        "P7-08-02"
+      ],
+      "required_verification": "Explicit development-only and production refusal",
+      "migration_impact": "Never expose as production",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": "D-SCOPE",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-010",
+      "category": "auth",
+      "capability": "Anonymous production",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "Missing tenant authority outside permitted dev mode",
+      "required_task_ids": [
+        "P7-05-02",
+        "P7-05-04"
+      ],
+      "required_verification": "Reject without credentials",
+      "migration_impact": "Require authenticated tenant profile",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-011",
+      "category": "api",
+      "capability": "GET /health",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "GET /health",
+      "required_task_ids": [
+        "P7-04-05",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "migration_impact": "Compare 1.0.0/b1 schemas; document changes",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-012",
+      "category": "api",
+      "capability": "GET /api/v1/health",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "GET /api/v1/health",
+      "required_task_ids": [
+        "P7-04-05",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "migration_impact": "Compare 1.0.0/b1 schemas; document changes",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-013",
+      "category": "api",
+      "capability": "POST /api/v1/query",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "POST /api/v1/query",
+      "required_task_ids": [
+        "P7-04-02",
+        "P7-05-01",
+        "P7-05-05",
+        "P7-06-03"
+      ],
+      "required_verification": "Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "migration_impact": "Compare 1.0.0/b1 schemas; document changes",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "API/security and real services",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-014",
+      "category": "api",
+      "capability": "POST /api/v1/documents/text",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "POST /api/v1/documents/text",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-01",
+        "P7-05-05"
+      ],
+      "required_verification": "Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "migration_impact": "Compare 1.0.0/b1 schemas; document changes",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-015",
+      "category": "api",
+      "capability": "POST /api/v1/documents/upload",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "POST /api/v1/documents/upload",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "required_verification": "Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "migration_impact": "Compare 1.0.0/b1 schemas; document changes",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-016",
+      "category": "api",
+      "capability": "POST /api/v1/documents/url",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "POST /api/v1/documents/url",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "required_verification": "Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "migration_impact": "Compare 1.0.0/b1 schemas; document changes",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-017",
+      "category": "api",
+      "capability": "POST /api/v1/documents/reset",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "POST /api/v1/documents/reset",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-04-02",
+        "P7-05-01",
+        "P7-05-05"
+      ],
+      "required_verification": "Actual OpenAPI and HTTP tests; public sanitized health or tenant-authorized operation; no foreign context",
+      "migration_impact": "Compare 1.0.0/b1 schemas; document changes",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "Runtime owner, concurrency and cache",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-018",
+      "category": "api",
+      "capability": "Swagger/ReDoc/OpenAPI",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "/docs; /redoc; /openapi.json",
+      "required_task_ids": [
+        "P7-05-01",
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "required_verification": "Actual schema, access and no private runtime state",
+      "migration_impact": "Restrict network exposure as needed",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-019",
+      "category": "api",
+      "capability": "Readiness and metrics contract",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "Existing /health; separate helper registration must be verified",
+      "required_task_ids": [
+        "P7-04-05",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Actual readiness/liveness and sanitized operator metrics",
+      "migration_impact": "Do not invent mounted endpoints; verify access",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-020",
+      "category": "api",
+      "capability": "Unadvertised admin/delete/list/SDK HTTP routes",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "Not mounted in baseline aggregate router",
+      "required_task_ids": [
+        "P7-05-01",
+        "P7-08-02"
+      ],
+      "required_verification": "OpenAPI diff; no unexpected exposure",
+      "migration_impact": "Trusted administrative CLI instead",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-021",
+      "category": "storage",
+      "capability": "FAISS CPU local index",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "VECTOR_DB=faiss; STORE_STORE_PATH; DATA_DIR; canonical local roots",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-03-02",
+        "P7-03-03",
+        "P7-03-04",
+        "P7-04-01",
+        "P7-05-03"
+      ],
+      "required_verification": "Real same-ID isolation, persistence, crash, restore, migration",
+      "migration_impact": "Preserve backup and format provenance",
+      "documentation": [
+        "docs/VECTOR_STORES.md",
+        "docs/configuration.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "Runtime owner, concurrency and cache",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-022",
+      "category": "storage",
+      "capability": "Qdrant embedded",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "VECTOR_DB=qdrant; STORE_QDRANT_PATH",
+      "required_task_ids": [
+        "P7-02-02",
+        "P7-03-05",
+        "P7-05-03"
+      ],
+      "required_verification": "Secure graph, real embedded/server, mutation/restart and recovery; conditional promotion only",
+      "migration_impact": "Preserve data; operator single-owner, no remote lease",
+      "documentation": [
+        "docs/VECTOR_STORES.md",
+        "docs/configuration.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": "D-BACKEND",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "Migration, persistence and recovery",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-023",
+      "category": "storage",
+      "capability": "Qdrant network server",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "VECTOR_DB=qdrant; STORE_QDRANT_URL",
+      "required_task_ids": [
+        "P7-02-02",
+        "P7-03-05",
+        "P7-05-03"
+      ],
+      "required_verification": "Secure graph, real embedded/server, mutation/restart and recovery; conditional promotion only",
+      "migration_impact": "Preserve data; operator single-owner, no remote lease",
+      "documentation": [
+        "docs/VECTOR_STORES.md",
+        "docs/configuration.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": "D-BACKEND",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "Migration, persistence and recovery",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-024",
+      "category": "storage",
+      "capability": "Chroma and current unsafe install path",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "VECTOR_DB=chromadb; full/vectorstores extras",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-05-03"
+      ],
+      "required_verification": "Refresh advisories; if unsafe exclude install path and reject configuration",
+      "migration_impact": "Preserve source/history/data; only verified trusted export",
+      "documentation": [
+        "docs/VECTOR_STORES.md",
+        "docs/configuration.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": "D-BACKEND",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-025",
+      "category": "storage",
+      "capability": "GPU FAISS and other unverified engines",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "GPU flags, Weaviate config references",
+      "required_task_ids": [
+        "P7-02-02",
+        "P7-05-03",
+        "P7-08-02"
+      ],
+      "required_verification": "Reject unsupported configuration without cross-tenant fallback",
+      "migration_impact": "CPU reference; no silent switch",
+      "documentation": [
+        "docs/VECTOR_STORES.md",
+        "docs/configuration.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": "D-SCOPE",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-026",
+      "category": "cache",
+      "capability": "Redis enabled and disabled",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ENABLE_REDIS; REDIS_URL; SECURITY_RATE_LIMIT_STORAGE_URL",
+      "required_task_ids": [
+        "P7-04-03",
+        "P7-04-05",
+        "P7-05-03",
+        "P7-07-03"
+      ],
+      "required_verification": "Real disposable Redis, local mode, outage/recovery and namespace invariants",
+      "migration_impact": "Derived cache invalidated on restore; preserve semantic answer bypass when Redis on",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "API/security and real services",
+        "Load, stress and continuous soak"
+      ]
+    },
+    {
+      "id": "SM-027",
+      "category": "cache",
+      "capability": "Local tenant semantic cache",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "CACHE_ENABLE_SEMANTIC_CACHE; Redis disabled",
+      "required_task_ids": [
+        "P7-04-02",
+        "P7-04-03",
+        "P7-06-03"
+      ],
+      "required_verification": "Mutation fence, same query across tenants, citation shape",
+      "migration_impact": "No stale reuse after migration/restore",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-028",
+      "category": "cache",
+      "capability": "Distributed exact-answer/write fencing",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "Unused exact-query helpers, cross-host semantic synchronization",
+      "required_task_ids": [
+        "P7-04-03",
+        "P7-08-02"
+      ],
+      "required_verification": "Verify local helper limitations; no distributed guarantee",
+      "migration_impact": "Do not activate unused helper in main path",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-029",
+      "category": "generation",
+      "capability": "hf_local",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "LLM_PROVIDER=hf_local",
+      "required_task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "required_verification": "Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "migration_impact": "Retain configuration syntax; no silent provider default change",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md",
+        "docs/DEPLOYMENT.md"
+      ],
+      "owner_decision": "D-PROVIDER",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Real model and functional evaluation",
+        "Load, stress and continuous soak"
+      ]
+    },
+    {
+      "id": "SM-030",
+      "category": "generation",
+      "capability": "openai",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "LLM_PROVIDER=openai",
+      "required_task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "required_verification": "Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "migration_impact": "Retain configuration syntax; no silent provider default change",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md",
+        "docs/DEPLOYMENT.md"
+      ],
+      "owner_decision": "D-PROVIDER",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Real model and functional evaluation",
+        "Load, stress and continuous soak"
+      ]
+    },
+    {
+      "id": "SM-031",
+      "category": "generation",
+      "capability": "anthropic",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "LLM_PROVIDER=anthropic",
+      "required_task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "required_verification": "Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "migration_impact": "Retain configuration syntax; no silent provider default change",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md",
+        "docs/DEPLOYMENT.md"
+      ],
+      "owner_decision": "D-PROVIDER",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Real model and functional evaluation",
+        "Load, stress and continuous soak"
+      ]
+    },
+    {
+      "id": "SM-032",
+      "category": "generation",
+      "capability": "openrouter",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "LLM_PROVIDER=openrouter",
+      "required_task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "required_verification": "Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "migration_impact": "Retain configuration syntax; no silent provider default change",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md",
+        "docs/DEPLOYMENT.md"
+      ],
+      "owner_decision": "D-PROVIDER",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Real model and functional evaluation",
+        "Load, stress and continuous soak"
+      ]
+    },
+    {
+      "id": "SM-033",
+      "category": "generation",
+      "capability": "ollama",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "LLM_PROVIDER=ollama",
+      "required_task_ids": [
+        "P7-04-04",
+        "P7-06-01",
+        "P7-06-03",
+        "P7-07-02"
+      ],
+      "required_verification": "Actual HTTP RAG path; bounded provider; frozen model and rubric; mocks insufficient for stable",
+      "migration_impact": "Retain configuration syntax; no silent provider default change",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md",
+        "docs/DEPLOYMENT.md"
+      ],
+      "owner_decision": "D-PROVIDER",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Real model and functional evaluation",
+        "Load, stress and continuous soak"
+      ]
+    },
+    {
+      "id": "SM-034",
+      "category": "embedding",
+      "capability": "sentence_transformers",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "EMBED_PROVIDER=sentence_transformers",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-06-01",
+        "P7-06-03"
+      ],
+      "required_verification": "Pinned real embeddings, model dimension/revision and tenant scope",
+      "migration_impact": "Do not mix incompatible vectors; verified reindex only",
+      "documentation": [
+        "docs/VECTOR_STORES.md",
+        "docs/configuration.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": "D-PROVIDER",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-035",
+      "category": "embedding",
+      "capability": "huggingface",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "EMBED_PROVIDER=huggingface",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-06-01",
+        "P7-06-03"
+      ],
+      "required_verification": "Pinned real embeddings, model dimension/revision and tenant scope",
+      "migration_impact": "Do not mix incompatible vectors; verified reindex only",
+      "documentation": [
+        "docs/VECTOR_STORES.md",
+        "docs/configuration.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": "D-PROVIDER",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-036",
+      "category": "embedding",
+      "capability": "openai",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "EMBED_PROVIDER=openai",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-06-01",
+        "P7-06-03"
+      ],
+      "required_verification": "Pinned real embeddings, model dimension/revision and tenant scope",
+      "migration_impact": "Do not mix incompatible vectors; verified reindex only",
+      "documentation": [
+        "docs/VECTOR_STORES.md",
+        "docs/configuration.md",
+        "README.md",
+        "README.fa.md"
+      ],
+      "owner_decision": "D-PROVIDER",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-037",
+      "category": "retrieval",
+      "capability": "Legacy dense/sparse/hybrid and bilingual English/Persian",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ADVANCED_RETRIEVAL_EXPERIMENTAL_FUSION=legacy",
+      "required_task_ids": [
+        "P7-06-02",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "required_verification": "Known-answer/citations and scoped real model; deterministic gate retained",
+      "migration_impact": "Legacy default unchanged",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-038",
+      "category": "retrieval",
+      "capability": "RRF and linear fusion opt-ins",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ADVANCED_RETRIEVAL_EXPERIMENTAL_FUSION=rrf|linear",
+      "required_task_ids": [
+        "P7-06-04",
+        "P7-06-05"
+      ],
+      "required_verification": "Opt-in regression; independent adoption gate required",
+      "migration_impact": "RR-41 remains blocked; exposed second split not holdout",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": "D-RESEARCH",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-039",
+      "category": "retrieval",
+      "capability": "Non-reference advanced reranking/expansion/chunking",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ADVANCED_RETRIEVAL_*; ADV_CHUNK_*",
+      "required_task_ids": [
+        "P7-04-04",
+        "P7-06-03",
+        "P7-06-05"
+      ],
+      "required_verification": "Bound native work; preserve required default behavior",
+      "migration_impact": "No silent promotion or default change",
+      "documentation": [
+        "README.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-040",
+      "category": "loader",
+      "capability": "Raw text/TXT",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "documents/text; .txt",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "required_verification": "Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "migration_impact": "No data deletion; document format bounds",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-041",
+      "category": "loader",
+      "capability": "PDF text",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": ".pdf",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "required_verification": "Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "migration_impact": "No data deletion; document format bounds",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-042",
+      "category": "loader",
+      "capability": "DOCX",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": ".docx",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "required_verification": "Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "migration_impact": "No data deletion; document format bounds",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-043",
+      "category": "loader",
+      "capability": "XLSX",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": ".xlsx",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "required_verification": "Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "migration_impact": "No data deletion; document format bounds",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-044",
+      "category": "loader",
+      "capability": "PPTX",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": ".pptx",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "required_verification": "Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "migration_impact": "No data deletion; document format bounds",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-045",
+      "category": "loader",
+      "capability": "HTML/Markdown",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": ".html, .md; .htm only when allowed",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "required_verification": "Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "migration_impact": "No data deletion; document format bounds",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-046",
+      "category": "loader",
+      "capability": "URL",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "documents/url; HTTP/HTTPS",
+      "required_task_ids": [
+        "P7-03-01",
+        "P7-05-04",
+        "P7-06-03"
+      ],
+      "required_verification": "Actual synthetic API fixtures; parse/resource limits, malformed input, SSRF where relevant",
+      "migration_impact": "No data deletion; document format bounds",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Real model and functional evaluation"
+      ]
+    },
+    {
+      "id": "SM-047",
+      "category": "ocr",
+      "capability": "pytesseract",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "RAG_OCR_ENGINE=pytesseract; PNG/JPG/JPEG/TIFF/BMP",
+      "required_task_ids": [
+        "P7-02-02",
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "required_verification": "Secure graph and real bounded engine; credential authorization for remote",
+      "migration_impact": "OCR off in reference profile; reject unsupported image path; preserve files",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": "D-OCR",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-048",
+      "category": "ocr",
+      "capability": "easyocr",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "RAG_OCR_ENGINE=easyocr; PNG/JPG/JPEG/TIFF/BMP",
+      "required_task_ids": [
+        "P7-02-02",
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "required_verification": "Secure graph and real bounded engine; credential authorization for remote",
+      "migration_impact": "OCR off in reference profile; reject unsupported image path; preserve files",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": "D-OCR",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-049",
+      "category": "ocr",
+      "capability": "google",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "RAG_OCR_ENGINE=google; PNG/JPG/JPEG/TIFF/BMP",
+      "required_task_ids": [
+        "P7-02-02",
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "required_verification": "Secure graph and real bounded engine; credential authorization for remote",
+      "migration_impact": "OCR off in reference profile; reject unsupported image path; preserve files",
+      "documentation": [
+        "docs/API.md",
+        "README.md",
+        "README.fa.md",
+        "docs/configuration.md"
+      ],
+      "owner_decision": "D-OCR",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-050",
+      "category": "plugins",
+      "capability": "Trusted operator plugins and lifecycle hooks",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "PLUGIN_ENABLED; PLUGIN_AUTO_LOAD; CLI plugin actions",
+      "required_task_ids": [
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "required_verification": "Explicit trust; bounded failure; no user-controlled activation",
+      "migration_impact": "Disabled reference profile; correct PLUGINS_ docs drift",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md",
+        "README.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-051",
+      "category": "plugins",
+      "capability": "Untrusted marketplace/automatic arbitrary execution",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "plugin_marketplace.py and loader helpers",
+      "required_task_ids": [
+        "P7-05-04",
+        "P7-08-02"
+      ],
+      "required_verification": "Reject untrusted code execution; no sandbox claim",
+      "migration_impact": "No automatic marketplace fetch in stable",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-052",
+      "category": "operations",
+      "capability": "Quiesced backup/restore, rollback, migration",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "Verified maintenance command and Alembic source workflow",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-03-03",
+        "P7-03-04",
+        "P7-03-05",
+        "P7-08-01"
+      ],
+      "required_verification": "Actual old package fixtures, checksum, corrupt refusal, recovery drill",
+      "migration_impact": "Stop service; preserve immutable snapshot; restore old package+snapshot on rollback",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md",
+        "docs/ONBOARDING.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-053",
+      "category": "operations",
+      "capability": "Operational health/logs/resource limits",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "Operator-only monitoring and health",
+      "required_task_ids": [
+        "P7-04-04",
+        "P7-04-05",
+        "P7-07-03",
+        "P7-07-04",
+        "P7-08-02"
+      ],
+      "required_verification": "Sanitized logs/metrics, finite cardinality, actual bounded load/soak",
+      "migration_impact": "No unjudged quality claims",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "Load, stress and continuous soak",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-054",
+      "category": "operations",
+      "capability": "Trusted administrative library/CLI",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "Trusted operator host; stop serving owner before writes",
+      "required_task_ids": [
+        "P7-04-01",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Actual CLI and import; ownership and maintenance tests",
+      "migration_impact": "No concurrent same-root mutation; HTTP auth not inherited by library",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Runtime owner, concurrency and cache",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-055",
+      "category": "operations",
+      "capability": "Advanced analytics/prediction/dashboard",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "analytics; tenant analytics/trends; helper modules",
+      "required_task_ids": [
+        "P7-05-01",
+        "P7-05-05",
+        "P7-08-02"
+      ],
+      "required_verification": "Tenant boundary and trusted operator access",
+      "migration_impact": "No unverified dashboard or ML claim",
+      "documentation": [
+        "docs/DEPLOYMENT.md",
+        "docs/configuration.md",
+        "SECURITY.md",
+        "README.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-056",
+      "category": "entrypoint",
+      "capability": "tenantrag",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "tenantrag = ragbot.cli:main",
+      "required_task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "required_verification": "Installed metadata and help; actual supported invocation",
+      "migration_impact": "Preserve aliases",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/PUBLISHING.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-057",
+      "category": "entrypoint",
+      "capability": "tenant-rag",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "tenant-rag = ragbot.cli:main",
+      "required_task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "required_verification": "Installed metadata and help; actual supported invocation",
+      "migration_impact": "Preserve aliases",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/PUBLISHING.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-058",
+      "category": "entrypoint",
+      "capability": "ragbot",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot = ragbot.main:main",
+      "required_task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "required_verification": "Installed metadata and help; actual supported invocation",
+      "migration_impact": "Preserve aliases",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/PUBLISHING.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-059",
+      "category": "entrypoint",
+      "capability": "ragbot-setup",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot-setup = ragbot.configs.setup:main",
+      "required_task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "required_verification": "Installed metadata and help; actual supported invocation",
+      "migration_impact": "Preserve aliases",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/PUBLISHING.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-060",
+      "category": "entrypoint",
+      "capability": "ragbot-migrate",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot-migrate = ragbot.configs.migrate:main",
+      "required_task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "required_verification": "Installed metadata and help; actual supported invocation",
+      "migration_impact": "Preserve aliases",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/PUBLISHING.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-061",
+      "category": "entrypoint",
+      "capability": "ragbot-cli",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot-cli = ragbot.cli:main",
+      "required_task_ids": [
+        "P7-02-05",
+        "P7-05-01",
+        "P7-09-02"
+      ],
+      "required_verification": "Installed metadata and help; actual supported invocation",
+      "migration_impact": "Preserve aliases",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/PUBLISHING.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "API/security and real services",
+        "RC qualification and installation"
+      ]
+    },
+    {
+      "id": "SM-062",
+      "category": "cli",
+      "capability": "analytics",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py analytics",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-063",
+      "category": "cli",
+      "capability": "audit",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py audit",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-064",
+      "category": "cli",
+      "capability": "auth-user",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py auth-user",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-065",
+      "category": "cli",
+      "capability": "batch-ingest",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py batch-ingest",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-066",
+      "category": "cli",
+      "capability": "benchmark-stores",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py benchmark-stores",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-067",
+      "category": "cli",
+      "capability": "compare",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py compare",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-068",
+      "category": "cli",
+      "capability": "comprehensive",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py comprehensive",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-069",
+      "category": "cli",
+      "capability": "config-migrate",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py config-migrate",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-070",
+      "category": "cli",
+      "capability": "corpus-review",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py corpus-review",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-071",
+      "category": "cli",
+      "capability": "create",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py create",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-072",
+      "category": "cli",
+      "capability": "create-api-key",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py create-api-key",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization. Alias: create-key",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-073",
+      "category": "cli",
+      "capability": "create-user",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py create-user",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-074",
+      "category": "cli",
+      "capability": "eval",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py eval",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-075",
+      "category": "cli",
+      "capability": "export",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py export",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-076",
+      "category": "cli",
+      "capability": "info",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py info",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-077",
+      "category": "cli",
+      "capability": "ingest",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py ingest",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-078",
+      "category": "cli",
+      "capability": "list-api-keys",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py list-api-keys",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization. Alias: list-keys",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-079",
+      "category": "cli",
+      "capability": "migrate",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py migrate",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-080",
+      "category": "cli",
+      "capability": "migrate-store",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py migrate-store",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-081",
+      "category": "cli",
+      "capability": "ml-insights",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py ml-insights",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-082",
+      "category": "cli",
+      "capability": "performance",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py performance",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-083",
+      "category": "cli",
+      "capability": "plugin",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py plugin",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-084",
+      "category": "cli",
+      "capability": "predictive",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py predictive",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-085",
+      "category": "cli",
+      "capability": "query",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py query",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-086",
+      "category": "cli",
+      "capability": "query-advanced",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py query-advanced",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-087",
+      "category": "cli",
+      "capability": "reset",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py reset",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-088",
+      "category": "cli",
+      "capability": "retrieval-research",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py retrieval-research",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-089",
+      "category": "cli",
+      "capability": "revoke-api-key",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py revoke-api-key",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization. Alias: revoke-key",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-090",
+      "category": "cli",
+      "capability": "security",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py security",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-091",
+      "category": "cli",
+      "capability": "status",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py status",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-092",
+      "category": "cli",
+      "capability": "tenant",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py tenant",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-093",
+      "category": "cli",
+      "capability": "trends",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py trends",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-094",
+      "category": "cli",
+      "capability": "user",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py user",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-095",
+      "category": "cli",
+      "capability": "validate",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "ragbot/cli.py validate",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Active parser; verify actual invocation and authorization.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-096",
+      "category": "cli",
+      "capability": "verify-migration",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "ragbot/cli.py verify-migration",
+      "required_task_ids": [
+        "P7-03-02",
+        "P7-05-01",
+        "P7-08-01"
+      ],
+      "required_verification": "Legacy parser only; verify required command or documented equivalent; not currently callable via main.",
+      "migration_impact": "Preserve documented maintenance paths; stop serving owner before writes",
+      "documentation": [
+        "README.md",
+        "README.fa.md",
+        "docs/API.md",
+        "docs/VECTOR_STORES.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services",
+        "Reference deployment and operations"
+      ]
+    },
+    {
+      "id": "SM-097",
+      "category": "cli_action",
+      "capability": "Backup and restore",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "security backup|restore",
+      "required_task_ids": [
+        "P7-03-03",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "required_verification": "Verify operator-only invocation and isolation",
+      "migration_impact": "Maintenance ownership required",
+      "documentation": [
+        "SECURITY.md",
+        "docs/DEPLOYMENT.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-098",
+      "category": "cli_action",
+      "capability": "Key management",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "security rotate-keys|list-keys",
+      "required_task_ids": [
+        "P7-03-03",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "required_verification": "Verify operator-only invocation and isolation",
+      "migration_impact": "Maintenance ownership required",
+      "documentation": [
+        "SECURITY.md",
+        "docs/DEPLOYMENT.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-099",
+      "category": "cli_action",
+      "capability": "Plugin management",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "plugin load|unload|reload|list|status",
+      "required_task_ids": [
+        "P7-03-03",
+        "P7-05-01",
+        "P7-05-04"
+      ],
+      "required_verification": "Verify operator-only invocation and isolation",
+      "migration_impact": "Maintenance ownership required",
+      "documentation": [
+        "SECURITY.md",
+        "docs/DEPLOYMENT.md"
+      ],
+      "owner_decision": "D-EXTENSION",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Migration, persistence and recovery",
+        "API/security and real services"
+      ]
+    },
+    {
+      "id": "SM-100",
+      "category": "extra",
+      "capability": "dev",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "tenant-rag[dev]",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "required_verification": "Resolve and audit each profile; runtime support only after actual qualification",
+      "migration_impact": "No unsafe advertised install path; preserve compatible aliases where verified",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility"
+      ]
+    },
+    {
+      "id": "SM-101",
+      "category": "extra",
+      "capability": "docs",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "tenant-rag[docs]",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "required_verification": "Resolve and audit each profile; runtime support only after actual qualification",
+      "migration_impact": "No unsafe advertised install path; preserve compatible aliases where verified",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility"
+      ]
+    },
+    {
+      "id": "SM-102",
+      "category": "extra",
+      "capability": "full",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "tenant-rag[full]",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "required_verification": "Resolve and audit each profile; runtime support only after actual qualification",
+      "migration_impact": "No unsafe advertised install path; preserve compatible aliases where verified",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": "D-BACKEND",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility"
+      ]
+    },
+    {
+      "id": "SM-103",
+      "category": "extra",
+      "capability": "hf",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "tenant-rag[hf]",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "required_verification": "Resolve and audit each profile; runtime support only after actual qualification",
+      "migration_impact": "No unsafe advertised install path; preserve compatible aliases where verified",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility"
+      ]
+    },
+    {
+      "id": "SM-104",
+      "category": "extra",
+      "capability": "ml",
+      "proposed_status": "EXPERIMENTAL",
+      "entrypoint": "tenant-rag[ml]",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "required_verification": "Resolve and audit each profile; runtime support only after actual qualification",
+      "migration_impact": "No unsafe advertised install path; preserve compatible aliases where verified",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility"
+      ]
+    },
+    {
+      "id": "SM-105",
+      "category": "extra",
+      "capability": "ocr",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "tenant-rag[ocr]",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "required_verification": "Resolve and audit each profile; runtime support only after actual qualification",
+      "migration_impact": "No unsafe advertised install path; preserve compatible aliases where verified",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": "D-OCR",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility"
+      ]
+    },
+    {
+      "id": "SM-106",
+      "category": "extra",
+      "capability": "offline",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "tenant-rag[offline]",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "required_verification": "Resolve and audit each profile; runtime support only after actual qualification",
+      "migration_impact": "No unsafe advertised install path; preserve compatible aliases where verified",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility"
+      ]
+    },
+    {
+      "id": "SM-107",
+      "category": "extra",
+      "capability": "test",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "tenant-rag[test]",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "required_verification": "Resolve and audit each profile; runtime support only after actual qualification",
+      "migration_impact": "No unsafe advertised install path; preserve compatible aliases where verified",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility"
+      ]
+    },
+    {
+      "id": "SM-108",
+      "category": "extra",
+      "capability": "vectorstores",
+      "proposed_status": "UNSUPPORTED",
+      "entrypoint": "tenant-rag[vectorstores]",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-02",
+        "P7-02-03",
+        "P7-02-04",
+        "P7-02-05"
+      ],
+      "required_verification": "Resolve and audit each profile; runtime support only after actual qualification",
+      "migration_impact": "No unsafe advertised install path; preserve compatible aliases where verified",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": "D-BACKEND",
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility"
+      ]
+    },
+    {
+      "id": "SM-109",
+      "category": "extra",
+      "capability": "Core default distribution",
+      "proposed_status": "STABLE_REQUIRED",
+      "entrypoint": "tenant-rag",
+      "required_task_ids": [
+        "P7-02-01",
+        "P7-02-04",
+        "P7-02-05",
+        "P7-09-02"
+      ],
+      "required_verification": "Fresh normal and constrained install; blocking audit and metadata",
+      "migration_impact": "Preserve supported Python range",
+      "documentation": [
+        "pyproject.toml",
+        "docs/PUBLISHING.md",
+        "README.md"
+      ],
+      "owner_decision": null,
+      "current_qualification": "NOT_STABLE_CERTIFIED",
+      "planned_test_jobs": [
+        "Supply-chain audit and package compatibility",
+        "RC qualification and installation"
+      ]
+    }
+  ],
+  "inventory_coverage": {
+    "cli_active": [
+      "analytics",
+      "audit",
+      "auth-user",
+      "batch-ingest",
+      "compare",
+      "comprehensive",
+      "corpus-review",
+      "create",
+      "create-api-key",
+      "create-user",
+      "eval",
+      "export",
+      "info",
+      "ingest",
+      "list-api-keys",
+      "ml-insights",
+      "performance",
+      "plugin",
+      "predictive",
+      "query",
+      "query-advanced",
+      "reset",
+      "retrieval-research",
+      "revoke-api-key",
+      "security",
+      "status",
+      "tenant",
+      "trends",
+      "user",
+      "validate"
+    ],
+    "cli_legacy_only": [
+      "benchmark-stores",
+      "config-migrate",
+      "migrate",
+      "migrate-store",
+      "verify-migration"
+    ],
+    "entrypoint_aliases": [
+      "tenantrag",
+      "tenant-rag",
+      "ragbot",
+      "ragbot-setup",
+      "ragbot-migrate",
+      "ragbot-cli"
+    ],
+    "declared_extras": [
+      "dev",
+      "docs",
+      "full",
+      "hf",
+      "ml",
+      "ocr",
+      "offline",
+      "test",
+      "vectorstores"
+    ],
+    "mounted_application_routes": 7
+  },
+  "owner_decisions": [
+    {
+      "id": "D-SCOPE",
+      "proposal": "Approve the narrow authenticated Linux CPU reference with local FAISS, PostgreSQL, Redis on/off, one serving owner, and Windows local/developer support. Untested OS, shared filesystem and distributed writers outside stable scope.",
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
+    },
+    {
+      "id": "D-BACKEND",
+      "proposal": "Qdrant qualifies only if secure dependency and actual server recovery gates pass. Chroma excluded from the reference until safe dependency and recovery evidence exists. If unresolved at Stage 02, restrict affected install paths and preserve user data and documented export/migration options.",
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
+    },
+    {
+      "id": "D-PROVIDER",
+      "proposal": "Require real local CPU embedding and generation through the HTTP API. Other provider adapters retain their existing code and configuration, conditional experimental until real qualification. No paid calls without budget authorization or silent changes to defaults.",
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
+    },
+    {
+      "id": "D-OCR",
+      "proposal": "OCR disabled in minimum stable reference. Optional engine profiles may qualify only after safe package graph and bounded real engine tests; otherwise document and enforce exclusions without deleting user files.",
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
+    },
+    {
+      "id": "D-EXTENSION",
+      "proposal": "Trusted operator-only plugins and non-reference analytics and advanced tooling experimental; no new compatibility guarantee without tests. Preserve supported CLI aliases and required migration workflow.",
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
+    },
+    {
+      "id": "D-RESEARCH",
+      "proposal": "Approve separate scoped stable core criteria while retaining historical RR-41 research NO-GO. Legacy retrieval default unchanged; no independent review or distributed support claim.",
+      "status": "ACCEPTED_BY_DELEGATED_TECHNICAL_DECISION",
+      "requires_explicit_owner_approval": true,
+      "decided_at_utc": "2026-12-11T17:56:04.423371+00:00",
+      "authority": "Owner explicitly delegated all technical decisions in current conversation; agent selected original plan Section 3 minimal scope.",
+      "conditions": "Conditional inclusion still requires actual evidence; no release upload, spending, or unsafe risk exception inferred."
+    }
+  ],
+  "counts": {
+    "STABLE_REQUIRED": 63,
+    "UNSUPPORTED": 11,
+    "EXPERIMENTAL": 35
+  },
+  "reference_profile": {
+    "production": "Authenticated API, Linux CPU, FAISS, PostgreSQL forced RLS, one owner/worker, Redis on/off, legacy fusion",
+    "local_dev": "Windows, Python >=3.11.5,<3.13; CLI/import/storage and reopen on local NTFS; no Windows production claim",
+    "filesystem": "Local OS-lock capable filesystem; canonical roots; no shared NFS or multi-host lease claim; stop serving owner before maintenance writes and restore",
+    "network": "Explicit trusted proxy and origin configuration; public sanitized health; restrict docs and operator metrics at network boundary; no unmounted route claims",
+    "providers": "Explicit hf_local and sentence_transformers reference proposal, pinned revisions and token/resource limits to freeze before qualification; existing defaults unchanged",
+    "versions": "Exact service versions and official image digests selected in Stage 02; separately test Python floor",
+    "qualification": "ACCEPTED_TARGET_NOT_CERTIFIED",
+    "linux_test_environment": "WSL2 Ubuntu 22.04.5 native Linux filesystem plus Ubuntu 24.04 CI; WSL is a local integration lane, not production certification. Python 3.10 system interpreter preserved; isolated supported Python via later Stage 02 tooling."
+  },
+  "gates": {
+    "stable_core": "NOT_STARTED",
+    "retrieval_adoption": "NOT_APPROVED_RR41_BLOCKED",
+    "distributed_deployment": "EXCLUDED_PENDING_ENFORCEMENT",
+    "optional_backends": "PENDING_SECURITY_AND_REAL_SERVICE",
+    "release_authorization": null
+  },
+  "source_hashes": {
+    "pyproject.toml": "b014f1d0c8d4761f3ab993b2d0f3ee62f292a37d37a61f18f95deafc97cf2463",
+    "ragbot/cli.py": "040e4978896736470eb784eb40ec7501c7d374fdc0067846a3806c158e3957f3",
+    "ragbot/configs/migrate.py": "9a13e9750fbc6d96244f892247c56d15624fd280206d2d8c1fd4ae3aadc17aad",
+    "ragbot/main.py": "a8e0380081df21b86cec99b8c0947fc2fbc3d5a3ecf87e9f0ae23b9f830b1da7",
+    "ragbot/api/app.py": "9f10c323ced227cced040c8c156779d95753363506afb41f83da7ade59e12d3d",
+    "ragbot/api/routes/__init__.py": "aab360fa0ef198205d9d18e764db5b233242ba411f6a4d77085ba79fa289a48c",
+    "ragbot/api/routes/query.py": "c7cc9bf4049754326eb6b6bb9738b9a926261811cbf07c7477cc333e92554008",
+    "ragbot/api/routes/documents.py": "966e8bfb40b4a60574156e82c7a33680f99ddd102edca675f99df9718ae38441",
+    "ragbot/api/routes/health.py": "c228bc3429b2a1a8e33f9c32b780e8e7b4f179391ce19c0415bc960dd432d3fb",
+    "ragbot/api/dependencies.py": "fefe9fe7bea901ab5081fdc2160dd66f10b555140a9d8c4b936c044a6d210815",
+    "ragbot/api/access_mode.py": "6cd6ddd2de8bad65597da85f17513f240d6b6ed318f73d920abd70ba1b9be201",
+    "ragbot/api/serving_topology.py": "f739e305876d21fb5472eead3ef2a6d4233ab9027483bf8b76539b13fbd0e739",
+    "ragbot/configs/settings.py": "e088933ce1bb5176ba9e3fb0183ba6175448c87d772aa19e44fdb697fc979c74",
+    "ragbot/rag/store/factory.py": "12a4dce6806159a2790066c49754561a7a0b2e8d022144e34748d63a56a3ce17",
+    "ragbot/rag/qa/chain.py": "84d6842339f60fa7cd17acc9258e91cf0ceaec41c47a55337c9acfb858cd9e94",
+    "ragbot/rag/loaders/advanced_loaders.py": "b02ad73b7f537288ce2b5e7570aed6374526073467435d80fe1de19598489052",
+    "ragbot/services/document_service.py": "d073b8d6ea868f2c63357d64fad91b21a11569d395afbc595b0c287788b4ae9c",
+    "ragbot/outputs/health_endpoints.py": "af6ee3890cc7f66e3e22216c6a83f512c9aff5c9e019f275d23a40b1dca6d1b5",
+    "ragbot/outputs/metrics.py": "d2b60eea8ac3b265ba1af5cdd375fdbf5eacfbd4145a3cf16c23b6125a1c80f0",
+    "README.md": "cade0bfe5c6e5844ced0dce2fe67fd01618f1856b2b5f83ec9ad646406123c39",
+    "README.fa.md": "f7845ecdf4a2bd128cc1bcf62b318f82cb3eec8cd9a9afc48f7e7db52b437a8d",
+    "docs/API.md": "1ffb43be3996c61cc894ef74922ac80891047b5812323bfeba2380417fc630c2",
+    "docs/DEPLOYMENT.md": "813d217e6907b03036c3c82b46d38d5c3b463b8b8e0477822447ca1c8c0cc36a",
+    "docs/configuration.md": "ec4f676fdb6d1f6a42a605332930ffba55c02f99d1f35e17e600b8fc7ef302e6",
+    "docs/VECTOR_STORES.md": "bc51522357efcb1ad8358b13b6b93ec5110287b29856f3ac1461b032fce56602",
+    "SECURITY.md": "e7774260c6a9ca6fc58c280a69d26be5e13b652afb7740ed4206d37614e5ea10",
+    "docs/adr/0006-single-owner-tenant-serving.md": "ec6c46c42a54c054d47ed51558332a4f4f62bc152af95921063fd8c65fbf31a8",
+    "env.example": "1b08d853e62b707c4fc84484635624e3d6f459d5fdfbc421fec1aaf74b2a6f5a",
+    "ragbot/configs/env.example": "1b08d853e62b707c4fc84484635624e3d6f459d5fdfbc421fec1aaf74b2a6f5a"
+  },
+  "documentation_defects": [
+    {
+      "path": "docs/DEPLOYMENT.md",
+      "issue": "Four-worker and Qdrant scale-out examples conflict with single-owner tenant topology.",
+      "task": "P7-08-02"
+    },
+    {
+      "path": "SECURITY.md",
+      "issue": "Metadata concurrency is not multi-owner serving; historical optional advisory note is not current stable approval.",
+      "task": "P7-08-02"
+    },
+    {
+      "path": "docs/configuration.md",
+      "issue": "Plugin prefix PLUGINS_ differs from PLUGIN_; provider defaults differ between documentation and settings.",
+      "task": "P7-08-02"
+    },
+    {
+      "path": "docs/VECTOR_STORES.md",
+      "issue": "Advertised backend support conditional; legacy migration commands not active in main parser.",
+      "task": "P7-05-01"
+    }
+  ],
+  "qualification": "Accepted target scope under owner-delegated technical authority; not current certification. Conditional backends/providers/engines require their actual gates. No publication authorization.",
+  "scope_decision_at_utc": "2026-12-11T17:56:04.423371+00:00"
+}

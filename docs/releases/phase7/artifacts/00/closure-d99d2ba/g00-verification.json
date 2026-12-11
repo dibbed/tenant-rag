@@ -1,0 +1,883 @@
+{
+  "observed_at_utc": "2026-12-11T17:28:35.291889+00:00",
+  "pr": {
+    "headRefOid": "b62ab406f996d05f3448bd1f933b4e8a250d5039",
+    "mergeCommit": {
+      "oid": "d99d2bac899d92d291bd1658b942f6f929e80c2e"
+    },
+    "mergedAt": "2026-12-11T17:27:08Z",
+    "number": 20,
+    "state": "MERGED",
+    "url": "https://github.com/dibbed/tenant-rag/pull/20"
+  },
+  "pr_ci": {
+    "run_id": 48833911511,
+    "head_sha": "b62ab406f996d05f3448bd1f933b4e8a250d5039",
+    "url": "https://github.com/dibbed/tenant-rag/actions/runs/48833911511",
+    "jobs": [
+      {
+        "id": 150155384065,
+        "name": "Dependency Vulnerability Check",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384427,
+        "name": "PostgreSQL Verification",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384480,
+        "name": "Optional Extra Audit (offline)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384573,
+        "name": "Tests (Python 3.12)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384594,
+        "name": "Static Analysis (mypy, blocking)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384598,
+        "name": "Tests (Python 3.11)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384646,
+        "name": "Security Regression Suite (Python 3.12)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384652,
+        "name": "Optional Extra Audit (ocr)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384682,
+        "name": "Optional Extra Audit (dev)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384688,
+        "name": "Optional Extra Audit (full)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384701,
+        "name": "Container Build Check",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384722,
+        "name": "Optional Extra Audit (docs)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384732,
+        "name": "Security Regression Suite (Python 3.11)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155384842,
+        "name": "Static Analysis (bandit, blocking)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155385008,
+        "name": "Static Analysis (ruff, blocking)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155385039,
+        "name": "Optional Extra Audit (vectorstores)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155385081,
+        "name": "Optional Extra Audit (ml)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155385152,
+        "name": "Optional Extra Audit (test)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150155385313,
+        "name": "Optional Extra Audit (hf)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150159407690,
+        "name": "Verification Summary",
+        "conclusion": "success"
+      }
+    ],
+    "report_summaries": {
+      "verification-container/container.json": {
+        "sha256": "a7e99d4c3ab7caf1e43cc308c18ac30ea3adf627ead087dbd88754be84e7dd86",
+        "bytes": 7254,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-dependency-audit/dependency-audit.json": {
+        "sha256": "fdc7c6facc9eb73b00e787d50cd7e84714f7a50e8f68d2e5c9dace5c7f35527e",
+        "bytes": 4104,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-dependency-audit/sbom.cdx.json": {
+        "sha256": "9cb8cb14c6cb38253b83ccd7eaf9a2ce48b911267384f7277fe279fded0e1789",
+        "bytes": 43993,
+        "status": null,
+        "mode": null,
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-dependency-audit/secret-scan.json": {
+        "sha256": "8c0f4edadd20dcd30bbcd9532af9359c7d2424f6f4a22c8f8d00401e46d4a769",
+        "bytes": 173,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-dev/optional-extra-dev.json": {
+        "sha256": "93b754501f97057da519056f3e681789ffb052126a0b6c41c780dd7e2ae91ec1",
+        "bytes": 11774,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 7,
+          "LOW": 3,
+          "MODERATE": 7,
+          "UNKNOWN": 0
+        },
+        "problems_count": 1,
+        "blocking_count": 7,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-docs/optional-extra-docs.json": {
+        "sha256": "73b2f4f3974f619a9554a624d7a87ec575bcb3541e4e7b9128333756a66d50ce",
+        "bytes": 4469,
+        "status": "pass",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-full/optional-extra-full.json": {
+        "sha256": "944bbccd62da57665496afaba19f2ab47db83f959a58a495727f0aff36549416",
+        "bytes": 10743,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 2,
+          "HIGH": 5,
+          "LOW": 0,
+          "MODERATE": 4,
+          "UNKNOWN": 4
+        },
+        "problems_count": 1,
+        "blocking_count": 11,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-hf/optional-extra-hf.json": {
+        "sha256": "05539f126baa19a6248a3660b27f4f5d34b3cb78c542c3ac1be4ee5e4f4079e7",
+        "bytes": 4103,
+        "status": "pass",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-ml/optional-extra-ml.json": {
+        "sha256": "be46120488bcd03f8278b631df66121f9736ee40d2606c0d47725c606e0eca5c",
+        "bytes": 4103,
+        "status": "pass",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-ocr/optional-extra-ocr.json": {
+        "sha256": "f1720f271b76ea832a1c9a0cd0f11db024f9add7cf9760cc862a1731ea317196",
+        "bytes": 6512,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 5,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 1,
+        "blocking_count": 5,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-offline/optional-extra-offline.json": {
+        "sha256": "67107e271b15ef03950de5b50c4eeb31bdfbe0829bf36bdd034d1abe3cb08eb2",
+        "bytes": 4113,
+        "status": "pass",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-test/optional-extra-test.json": {
+        "sha256": "ac037d908ee9bec3b45330a98e365142633eda32b8a00d27229e52df287b97a2",
+        "bytes": 5343,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 1,
+          "LOW": 0,
+          "MODERATE": 1,
+          "UNKNOWN": 0
+        },
+        "problems_count": 1,
+        "blocking_count": 1,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-vectorstores/optional-extra-vectorstores.json": {
+        "sha256": "770ac570af7d723bd3a4afcd9722c8ca29e076d5066010b3a6e3822294656314",
+        "bytes": 10759,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 2,
+          "HIGH": 5,
+          "LOW": 0,
+          "MODERATE": 4,
+          "UNKNOWN": 4
+        },
+        "problems_count": 1,
+        "blocking_count": 11,
+        "lookup_error_count": 0
+      },
+      "verification-postgresql/postgresql.json": {
+        "sha256": "837534028e9b28b2731f8966ba9811f8f83713442d442b3933dd3ca2e1ae7cdc",
+        "bytes": 205,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-security-py3.11/security-py3.11.json": {
+        "sha256": "7271e6abcd956fe9cf2d4caf6c6f86abaa961c953c2a60db94ff07aba308e1c6",
+        "bytes": 1024,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "collected": 404,
+          "error": 0,
+          "failed": 0,
+          "passed": 404,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-security-py3.12/security-py3.12.json": {
+        "sha256": "1c6e91f4ac19422073d788f5bf1b8cdc7103b2b0dbcb46e167dad0407e31be2c",
+        "bytes": 1024,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "collected": 404,
+          "error": 0,
+          "failed": 0,
+          "passed": 404,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-static-bandit/static-bandit.json": {
+        "sha256": "128506eac63a6cad55a0e21f4ca5b35160cf58252b300c94d63eca6e52fc8636",
+        "bytes": 1374,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-static-mypy/static-mypy.json": {
+        "sha256": "e3fa61b0623548402d276f629cebfa61bce5d12672e9d5e5da0ec969e6a7ac83",
+        "bytes": 552,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-static-ruff/static-ruff.json": {
+        "sha256": "d5992b3d343bbe08fe76516b634c9773a605d57c66f026fa732f331b201ff07a",
+        "bytes": 421,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-tests-py3.11/rag-eval-py3.11.json": {
+        "sha256": "f3ef541ff11d256d125f638c132028388c0b0ab529184b4b00e870da4a1c4534",
+        "bytes": 4288,
+        "status": "passed",
+        "mode": null,
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-tests-py3.11/tests-py3.11.json": {
+        "sha256": "822994e84f0c0e476f3219e5ea91b472778e158b5cb79ff86c45f9a3c93198ac",
+        "bytes": 8570,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "collected": 1335,
+          "error": 0,
+          "failed": 0,
+          "passed": 1299,
+          "skipped": 36,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-tests-py3.12/rag-eval-py3.12.json": {
+        "sha256": "96b4f9181afd07cca762e73c0ad8274a21d6471d54a18bc508bbebb7d7cc2037",
+        "bytes": 4286,
+        "status": "passed",
+        "mode": null,
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-tests-py3.12/tests-py3.12.json": {
+        "sha256": "748a3d351199c7f5503ac04fa6a3b2fa5fa21734eba897c3c671a07b70e7d92b",
+        "bytes": 8570,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "collected": 1335,
+          "error": 0,
+          "failed": 0,
+          "passed": 1299,
+          "skipped": 36,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      }
+    }
+  },
+  "main_merge_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
+  "exact_main_ci": {
+    "run_id": 48836395351,
+    "head_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
+    "event": "push",
+    "status": "completed",
+    "conclusion": "success",
+    "url": "https://github.com/dibbed/tenant-rag/actions/runs/48836395351",
+    "jobs": [
+      {
+        "id": 150164219925,
+        "name": "Security Regression Suite (Python 3.11)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220358,
+        "name": "Static Analysis (mypy, blocking)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220368,
+        "name": "Dependency Vulnerability Check",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220472,
+        "name": "Optional Extra Audit (ocr)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220475,
+        "name": "Container Build Check",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220476,
+        "name": "Tests (Python 3.12)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220492,
+        "name": "Security Regression Suite (Python 3.12)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220525,
+        "name": "Optional Extra Audit (offline)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220534,
+        "name": "Tests (Python 3.11)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220538,
+        "name": "PostgreSQL Verification",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220546,
+        "name": "Static Analysis (bandit, blocking)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220567,
+        "name": "Optional Extra Audit (vectorstores)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220604,
+        "name": "Optional Extra Audit (ml)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220608,
+        "name": "Optional Extra Audit (dev)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220729,
+        "name": "Static Analysis (ruff, blocking)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220740,
+        "name": "Optional Extra Audit (full)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220758,
+        "name": "Optional Extra Audit (test)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220760,
+        "name": "Optional Extra Audit (hf)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150164220773,
+        "name": "Optional Extra Audit (docs)",
+        "conclusion": "success"
+      },
+      {
+        "id": 150168627246,
+        "name": "Verification Summary",
+        "conclusion": "success"
+      }
+    ],
+    "report_summaries": {
+      "verification-container/container.json": {
+        "sha256": "6cfb2c11ab9dedca7b139e9f1f26cafde3ffc34c21ed751d2b9a148ff136ff83",
+        "bytes": 7254,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-dependency-audit/dependency-audit.json": {
+        "sha256": "fdc7c6facc9eb73b00e787d50cd7e84714f7a50e8f68d2e5c9dace5c7f35527e",
+        "bytes": 4104,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-dependency-audit/sbom.cdx.json": {
+        "sha256": "2103beccfc1c273321136d9c78d76d4a45834b93d43fe292b2a23a39f05ec0b7",
+        "bytes": 43993,
+        "status": null,
+        "mode": null,
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-dependency-audit/secret-scan.json": {
+        "sha256": "8c0f4edadd20dcd30bbcd9532af9359c7d2424f6f4a22c8f8d00401e46d4a769",
+        "bytes": 173,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-dev/optional-extra-dev.json": {
+        "sha256": "93b754501f97057da519056f3e681789ffb052126a0b6c41c780dd7e2ae91ec1",
+        "bytes": 11774,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 7,
+          "LOW": 3,
+          "MODERATE": 7,
+          "UNKNOWN": 0
+        },
+        "problems_count": 1,
+        "blocking_count": 7,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-docs/optional-extra-docs.json": {
+        "sha256": "73b2f4f3974f619a9554a624d7a87ec575bcb3541e4e7b9128333756a66d50ce",
+        "bytes": 4469,
+        "status": "pass",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-full/optional-extra-full.json": {
+        "sha256": "944bbccd62da57665496afaba19f2ab47db83f959a58a495727f0aff36549416",
+        "bytes": 10743,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 2,
+          "HIGH": 5,
+          "LOW": 0,
+          "MODERATE": 4,
+          "UNKNOWN": 4
+        },
+        "problems_count": 1,
+        "blocking_count": 11,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-hf/optional-extra-hf.json": {
+        "sha256": "05539f126baa19a6248a3660b27f4f5d34b3cb78c542c3ac1be4ee5e4f4079e7",
+        "bytes": 4103,
+        "status": "pass",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-ml/optional-extra-ml.json": {
+        "sha256": "be46120488bcd03f8278b631df66121f9736ee40d2606c0d47725c606e0eca5c",
+        "bytes": 4103,
+        "status": "pass",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-ocr/optional-extra-ocr.json": {
+        "sha256": "f1720f271b76ea832a1c9a0cd0f11db024f9add7cf9760cc862a1731ea317196",
+        "bytes": 6512,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 5,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 1,
+        "blocking_count": 5,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-offline/optional-extra-offline.json": {
+        "sha256": "67107e271b15ef03950de5b50c4eeb31bdfbe0829bf36bdd034d1abe3cb08eb2",
+        "bytes": 4113,
+        "status": "pass",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 0,
+          "LOW": 0,
+          "MODERATE": 0,
+          "UNKNOWN": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-test/optional-extra-test.json": {
+        "sha256": "ac037d908ee9bec3b45330a98e365142633eda32b8a00d27229e52df287b97a2",
+        "bytes": 5343,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 0,
+          "HIGH": 1,
+          "LOW": 0,
+          "MODERATE": 1,
+          "UNKNOWN": 0
+        },
+        "problems_count": 1,
+        "blocking_count": 1,
+        "lookup_error_count": 0
+      },
+      "verification-optional-extra-vectorstores/optional-extra-vectorstores.json": {
+        "sha256": "770ac570af7d723bd3a4afcd9722c8ca29e076d5066010b3a6e3822294656314",
+        "bytes": 10759,
+        "status": "fail",
+        "mode": "report-only",
+        "counts": {
+          "CRITICAL": 2,
+          "HIGH": 5,
+          "LOW": 0,
+          "MODERATE": 4,
+          "UNKNOWN": 4
+        },
+        "problems_count": 1,
+        "blocking_count": 11,
+        "lookup_error_count": 0
+      },
+      "verification-postgresql/postgresql.json": {
+        "sha256": "837534028e9b28b2731f8966ba9811f8f83713442d442b3933dd3ca2e1ae7cdc",
+        "bytes": 205,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-security-py3.11/security-py3.11.json": {
+        "sha256": "95c044326cc5ab29b18dd3832b0f5cf7824c0ccafd6f3b19b6cab4d30f42b7d2",
+        "bytes": 1024,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "collected": 404,
+          "error": 0,
+          "failed": 0,
+          "passed": 404,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-security-py3.12/security-py3.12.json": {
+        "sha256": "e9a2d4b9c013f980860a71fc65e1bd79763f904b71c63d7b0d2d1e4a45bd675a",
+        "bytes": 1024,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "collected": 404,
+          "error": 0,
+          "failed": 0,
+          "passed": 404,
+          "skipped": 0,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-static-bandit/static-bandit.json": {
+        "sha256": "128506eac63a6cad55a0e21f4ca5b35160cf58252b300c94d63eca6e52fc8636",
+        "bytes": 1374,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-static-mypy/static-mypy.json": {
+        "sha256": "e3fa61b0623548402d276f629cebfa61bce5d12672e9d5e5da0ec969e6a7ac83",
+        "bytes": 552,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-static-ruff/static-ruff.json": {
+        "sha256": "d5992b3d343bbe08fe76516b634c9773a605d57c66f026fa732f331b201ff07a",
+        "bytes": 421,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-tests-py3.11/rag-eval-py3.11.json": {
+        "sha256": "576b378c266b262990c5be99dd7bb4268bafc05b481e1d8fc31d3870a46a954e",
+        "bytes": 4289,
+        "status": "passed",
+        "mode": null,
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-tests-py3.11/tests-py3.11.json": {
+        "sha256": "5bbc578118ed5eea701a92ea11196d60576cc439c8d35e7eece4c55cf90e105d",
+        "bytes": 8570,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "collected": 1335,
+          "error": 0,
+          "failed": 0,
+          "passed": 1299,
+          "skipped": 36,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-tests-py3.12/rag-eval-py3.12.json": {
+        "sha256": "b95656281bdc42946ad7de858517fbd80376a236f76d815d264a09ce185424e4",
+        "bytes": 4288,
+        "status": "passed",
+        "mode": null,
+        "counts": null,
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      },
+      "verification-tests-py3.12/tests-py3.12.json": {
+        "sha256": "d67dee93835090dd7599a092655c7e269cb33ec66b279e49e5e365cff660a1de",
+        "bytes": 8570,
+        "status": "pass",
+        "mode": "blocking",
+        "counts": {
+          "collected": 1335,
+          "error": 0,
+          "failed": 0,
+          "passed": 1299,
+          "skipped": 36,
+          "xfailed": 0,
+          "xpassed": 0
+        },
+        "problems_count": 0,
+        "blocking_count": 0,
+        "lookup_error_count": 0
+      }
+    }
+  },
+  "runtime_diff": false,
+  "skip_node_ids_and_reasons_match_baseline": true,
+  "qualification": "G00 verified on exact merged main; evidence-only follow-up records gate outcome. Optional audit failures remain unresolved and report-only. No runtime diff and no version bump.",
+  "verified_at_utc": "2026-12-11T17:34:48.511134+00:00"
+}
