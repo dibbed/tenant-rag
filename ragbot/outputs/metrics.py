@@ -1206,8 +1206,9 @@ class RerankerEvaluator:
         if not performances:
             return 0.0
 
-        qualities = [float(p["avg_quality"]) for p in performances]
-        return float(np.mean(qualities))
+        qualities = [float(p["avg_quality"]) for p in performances
+                     if "quality_scores" not in p or p["quality_scores"]]
+        return float(np.mean(qualities)) if qualities else 0.0
 
     def calculate_timeout_rate(self, model_name: str | None = None) -> float:
         """
@@ -1280,11 +1281,13 @@ class RerankerEvaluator:
         # Record batch size
         metrics_manager._metrics["reranker_batch_size"].observe(batch_size)
 
-        # Record quality metrics
-        metrics_manager._metrics["reranker_quality_score"].observe(avg_quality)
-        metrics_manager._metrics["reranker_quality_by_model"].labels(
-            model_name=model_name
-        ).observe(avg_quality)
+        # Legacy explicit summaries can still provide an observed average.
+        # An empty score list is an unscored operation, not a zero-quality one.
+        if "quality_scores" not in performance_data or performance_data["quality_scores"]:
+            metrics_manager._metrics["reranker_quality_score"].observe(avg_quality)
+            metrics_manager._metrics["reranker_quality_by_model"].labels(
+                model_name=model_name
+            ).observe(avg_quality)
 
         # Record timeout and fallback rates
         if timeout:

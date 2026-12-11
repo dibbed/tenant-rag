@@ -7,6 +7,7 @@ on:
       - '.github/workflows/publish.yml'
       - 'pyproject.toml'
       - 'ragbot/**'
+      - 'evals/**'
       - 'MANIFEST.in'
       - 'README.md'
       - 'LICENSE'
@@ -99,6 +100,10 @@ jobs:
       TORCH_DEVICE: cpu
       PIP_DISABLE_PIP_VERSION_CHECK: '1'
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: evals
       - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
         with:
           python-version: ${{ matrix.python }}
@@ -130,6 +135,32 @@ jobs:
           PY
           "$RUNNER_TEMP/package-smoke/bin/tenantrag" --help
           "$RUNNER_TEMP/package-smoke/bin/tenant-rag" --help
+          "$RUNNER_TEMP/package-smoke/bin/tenantrag" retrieval-research --help
+          "$RUNNER_TEMP/package-smoke/bin/tenantrag" corpus-review audit --help
+          "$RUNNER_TEMP/package-smoke/bin/tenantrag" corpus-review export --help
+          "$RUNNER_TEMP/package-smoke/bin/tenantrag" corpus-review validate --help
+          "$RUNNER_TEMP/package-smoke/bin/tenantrag" corpus-review compare --help
+          "$RUNNER_TEMP/package-smoke/bin/python" - <<'PY'
+          from ragbot.evaluation.research_workflow import ResearchConfig
+          from ragbot.evaluation.candidate_audit import audit_candidate
+          from ragbot.evaluation.corpus_review import export_review, validate_submission, compare_submissions
+          assert ResearchConfig().window == 10
+          assert all(callable(f) for f in (audit_candidate, export_review, validate_submission, compare_submissions))
+          PY
+          "$RUNNER_TEMP/package-smoke/bin/tenantrag" corpus-review audit --corpus-dir "$GITHUB_WORKSPACE/evals/bilingual_corpus_v3_candidate"
+          "$RUNNER_TEMP/package-smoke/bin/tenantrag" corpus-review export --corpus-dir "$GITHUB_WORKSPACE/evals/bilingual_corpus_v3_candidate" --tenant-id candidate_beta --output "$RUNNER_TEMP/beta-smoke.json"
+          "$RUNNER_TEMP/package-smoke/bin/tenantrag" retrieval-research --corpus-dir "$GITHUB_WORKSPACE/evals/bilingual_corpus_v1" --output "$RUNNER_TEMP/research-smoke.json"
+          "$RUNNER_TEMP/package-smoke/bin/python" - <<'PY'
+          import json, os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"])
+          packet = json.loads((root / "beta-smoke.json").read_text(encoding="utf-8"))
+          assert len(packet["questions"]) == 40
+          assert all(d["tenant_id"] == "candidate_beta" for d in packet["documents"])
+          research = json.loads((root / "research-smoke.json").read_text(encoding="utf-8"))
+          assert research["split"] == "dev" and len(research["rows"]) == 400
+          assert set(research["summary"]) == {"bm25", "dense", "rrf", "linear"}
+          PY
 
   release-gate:
     if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/main'

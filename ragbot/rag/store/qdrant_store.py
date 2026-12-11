@@ -549,13 +549,15 @@ class QdrantVectorStore(BaseVectorStore):
         started = time.time()
 
         def _clear() -> None:
-            self.client.delete_collection(self.collection_name)
-            self.client.create_collection(
+            # Keep the collection and its indexes. In local mode on Windows,
+            # delete/recreate can silently retain a locked persistence file.
+            self.client.delete(
                 collection_name=self.collection_name,
-                vectors_config=VectorParams(
-                    size=self.vector_size, distance=self._distance()
-                ),
+                points_selector=Filter(),
+                wait=True,
             )
+            if self.client.count(collection_name=self.collection_name, exact=True).count != 0:
+                raise RuntimeError("Qdrant collection is not empty after clear")
 
         await self._to_thread(_clear)
         duration = time.time() - started

@@ -10,7 +10,7 @@ RAGBot utilizes **Pydantic Settings** to validate and manage configuration value
 |:---|:---|:---|:---|
 | `HOST` | `string` | `"0.0.0.0"` | Network interface to bind the API server to. |
 | `PORT` | `integer` | `8000` | Port number to bind the API server to. |
-| `WORKERS` | `integer` | `1` | Number of Uvicorn worker processes to spawn. |
+| `WORKERS` | `integer` | `1` | Multi-tenant API requires 1 worker; development reload also uses 1. |
 | `RELOAD` | `boolean` | `false` | Enable live code reload (for development only). |
 
 ---
@@ -148,3 +148,24 @@ Configures the trusted in-process plugin loader and hook executor.
 | `PLUGINS_AUTO_LOAD` | `boolean` | `false` | Automatically load all plugins from the directory at startup. |
 | `PLUGINS_ALLOW_DYNAMIC_LOADING` | `boolean` | `true` | Allow runtime plugin loading and reloading via CLI or API. |
 
+### Experimental retrieval fusion (opt-in)
+
+These flags are research-backed options, not a recommendation to change the default. Restart the service after configuration changes. The legacy threshold and query-length weighting are not comparable with experimental scores.
+
+| Environment variable | Default | Allowed values |
+|---|---|---|
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_FUSION` | `legacy` | `legacy`, `rrf`, `linear` |
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_CANDIDATE_WINDOW` | `10` | 1 through 50 per arm |
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_SPARSE_WEIGHT` | `0.9` | 0 through 1, finite; linear only |
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_NORMALIZATION` | `rank` | `rank`, `minmax`; linear only |
+| `ADVANCED_RETRIEVAL_EXPERIMENTAL_RANK_CONSTANT` | `60` | 1 through 1000; RRF only |
+
+Experimental fusion requires advanced hybrid retrieval and a zero legacy min-hybrid-score threshold. It rejects missing or foreign tenant ownership labels before fusion; migrate/verify legacy unlabelled documents before opting in. It does not activate a new reranker or disable expansion automatically. Score ranges are not calibrated relevance probabilities. Keep existing defaults unless an independent evaluation justifies adoption.
+
+When `ENABLE_REDIS=true`, tenant-scoped RAG queries bypass the process-local semantic-answer cache because local index epochs cannot certify cross-worker invalidation. Exact-query Redis cache helpers and rate limiting remain distinct. This is not distributed synchronization of local vector stores; do not infer multi-writer consistency from Redis being enabled. Single-worker/local semantic cache behavior remains available with Redis disabled.
+
+**Dependency advisory (2026-12-11):** the optional Chroma extras still install upstream orjson, for which [unpatched vulnerabilities were publicly disclosed](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/). Core no longer depends on orjson. Do not use the affected extras for untrusted workloads until a supported patched path is verified. The historical Chroma tests establish functionality, not freedom from these vulnerabilities.
+
+For tenant index mutations, use a single serving process/owner per local index. Redis does not coordinate vector-store writers or inference across processes. Local query generation is fenced by index revision before and after generation; already submitted provider context cannot be recalled. Exact-query cache helpers return failure on incomplete tenant invalidation, block the affected local manager's cache until a successful explicit retry, and serialize same-manager writes and clear. This is not a shared mutation/write-fencing protocol. Do not rely on it for multi-writer deployment.
+
+**Serving topology:** [ADR-0006](adr/0006-single-owner-tenant-serving.md) restricts authenticated multi-tenant serving to one worker/replica per dataset. The package launcher rejects multiple workers; the real ASGI lifespan acquires local OS locks on configured data and local tenant index roots. Separate hosts/remote stores require operator-enforced single ownership; no distributed writer guarantee. Stop the serving owner before external index mutation, backup restore, or root replacement.

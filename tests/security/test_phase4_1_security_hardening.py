@@ -12,7 +12,7 @@ import pytest
 from aioresponses import aioresponses
 from fastapi import status
 from fastapi.testclient import TestClient
-from hypothesis import given
+from hypothesis import example, given
 from hypothesis import settings as hypothesis_settings
 from hypothesis import strategies as st
 
@@ -473,6 +473,11 @@ def test_tenant_id_rejects_windows_reserved_and_non_ascii(bad_tenant: str):
 
 
 @given(raw=st.text(max_size=120))
+@example(raw="0..0")
+@example(raw="a...b.pdf")
+@example(raw="a..pdf")
+@example(raw="a\uff0e\uff0eb.pdf")
+@example(raw="a\x00..b.pdf")
 @hypothesis_settings(max_examples=200)
 def test_property_tenant_id_and_filename_sanitization_invariants(raw: str):
     if is_valid_tenant_id(raw):

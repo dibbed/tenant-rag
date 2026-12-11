@@ -4,6 +4,22 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+- Enforce single-worker multi-tenant CLI serving and exclusive local API ownership of configured data/index roots. Existing multi-worker deployments must migrate to WORKERS=1 and one replica per dataset. Remote and direct-library multi-writer operation remains unsupported; see ADR-0006.
+
+- Report failed tenant cache invalidation accurately, serialize local writes/clear and recover Redis on explicit retry; verify independent process reads across successful scoped clear. Fence local generation on index revision; remove fabricated runtime relevance/quality observations. Ten new tests including two security regressions. Distributed mutation guarantees remain unverified.
+
+- Remove unused core orjson requirement after four newly disclosed blocking advisories; regenerate core requirements and lock without changing package versions. Chroma optional extras retain the vulnerable transitive dependency; document NO-GO for untrusted workloads. No advisory suppression.
+
+- Complete six-arm scoped HTTP serving benchmark and validated resource/quality analysis. Add validated experimental RRF/linear opt-in with legacy default unchanged; serialize native reranker work per serving loop, redact tested failure logs and guard stale local tenant semantic answers in Redis-configured deployments. Add two security regressions. No default or release changes.
+
+- Complete frozen V3 exploratory reranker and 36-call generation probes; record paired statistics and AI semantic review. Fix Redis tenant exact-query stale L1 and concurrent initialization, and Qdrant scoped clear persistence; add real Redis and four-backend integration matrix. No default or release changes.
+
+- Freeze a separate, explicitly single-model AI-reviewed V3 exploratory corpus and protocol before scoring; preserve the pending independent-review candidate and release gate. Record 1,200 real retrieval rows and 18 local Qwen generation calls including negative results. Fix metadata reranking short-batch score validation/timeout and full-text deduplication, with six red-to-green regressions. No production strategy default or release change.
+
+- Add a development-only `retrieval-research` CLI with matched candidate budgets, validated opt-in research configuration, and actual versus oracle-context extractive answer diagnostics. Compare a second pinned multilingual reranker and record synthetic tenant-count/batch-arrival scale measurements. Extend clean distribution smoke checks to execute research and review CLI commands outside checkout. No production strategy default, model serving configuration, or release version is changed. Reject cache entries missing explicitly requested version labels and bump the generation-context namespace after tenant ownership hardening; legacy versionless callers remain compatible.
+
+- Fix reranker cache candidate identity, defensive copies, and tenant document-change invalidation, with regression tests. Add opt-in Phase 6 offline fusion/statistics experiments, pinned-model comparisons, grouped synthetic pilot, scale measurements, and an interim research ledger. Existing production strategy defaults and released version remain unchanged.
+
 - Record verified 1.0.0 publication, link registry artifacts, and synchronize the evidence ledger. Documentation only; the released code and tag are unchanged.
 
 ## 1.0.0 - 2026-12-07

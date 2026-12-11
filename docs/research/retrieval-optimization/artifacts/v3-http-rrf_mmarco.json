@@ -1,0 +1,583 @@
+{
+  "arm": "rrf_mmarco",
+  "scope": "Real loopback Uvicorn, production query/auth/service route, experimental matched retriever adapter, pinned neural models, deterministic QA and ephemeral tenant directory, no provider or owner Redis",
+  "environment": {
+    "timestamp_utc": "2026-12-10T21:11:01.488410+00:00",
+    "git_sha": "1129b50",
+    "platform": "Windows-10-10.0.19045-SP0",
+    "machine": "AMD64",
+    "processor": "Intel64 Family 6 Model 151 Stepping 5, GenuineIntel",
+    "python_version": "3.12.8",
+    "cpu_count_logical": 8,
+    "cpu_count_physical": 4,
+    "total_ram_gb": 15.82,
+    "available_ram_gb": 3.4
+  },
+  "manifest_sha256": "b547c561742ca39773da7401e1b42db24969b3c3ec3cecfa0b2b63cc8a03ce99",
+  "runner_sha256": "281991b0b999a78f33b3b7603fa9953124558e7385272bcbf8a366b2c1092862",
+  "query_ids": [
+    "v3_sso_provisioning_01",
+    "v3_sso_provisioning_02",
+    "v3_access_review_08",
+    "v3_audit_export_08",
+    "v3_invoice_proration_06",
+    "v3_maintenance_window_06"
+  ],
+  "widths": [
+    1,
+    4,
+    8
+  ],
+  "model_load_ms": {
+    "embedding_ms": 2477.9368999879807,
+    "reranker_ms": 3504.7056000039447
+  },
+  "index_build_ms": 1333.1834999844432,
+  "ready_after_start_ms": 7566.6459999920335,
+  "sampled_peak_rss_bytes": 2370256896,
+  "rows": [
+    {
+      "query_id": "v3_sso_provisioning_01",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 254.3166000104975,
+      "retrieved_count": 5,
+      "server_processing_s": 0.25034308433532715
+    },
+    {
+      "query_id": "v3_sso_provisioning_02",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 238.43690002104267,
+      "retrieved_count": 5,
+      "server_processing_s": 0.23487091064453125
+    },
+    {
+      "query_id": "v3_access_review_08",
+      "tenant_id": "candidate_beta",
+      "phase": "uncached",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 161.68959997594357,
+      "retrieved_count": 5,
+      "server_processing_s": 0.1568593978881836
+    },
+    {
+      "query_id": "v3_audit_export_08",
+      "tenant_id": "candidate_beta",
+      "phase": "uncached",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 159.2221999890171,
+      "retrieved_count": 5,
+      "server_processing_s": 0.15479040145874023
+    },
+    {
+      "query_id": "v3_invoice_proration_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 262.1948999876622,
+      "retrieved_count": 5,
+      "server_processing_s": 0.2580888271331787
+    },
+    {
+      "query_id": "v3_maintenance_window_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 229.0078999940306,
+      "retrieved_count": 5,
+      "server_processing_s": 0.2256608009338379
+    },
+    {
+      "query_id": "v3_sso_provisioning_01",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 4,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 249.54660001094453,
+      "retrieved_count": 5,
+      "server_processing_s": 0.24053239822387695
+    },
+    {
+      "query_id": "v3_sso_provisioning_02",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 4,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 466.17949998471886,
+      "retrieved_count": 5,
+      "server_processing_s": 0.44934916496276855
+    },
+    {
+      "query_id": "v3_access_review_08",
+      "tenant_id": "candidate_beta",
+      "phase": "uncached",
+      "width": 4,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 605.1440000010189,
+      "retrieved_count": 5,
+      "server_processing_s": 0.5879714488983154
+    },
+    {
+      "query_id": "v3_audit_export_08",
+      "tenant_id": "candidate_beta",
+      "phase": "uncached",
+      "width": 4,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 743.5228000103962,
+      "retrieved_count": 5,
+      "server_processing_s": 0.724764347076416
+    },
+    {
+      "query_id": "v3_invoice_proration_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 4,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 249.22610001522116,
+      "retrieved_count": 5,
+      "server_processing_s": 0.24295544624328613
+    },
+    {
+      "query_id": "v3_maintenance_window_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 4,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 464.78579999529757,
+      "retrieved_count": 5,
+      "server_processing_s": 0.45793867111206055
+    },
+    {
+      "query_id": "v3_sso_provisioning_01",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 8,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 283.514999988256,
+      "retrieved_count": 5,
+      "server_processing_s": 0.27318429946899414
+    },
+    {
+      "query_id": "v3_sso_provisioning_02",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 8,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 474.3349000054877,
+      "retrieved_count": 5,
+      "server_processing_s": 0.45901060104370117
+    },
+    {
+      "query_id": "v3_invoice_proration_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 8,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 671.1932999896817,
+      "retrieved_count": 5,
+      "server_processing_s": 0.6513333320617676
+    },
+    {
+      "query_id": "v3_access_review_08",
+      "tenant_id": "candidate_beta",
+      "phase": "uncached",
+      "width": 8,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 821.8899999919813,
+      "retrieved_count": 5,
+      "server_processing_s": 0.7981090545654297
+    },
+    {
+      "query_id": "v3_maintenance_window_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "uncached",
+      "width": 8,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 1038.8397000206169,
+      "retrieved_count": 5,
+      "server_processing_s": 1.0106539726257324
+    },
+    {
+      "query_id": "v3_audit_export_08",
+      "tenant_id": "candidate_beta",
+      "phase": "uncached",
+      "width": 8,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 1171.2953000096604,
+      "retrieved_count": 5,
+      "server_processing_s": 1.1409413814544678
+    },
+    {
+      "query_id": "v3_sso_provisioning_01",
+      "tenant_id": "candidate_alpha",
+      "phase": "prime",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 207.13660001638345,
+      "retrieved_count": 5,
+      "server_processing_s": 0.20300960540771484
+    },
+    {
+      "query_id": "v3_sso_provisioning_02",
+      "tenant_id": "candidate_alpha",
+      "phase": "prime",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 221.15329999360256,
+      "retrieved_count": 5,
+      "server_processing_s": 0.2168128490447998
+    },
+    {
+      "query_id": "v3_access_review_08",
+      "tenant_id": "candidate_beta",
+      "phase": "prime",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 151.88579997629859,
+      "retrieved_count": 5,
+      "server_processing_s": 0.14663958549499512
+    },
+    {
+      "query_id": "v3_audit_export_08",
+      "tenant_id": "candidate_beta",
+      "phase": "prime",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 149.5096000144258,
+      "retrieved_count": 5,
+      "server_processing_s": 0.1447763442993164
+    },
+    {
+      "query_id": "v3_invoice_proration_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "prime",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 213.99280001060106,
+      "retrieved_count": 5,
+      "server_processing_s": 0.20885753631591797
+    },
+    {
+      "query_id": "v3_maintenance_window_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "prime",
+      "width": 1,
+      "status": 200,
+      "cached": false,
+      "latency_ms": 206.79630001541227,
+      "retrieved_count": 5,
+      "server_processing_s": 0.20179176330566406
+    },
+    {
+      "query_id": "v3_sso_provisioning_01",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 1,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 4.362400009995326,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010001659393310547
+    },
+    {
+      "query_id": "v3_sso_provisioning_02",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 1,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 4.520600021351129,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010020732879638672
+    },
+    {
+      "query_id": "v3_access_review_08",
+      "tenant_id": "candidate_beta",
+      "phase": "warm",
+      "width": 1,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 4.03139999252744,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0009999275207519531
+    },
+    {
+      "query_id": "v3_audit_export_08",
+      "tenant_id": "candidate_beta",
+      "phase": "warm",
+      "width": 1,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 3.4238000225741416,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010001659393310547
+    },
+    {
+      "query_id": "v3_invoice_proration_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 1,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 3.4903000050690025,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0009999275207519531
+    },
+    {
+      "query_id": "v3_maintenance_window_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 1,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 3.9058999973349273,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0020024776458740234
+    },
+    {
+      "query_id": "v3_sso_provisioning_01",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 4,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 10.789199994178489,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010018348693847656
+    },
+    {
+      "query_id": "v3_sso_provisioning_02",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 4,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 13.086000020848587,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010006427764892578
+    },
+    {
+      "query_id": "v3_access_review_08",
+      "tenant_id": "candidate_beta",
+      "phase": "warm",
+      "width": 4,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 15.190000005532056,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0
+    },
+    {
+      "query_id": "v3_audit_export_08",
+      "tenant_id": "candidate_beta",
+      "phase": "warm",
+      "width": 4,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 15.530400007264689,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010006427764892578
+    },
+    {
+      "query_id": "v3_invoice_proration_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 4,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 6.93840000894852,
+      "retrieved_count": 5,
+      "server_processing_s": 0.001001119613647461
+    },
+    {
+      "query_id": "v3_maintenance_window_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 4,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 7.103900017682463,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010006427764892578
+    },
+    {
+      "query_id": "v3_sso_provisioning_01",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 8,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 10.986199980834499,
+      "retrieved_count": 5,
+      "server_processing_s": 0.001001596450805664
+    },
+    {
+      "query_id": "v3_sso_provisioning_02",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 8,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 14.960000000428408,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010025501251220703
+    },
+    {
+      "query_id": "v3_invoice_proration_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 8,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 16.809300024760887,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0009999275207519531
+    },
+    {
+      "query_id": "v3_access_review_08",
+      "tenant_id": "candidate_beta",
+      "phase": "warm",
+      "width": 8,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 19.660299993120134,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010006427764892578
+    },
+    {
+      "query_id": "v3_maintenance_window_06",
+      "tenant_id": "candidate_alpha",
+      "phase": "warm",
+      "width": 8,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 19.639799982542172,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0
+    },
+    {
+      "query_id": "v3_audit_export_08",
+      "tenant_id": "candidate_beta",
+      "phase": "warm",
+      "width": 8,
+      "status": 200,
+      "cached": true,
+      "latency_ms": 22.103199997218326,
+      "retrieved_count": 5,
+      "server_processing_s": 0.0010006427764892578
+    }
+  ],
+  "summary": {
+    "uncached": {
+      "1": {
+        "count": 6,
+        "min_ms": 159.2222,
+        "mean_ms": 217.478,
+        "p50_ms": 233.7224,
+        "p95_ms": 262.1949,
+        "p99_ms": 262.1949,
+        "max_ms": 262.1949,
+        "hits": 0
+      },
+      "4": {
+        "count": 6,
+        "min_ms": 249.2261,
+        "mean_ms": 463.0675,
+        "p50_ms": 465.4826,
+        "p95_ms": 743.5228,
+        "p99_ms": 743.5228,
+        "max_ms": 743.5228,
+        "hits": 0
+      },
+      "8": {
+        "count": 6,
+        "min_ms": 283.515,
+        "mean_ms": 743.5114,
+        "p50_ms": 746.5416,
+        "p95_ms": 1171.2953,
+        "p99_ms": 1171.2953,
+        "max_ms": 1171.2953,
+        "hits": 0
+      }
+    },
+    "prime": {
+      "1": {
+        "count": 6,
+        "min_ms": 149.5096,
+        "mean_ms": 191.7457,
+        "p50_ms": 206.9665,
+        "p95_ms": 221.1533,
+        "p99_ms": 221.1533,
+        "max_ms": 221.1533,
+        "hits": 0
+      }
+    },
+    "warm": {
+      "1": {
+        "count": 6,
+        "min_ms": 3.4238,
+        "mean_ms": 3.9557,
+        "p50_ms": 3.9686,
+        "p95_ms": 4.5206,
+        "p99_ms": 4.5206,
+        "max_ms": 4.5206,
+        "hits": 6
+      },
+      "4": {
+        "count": 6,
+        "min_ms": 6.9384,
+        "mean_ms": 11.4397,
+        "p50_ms": 11.9376,
+        "p95_ms": 15.5304,
+        "p99_ms": 15.5304,
+        "max_ms": 15.5304,
+        "hits": 6
+      },
+      "8": {
+        "count": 6,
+        "min_ms": 10.9862,
+        "mean_ms": 17.3598,
+        "p50_ms": 18.2246,
+        "p95_ms": 22.1032,
+        "p99_ms": 22.1032,
+        "max_ms": 22.1032,
+        "hits": 6
+      }
+    }
+  },
+  "fallback": false,
+  "scope_violations": 0,
+  "http_errors": 0
+}

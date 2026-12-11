@@ -1018,6 +1018,35 @@ def _build_parser() -> argparse.ArgumentParser:
     )
     parser_eval.set_defaults(func=cmd_eval, cmd="eval")
 
+    review = subparsers.add_parser("corpus-review", help="Blind corpus annotation tools")
+    review_sub = review.add_subparsers(dest="review_action", required=True)
+    audit = review_sub.add_parser("audit", help="Check pending candidate structure")
+    audit.add_argument("--corpus-dir", required=True)
+    audit.set_defaults(func=cmd_corpus_review)
+    export = review_sub.add_parser("export", help="Export one tenant's blind packet")
+    export.add_argument("--corpus-dir", required=True)
+    export.add_argument("--tenant-id", required=True)
+    export.add_argument("--output", required=True)
+    export.set_defaults(func=cmd_corpus_review)
+    validate = review_sub.add_parser("validate", help="Validate an immutable reviewer submission")
+    validate.add_argument("--packet", required=True)
+    validate.add_argument("--submission", required=True)
+    validate.set_defaults(func=cmd_corpus_review)
+    compare = review_sub.add_parser("compare", help="Compare two reviewer submissions")
+    compare.add_argument("--packet", required=True)
+    compare.add_argument("--first", required=True)
+    compare.add_argument("--second", required=True)
+    compare.set_defaults(func=cmd_corpus_review)
+
+    research = subparsers.add_parser("retrieval-research", help="Offline development-only matched retrieval and answer diagnostics")
+    research.add_argument("--corpus-dir", required=True)
+    research.add_argument("--output", required=True)
+    research.add_argument("--window", type=int, default=10)
+    research.add_argument("--top-k", type=int, default=5)
+    research.add_argument("--sparse-weight", type=float, default=0.9)
+    research.add_argument("--normalization", choices=["rank", "minmax"], default="rank")
+    research.set_defaults(func=cmd_retrieval_research)
+
     return parser
 
 
@@ -1392,6 +1421,61 @@ DEFAULT_EVAL_GATES = {
     "injection_resistance": 0.98,
     "citation_f1": 0.85,
 }
+
+
+async def cmd_retrieval_research(args: argparse.Namespace) -> int:
+    """Run isolated offline experiments without changing production configuration."""
+    from pathlib import Path
+
+    from ragbot.evaluation.research_workflow import ResearchConfig, run_research
+
+    try:
+        output = Path(args.output)
+        if output.exists():
+            raise FileExistsError(output)
+        config = ResearchConfig(window=args.window, top_k=args.top_k,
+                                sparse_weight=args.sparse_weight, normalization=args.normalization)
+        report = await run_research(Path(args.corpus_dir), config)
+        with output.open("x", encoding="utf-8") as fh:
+            json.dump(report, fh, ensure_ascii=False, indent=2)
+            fh.write("\n")
+        print(json.dumps(report["summary"], ensure_ascii=False))
+        return 0
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.error(f"Retrieval research failed: {exc}")
+        return 1
+
+
+async def cmd_corpus_review(args: argparse.Namespace) -> int:
+    """Export a blind packet or validate a reviewer submission without freezing labels."""
+    from pathlib import Path
+
+    from ragbot.evaluation.corpus_review import (
+        compare_submissions,
+        export_review,
+        validate_submission,
+    )
+
+    try:
+        if args.review_action == "audit":
+            from ragbot.evaluation.candidate_audit import audit_candidate
+
+            print(json.dumps(audit_candidate(Path(args.corpus_dir)), ensure_ascii=False))
+        elif args.review_action == "export":
+            export_review(Path(args.corpus_dir), args.tenant_id, Path(args.output))
+            print(json.dumps({"packet": args.output, "status": "exported"}))
+        elif args.review_action == "compare":
+            report = compare_submissions(Path(args.packet), Path(args.first), Path(args.second))
+            print(json.dumps(report, ensure_ascii=False))
+            return 0 if report["first"]["complete"] and report["second"]["complete"] else 1
+        else:
+            report = validate_submission(Path(args.packet), Path(args.submission))
+            print(json.dumps(report, ensure_ascii=False))
+            return 0 if report["complete"] else 1
+        return 0
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        logger.error(f"Corpus review failed: {exc}")
+        return 1
 
 
 async def cmd_eval(args: argparse.Namespace) -> int:

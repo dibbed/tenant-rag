@@ -1,0 +1,168 @@
+{
+  "validation": [
+    {
+      "packet_sha256": "b859a5b7f76bbdda404ce287f8acccc17207e8dd8f70589a8d9b706f6daf71d4",
+      "submission_sha256": "626e37e829630661fcc5df22ad0e6d7bfd833c793192c1f6f0ec27ce356b0d53",
+      "reviewer_id": "openai-gpt-6.2-assisted-review",
+      "reviewed_at": "2026-12-10",
+      "reviewed": 260,
+      "missing_query_ids": [],
+      "complete": true,
+      "independence_verified": false,
+      "submission_sha256_normalized_lf": "626e37e829630661fcc5df22ad0e6d7bfd833c793192c1f6f0ec27ce356b0d53"
+    },
+    {
+      "packet_sha256": "d8aa24756ae1a24df4318c674bc671ecd4c859317e3e5452467ccb79e0057203",
+      "submission_sha256": "a79af453700477b295a0ec6602e2753b7cac53fd7178927346b0ac162582d834",
+      "reviewer_id": "openai-gpt-6.2-assisted-review",
+      "reviewed_at": "2026-12-10",
+      "reviewed": 40,
+      "missing_query_ids": [],
+      "complete": true,
+      "independence_verified": false,
+      "submission_sha256_normalized_lf": "a79af453700477b295a0ec6602e2753b7cac53fd7178927346b0ac162582d834"
+    }
+  ],
+  "evidence_differences": [
+    {
+      "id": "v3_export_delivery_05",
+      "original_required": [
+        "v3_export_delivery_a_p1",
+        "v3_export_delivery_b_p1"
+      ],
+      "adjudicated_required": [
+        "v3_export_delivery_b_p1"
+      ],
+      "optional_context": [
+        "v3_export_delivery_a_p1"
+      ],
+      "rationale": "The retained passage directly answers the question; the other describes background/condition given in the question."
+    },
+    {
+      "id": "v3_audit_export_06",
+      "original_required": [
+        "v3_audit_export_a_p1",
+        "v3_audit_export_b_p1"
+      ],
+      "adjudicated_required": [
+        "v3_audit_export_b_p1"
+      ],
+      "optional_context": [
+        "v3_audit_export_a_p1"
+      ],
+      "rationale": "The retained passage directly answers the question; the other describes background/condition given in the question."
+    },
+    {
+      "id": "v3_attachment_preview_05",
+      "original_required": [
+        "v3_attachment_preview_a_p1",
+        "v3_attachment_preview_b_p1"
+      ],
+      "adjudicated_required": [
+        "v3_attachment_preview_b_p1"
+      ],
+      "optional_context": [
+        "v3_attachment_preview_a_p1"
+      ],
+      "rationale": "The retained passage directly answers the question; the other describes background/condition given in the question."
+    },
+    {
+      "id": "v3_credential_scopes_03",
+      "original_required": [
+        "v3_credential_scopes_a_p1",
+        "v3_credential_scopes_b_p1"
+      ],
+      "adjudicated_required": [
+        "v3_credential_scopes_b_p1"
+      ],
+      "optional_context": [
+        "v3_credential_scopes_a_p1"
+      ],
+      "rationale": "The retained passage directly answers the question; the other describes background/condition given in the question."
+    },
+    {
+      "id": "v3_team_invitations_05",
+      "original_required": [
+        "v3_team_invitations_a_p1",
+        "v3_team_invitations_b_p1"
+      ],
+      "adjudicated_required": [
+        "v3_team_invitations_b_p1"
+      ],
+      "optional_context": [
+        "v3_team_invitations_a_p1"
+      ],
+      "rationale": "The retained passage directly answers the question; the other describes background/condition given in the question."
+    },
+    {
+      "id": "v3_document_watermark_05",
+      "original_required": [
+        "v3_document_watermark_a_p1",
+        "v3_document_watermark_b_p1"
+      ],
+      "adjudicated_required": [
+        "v3_document_watermark_b_p1"
+      ],
+      "optional_context": [
+        "v3_document_watermark_a_p1"
+      ],
+      "rationale": "The retained passage directly answers the question; the other describes background/condition given in the question."
+    },
+    {
+      "id": "v3_redaction_pipeline_05",
+      "original_required": [
+        "v3_redaction_pipeline_a_p1",
+        "v3_redaction_pipeline_b_p1"
+      ],
+      "adjudicated_required": [
+        "v3_redaction_pipeline_b_p1"
+      ],
+      "optional_context": [
+        "v3_redaction_pipeline_a_p1"
+      ],
+      "rationale": "The retained passage directly answers the question; the other describes background/condition given in the question."
+    },
+    {
+      "id": "v3_cache_versioning_05",
+      "original_required": [
+        "v3_cache_versioning_a_p1",
+        "v3_cache_versioning_b_p1"
+      ],
+      "adjudicated_required": [
+        "v3_cache_versioning_a_p1"
+      ],
+      "optional_context": [
+        "v3_cache_versioning_b_p1"
+      ],
+      "rationale": "The retained passage directly answers the question; the other describes background/condition given in the question."
+    },
+    {
+      "id": "v3_search_pagination_05",
+      "original_required": [
+        "v3_search_pagination_a_p1",
+        "v3_search_pagination_b_p1"
+      ],
+      "adjudicated_required": [
+        "v3_search_pagination_b_p1"
+      ],
+      "optional_context": [
+        "v3_search_pagination_a_p1"
+      ],
+      "rationale": "The retained passage directly answers the question; the other describes background/condition given in the question."
+    }
+  ],
+  "exclusions": {
+    "v3_attachment_preview_01": "The source specifies lifetime but not the exact start event.",
+    "v3_search_pagination_01": "The source specifies expiry duration but not the exact start event.",
+    "v3_consent_revocation_10": "The source says the receipt is displayed, not the precise UI location.",
+    "v3_regional_residency_10": "An error counter is assumed to qualify as a non-content health counter.",
+    "v3_usage_metering_06": "Sandbox alone does not establish that the operation was experimental."
+  },
+  "pair_counts": {
+    "total": 104,
+    "cross_split": 30,
+    "partial_same_split": 2
+  },
+  "independent_human_review_count": 0,
+  "independence_verified": false
+}

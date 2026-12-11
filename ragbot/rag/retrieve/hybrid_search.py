@@ -7,12 +7,16 @@ from __future__ import annotations
 import contextlib
 import math
 from collections import Counter
+from dataclasses import replace
 from typing import TYPE_CHECKING, TypedDict
 
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
+from ragbot.rag.store.base import filter_tenant_candidates
 from ragbot.rag.text_normalization import tokenize_for_search
+
+from .fusion import Candidate, fuse
 
 if TYPE_CHECKING:
     from ragbot.rag.embeddings.base import Embedder
@@ -51,6 +55,7 @@ class HybridRetriever:
         embedder: Embedder | None = None,
         alpha: float = 0.7,
         keyword_search_enabled: bool = True,
+        tenant_id: str | None = None,
     ) -> None:
         """
         Initialize hybrid retriever
@@ -61,6 +66,7 @@ class HybridRetriever:
             embedder: مدل جاسازی
         """
         self.vector_store = vector_store
+        self.tenant_id = tenant_id
         self.keyword_store = keyword_store or self._create_keyword_store()
         self.embedder = embedder
         self.alpha = alpha
@@ -90,6 +96,12 @@ class HybridRetriever:
         Returns:
             لیست اسناد مرتبط
         """
+        cfg = settings.advanced_retrieval
+        if cfg.experimental_fusion != "legacy":
+            if min_hybrid_score != 0:
+                raise ValueError("Legacy hybrid score threshold is not valid for experimental fusion")
+            return await self._experimental_search(query, top_k)
+
         # استفاده از alpha کلاس اگر پارامتر داده نشده باشد (و پویاسازی بر اساس طول پرسش)
         if alpha is None:
             alpha = getattr(
@@ -115,11 +127,15 @@ class HybridRetriever:
             pass
 
         # جستجوی معنایی
-        semantic_results = await self._semantic_search(query, top_k)
+        semantic_results = filter_tenant_candidates(
+            await self._semantic_search(query, top_k), self.tenant_id
+        )
 
         # جستجوی کلیدواژه‌ای (اگر فعال باشد)
         if self.keyword_search_enabled:
-            keyword_results = await self._keyword_search(query, top_k)
+            keyword_results = filter_tenant_candidates(
+                await self._keyword_search(query, top_k), self.tenant_id
+            )
         else:
             keyword_results = []
 
@@ -162,6 +178,49 @@ class HybridRetriever:
                 retrieval_duration=0.0,
             )
         return final
+
+    def _scope_candidates(self, documents: list[VectorDocument]) -> list[VectorDocument]:
+        scoped = filter_tenant_candidates(documents, self.tenant_id)
+        if self.tenant_id is not None and settings.advanced_retrieval.experimental_fusion != "legacy":
+            # The opt-in policy requires explicit ownership, not just partition membership.
+            scoped = [d for d in scoped if d.metadata.get("tenant_id") == self.tenant_id]
+        return scoped
+
+    async def _experimental_search(self, query: str, top_k: int) -> list[VectorDocument]:
+        """Fixed-window rank fusion; no legacy length-based weighting or score threshold."""
+        cfg = settings.advanced_retrieval
+        window = cfg.experimental_candidate_window
+        dense = self._scope_candidates((await self._semantic_search(query, window))[:window])
+        sparse = self._scope_candidates((await self._keyword_search(query, window))[:window]) if self.keyword_search_enabled else []
+        tenant = self.tenant_id or "__global__"
+        documents: dict[str, VectorDocument] = {}
+        for d in dense + sparse:
+            prior = documents.get(d.id)
+            if prior is not None and prior.content != d.content:
+                raise ValueError("Conflicting document content for the same candidate ID")
+            documents.setdefault(d.id, d)
+
+        ranking = fuse(
+            [Candidate(tenant, d.id, float(d.metadata.get("bm25_score", 0.0))) for d in sparse],
+            [Candidate(tenant, d.id, float(d.score if d.score is not None else 0.0)) for d in dense],
+            tenant=tenant, method=cfg.experimental_fusion,
+            sparse_weight=cfg.experimental_sparse_weight, normalization=cfg.experimental_normalization,
+            rank_constant=cfg.experimental_rank_constant,
+        )
+        results = []
+        for candidate in ranking[:top_k]:
+            source = documents[candidate.passage_id]
+            # RRF's native scale is 0..2/(k+1); preserve native score separately.
+            score = candidate.score * (cfg.experimental_rank_constant + 1) / 2 if cfg.experimental_fusion == "rrf" else candidate.score
+            metadata = dict(source.metadata)
+            metadata["hybrid_breakdown"] = {
+                "fusion_method": cfg.experimental_fusion,
+                "candidate_window": window,
+                "raw_fusion_score": candidate.score,
+                "final_hybrid_score": score,
+            }
+            results.append(replace(source, metadata=metadata, score=score))
+        return results
 
     async def _semantic_search(self, query: str, top_k: int) -> list[VectorDocument]:
         """جستجوی معنایی"""
@@ -211,7 +270,9 @@ class HybridRetriever:
             if hasattr(self.vector_store, "get_all_documents"):
                 documents = await self.vector_store.get_all_documents()
                 if documents:
-                    await self.keyword_store.add_documents(list(documents)[:limit])
+                    await self.keyword_store.add_documents(
+                        self._scope_candidates(list(documents))[:limit]
+                    )
                     self._indexed_doc_count = len(self.keyword_store.documents)
             elif self.embedder:
                 general_query = "document text content"
@@ -221,7 +282,9 @@ class HybridRetriever:
                 )
                 docs = search_result.documents
                 if docs:
-                    await self.keyword_store.add_documents(docs[:limit])
+                    await self.keyword_store.add_documents(
+                        self._scope_candidates(docs)[:limit]
+                    )
                     self._indexed_doc_count = len(self.keyword_store.documents)
         except Exception:
             self.keyword_search_enabled = False
@@ -233,6 +296,8 @@ class HybridRetriever:
         alpha: float,
     ) -> list[VectorDocument]:
         """ترکیب نتایج جستجو با Reciprocal Rank Fusion و امتیاز پایه نرمال‌سازی‌شده"""
+        semantic_results = filter_tenant_candidates(semantic_results, self.tenant_id)
+        keyword_results = filter_tenant_candidates(keyword_results, self.tenant_id)
         doc_scores: dict[str, _HybridScores] = {}
         rrf_k = 60.0
 

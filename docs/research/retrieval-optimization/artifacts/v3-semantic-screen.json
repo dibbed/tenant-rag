@@ -1,0 +1,980 @@
+{
+  "source_commit": "89c56ab9e97f227e375925cae46b299d2fc44e02",
+  "runner_sha256": "5da9cd89c1ce1a0373e7f7fc5c298a738803eb99d12a1a0fd28160d46b9beed7",
+  "corpus_manifest_sha256": "8a33716faf24aea0ff265ceb1bde2e20661643f5db5a71e17ac8e97762afe578",
+  "model": "intfloat/multilingual-e5-small",
+  "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+  "device": "cpu",
+  "platform": "Windows-10-10.0.19045-SP0",
+  "python": "3.12.8",
+  "dependencies": {
+    "numpy": "1.26.4",
+    "torch": "2.14.0",
+    "sentence-transformers": "6.1.0",
+    "huggingface-hub": "1.33.0"
+  },
+  "seed": null,
+  "cosine_threshold": 0.9,
+  "jaccard_threshold": 0.65,
+  "query_tenants": {
+    "candidate_alpha": 260,
+    "candidate_beta": 40
+  },
+  "queries": {
+    "rows": 300,
+    "pairs": 44850,
+    "exact_duplicate_count": 0,
+    "flags": [
+      {
+        "left": "v3_api_versioning_08",
+        "right": "v3_redaction_pipeline_08",
+        "cosine": 0.9537373781204224,
+        "jaccard": 0.125,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_file_quarantine_01",
+        "right": "v3_file_quarantine_06",
+        "cosine": 0.9481841325759888,
+        "jaccard": 0.3076923076923077,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_attachment_preview_08",
+        "right": "v3_redaction_pipeline_08",
+        "cosine": 0.9359841346740723,
+        "jaccard": 0.1111111111111111,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_api_versioning_08",
+        "right": "v3_attachment_preview_08",
+        "cosine": 0.9335862398147583,
+        "jaccard": 0.2222222222222222,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_attachment_preview_08",
+        "right": "v3_team_invitations_08",
+        "cosine": 0.9209332466125488,
+        "jaccard": 0.42857142857142855,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_incident_status_08",
+        "right": "v3_usage_metering_08",
+        "cosine": 0.918351411819458,
+        "jaccard": 0.15384615384615385,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_consent_revocation_05",
+        "right": "v3_cache_versioning_07",
+        "cosine": 0.916840136051178,
+        "jaccard": 0.09090909090909091,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_attachment_preview_04",
+        "right": "v3_document_watermark_04",
+        "cosine": 0.916814923286438,
+        "jaccard": 0.2727272727272727,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_invoice_proration_01",
+        "right": "v3_invoice_proration_06",
+        "cosine": 0.9162367582321167,
+        "jaccard": 0.15384615384615385,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_maintenance_window_04",
+        "right": "v3_attachment_preview_01",
+        "cosine": 0.9162355065345764,
+        "jaccard": 0.0,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_export_delivery_08",
+        "right": "v3_audit_export_08",
+        "cosine": 0.9161001443862915,
+        "jaccard": 0.16666666666666666,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_api_idempotency_09",
+        "right": "v3_encryption_rotation_09",
+        "cosine": 0.9139512777328491,
+        "jaccard": 0.3333333333333333,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_queue_retry_09",
+        "right": "v3_search_pagination_08",
+        "cosine": 0.9137177467346191,
+        "jaccard": 0.4,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_credential_scopes_02",
+        "right": "v3_encryption_rotation_09",
+        "cosine": 0.9116430282592773,
+        "jaccard": 0.21428571428571427,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_webhook_delivery_08",
+        "right": "v3_usage_metering_08",
+        "cosine": 0.910866916179657,
+        "jaccard": 0.18181818181818182,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_credential_scopes_03",
+        "right": "v3_search_pagination_05",
+        "cosine": 0.9098532199859619,
+        "jaccard": 0.0,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_team_invitations_05",
+        "right": "v3_document_watermark_05",
+        "cosine": 0.9095975160598755,
+        "jaccard": 0.14285714285714285,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_credential_scopes_01",
+        "right": "v3_credential_scopes_08",
+        "cosine": 0.9087914824485779,
+        "jaccard": 0.25,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_incident_status_08",
+        "right": "v3_support_escalation_08",
+        "cosine": 0.9079521894454956,
+        "jaccard": 0.15384615384615385,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_incident_status_08",
+        "right": "v3_audit_export_08",
+        "cosine": 0.9062250852584839,
+        "jaccard": 0.15384615384615385,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_file_quarantine_04",
+        "right": "v3_cache_versioning_07",
+        "cosine": 0.9059311747550964,
+        "jaccard": 0.07692307692307693,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_audit_export_08",
+        "right": "v3_usage_metering_08",
+        "cosine": 0.9056611061096191,
+        "jaccard": 0.16666666666666666,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_cache_versioning_07",
+        "right": "v3_search_pagination_05",
+        "cosine": 0.9044787883758545,
+        "jaccard": 0.07692307692307693,
+        "cross_language": true,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_team_invitations_05",
+        "right": "v3_cache_versioning_07",
+        "cosine": 0.9043152332305908,
+        "jaccard": 0.03125,
+        "cross_language": true,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_attachment_preview_01",
+        "right": "v3_scheduled_reports_08",
+        "cosine": 0.9041538238525391,
+        "jaccard": 0.08333333333333333,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_attachment_preview_02",
+        "right": "v3_attachment_preview_07",
+        "cosine": 0.9040103554725647,
+        "jaccard": 0.16666666666666666,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_redaction_pipeline_01",
+        "right": "v3_cache_versioning_07",
+        "cosine": 0.9032801985740662,
+        "jaccard": 0.09523809523809523,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_incident_status_08",
+        "right": "v3_scheduled_reports_08",
+        "cosine": 0.9011726975440979,
+        "jaccard": 0.15384615384615385,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_scheduled_reports_08",
+        "right": "v3_cache_versioning_08",
+        "cosine": 0.9009939432144165,
+        "jaccard": 0.14285714285714285,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_support_escalation_04",
+        "right": "v3_support_escalation_07",
+        "cosine": 0.9008529782295227,
+        "jaccard": 0.23076923076923078,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_export_delivery_08",
+        "right": "v3_incident_status_08",
+        "cosine": 0.9005439877510071,
+        "jaccard": 0.15384615384615385,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      }
+    ],
+    "flag_count": 31,
+    "cross_split_flags": 10,
+    "cross_language_flags": 2
+  },
+  "passages": {
+    "rows": 120,
+    "pairs": 7140,
+    "exact_duplicate_count": 0,
+    "flags": [
+      {
+        "left": "v3_ocr_ingestion_a_p1",
+        "right": "v3_ocr_ingestion_d_p1",
+        "cosine": 0.9444384574890137,
+        "jaccard": 0.2558139534883721,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_file_quarantine_b_p1",
+        "right": "v3_file_quarantine_d_p1",
+        "cosine": 0.9339301586151123,
+        "jaccard": 0.15625,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_redaction_pipeline_d_p1",
+        "right": "v3_attachment_preview_d_p1",
+        "cosine": 0.9297690391540527,
+        "jaccard": 0.125,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_support_escalation_a_p1",
+        "right": "v3_support_escalation_d_p1",
+        "cosine": 0.9285778999328613,
+        "jaccard": 0.125,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_sso_provisioning_c_p1",
+        "right": "v3_sso_provisioning_d_p1",
+        "cosine": 0.925155520439148,
+        "jaccard": 0.21212121212121213,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_consent_revocation_b_p1",
+        "right": "v3_consent_revocation_d_p1",
+        "cosine": 0.9206500053405762,
+        "jaccard": 0.1282051282051282,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_index_migration_b_p1",
+        "right": "v3_cache_versioning_b_p1",
+        "cosine": 0.9198671579360962,
+        "jaccard": 0.10416666666666667,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_attachment_preview_d_p1",
+        "right": "v3_team_invitations_d_p1",
+        "cosine": 0.917643666267395,
+        "jaccard": 0.0967741935483871,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_webhook_delivery_b_p1",
+        "right": "v3_scheduled_reports_b_p1",
+        "cosine": 0.9168089628219604,
+        "jaccard": 0.08333333333333333,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_cache_versioning_a_p1",
+        "right": "v3_search_pagination_a_p1",
+        "cosine": 0.916724681854248,
+        "jaccard": 0.0784313725490196,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_sso_provisioning_b_p1",
+        "right": "v3_usage_metering_b_p1",
+        "cosine": 0.9164688587188721,
+        "jaccard": 0.10416666666666667,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_incident_status_a_p1",
+        "right": "v3_incident_status_d_p1",
+        "cosine": 0.9163074493408203,
+        "jaccard": 0.15555555555555556,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_api_idempotency_c_p1",
+        "right": "v3_attachment_preview_c_p1",
+        "cosine": 0.9161882996559143,
+        "jaccard": 0.16,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_legal_hold_a_p1",
+        "right": "v3_legal_hold_d_p1",
+        "cosine": 0.9161015748977661,
+        "jaccard": 0.175,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_queue_retry_b_p1",
+        "right": "v3_queue_retry_d_p1",
+        "cosine": 0.9160682559013367,
+        "jaccard": 0.15384615384615385,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_incident_status_b_p1",
+        "right": "v3_support_escalation_b_p1",
+        "cosine": 0.9152902960777283,
+        "jaccard": 0.15555555555555556,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_export_delivery_a_p1",
+        "right": "v3_export_delivery_d_p1",
+        "cosine": 0.914968729019165,
+        "jaccard": 0.19047619047619047,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_attachment_preview_b_p1",
+        "right": "v3_document_watermark_b_p1",
+        "cosine": 0.9147837162017822,
+        "jaccard": 0.1794871794871795,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_search_synonyms_d_p1",
+        "right": "v3_redaction_pipeline_d_p1",
+        "cosine": 0.9137330651283264,
+        "jaccard": 0.08823529411764706,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_scheduled_reports_b_p1",
+        "right": "v3_support_escalation_b_p1",
+        "cosine": 0.9130078554153442,
+        "jaccard": 0.04081632653061224,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_legal_hold_b_p1",
+        "right": "v3_support_escalation_b_p1",
+        "cosine": 0.9128414392471313,
+        "jaccard": 0.125,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_maintenance_window_a_p1",
+        "right": "v3_maintenance_window_d_p1",
+        "cosine": 0.9110172986984253,
+        "jaccard": 0.06976744186046512,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_legal_hold_b_p1",
+        "right": "v3_incident_status_b_p1",
+        "cosine": 0.9103708267211914,
+        "jaccard": 0.15384615384615385,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_encryption_rotation_b_p1",
+        "right": "v3_file_quarantine_b_p1",
+        "cosine": 0.9101244211196899,
+        "jaccard": 0.11538461538461539,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_legal_hold_b_p1",
+        "right": "v3_file_quarantine_b_p1",
+        "cosine": 0.9099841117858887,
+        "jaccard": 0.07692307692307693,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_export_delivery_b_p1",
+        "right": "v3_attachment_preview_b_p1",
+        "cosine": 0.9099180102348328,
+        "jaccard": 0.1111111111111111,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_access_review_d_p1",
+        "right": "v3_team_invitations_d_p1",
+        "cosine": 0.9098937511444092,
+        "jaccard": 0.13793103448275862,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_encryption_rotation_b_p1",
+        "right": "v3_encryption_rotation_d_p1",
+        "cosine": 0.9092551469802856,
+        "jaccard": 0.17391304347826086,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_api_versioning_d_p1",
+        "right": "v3_audit_export_d_p1",
+        "cosine": 0.9092229604721069,
+        "jaccard": 0.1111111111111111,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_incident_status_d_p1",
+        "right": "v3_support_escalation_d_p1",
+        "cosine": 0.9081220626831055,
+        "jaccard": 0.14285714285714285,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_export_delivery_b_p1",
+        "right": "v3_legal_hold_b_p1",
+        "cosine": 0.9075932502746582,
+        "jaccard": 0.03508771929824561,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_api_versioning_d_p1",
+        "right": "v3_usage_metering_d_p1",
+        "cosine": 0.9075906276702881,
+        "jaccard": 0.06896551724137931,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_access_review_b_p1",
+        "right": "v3_regional_residency_b_p1",
+        "cosine": 0.9074583649635315,
+        "jaccard": 0.08,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_file_quarantine_d_p1",
+        "right": "v3_team_invitations_d_p1",
+        "cosine": 0.9073842763900757,
+        "jaccard": 0.15384615384615385,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_team_invitations_b_p1",
+        "right": "v3_team_invitations_d_p1",
+        "cosine": 0.9071590900421143,
+        "jaccard": 0.3,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_encryption_rotation_d_p1",
+        "right": "v3_credential_scopes_d_p1",
+        "cosine": 0.9068616628646851,
+        "jaccard": 0.08333333333333333,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_cache_versioning_d_p1",
+        "right": "v3_search_pagination_d_p1",
+        "cosine": 0.9066649079322815,
+        "jaccard": 0.1724137931034483,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_queue_retry_c_p1",
+        "right": "v3_maintenance_window_c_p1",
+        "cosine": 0.9062768816947937,
+        "jaccard": 0.15625,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_consent_revocation_d_p1",
+        "right": "v3_attachment_preview_d_p1",
+        "cosine": 0.9051982164382935,
+        "jaccard": 0.058823529411764705,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_incident_status_c_p1",
+        "right": "v3_incident_status_d_p1",
+        "cosine": 0.9051265716552734,
+        "jaccard": 0.14705882352941177,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_sso_provisioning_b_p1",
+        "right": "v3_access_review_b_p1",
+        "cosine": 0.9050940871238708,
+        "jaccard": 0.05555555555555555,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_search_pagination_a_p1",
+        "right": "v3_search_pagination_d_p1",
+        "cosine": 0.9050846099853516,
+        "jaccard": 0.10526315789473684,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_support_escalation_b_p1",
+        "right": "v3_consent_revocation_b_p1",
+        "cosine": 0.9050759077072144,
+        "jaccard": 0.021739130434782608,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_file_quarantine_d_p1",
+        "right": "v3_attachment_preview_d_p1",
+        "cosine": 0.9049893617630005,
+        "jaccard": 0.037037037037037035,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_queue_retry_d_p1",
+        "right": "v3_access_review_d_p1",
+        "cosine": 0.9049029350280762,
+        "jaccard": 0.08823529411764706,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_export_delivery_b_p1",
+        "right": "v3_consent_revocation_b_p1",
+        "cosine": 0.9048535823822021,
+        "jaccard": 0.10638297872340426,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_access_review_d_p1",
+        "right": "v3_quota_reservation_d_p1",
+        "cosine": 0.9043604135513306,
+        "jaccard": 0.0967741935483871,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_scheduled_reports_d_p1",
+        "right": "v3_cache_versioning_d_p1",
+        "cosine": 0.9042507410049438,
+        "jaccard": 0.21428571428571427,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_cache_versioning_a_p1",
+        "right": "v3_cache_versioning_d_p1",
+        "cosine": 0.9038819074630737,
+        "jaccard": 0.20512820512820512,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_legal_hold_b_p1",
+        "right": "v3_attachment_preview_b_p1",
+        "cosine": 0.9037113189697266,
+        "jaccard": 0.0392156862745098,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_legal_hold_b_p1",
+        "right": "v3_api_versioning_b_p1",
+        "cosine": 0.9036175012588501,
+        "jaccard": 0.11320754716981132,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_export_delivery_b_p1",
+        "right": "v3_support_escalation_b_p1",
+        "cosine": 0.903228223323822,
+        "jaccard": 0.0625,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_queue_retry_b_p1",
+        "right": "v3_attachment_preview_b_p1",
+        "cosine": 0.9030983448028564,
+        "jaccard": 0.07142857142857142,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_cache_versioning_b_p1",
+        "right": "v3_search_pagination_b_p1",
+        "cosine": 0.9028217792510986,
+        "jaccard": 0.10638297872340426,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_support_escalation_b_p1",
+        "right": "v3_file_quarantine_b_p1",
+        "cosine": 0.9026980400085449,
+        "jaccard": 0.06666666666666667,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_api_versioning_b_p1",
+        "right": "v3_regional_residency_b_p1",
+        "cosine": 0.9026827812194824,
+        "jaccard": 0.057692307692307696,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_sso_provisioning_b_p1",
+        "right": "v3_quota_reservation_b_p1",
+        "cosine": 0.9026262760162354,
+        "jaccard": 0.11764705882352941,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_incident_status_b_p1",
+        "right": "v3_maintenance_window_b_p1",
+        "cosine": 0.9019709825515747,
+        "jaccard": 0.09615384615384616,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_access_review_b_p1",
+        "right": "v3_credential_scopes_b_p1",
+        "cosine": 0.9018584489822388,
+        "jaccard": 0.11627906976744186,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_redaction_pipeline_b_p1",
+        "right": "v3_usage_metering_b_p1",
+        "cosine": 0.9017279744148254,
+        "jaccard": 0.0851063829787234,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_cache_versioning_c_p1",
+        "right": "v3_cache_versioning_d_p1",
+        "cosine": 0.9015758037567139,
+        "jaccard": 0.06451612903225806,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_legal_hold_b_p1",
+        "right": "v3_quota_reservation_b_p1",
+        "cosine": 0.9015375375747681,
+        "jaccard": 0.09433962264150944,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_encryption_rotation_b_p1",
+        "right": "v3_credential_scopes_b_p1",
+        "cosine": 0.9014928340911865,
+        "jaccard": 0.10204081632653061,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_index_migration_a_p1",
+        "right": "v3_search_pagination_a_p1",
+        "cosine": 0.9013596773147583,
+        "jaccard": 0.07547169811320754,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_scheduled_reports_c_p1",
+        "right": "v3_scheduled_reports_d_p1",
+        "cosine": 0.9012502431869507,
+        "jaccard": 0.03333333333333333,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_incident_status_a_p1",
+        "right": "v3_incident_status_c_p1",
+        "cosine": 0.9012396931648254,
+        "jaccard": 0.0975609756097561,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_index_migration_d_p1",
+        "right": "v3_redaction_pipeline_d_p1",
+        "cosine": 0.9005947709083557,
+        "jaccard": 0.04878048780487805,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_index_migration_a_p1",
+        "right": "v3_index_migration_c_p1",
+        "cosine": 0.9002448320388794,
+        "jaccard": 0.175,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_legal_hold_b_p1",
+        "right": "v3_audit_export_b_p1",
+        "cosine": 0.9001426100730896,
+        "jaccard": 0.1836734693877551,
+        "cross_language": false,
+        "cross_split": true,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_legal_hold_b_p1",
+        "right": "v3_regional_residency_b_p1",
+        "cosine": 0.900105357170105,
+        "jaccard": 0.16,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_webhook_delivery_d_p1",
+        "right": "v3_api_versioning_d_p1",
+        "cosine": 0.9000797271728516,
+        "jaccard": 0.0625,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      },
+      {
+        "left": "v3_api_versioning_a_p1",
+        "right": "v3_api_versioning_d_p1",
+        "cosine": 0.9000768661499023,
+        "jaccard": 0.16666666666666666,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": true
+      },
+      {
+        "left": "v3_quota_reservation_d_p1",
+        "right": "v3_attachment_preview_d_p1",
+        "cosine": 0.9000368714332581,
+        "jaccard": 0.12903225806451613,
+        "cross_language": false,
+        "cross_split": false,
+        "cross_tenant": false
+      }
+    ],
+    "flag_count": 73,
+    "cross_split_flags": 20,
+    "cross_language_flags": 0
+  },
+  "limitations": "Unsupervised text similarity only; not retrieval evaluation, not proof of duplicates or semantic correctness. No gold labels scored. Review all flagged pairs independently; thresholds are screening heuristics."
+}

@@ -11,10 +11,14 @@ import numpy as np
 
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
-from ragbot.outputs.metrics import metrics_manager, retrieval_evaluator
+from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.base import BaseEmbedder
 from ragbot.rag.exceptions import RetrievalError
-from ragbot.rag.store.base import BaseVectorStore, VectorDocument
+from ragbot.rag.store.base import (
+    BaseVectorStore,
+    VectorDocument,
+    filter_tenant_candidates,
+)
 
 from .hybrid_search import HybridRetriever
 from .query_expansion import QueryExpander
@@ -39,6 +43,7 @@ class AdvancedRetriever:
         confidence_threshold: float | None = None,
         max_expanded_queries: int | None = None,
         initial_search_multiplier: int | None = None,
+        tenant_id: str | None = None,
         **kwargs: Any,
     ) -> None:
         """
@@ -53,6 +58,7 @@ class AdvancedRetriever:
             **kwargs: سایر تنظیمات
         """
         self.vector_store = vector_store
+        self.tenant_id = tenant_id
         self.embedder = embedder
 
         # خواندن تنظیمات از settings با fallback به مقادیر پیش‌فرض
@@ -138,6 +144,7 @@ class AdvancedRetriever:
                 embedder=embedder,
                 alpha=self.hybrid_alpha,
                 keyword_search_enabled=self.keyword_search_enabled,
+                tenant_id=self.tenant_id,
             )
             if self.enable_hybrid
             else None
@@ -252,8 +259,8 @@ class AdvancedRetriever:
                     retrieval_metadata["errors"].append("expansion_timeout")
                     retrieval_metadata["stages"]["expansion"] = "timeout"
                 except Exception as e:
-                    logger.warning(f"Query expansion failed: {e}")
-                    retrieval_metadata["errors"].append(f"expansion_error: {e!s}")
+                    logger.warning("Query expansion failed", error_type=type(e).__name__)
+                    retrieval_metadata["errors"].append(f"expansion_error: {type(e).__name__}")
                     retrieval_metadata["stages"]["expansion"] = "failed"
             else:
                 retrieval_metadata["stages"]["expansion"] = "disabled"
@@ -262,7 +269,7 @@ class AdvancedRetriever:
             search_start = time.time()
             merged: list[VectorDocument] = []
             seen_ids: set[str] = set()
-            seen_contents: set[int] | None = (
+            seen_contents: set[str] | None = (
                 set() if self.enable_content_dedup else None
             )
 
@@ -279,7 +286,7 @@ class AdvancedRetriever:
                             q, top_k * self.initial_search_multiplier
                         )
 
-                    for doc in results or []:
+                    for doc in filter_tenant_candidates(results or [], self.tenant_id):
                         doc_id = getattr(doc, "id", None)
 
                         # Deduplication بر اساس ID
@@ -288,18 +295,17 @@ class AdvancedRetriever:
 
                         # Deduplication بر اساس محتوا (اختیاری)
                         if seen_contents is not None:
-                            content_hash = hash(doc.content[:100])  # اول 100 کاراکتر
-                            if content_hash in seen_contents:
+                            if doc.content in seen_contents:
                                 continue
-                            seen_contents.add(content_hash)
+                            seen_contents.add(doc.content)
 
                         if doc_id:
                             seen_ids.add(doc_id)
                         merged.append(doc)
 
                 except Exception as e:
-                    logger.warning(f"Search failed for query '{q}': {e}")
-                    retrieval_metadata["errors"].append(f"search_error: {e!s}")
+                    logger.warning("Search failed", error_type=type(e).__name__, query_length=len(q))
+                    retrieval_metadata["errors"].append(f"search_error: {type(e).__name__}")
 
             initial_results = merged
             retrieval_metadata["stages"]["search"] = "success"
@@ -333,7 +339,7 @@ class AdvancedRetriever:
 
                 except Exception as e:
                     logger.warning(
-                        f"Rerank with metadata failed, trying basic rerank: {e}"
+                        "Rerank with metadata failed, trying basic rerank", error_type=type(e).__name__
                     )
                     try:
                         final_results = await asyncio.wait_for(
@@ -342,7 +348,7 @@ class AdvancedRetriever:
                         )
                         retrieval_metadata["stages"]["reranking"] = "success_basic"
                     except Exception as e2:
-                        logger.warning(f"Basic rerank also failed: {e2}")
+                        logger.warning("Basic rerank also failed", error_type=type(e2).__name__)
                         retrieval_metadata["errors"].append(f"rerank_error: {e2!s}")
                         retrieval_metadata["stages"]["reranking"] = "failed"
                         final_results = initial_results[:top_k]
@@ -418,9 +424,9 @@ class AdvancedRetriever:
 
         except Exception as e:
             metrics_manager.record_error("advanced_retrieval", "retriever")
-            logger.error(f"Advanced retrieval failed: {e}")
+            logger.error("Advanced retrieval failed", error_type=type(e).__name__, query_length=len(query))
             raise RetrievalError(
-                f"Failed to retrieve documents: {e!s}", query=query, details=str(e)
+                "Failed to retrieve documents", details=type(e).__name__
             ) from e
 
     async def _basic_search(self, query: str, top_k: int) -> list[VectorDocument]:
@@ -643,114 +649,21 @@ class AdvancedRetriever:
         retrieval_metadata: dict[str, Any],
         total_duration: float,
     ) -> None:
-        """
-        Record advanced retrieval metrics for evaluation.
-
-        Args:
-            query: Original query
-            expanded_queries: List of expanded queries
-            initial_results: Results before reranking
-            final_results: Final results after reranking
-            retrieval_metadata: Metadata about retrieval process
-            total_duration: Total retrieval duration
-        """
+        """Record observed runtime events, not unjudged relevance estimates."""
+        del query
         try:
-            # Extract document IDs for evaluation
-            initial_doc_ids = [doc.id for doc in initial_results if hasattr(doc, "id")]
-            final_doc_ids = [doc.id for doc in final_results if hasattr(doc, "id")]
-
-            # Record query expansion metrics
-            if len(expanded_queries) > 1:
-                # Simulate ground truth (in real scenario, this would come from user feedback)
-                # For now, we'll use a simple heuristic based on similarity scores
-                ground_truth = initial_doc_ids[:3] if initial_doc_ids else []
-
-                if ground_truth:
-                    # Evaluate query expansion effectiveness
-                    evaluation = retrieval_evaluator.evaluate_query_expansion(
-                        original_query=query,
-                        expanded_query=" ".join(
-                            expanded_queries[1:3]
-                        ),  # Use first 2 expansions
-                        original_results=initial_doc_ids,
-                        expanded_results=final_doc_ids,
-                        relevant_docs=ground_truth,
-                    )
-
-                    # Record evaluation metrics
-                    retrieval_evaluator.record_evaluation_metrics(
-                        metrics_manager, evaluation
-                    )
-
-                    # Record expansion-specific metrics
-                    if metrics_manager.enabled:
-                        metrics_manager._metrics[
-                            "query_expansion_timeout_rate"
-                        ].inc() if retrieval_metadata["stages"].get(
-                            "expansion"
-                        ) == "timeout" else None
-                        metrics_manager._metrics[
-                            "query_expansion_fallback_rate"
-                        ].inc() if retrieval_metadata["stages"].get(
-                            "expansion"
-                        ) == "failed" else None
-
-            # Record retrieval performance metrics
-            if metrics_manager.enabled and initial_doc_ids:
-                # Calculate Recall@K metrics
-                ground_truth = (
-                    initial_doc_ids[:5]
-                    if len(initial_doc_ids) >= 5
-                    else initial_doc_ids
-                )
-
-                recall_at_1 = retrieval_evaluator.calculate_recall_at_k(
-                    final_doc_ids, ground_truth, 1
-                )
-                recall_at_3 = retrieval_evaluator.calculate_recall_at_k(
-                    final_doc_ids, ground_truth, 3
-                )
-                recall_at_5 = retrieval_evaluator.calculate_recall_at_k(
-                    final_doc_ids, ground_truth, 5
-                )
-                recall_at_10 = retrieval_evaluator.calculate_recall_at_k(
-                    final_doc_ids, ground_truth, 10
-                )
-
-                mrr = retrieval_evaluator.calculate_mrr(final_doc_ids, ground_truth)
-                ndcg_at_5 = retrieval_evaluator.calculate_ndcg_at_k(
-                    final_doc_ids, ground_truth, 5
-                )
-                ndcg_at_10 = retrieval_evaluator.calculate_ndcg_at_k(
-                    final_doc_ids, ground_truth, 10
-                )
-
-                # Record metrics
-                metrics_manager._metrics["retrieval_recall_at_1"].set(recall_at_1)
-                metrics_manager._metrics["retrieval_recall_at_3"].set(recall_at_3)
-                metrics_manager._metrics["retrieval_recall_at_5"].set(recall_at_5)
-                metrics_manager._metrics["retrieval_recall_at_10"].set(recall_at_10)
-                metrics_manager._metrics["retrieval_mrr"].set(mrr)
-                metrics_manager._metrics["retrieval_ndcg_at_5"].set(ndcg_at_5)
-                metrics_manager._metrics["retrieval_ndcg_at_10"].set(ndcg_at_10)
-
-                # Record strategy-specific metrics
-                strategy = retrieval_metadata["stages"].get("reranking", "none")
-                metrics_manager._metrics["retrieval_recall_by_strategy"].labels(
-                    strategy=strategy, k="5"
-                ).set(recall_at_5)
-
-                metrics_manager._metrics["retrieval_ndcg_by_strategy"].labels(
-                    strategy=strategy
-                ).set(ndcg_at_10)
-
-                logger.debug(
-                    "Advanced retrieval metrics recorded",
-                    recall_at_5=recall_at_5,
-                    mrr=mrr,
-                    ndcg_at_10=ndcg_at_10,
-                    strategy=strategy,
-                )
-
+            if metrics_manager.enabled:
+                stage = retrieval_metadata["stages"].get("expansion")
+                if stage == "timeout":
+                    metrics_manager._metrics["query_expansion_timeout_rate"].inc()
+                elif stage == "failed":
+                    metrics_manager._metrics["query_expansion_fallback_rate"].inc()
+            logger.debug(
+                "Advanced retrieval runtime metrics",
+                expansion_count=len(expanded_queries),
+                initial_count=len(initial_results),
+                final_count=len(final_results),
+                duration=total_duration,
+            )
         except Exception as e:
-            logger.warning(f"Failed to record advanced metrics: {e}")
+            logger.warning("Failed to record advanced metrics", error_type=type(e).__name__)

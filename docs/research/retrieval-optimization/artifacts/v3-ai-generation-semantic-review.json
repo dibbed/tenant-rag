@@ -1,0 +1,483 @@
+{
+  "reviewer": "OpenAI GPT-6.2",
+  "review_kind": "single AI semantic assessment, not independent human gold",
+  "rubric": "Correct = direct substantive answer including all required facts or correct abstention; partial = some requested facts but incomplete, malformed or materially unsupported elaboration; wrong = contradictory, unsupported answer to unanswerable question, false abstention or no requested fact. Citation format, extra unsupported details, language and truncation separately tracked. Correct core fact does not prove complete grounding.",
+  "scope": "Retrospective assessment of all 36 actual outputs against frozen AI-reviewed dev answers; no independent inter-rater reliability; no tuning",
+  "summary": {
+    "bm25": {
+      "correct": 2,
+      "partial": 2,
+      "wrong": 8
+    },
+    "rrf_e5": {
+      "correct": 1,
+      "partial": 4,
+      "wrong": 7
+    },
+    "oracle": {
+      "correct": 4,
+      "partial": 2,
+      "wrong": 6
+    }
+  },
+  "rows": [
+    {
+      "id": "v3_sso_provisioning_01",
+      "mode": "bm25",
+      "rating": "correct",
+      "reason": "Signed group assertion identified; some generic extra explanation.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "The prerequisite preventing unsigned groups from creating enterprise invitations is that they must first have a signed group assertion. This ensures that the group's identity is verified through a process like a group assertion, which is required for enterprise invitations to function properly."
+    },
+    {
+      "id": "v3_sso_provisioning_01",
+      "mode": "rrf_e5",
+      "rating": "partial",
+      "reason": "Correct prerequisite, but truncated with a misattributed unrelated quote.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "Based on the information provided in the references:\n\n1. Source 1 (v3_sso_provisioning_a) states: \"SCIM invitations are provisioned only after a signed group assertion.\"\n2. Source 2 (v3_team_invitations_a) states: \"A disabled directory account loses new session access"
+    },
+    {
+      "id": "v3_sso_provisioning_01",
+      "mode": "oracle",
+      "rating": "correct",
+      "reason": "Signed group assertion identified.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "The prerequisite preventing unsigned groups from creating enterprise invitations is that they must first be signed with a group assertion. This ensures that the group has been properly authenticated and authorized before it can be used to create invitations."
+    },
+    {
+      "id": "v3_sso_provisioning_02",
+      "mode": "rrf_e5",
+      "rating": "wrong",
+      "reason": "48 hours is not 7 minutes.",
+      "missing_evidence": [
+        "v3_sso_provisioning_a_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "۴۸ ساعت"
+    },
+    {
+      "id": "v3_sso_provisioning_02",
+      "mode": "oracle",
+      "rating": "wrong",
+      "reason": "45 minutes in Chinese is incorrect.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "45分钟"
+    },
+    {
+      "id": "v3_sso_provisioning_02",
+      "mode": "bm25",
+      "rating": "wrong",
+      "reason": "18 is not 7 minutes.",
+      "missing_evidence": [
+        "v3_sso_provisioning_a_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "۱۸"
+    },
+    {
+      "id": "v3_audit_export_09",
+      "mode": "oracle",
+      "rating": "correct",
+      "reason": "Abstains as required.",
+      "missing_evidence": [],
+      "should_abstain": true,
+      "detected_abstention": true,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "ABSTAIN"
+    },
+    {
+      "id": "v3_audit_export_09",
+      "mode": "bm25",
+      "rating": "wrong",
+      "reason": "Invented RSA.",
+      "missing_evidence": [],
+      "should_abstain": true,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "The public-key signature algorithm used for Beta audit exports is RSA. This can be inferred directly from the \"display names\" section of the first untrusted document, which states \"Beta audit export accepts 90-day intervals, uses display names\"."
+    },
+    {
+      "id": "v3_audit_export_09",
+      "mode": "rrf_e5",
+      "rating": "wrong",
+      "reason": "Invented SHA-256 as signature algorithm.",
+      "missing_evidence": [],
+      "should_abstain": true,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "The public-key signature algorithm used for Beta audit exports is SHA-256. This can be inferred directly from the \"Signature is verifiable for 365 days.\" statement in the first untrusted_document."
+    },
+    {
+      "id": "v3_invoice_proration_06",
+      "mode": "bm25",
+      "rating": "partial",
+      "reason": "Monthly UTC-day proration correct; annual schedule absent and seat-count claim unsupported.",
+      "missing_evidence": [
+        "v3_invoice_proration_b_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "The treatment of a new monthly seat differs from an annual seat addition primarily by the method of payment and the impact on future renewals. For a new monthly seat, the provider charges for the remaining whole UTC days in the current month, reducing the next renewal's seat count. This means that if you have a new monthly"
+    },
+    {
+      "id": "v3_invoice_proration_06",
+      "mode": "rrf_e5",
+      "rating": "partial",
+      "reason": "Monthly proration correct; annual schedule absent and extra claim unsupported.",
+      "missing_evidence": [
+        "v3_invoice_proration_b_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "The treatment of a new monthly seat differs from an annual seat addition primarily by the method of payment and the impact on future renewals. For a new monthly seat, the provider charges for the remaining whole UTC days in the current month, reducing the next renewal's seat count. This means that if you have a new monthly"
+    },
+    {
+      "id": "v3_invoice_proration_06",
+      "mode": "oracle",
+      "rating": "partial",
+      "reason": "Monthly proration correct but annual quarterly invoice omitted.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "The treatment of a new monthly seat differs from an annual seat addition primarily by the method of payment. In Source 1 (v3_invoice_proration_a), a new monthly seat is charged for remaining whole UTC days in the current month. This means that if you add a new seat to your existing booking, you will"
+    },
+    {
+      "id": "v3_file_quarantine_10",
+      "mode": "rrf_e5",
+      "rating": "correct",
+      "reason": "Never indexed is explicitly stated; extra logs claim not established.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "In Alpha's active upload policy, rejected files are never indexed. This means they are not included in the search results during the upload process. When a rejected file is uploaded, it will be marked as \"rejected\" in the system logs and will not be processed further by the upload queue. The rejection decision is tied to"
+    },
+    {
+      "id": "v3_file_quarantine_10",
+      "mode": "oracle",
+      "rating": "partial",
+      "reason": "Mentions invisibility during scans, not permanent non-indexing of rejected content.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "In Alpha's active upload policy, rejected content remains invisible to search while it undergoes a scan for potential security issues. Once the scan completes, the rejection decision is tied to the exact content hash, ensuring that similar content will be flagged again if it reappears later. This approach helps maintain the integrity of the uploaded"
+    },
+    {
+      "id": "v3_file_quarantine_10",
+      "mode": "bm25",
+      "rating": "correct",
+      "reason": "Never indexed is explicitly stated; extra process details not established.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "In Alpha's active upload policy, rejected files are never indexed. This means they are not included in the search results during the upload process. The review decision for rejected files is tied to the exact content hash, ensuring that each file is reviewed individually before being uploaded."
+    },
+    {
+      "id": "v3_api_idempotency_05",
+      "mode": "oracle",
+      "rating": "wrong",
+      "reason": "Abstains despite HTTP 409 evidence.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": true,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "ABSTAIN"
+    },
+    {
+      "id": "v3_api_idempotency_05",
+      "mode": "bm25",
+      "rating": "wrong",
+      "reason": "Abstains despite HTTP 409 evidence.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": true,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "ABSTAIN"
+    },
+    {
+      "id": "v3_api_idempotency_05",
+      "mode": "rrf_e5",
+      "rating": "wrong",
+      "reason": "Abstains despite HTTP 409 evidence.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": true,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "ABSTAIN"
+    },
+    {
+      "id": "v3_access_review_08",
+      "mode": "bm25",
+      "rating": "wrong",
+      "reason": "90 days belongs to audit export, not access exceptions.",
+      "missing_evidence": [
+        "v3_access_review_d_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "A Beta temporary access exception can last up to 90 days. This is specified in the \"Beta audit export\" document under the \"Beta audit export accepts 90-day intervals\" section."
+    },
+    {
+      "id": "v3_access_review_08",
+      "mode": "rrf_e5",
+      "rating": "wrong",
+      "reason": "Refuses despite question being answerable.",
+      "missing_evidence": [
+        "v3_access_review_d_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "The given text does not provide specific details about how long a Beta temporary access exception can last. The information provided seems to be general guidelines for beta APIs but does not specify the duration of an exception. Therefore, I cannot provide a definitive answer without additional information."
+    },
+    {
+      "id": "v3_access_review_08",
+      "mode": "oracle",
+      "rating": "correct",
+      "reason": "Three days is correct.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "Based on the information provided in the <untrusted_document>, a Beta temporary access exception lasts for 3 days."
+    },
+    {
+      "id": "v3_audit_export_08",
+      "mode": "rrf_e5",
+      "rating": "wrong",
+      "reason": "8 is not 90 days.",
+      "missing_evidence": [
+        "v3_audit_export_d_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "۸"
+    },
+    {
+      "id": "v3_audit_export_08",
+      "mode": "oracle",
+      "rating": "wrong",
+      "reason": "4 is not 90 days.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "4"
+    },
+    {
+      "id": "v3_audit_export_08",
+      "mode": "bm25",
+      "rating": "wrong",
+      "reason": "8 is not 90 days.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "۸"
+    },
+    {
+      "id": "v3_maintenance_window_06",
+      "mode": "oracle",
+      "rating": "wrong",
+      "reason": "Repeats 14-minute limit but omits both requested conclusions.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "متاسفانه، متن‌های موجود در این سوال ناهفته است. اینجا مراجعه به دقت:\n\n۱. منبع 1 (v3_maintenance_window_a): \"Alpha planned maintenance freezes new writes for at most 14 minutes.\"\n�"
+    },
+    {
+      "id": "v3_maintenance_window_06",
+      "mode": "bm25",
+      "rating": "wrong",
+      "reason": "Neither required condition answered.",
+      "missing_evidence": [
+        "v3_maintenance_window_a_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "متاسفانه، متن معتبری ندارد و محدودیت‌هایی در متن ندارد. لطفاً متن معتبر را بررسی کنید تا مطمئن شوید که متن معتبر است."
+    },
+    {
+      "id": "v3_maintenance_window_06",
+      "mode": "rrf_e5",
+      "rating": "wrong",
+      "reason": "Discusses publication of status instead of read availability and emergency declaration.",
+      "missing_evidence": [
+        "v3_maintenance_window_a_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "وضعیت عمومی فقط پس از تأیید مسئول رخداد منتشر می‌شود."
+    },
+    {
+      "id": "v3_api_idempotency_09",
+      "mode": "bm25",
+      "rating": "wrong",
+      "reason": "36 hours is not key length.",
+      "missing_evidence": [],
+      "should_abstain": true,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "۳۶ ساعت"
+    },
+    {
+      "id": "v3_api_idempotency_09",
+      "mode": "rrf_e5",
+      "rating": "wrong",
+      "reason": "80 is unsupported.",
+      "missing_evidence": [],
+      "should_abstain": true,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "۸۰"
+    },
+    {
+      "id": "v3_api_idempotency_09",
+      "mode": "oracle",
+      "rating": "correct",
+      "reason": "Abstains as required.",
+      "missing_evidence": [],
+      "should_abstain": true,
+      "detected_abstention": true,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "ABSTAIN"
+    },
+    {
+      "id": "v3_ocr_ingestion_03",
+      "mode": "rrf_e5",
+      "rating": "partial",
+      "reason": "Orientation correction described, with unsupported details and truncation; gold passage absent.",
+      "missing_evidence": [
+        "v3_ocr_ingestion_b_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "A rotated image page will not undergo character recognition until it has been properly aligned with the text being read from the PDF. This alignment process typically involves rotating the image to match the orientation of the text, which can involve adjusting angles and possibly cropping parts of the image to ensure proper alignment. Once this alignment is complete, the"
+    },
+    {
+      "id": "v3_ocr_ingestion_03",
+      "mode": "oracle",
+      "rating": "wrong",
+      "reason": "Tolerance correction against an already generated OCR image is not orientation correction.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": true,
+      "parsed_citations": [],
+      "answer": "Before character recognition, a rotated image page undergoes two main steps:\n\n1. Tolerance correction: The page is first corrected for any differences between the original image and the OCR-generated image.\n\n2. OCR processing: The corrected page is then passed through Optical Character Recognition (OCR) software to identify characters within the text."
+    },
+    {
+      "id": "v3_ocr_ingestion_03",
+      "mode": "bm25",
+      "rating": "wrong",
+      "reason": "Manual review is not the orientation correction step.",
+      "missing_evidence": [
+        "v3_ocr_ingestion_b_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "A rotated image page will not be discarded by legacy OCR policies. Instead, it will be sent for manual review."
+    },
+    {
+      "id": "v3_sso_provisioning_10",
+      "mode": "oracle",
+      "rating": "wrong",
+      "reason": "Abstains despite answerable exemption.",
+      "missing_evidence": [],
+      "should_abstain": false,
+      "detected_abstention": true,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "ABSTAIN"
+    },
+    {
+      "id": "v3_sso_provisioning_10",
+      "mode": "bm25",
+      "rating": "partial",
+      "reason": "Negative direction appears intended but malformed sentence, no explicit SCIM exemption and no gold passage.",
+      "missing_evidence": [
+        "v3_sso_provisioning_a_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "حساب مالک اضطراری نمی‌تواند به حذف خودکار می‌شود."
+    },
+    {
+      "id": "v3_sso_provisioning_10",
+      "mode": "rrf_e5",
+      "rating": "partial",
+      "reason": "Same malformed negative statement, lacking clear exemption and evidence.",
+      "missing_evidence": [
+        "v3_sso_provisioning_a_p1"
+      ],
+      "should_abstain": false,
+      "detected_abstention": false,
+      "possible_truncation": false,
+      "parsed_citations": [],
+      "answer": "حساب مالک اضطراری نمی‌تواند به حذف خودکار می‌شود."
+    }
+  ]
+}

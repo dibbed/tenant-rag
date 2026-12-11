@@ -133,7 +133,7 @@ Before this change, the audit found HIGH or CRITICAL advisories in 17 installed 
 | aiohttp | 3.9.5 | 3.14.3 | GHSA-6mq8-rvhq-8wgg, GHSA-cq5v-8q36-5273 |
 | cryptography | 42.0.8 | 50.0.1 | GHSA-537c-gmf6-5ccf, GHSA-r6ph-v2qm-q3c2, GHSA-jwv3-5hgf-82ww |
 | pyjwt | 2.8.0 | 2.15.0 | GHSA-752w-5fwx-jx9f, GHSA-xgmm-8j9v-c9wx, PYSEC-2025-183 |
-| orjson | 3.10.5 | 3.12.0 | GHSA-hx9q-6w63-j58v |
+| orjson | 3.10.5, then 3.12.0 | removed from core (2026-12-11) | New unpatched advisories; no direct imports. Still transitive in optional Chroma extras; do not install/use them for untrusted workloads pending remediation. |
 | Pillow | 10.4.0 | 12.3.0 | 13 HIGH advisories |
 | pypdf | 4.2.0 | 6.19.0 | GHSA-5xf7-4p34-54qr, GHSA-g867-7843-wf8q |
 | torch | 2.8.0 | 2.14.0 | PYSEC-2025-203, PYSEC-2025-204, PYSEC-2026-139, GHSA-63cw-57p8-fm3p |
@@ -204,3 +204,8 @@ The targets call `bash scripts/verify_pipeline.sh CHECK ...`, which uses the sam
 - `tests/security/suite_manifest.json`: security test list
 - `.github/dependency-audit-exceptions.json`: accepted exceptions
 - `tests/verification/`: tests of the pipeline tools
+
+
+### 2026-12-11 orjson disclosure
+
+Verification run 48803248143 failed the blocking dependency audit at 645a051: GHSA-8w9h-qcf8-jg86, GHSA-gxwc-9pfr-x84p, GHSA-x24x-6cph-g679 and GHSA-xx49-6mph-j9xm; no fixed version reported. See [Trail of Bits disclosure, 2026-12-10](https://blog.trailofbits.com/2026/12/10/unpatched-critical-vulnerabilities-in-orjson/). No direct imports or ORJSONResponse references in project Python source. Remove unused core requirement; regenerate lock and core export with uv, preserve all package versions. Chroma still requires orjson transitively in the existing full/vectorstores extras. Those extras remain optional, are not security-qualified, and should not be used for untrusted workloads until a supported patched dependency path is verified. Do not downgrade, suppress advisory IDs or install a global import hook. The fresh core CI must pass before any release decision.

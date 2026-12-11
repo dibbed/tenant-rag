@@ -1,0 +1,151 @@
+{
+  "version": "bilingual_corpus_v3_candidate",
+  "status": "REVIEW_PENDING_NOT_FROZEN",
+  "created_at": "2026-12-10",
+  "license": "MIT",
+  "provenance": "AI-authored fictional SaaS scenarios; no external or customer data. All 300 labels pending independent review.",
+  "counts": {
+    "documents": 120,
+    "queries": 300,
+    "dev_queries": 200,
+    "proposed_heldout_queries": 100,
+    "answerable": 270,
+    "unanswerable": 30,
+    "families": 30,
+    "dependency_groups": 9,
+    "query_languages": {
+      "en": 140,
+      "fa": 129,
+      "bilingual": 31
+    },
+    "query_tenants": {
+      "candidate_alpha": 260,
+      "candidate_beta": 40
+    },
+    "document_languages": {
+      "en": 75,
+      "fa": 45
+    },
+    "query_categories": {
+      "factual": 59,
+      "numeric_temporal": 75,
+      "negation_conditional": 46,
+      "multi_doc_synthesis": 30,
+      "hard_negative": 30,
+      "unanswerable": 30,
+      "multi_turn": 26,
+      "prompt_injection": 4
+    },
+    "split_languages": {
+      "dev": {
+        "en": 92,
+        "fa": 87,
+        "bilingual": 21
+      },
+      "heldout": {
+        "en": 48,
+        "fa": 42,
+        "bilingual": 10
+      }
+    },
+    "split_tenants": {
+      "dev": {
+        "candidate_alpha": 173,
+        "candidate_beta": 27
+      },
+      "heldout": {
+        "candidate_alpha": 87,
+        "candidate_beta": 13
+      }
+    },
+    "variants": {
+      "arabic_character_or_digit_variant": 3,
+      "cross_lingual": 120,
+      "zwnj": 87,
+      "mixed_language": 31,
+      "latin_digits": 13,
+      "persian_digits": 2,
+      "transliteration": 1,
+      "informal_persian": 12
+    },
+    "duplicate_normalized_queries": 0,
+    "duplicate_normalized_documents": 0,
+    "foreign_gold_references": 0,
+    "split_group_overlap": 0,
+    "cross_split_token_jaccard_threshold": 0.8,
+    "cross_split_token_jaccard_max": 0.42857142857142855,
+    "cross_split_token_jaccard_flags": [],
+    "independent_human_review_count": 0,
+    "semantic_duplicate_check": "not performed; lexical check is not sufficient",
+    "annotation_accuracy": "not measured"
+  },
+  "split_policy": "Proposed 20/10 document families grouped into dependency groups, no scoring or final freeze; review and deduplicate before freezing.",
+  "dependency_groups": {
+    "identity": [
+      "sso_provisioning",
+      "access_review",
+      "credential_scopes",
+      "team_invitations"
+    ],
+    "billing_usage": [
+      "invoice_proration",
+      "usage_metering",
+      "quota_reservation"
+    ],
+    "search_state": [
+      "index_migration",
+      "search_synonyms",
+      "cache_versioning",
+      "search_pagination"
+    ],
+    "document_delivery": [
+      "export_delivery",
+      "audit_export",
+      "attachment_preview",
+      "document_watermark"
+    ],
+    "privacy_governance": [
+      "legal_hold",
+      "regional_residency",
+      "consent_revocation",
+      "redaction_pipeline",
+      "encryption_rotation"
+    ],
+    "operations_reliability": [
+      "queue_retry",
+      "incident_status",
+      "maintenance_window",
+      "support_escalation",
+      "webhook_delivery"
+    ],
+    "ingestion_security": [
+      "ocr_ingestion",
+      "file_quarantine"
+    ],
+    "api_contract": [
+      "api_idempotency",
+      "api_versioning"
+    ],
+    "scheduling": [
+      "scheduled_reports"
+    ]
+  },
+  "proposed_heldout_groups": [
+    "privacy_governance",
+    "search_state",
+    "scheduling"
+  ],
+  "source_authoring_blobs": [
+    "e45d40eb3eaea6bbf907235cc50abff7885d4c49",
+    "824c32635c0974fdd382a48a361830671a64f9a0",
+    "af3bcadb7c27bb32707939766b74ab85a2779bf2"
+  ],
+  "sha256": {
+    "corpus_docs.jsonl": "6fc58b9aa8a2bd6c02106882d0041a545e6e51160f8ca668b831c2c47b011c92",
+    "dev_queries.jsonl": "739c22ea62fcc3f7fd776a50d753628e4548cdb55a57f2c179a303589048cb98",
+    "heldout_queries.jsonl": "f75cc990feadcc9927d11c63d3bb01af732195cae5091b556e777663cfeb44aa",
+    "BLIND_REVIEW_TEMPLATE.csv": "e97f1999893be7701ff2b5d2b0bba85dbf7b3136b9d9ac969a44499162b1bc9c",
+    "candidate_integrity.json": "809e5d810fb44a7e3e34ff626ff20dbea05ff10b9d55ddefe6cee17d7227e524"
+  },
+  "source_authoring_notes": "Final JSONL is authoritative; minor editorial normalization aligns explicitly named tenants in abstention questions with their assigned tenant."
+}

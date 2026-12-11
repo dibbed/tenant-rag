@@ -4,8 +4,13 @@
 
 import asyncio
 import contextlib
+import copy
+import hashlib
+import json
+import threading
 import time
 from typing import Any
+from weakref import WeakValueDictionary
 
 import numpy as np
 
@@ -24,6 +29,22 @@ try:
 except ImportError:
     CrossEncoder = None
     CROSS_ENCODER_AVAILABLE = False
+
+
+# Bound native work across tenant-specific reranker instances within each serving loop.
+# Weak values allow completed loops/locks to be collected; no tenant data is shared.
+_INFERENCE_LOCKS: WeakValueDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = WeakValueDictionary()
+_INFERENCE_LOCKS_GUARD = threading.Lock()
+
+
+def _loop_inference_lock() -> asyncio.Lock:
+    loop = asyncio.get_running_loop()
+    with _INFERENCE_LOCKS_GUARD:
+        lock = _INFERENCE_LOCKS.get(loop)
+        if lock is None:
+            lock = asyncio.Lock()
+            _INFERENCE_LOCKS[loop] = lock
+        return lock
 
 
 class CrossEncoderReranker:
@@ -100,6 +121,8 @@ class CrossEncoderReranker:
         # Cache برای reranking results
         self._rerank_cache: dict[str, list[VectorDocument]] = {}
         self._cache_max_size = int(getattr(adv_settings, "rerank_cache_size", 50))
+        self._cache_generation = 0
+        self._prediction_worker: asyncio.Task[list[float]] | None = None
 
         logger.info(
             "CrossEncoder reranker initialized",
@@ -108,6 +131,36 @@ class CrossEncoderReranker:
             model_available=self.model_available,
             enable_metadata_scoring=self.enable_metadata_scoring,
         )
+
+    def invalidate_cache(self) -> None:
+        """Invalidate cached document snapshots, including in-flight cache writes."""
+        self._rerank_cache.clear()
+        self._cache_generation += 1
+
+    def _candidate_cache_key(
+        self, query: str, documents: list[VectorDocument], top_k: int | None
+    ) -> str | None:
+        """Digest ordered inputs; bypass cache for unsupported metadata."""
+        if self._cache_max_size <= 0:
+            return None
+        try:
+            inputs = [
+                query, top_k, self.model_name, self.model_available,
+                id(self.model), self.threshold, self.max_documents, self.batch_size,
+                self.enable_metadata_scoring,
+                [
+                    [doc.id, doc.content, doc.embedding, doc.metadata, doc.score]
+                    for doc in documents
+                ],
+            ]
+            payload = json.dumps(inputs, sort_keys=True, ensure_ascii=True, allow_nan=False)
+            # JSON coerces tuples and non-string dictionary keys. Do not cache
+            # inputs that would lose identity during serialization.
+            if json.loads(payload) != inputs:
+                return None
+        except (TypeError, ValueError, RecursionError):
+            return None
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
     async def rerank(
         self, query: str, documents: list[VectorDocument], top_k: int | None = None
@@ -130,14 +183,9 @@ class CrossEncoderReranker:
             return []
 
         start_time = time.time()
-        cache_key = f"{query}_{len(documents)}_{top_k or 'all'}"
+        cache_generation = self._cache_generation
 
         try:
-            # بررسی cache
-            if cache_key in self._rerank_cache:
-                logger.debug(f"Using cached reranking for: {query}")
-                return self._rerank_cache[cache_key]
-
             # محدود کردن تعداد اسناد برای کارایی
             if len(documents) > self.max_documents:
                 logger.warning(
@@ -145,18 +193,35 @@ class CrossEncoderReranker:
                 )
                 documents = documents[: self.max_documents]
 
+            cache_key = self._candidate_cache_key(query, documents, top_k)
+            if cache_key is not None and cache_key in self._rerank_cache:
+                logger.debug("Using cached reranking for identical candidate inputs")
+                cached_docs = copy.deepcopy(self._rerank_cache[cache_key])
+                self._record_reranker_metrics(
+                    query, documents, cached_docs, time.time() - start_time,
+                    cache_hit=True, fallback=not self.model_available,
+                )
+                return cached_docs
+
             # Timeout برای reranking
-            reranked_docs = await asyncio.wait_for(
+            neural_expected = self.model_available
+            reranked_docs, fallback = await asyncio.wait_for(
                 self._perform_reranking(query, documents, top_k),
                 timeout=self.rerank_timeout,
             )
 
             # ذخیره در cache
-            if len(self._rerank_cache) >= self._cache_max_size:
-                # حذف قدیمی‌ترین
-                oldest_key = next(iter(self._rerank_cache))
-                del self._rerank_cache[oldest_key]
-            self._rerank_cache[cache_key] = reranked_docs
+            if (
+                cache_key is not None
+                and cache_generation == self._cache_generation
+                and not (neural_expected and fallback)
+            ):
+                with contextlib.suppress(Exception):
+                    snapshot = copy.deepcopy(reranked_docs)
+                    if len(self._rerank_cache) >= self._cache_max_size:
+                        oldest_key = next(iter(self._rerank_cache))
+                        del self._rerank_cache[oldest_key]
+                    self._rerank_cache[cache_key] = snapshot
 
             # ثبت متریک
             duration = time.time() - start_time
@@ -169,7 +234,7 @@ class CrossEncoderReranker:
 
                 # ثبت متریک‌های پیشرفته reranker
                 self._record_reranker_metrics(
-                    query, documents, reranked_docs, duration, cache_hit=True
+                    query, documents, reranked_docs, duration, fallback=fallback
                 )
 
             except Exception as e:
@@ -187,7 +252,7 @@ class CrossEncoderReranker:
 
         except TimeoutError:
             logger.warning(
-                f"Reranking timeout after {self.rerank_timeout}s for: {query}"
+                "Reranking timed out", timeout=self.rerank_timeout, query_length=len(query)
             )
             try:
                 metrics_manager.record_error("reranking", "timeout")
@@ -207,7 +272,7 @@ class CrossEncoderReranker:
             return documents[:top_k] if top_k else documents
 
         except Exception as e:
-            logger.error(f"Reranking failed: {e} for query: {query}")
+            logger.error("Reranking failed", error_type=type(e).__name__, query_length=len(query))
             try:
                 metrics_manager.record_error("reranking", "error")
 
@@ -224,23 +289,22 @@ class CrossEncoderReranker:
             except Exception as e2:
                 logger.warning(f"Failed to record error metrics: {e2}")
             raise DocumentProcessingError(
-                f"Failed to rerank documents: {e!s}",
+                "Failed to rerank documents",
                 document_type="reranking",
-                source=query,
             ) from e
 
     async def _perform_reranking(
         self, query: str, documents: list[VectorDocument], top_k: int | None
-    ) -> list[VectorDocument]:
-        """انجام reranking با fallback strategies"""
+    ) -> tuple[list[VectorDocument], bool]:
+        """Return ranked documents and whether heuristic fallback was used."""
         if not self.model_available:
             logger.warning("CrossEncoder not available, using fallback scoring")
-            return await self._fallback_reranking(query, documents, top_k)
+            return await self._fallback_reranking(query, documents, top_k), True
 
         try:
             model = self.model
             if model is None:
-                return await self._fallback_reranking(query, documents, top_k)
+                return await self._fallback_reranking(query, documents, top_k), True
 
             # ایجاد جفت‌های (پرسش، سند) با batch processing
             pairs = [(query, doc.content) for doc in documents]
@@ -249,11 +313,11 @@ class CrossEncoderReranker:
             if len(pairs) > self.batch_size:
                 scores = await self._batch_predict(pairs)
             else:
-                scores = model.predict(pairs).tolist()
+                scores = await self._predict_async(pairs)
 
             # مرتب‌سازی بر اساس امتیاز
             ranked_docs = sorted(
-                zip(documents, scores, strict=False), key=lambda x: x[1], reverse=True
+                zip(documents, scores, strict=True), key=lambda x: x[1], reverse=True
             )
 
             # فیلتر کردن بر اساس threshold
@@ -281,22 +345,52 @@ class CrossEncoderReranker:
                     md["rerank_score"] = float(score)
                     doc.metadata = md
 
-            return [doc for doc, score in filtered_docs]
+            return [doc for doc, score in filtered_docs], False
 
         except Exception as e:
-            logger.warning(f"CrossEncoder reranking failed: {e}, using fallback")
-            return await self._fallback_reranking(query, documents, top_k)
+            logger.warning("CrossEncoder reranking failed, using fallback", error_type=type(e).__name__)
+            return await self._fallback_reranking(query, documents, top_k), True
+
+    def _predict_scores(self, pairs: list[tuple[str, str]]) -> list[float]:
+        """Require exactly one finite scalar score per input pair."""
+        if self.model is None:
+            raise RuntimeError("CrossEncoder model unavailable")
+        values = np.asarray(self.model.predict(pairs), dtype=float)
+        if values.shape != (len(pairs),) or not np.isfinite(values).all():
+            raise ValueError("Invalid CrossEncoder scores: expected one finite scalar per pair")
+        return [float(value) for value in values]
+
+    async def _predict_async(self, pairs: list[tuple[str, str]]) -> list[float]:
+        """Serialize inference without blocking the loop or abandoning the lock.
+
+        A timed-out caller cannot stop native CPU inference. Keep the lock until
+        that worker finishes; cancelled waiters never enqueue another worker.
+        """
+        prediction_lock = _loop_inference_lock()
+        await prediction_lock.acquire()
+        try:
+            worker = asyncio.create_task(asyncio.to_thread(self._predict_scores, pairs))
+        except BaseException:
+            prediction_lock.release()
+            raise
+
+        self._prediction_worker = worker
+
+        def finished(task: asyncio.Task[list[float]]) -> None:
+            self._prediction_worker = None
+            prediction_lock.release()
+            if not task.cancelled():
+                task.exception()  # Observe errors even if the original caller timed out.
+
+        worker.add_done_callback(finished)
+        return await asyncio.shield(worker)
 
     async def _batch_predict(self, pairs: list[tuple[str, str]]) -> list[float]:
         """Batch prediction برای اسناد زیاد"""
-        model = self.model
-        if model is None:
-            return []
         scores: list[float] = []
         for i in range(0, len(pairs), self.batch_size):
             batch = pairs[i : i + self.batch_size]
-            batch_scores = model.predict(batch).tolist()
-            scores.extend(batch_scores)
+            scores.extend(await self._predict_async(batch))
         return scores
 
     async def _fallback_reranking(
@@ -391,7 +485,7 @@ class CrossEncoderReranker:
             return [doc for doc, _ in ranked_docs]
 
         except Exception as e:
-            logger.error(f"Fallback reranking failed: {e}")
+            logger.error("Fallback reranking failed", error_type=type(e).__name__)
             return documents[:top_k] if top_k else documents
 
     async def rerank_with_metadata(
@@ -426,7 +520,9 @@ class CrossEncoderReranker:
 
         try:
             # امتیاز شباهت معنایی
-            semantic_scores = await self._calculate_semantic_scores(query, documents)
+            semantic_scores = await asyncio.wait_for(
+                self._calculate_semantic_scores(query, documents), timeout=self.rerank_timeout
+            )
 
             # امتیاز متادیتا
             metadata_scores = await self._calculate_metadata_scores(documents)
@@ -479,14 +575,19 @@ class CrossEncoderReranker:
 
             return [doc for doc, score in ranked_docs]
 
+        except TimeoutError:
+            logger.warning("Metadata reranking timed out", query_length=len(query))
+            with contextlib.suppress(Exception):
+                metrics_manager.record_error("reranking_with_metadata", "timeout")
+            return documents
+
         except Exception as e:
-            logger.error(f"Metadata reranking failed: {e} for query: {query}")
+            logger.error("Metadata reranking failed", error_type=type(e).__name__, query_length=len(query))
             with contextlib.suppress(Exception):
                 metrics_manager.record_error("reranking_with_metadata", "error")
             raise DocumentProcessingError(
-                f"Failed to rerank documents with metadata: {e!s}",
+                "Failed to rerank documents with metadata",
                 document_type="reranking_with_metadata",
-                source=query,
             ) from e
 
     async def _calculate_semantic_scores(
@@ -508,12 +609,12 @@ class CrossEncoderReranker:
             if len(pairs) > self.batch_size:
                 scores = await self._batch_predict(pairs)
             else:
-                scores = model.predict(pairs).tolist()
+                scores = await self._predict_async(pairs)
 
             return scores
 
         except Exception as e:
-            logger.warning(f"CrossEncoder semantic score failed: {e}, using fallback")
+            logger.warning("CrossEncoder semantic score failed, using fallback", error_type=type(e).__name__)
             return await self._fallback_semantic_scores(query, documents)
 
     async def _fallback_semantic_scores(
@@ -592,7 +693,7 @@ class CrossEncoderReranker:
             return scores
 
         except Exception as e:
-            logger.error(f"Fallback semantic scoring failed: {e}")
+            logger.error("Fallback semantic scoring failed", error_type=type(e).__name__)
             return [0.0 for _ in documents]
 
     async def _calculate_metadata_scores(
@@ -677,7 +778,7 @@ class CrossEncoderReranker:
             return scores
 
         except Exception as e:
-            logger.warning(f"Metadata scoring failed: {e}")
+            logger.warning("Metadata scoring failed", error_type=type(e).__name__)
             return [0.0 for _ in documents]
 
     def get_reranker_info(self) -> dict[str, Any]:
@@ -746,16 +847,14 @@ class CrossEncoderReranker:
             fallback: Whether fallback method was used
         """
         try:
-            # Extract quality scores from output documents
+            # These are observed model scores, not judged relevance. A timeout
+            # or fallback may return documents with old scores; do not use them.
             quality_scores = []
-            for doc in output_documents:
-                if hasattr(doc, "metadata") and doc.metadata:
-                    score = doc.metadata.get("rerank_score", 0.0)
-                    quality_scores.append(float(score))
-
-            # If no scores available, generate dummy scores for testing
-            if not quality_scores:
-                quality_scores = [0.8, 0.7, 0.6, 0.5, 0.4][: len(output_documents)]
+            if not timeout and not fallback:
+                for doc in output_documents:
+                    score = (doc.metadata or {}).get("rerank_score")
+                    if isinstance(score, int | float) and not isinstance(score, bool) and np.isfinite(score):
+                        quality_scores.append(float(score))
 
             # Record performance metrics
             performance_data = {

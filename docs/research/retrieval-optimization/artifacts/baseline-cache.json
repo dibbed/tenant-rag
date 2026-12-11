@@ -1,0 +1,13 @@
+{
+  "checks": {
+    "paraphrase_hit": true,
+    "year_change_miss": true,
+    "negation_flip_miss": true,
+    "persian_numeral_change_miss": true,
+    "cross_tenant_miss": true,
+    "invalidation_miss": true
+  },
+  "passed": 6,
+  "total": 6,
+  "pass_rate": 1.0
+}

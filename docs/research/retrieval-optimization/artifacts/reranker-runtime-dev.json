@@ -1,0 +1,764 @@
+{
+  "model": "cross-encoder/mmarco-mMiniLMv2-L12-H384-v1",
+  "revision": "1427fd652930e4ba29e8149678df786c240d8825",
+  "split": "dev",
+  "threshold": 0.7,
+  "threads": 4,
+  "query_ids": [
+    "dev_en_001",
+    "dev_en_005",
+    "dev_en_009",
+    "dev_en_013",
+    "dev_en_017",
+    "dev_en_021",
+    "dev_en_025",
+    "dev_en_029",
+    "dev_en_033",
+    "dev_en_037",
+    "dev_en_041",
+    "dev_en_045",
+    "dev_en_049",
+    "dev_fa_003",
+    "dev_fa_007",
+    "dev_fa_011",
+    "dev_fa_015",
+    "dev_fa_019",
+    "dev_fa_023",
+    "dev_fa_027",
+    "dev_fa_031",
+    "dev_fa_035",
+    "dev_fa_039",
+    "dev_fa_043"
+  ],
+  "runs": [
+    {
+      "phase": "cold_cache",
+      "width": 1,
+      "queries": 24,
+      "inference_calls": 24,
+      "cache_hits": 0,
+      "p50_ms": 208.739,
+      "p95_ms": 243.612,
+      "p99_ms": 244.446,
+      "qps": 4.765687526389258,
+      "cpu_seconds": 20.0,
+      "rows": [
+        {
+          "id": "dev_en_001",
+          "arrival_ms": 240.71829998865724,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_005",
+          "arrival_ms": 234.9007000157144,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_009",
+          "arrival_ms": 232.45380001026206,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_013",
+          "arrival_ms": 243.61219999263994,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_017",
+          "arrival_ms": 233.40850000386126,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_021",
+          "arrival_ms": 221.95239999564365,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_025",
+          "arrival_ms": 217.69309998489916,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_029",
+          "arrival_ms": 215.50910000223666,
+          "returned": 0
+        },
+        {
+          "id": "dev_en_033",
+          "arrival_ms": 197.26600000285544,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_037",
+          "arrival_ms": 212.4779000005219,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_041",
+          "arrival_ms": 244.44599999696948,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_045",
+          "arrival_ms": 208.7308999907691,
+          "returned": 0
+        },
+        {
+          "id": "dev_en_049",
+          "arrival_ms": 223.66170000168495,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_003",
+          "arrival_ms": 189.2541999986861,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_007",
+          "arrival_ms": 196.7263999977149,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_011",
+          "arrival_ms": 183.53370000841096,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_015",
+          "arrival_ms": 174.46979999658652,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_019",
+          "arrival_ms": 173.46580000594258,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_023",
+          "arrival_ms": 197.62469999841414,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_027",
+          "arrival_ms": 208.73919999576174,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_031",
+          "arrival_ms": 176.03690002579242,
+          "returned": 0
+        },
+        {
+          "id": "dev_fa_035",
+          "arrival_ms": 221.6636999801267,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_039",
+          "arrival_ms": 202.2413999948185,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_043",
+          "arrival_ms": 184.09619998419657,
+          "returned": 0
+        }
+      ]
+    },
+    {
+      "phase": "warm_cache",
+      "width": 1,
+      "queries": 24,
+      "inference_calls": 0,
+      "cache_hits": 24,
+      "p50_ms": 0.149,
+      "p95_ms": 0.266,
+      "p99_ms": 0.278,
+      "qps": 5471.083057331156,
+      "cpu_seconds": 0.0,
+      "rows": [
+        {
+          "id": "dev_en_001",
+          "arrival_ms": 0.26649999199435115,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_005",
+          "arrival_ms": 0.20300000323913991,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_009",
+          "arrival_ms": 0.16680001863278449,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_013",
+          "arrival_ms": 0.1343000039923936,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_017",
+          "arrival_ms": 0.12209999840706587,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_021",
+          "arrival_ms": 0.13020000187680125,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_025",
+          "arrival_ms": 0.12989999959245324,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_029",
+          "arrival_ms": 0.10740000288933516,
+          "returned": 0
+        },
+        {
+          "id": "dev_en_033",
+          "arrival_ms": 0.13349999790079892,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_037",
+          "arrival_ms": 0.1269000058528036,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_041",
+          "arrival_ms": 0.20740000763908029,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_045",
+          "arrival_ms": 0.09240000508725643,
+          "returned": 0
+        },
+        {
+          "id": "dev_en_049",
+          "arrival_ms": 0.13559998478740454,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_003",
+          "arrival_ms": 0.1922000083141029,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_007",
+          "arrival_ms": 0.215300009585917,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_011",
+          "arrival_ms": 0.1734999823383987,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_015",
+          "arrival_ms": 0.16769999638199806,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_019",
+          "arrival_ms": 0.16729999333620071,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_023",
+          "arrival_ms": 0.14910000027157366,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_027",
+          "arrival_ms": 0.20059998496435583,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_031",
+          "arrival_ms": 0.13050000416114926,
+          "returned": 0
+        },
+        {
+          "id": "dev_fa_035",
+          "arrival_ms": 0.155999994603917,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_039",
+          "arrival_ms": 0.27810002211481333,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_043",
+          "arrival_ms": 0.14369998825713992,
+          "returned": 0
+        }
+      ]
+    },
+    {
+      "phase": "cold_cache",
+      "width": 4,
+      "queries": 24,
+      "inference_calls": 24,
+      "cache_hits": 0,
+      "p50_ms": 470.48,
+      "p95_ms": 905.98,
+      "p99_ms": 948.19,
+      "qps": 4.64814527965216,
+      "cpu_seconds": 19.96875,
+      "rows": [
+        {
+          "id": "dev_en_001",
+          "arrival_ms": 212.21159998094663,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_005",
+          "arrival_ms": 437.60189999011345,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_009",
+          "arrival_ms": 666.9297999760602,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_013",
+          "arrival_ms": 905.9801999828778,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_017",
+          "arrival_ms": 248.07639999198727,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_021",
+          "arrival_ms": 470.479699986754,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_025",
+          "arrival_ms": 671.3001999887638,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_029",
+          "arrival_ms": 948.1902999978047,
+          "returned": 0
+        },
+        {
+          "id": "dev_en_033",
+          "arrival_ms": 187.4709000112489,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_037",
+          "arrival_ms": 387.6968999975361,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_041",
+          "arrival_ms": 615.3663999866694,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_045",
+          "arrival_ms": 847.4671999865677,
+          "returned": 0
+        },
+        {
+          "id": "dev_en_049",
+          "arrival_ms": 248.0924999981653,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_003",
+          "arrival_ms": 453.029800002696,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_007",
+          "arrival_ms": 652.0535000017844,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_011",
+          "arrival_ms": 851.8979999935254,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_015",
+          "arrival_ms": 188.62559998524375,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_019",
+          "arrival_ms": 385.00209999619983,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_023",
+          "arrival_ms": 592.2652999870479,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_027",
+          "arrival_ms": 808.934299973771,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_031",
+          "arrival_ms": 195.35510000423528,
+          "returned": 0
+        },
+        {
+          "id": "dev_fa_035",
+          "arrival_ms": 397.17209999798797,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_039",
+          "arrival_ms": 616.0286000231281,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_043",
+          "arrival_ms": 800.5644000077154,
+          "returned": 0
+        }
+      ]
+    },
+    {
+      "phase": "cold_cache",
+      "width": 8,
+      "queries": 24,
+      "inference_calls": 24,
+      "cache_hits": 0,
+      "p50_ms": 1200.229,
+      "p95_ms": 1883.11,
+      "p99_ms": 2063.805,
+      "qps": 4.157714371359878,
+      "cpu_seconds": 20.75,
+      "rows": [
+        {
+          "id": "dev_en_001",
+          "arrival_ms": 233.39059998397715,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_005",
+          "arrival_ms": 477.83019999042153,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_009",
+          "arrival_ms": 722.2983999818098,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_013",
+          "arrival_ms": 961.5187000017613,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_017",
+          "arrival_ms": 1200.228599976981,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_021",
+          "arrival_ms": 1431.7647999851033,
+          "returned": 2
+        },
+        {
+          "id": "dev_en_025",
+          "arrival_ms": 1662.6680999761447,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_029",
+          "arrival_ms": 1883.1096999929287,
+          "returned": 0
+        },
+        {
+          "id": "dev_en_033",
+          "arrival_ms": 211.2671000068076,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_037",
+          "arrival_ms": 440.90159999905154,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_041",
+          "arrival_ms": 695.7450000045355,
+          "returned": 1
+        },
+        {
+          "id": "dev_en_045",
+          "arrival_ms": 933.3155000058468,
+          "returned": 0
+        },
+        {
+          "id": "dev_en_049",
+          "arrival_ms": 1219.2865000106394,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_003",
+          "arrival_ms": 1421.4498000219464,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_007",
+          "arrival_ms": 1630.5855000100564,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_011",
+          "arrival_ms": 1825.3250000125263,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_015",
+          "arrival_ms": 530.7743999874219,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_019",
+          "arrival_ms": 765.6994999852031,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_023",
+          "arrival_ms": 1020.2566999942064,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_027",
+          "arrival_ms": 1249.4607999979053,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_031",
+          "arrival_ms": 1457.29140000185,
+          "returned": 0
+        },
+        {
+          "id": "dev_fa_035",
+          "arrival_ms": 1655.766699986998,
+          "returned": 1
+        },
+        {
+          "id": "dev_fa_039",
+          "arrival_ms": 1860.7850999978837,
+          "returned": 2
+        },
+        {
+          "id": "dev_fa_043",
+          "arrival_ms": 2063.804799981881,
+          "returned": 0
+        }
+      ]
+    }
+  ],
+  "batch_size_probe": [
+    {
+      "id": "dev_en_001",
+      "batch_size": 1,
+      "pairs": 10,
+      "ms": 286.33519998402335,
+      "max_abs_delta_vs_batch1": 0.0
+    },
+    {
+      "id": "dev_en_001",
+      "batch_size": 4,
+      "pairs": 10,
+      "ms": 239.32130000321195,
+      "max_abs_delta_vs_batch1": 3.814697265625e-06
+    },
+    {
+      "id": "dev_en_001",
+      "batch_size": 8,
+      "pairs": 10,
+      "ms": 237.053199991351,
+      "max_abs_delta_vs_batch1": 3.814697265625e-06
+    },
+    {
+      "id": "dev_en_001",
+      "batch_size": 32,
+      "pairs": 10,
+      "ms": 238.68549999315292,
+      "max_abs_delta_vs_batch1": 3.814697265625e-06
+    },
+    {
+      "id": "dev_en_005",
+      "batch_size": 1,
+      "pairs": 10,
+      "ms": 380.985600000713,
+      "max_abs_delta_vs_batch1": 0.0
+    },
+    {
+      "id": "dev_en_005",
+      "batch_size": 4,
+      "pairs": 10,
+      "ms": 254.40550001803786,
+      "max_abs_delta_vs_batch1": 2.86102294921875e-06
+    },
+    {
+      "id": "dev_en_005",
+      "batch_size": 8,
+      "pairs": 10,
+      "ms": 253.4313999931328,
+      "max_abs_delta_vs_batch1": 2.86102294921875e-06
+    },
+    {
+      "id": "dev_en_005",
+      "batch_size": 32,
+      "pairs": 10,
+      "ms": 225.6096999917645,
+      "max_abs_delta_vs_batch1": 2.86102294921875e-06
+    },
+    {
+      "id": "dev_en_009",
+      "batch_size": 1,
+      "pairs": 10,
+      "ms": 292.7049999998417,
+      "max_abs_delta_vs_batch1": 0.0
+    },
+    {
+      "id": "dev_en_009",
+      "batch_size": 4,
+      "pairs": 10,
+      "ms": 253.34719999227673,
+      "max_abs_delta_vs_batch1": 1.9073486328125e-06
+    },
+    {
+      "id": "dev_en_009",
+      "batch_size": 8,
+      "pairs": 10,
+      "ms": 238.67339998832904,
+      "max_abs_delta_vs_batch1": 1.9073486328125e-06
+    },
+    {
+      "id": "dev_en_009",
+      "batch_size": 32,
+      "pairs": 10,
+      "ms": 216.34980000089854,
+      "max_abs_delta_vs_batch1": 1.9073486328125e-06
+    },
+    {
+      "id": "dev_en_013",
+      "batch_size": 1,
+      "pairs": 10,
+      "ms": 295.7052999990992,
+      "max_abs_delta_vs_batch1": 0.0
+    },
+    {
+      "id": "dev_en_013",
+      "batch_size": 4,
+      "pairs": 10,
+      "ms": 265.71530001820065,
+      "max_abs_delta_vs_batch1": 1.9073486328125e-06
+    },
+    {
+      "id": "dev_en_013",
+      "batch_size": 8,
+      "pairs": 10,
+      "ms": 242.8088000160642,
+      "max_abs_delta_vs_batch1": 1.9073486328125e-06
+    },
+    {
+      "id": "dev_en_013",
+      "batch_size": 32,
+      "pairs": 10,
+      "ms": 236.36800001258962,
+      "max_abs_delta_vs_batch1": 9.5367431640625e-07
+    },
+    {
+      "id": "dev_en_017",
+      "batch_size": 1,
+      "pairs": 10,
+      "ms": 355.24599999189377,
+      "max_abs_delta_vs_batch1": 0.0
+    },
+    {
+      "id": "dev_en_017",
+      "batch_size": 4,
+      "pairs": 10,
+      "ms": 351.94229998160154,
+      "max_abs_delta_vs_batch1": 4.5299530029296875e-06
+    },
+    {
+      "id": "dev_en_017",
+      "batch_size": 8,
+      "pairs": 10,
+      "ms": 240.60620000818744,
+      "max_abs_delta_vs_batch1": 4.5299530029296875e-06
+    },
+    {
+      "id": "dev_en_017",
+      "batch_size": 32,
+      "pairs": 10,
+      "ms": 220.14060002402402,
+      "max_abs_delta_vs_batch1": 4.5299530029296875e-06
+    },
+    {
+      "id": "dev_en_021",
+      "batch_size": 1,
+      "pairs": 10,
+      "ms": 260.92960001551546,
+      "max_abs_delta_vs_batch1": 0.0
+    },
+    {
+      "id": "dev_en_021",
+      "batch_size": 4,
+      "pairs": 10,
+      "ms": 225.88400001404807,
+      "max_abs_delta_vs_batch1": 2.384185791015625e-06
+    },
+    {
+      "id": "dev_en_021",
+      "batch_size": 8,
+      "pairs": 10,
+      "ms": 217.97890000743791,
+      "max_abs_delta_vs_batch1": 2.384185791015625e-06
+    },
+    {
+      "id": "dev_en_021",
+      "batch_size": 32,
+      "pairs": 10,
+      "ms": 213.85319999535568,
+      "max_abs_delta_vs_batch1": 2.384185791015625e-06
+    }
+  ],
+  "batch_summary": {
+    "1": {
+      "mean_ms": 311.98444999851444,
+      "max_abs_delta": 0.0
+    },
+    "4": {
+      "mean_ms": 265.1026000045628,
+      "max_abs_delta": 4.5299530029296875e-06
+    },
+    "8": {
+      "mean_ms": 238.42531666741706,
+      "max_abs_delta": 4.5299530029296875e-06
+    },
+    "32": {
+      "mean_ms": 225.1678000029642,
+      "max_abs_delta": 4.5299530029296875e-06
+    }
+  },
+  "sampled_peak_rss_bytes": 1400549376,
+  "source_sha256": "f33341b706c697b542b68cb847ebba1088eae356cff4abf14926e1f007a23a36",
+  "runner_sha256": "2d544a82f2a8e2de6fde342feda5cc768fc9eae9a38a6746f0a3d2cf5f4375a2",
+  "reranker_sha256": "ad560bb3ed416e77292658c0f4f273af53a263708617cc2380d03e0e4ddbe158",
+  "note": "Public wrapper, real CPU model, one reranker instance, cold cache and confirmed warm hits. Batch arrivals are in-process, not HTTP load. The source artifact precedes async change; selected thresholded ranking IDs must match. No default changes."
+}
