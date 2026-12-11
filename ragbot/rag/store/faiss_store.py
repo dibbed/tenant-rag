@@ -9,7 +9,6 @@ import asyncio
 import base64
 import contextlib
 import json
-import os
 import threading
 import time
 from collections.abc import Coroutine, Generator
@@ -31,6 +30,13 @@ from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.exceptions import VectorStoreError
 from ragbot.rag.store.base import BaseVectorStore, SearchResult, VectorDocument
+from ragbot.rag.store.faiss_persistence import (
+    MANIFEST,
+    begin_write,
+    commit_write,
+    inspect_committed,
+    persistence_error,
+)
 
 _DOCUMENTS_SCHEMA_VERSION = 1
 _DOCUMENTS_FILENAME = "documents.json"
@@ -281,11 +287,10 @@ class FAISSVectorStore(BaseVectorStore):
         if self.legacy_documents_path.exists() and not self.documents_path.exists():
             raise _legacy_pickle_error(self.legacy_documents_path)
 
-        # Load existing data if available, otherwise initialize new index.
-        if self.faiss_index_path.exists():
-            self._load_from_disk()
-        else:
-            self._initialize_index()
+        # Distinguish a genuinely new store from an incomplete persisted one.
+        self._persistence_failed = False
+        self._write_in_progress = False
+        self._load_from_disk()
 
         logger.info(
             "FAISS vector store initialized",
@@ -372,8 +377,14 @@ class FAISSVectorStore(BaseVectorStore):
         if not documents:
             return []
 
+        if len({doc.id for doc in documents}) != len(documents):
+            raise VectorStoreError(
+                "Duplicate document IDs in one FAISS batch",
+                store_type="faiss", operation="add",
+            )
         try:
             async with self.async_lock:
+                self._assert_usable()
                 start_time = time.time()
                 added_ids = []
 
@@ -479,7 +490,11 @@ class FAISSVectorStore(BaseVectorStore):
 
             return added_ids
 
+        except asyncio.CancelledError:
+            self._persistence_failed = True
+            raise
         except Exception as e:
+            self._persistence_failed = True
             metrics_manager.record_error("vector_store_add", "faiss")
             logger.error(f"Error adding documents to FAISS store: {e}")
             raise VectorStoreError(
@@ -496,6 +511,7 @@ class FAISSVectorStore(BaseVectorStore):
         updated_ids: list[str] = []
         try:
             async with self.async_lock:
+                self._assert_usable()
                 for doc in documents:
                     if doc.id not in self.documents:
                         logger.warning(f"Document {doc.id} not found for update")
@@ -552,7 +568,11 @@ class FAISSVectorStore(BaseVectorStore):
                         f"Updated {len(updated_ids)} documents in FAISS store (no rebuild)"
                     )
                 return updated_ids
+        except asyncio.CancelledError:
+            self._persistence_failed = True
+            raise
         except Exception as e:
+            self._persistence_failed = True
             metrics_manager.record_error("vector_store_update", "faiss")
             logger.error(f"Error updating documents in FAISS store: {e}")
             raise VectorStoreError(
@@ -569,6 +589,7 @@ class FAISSVectorStore(BaseVectorStore):
         deleted_ids: list[str] = []
         try:
             async with self.async_lock:
+                self._assert_usable()
                 # Collect FAISS IDs to remove
                 faiss_ids = []
                 for doc_id in document_ids:
@@ -602,7 +623,11 @@ class FAISSVectorStore(BaseVectorStore):
                         f"Deleted {len(deleted_ids)} documents from FAISS store (no rebuild)"
                     )
                 return deleted_ids
+        except asyncio.CancelledError:
+            self._persistence_failed = True
+            raise
         except Exception as e:
+            self._persistence_failed = True
             metrics_manager.record_error("vector_store_delete", "faiss")
             logger.error(f"Error deleting documents from FAISS store: {e}")
             raise VectorStoreError(
@@ -616,6 +641,7 @@ class FAISSVectorStore(BaseVectorStore):
         self, query_embedding: list[float], top_k: int = 10, **kwargs: Any
     ) -> SearchResult:
         """Search for similar documents using vector similarity."""
+        self._assert_usable()
         try:
             start_time = time.time()
 
@@ -713,10 +739,12 @@ class FAISSVectorStore(BaseVectorStore):
 
     async def get_document(self, document_id: str) -> VectorDocument | None:
         """Retrieve a specific document by ID."""
+        self._assert_usable()
         return self.documents.get(document_id)
 
     async def get_documents(self, document_ids: list[str]) -> list[VectorDocument]:
         """Retrieve multiple documents by IDs."""
+        self._assert_usable()
         documents = []
         for doc_id in document_ids:
             doc = self.documents.get(doc_id)
@@ -726,12 +754,14 @@ class FAISSVectorStore(BaseVectorStore):
 
     async def get_all_documents(self) -> list[VectorDocument]:
         """Retrieve all documents for aggregation/filtering."""
+        self._assert_usable()
         return list(self.documents.values())
 
     async def get_documents_by_metadata(
         self, metadata_filter: dict[str, Any] | None = None
     ) -> list[VectorDocument]:
         """Get documents filtered by metadata for QueryAggregator."""
+        self._assert_usable()
         if not metadata_filter:
             return list(self.documents.values())
         return [
@@ -769,6 +799,7 @@ class FAISSVectorStore(BaseVectorStore):
         """Clear all documents from the vector store."""
         try:
             async with self.async_lock:
+                self._assert_usable()
                 # Clear in-memory data
                 self.documents.clear()
                 self.docid_to_faissid.clear()
@@ -783,7 +814,11 @@ class FAISSVectorStore(BaseVectorStore):
 
             logger.info("Cleared all documents from FAISS store")
 
+        except asyncio.CancelledError:
+            self._persistence_failed = True
+            raise
         except Exception as e:
+            self._persistence_failed = True
             logger.error(f"Error clearing FAISS store: {e}")
             raise VectorStoreError(
                 f"Failed to clear store: {e!s}",
@@ -797,25 +832,54 @@ class FAISSVectorStore(BaseVectorStore):
         async with self.async_lock:
             await self._save_internal(path)
 
-    def _save_sync(self, save_path: Path) -> None:
-        """Blocking atomic save implementation run off the asyncio event loop."""
-        save_path.mkdir(parents=True, exist_ok=True)
-        with self._lock:
-            if self.index is not None:
-                is_mock = type(self.index).__module__.startswith("unittest.mock") or hasattr(
-                    self.index, "_mock_return_value"
-                )
-                if not is_mock and FAISS_AVAILABLE:
-                    faiss_path = save_path / "faiss.index"
-                    faiss_tmp = save_path / "faiss.index.tmp"
-                    faiss.write_index(self.index, str(faiss_tmp))
-                    if faiss_path.exists():
-                        with contextlib.suppress(Exception):
-                            os.replace(str(faiss_path), str(save_path / "faiss.index.bak"))
-                    os.replace(str(faiss_tmp), str(faiss_path))
+    def _assert_usable(self) -> None:
+        if self._persistence_failed:
+            raise persistence_error(
+                "FAISS state is unavailable after a failed mutation; reopen or recover explicitly"
+            )
+        if self._write_in_progress:
+            raise persistence_error("FAISS mutation is not yet committed")
 
+    @staticmethod
+    def _validate_snapshot(
+        index: Any, documents: dict[str, VectorDocument], metadata: dict[str, Any]
+    ) -> None:
+        dimension = metadata["embedding_dimension"]
+        mapping = metadata["docid_to_faissid"]
+        reverse = metadata["faissid_to_docid"]
+        next_id = metadata["next_faiss_id"]
+        if (
+            type(dimension) is not int
+            or dimension <= 0
+            or index.d != dimension
+            or type(metadata["document_count"]) is not int
+            or metadata["document_count"] != len(documents)
+            or index.ntotal != len(documents)
+            or not isinstance(mapping, dict)
+            or not isinstance(reverse, dict)
+            or set(mapping) != set(documents)
+            or any(type(fid) is not int or fid < 0 for fid in mapping.values())
+            or len(set(mapping.values())) != len(mapping)
+            or reverse != {str(fid): doc_id for doc_id, fid in mapping.items()}
+            or type(next_id) is not int
+            or next_id <= max([0, *mapping.values()])
+            or not isinstance(index, faiss.IndexIDMap | faiss.IndexIDMap2)
+        ):
+            raise persistence_error("FAISS index and document metadata are inconsistent")
+        actual_ids = faiss.vector_to_array(index.id_map).tolist()
+        if len(actual_ids) != len(mapping) or set(actual_ids) != set(mapping.values()):
+            raise persistence_error("FAISS index IDs do not match document mapping")
+        if any(doc.embedding and len(doc.embedding) != dimension for doc in documents.values()):
+            raise persistence_error("FAISS persisted embedding dimension mismatch")
+
+    def _save_sync(self, save_path: Path) -> None:
+        """Publish a complete generation or leave an explicit recovery marker."""
+        if self._persistence_failed:
+            raise persistence_error("FAISS state requires explicit recovery")
+        with self._lock:
             documents_snapshot = dict(self.documents)
             metadata = {
+                "persistence_version": 1,
                 "embedding_dimension": self.embedding_dimension,
                 "index_type": self.index_type,
                 "similarity_metric": self.similarity_metric,
@@ -830,38 +894,32 @@ class FAISSVectorStore(BaseVectorStore):
                 "nprobe": self.nprobe,
                 "keep_embeddings": self.keep_embeddings,
             }
-
-        documents_path = save_path / _DOCUMENTS_FILENAME
-        documents_tmp = save_path / f"{_DOCUMENTS_FILENAME}.tmp"
-        _write_documents_file(
-            documents_tmp,
-            documents_snapshot,
-            keep_embeddings=self.keep_embeddings,
-        )
-        if documents_path.exists():
-            with contextlib.suppress(Exception):
-                os.replace(
-                    str(documents_path), str(save_path / f"{_DOCUMENTS_FILENAME}.bak")
-                )
-        os.replace(str(documents_tmp), str(documents_path))
-
-        metadata_path = save_path / "metadata.json"
-        metadata_tmp = save_path / "metadata.json.tmp"
-        with open(metadata_tmp, "w", encoding="utf-8") as f:
-            json.dump(metadata, f, indent=2)
-        if metadata_path.exists():
-            with contextlib.suppress(Exception):
-                os.replace(str(metadata_path), str(save_path / "metadata.json.bak"))
-        os.replace(str(metadata_tmp), str(metadata_path))
+            self._validate_snapshot(self.index, documents_snapshot, metadata)
+            begin_write(save_path)
+            faiss.write_index(self.index, str(save_path / "faiss.index.tmp"))
+            _write_documents_file(
+                save_path / f"{_DOCUMENTS_FILENAME}.tmp",
+                documents_snapshot,
+                keep_embeddings=self.keep_embeddings,
+            )
+            with (save_path / "metadata.json.tmp").open("x", encoding="utf-8") as handle:
+                json.dump(metadata, handle, indent=2)
+            commit_write(save_path)
 
     async def _save_internal(self, path: str | None = None) -> None:
         """Save the vector store to disk (executed under async_lock)."""
+        self._assert_usable()
+        self._write_in_progress = True
         try:
             save_path = Path(path) if path else self.index_path
             await asyncio.to_thread(self._save_sync, save_path)
             logger.debug(f"Saved FAISS store to {save_path}")
 
+        except asyncio.CancelledError:
+            self._persistence_failed = True
+            raise
         except Exception as e:
+            self._persistence_failed = True
             logger.error(f"Error saving FAISS store: {e}")
             raise VectorStoreError(
                 f"Failed to save store: {e!s}",
@@ -869,9 +927,12 @@ class FAISSVectorStore(BaseVectorStore):
                 operation="save",
                 details=str(e),
             ) from e
+        finally:
+            self._write_in_progress = False
 
     async def load(self, path: str | None = None) -> None:
         """Load the vector store from disk."""
+        self._assert_usable()
         try:
             load_path = Path(path) if path else self.index_path
 
@@ -892,88 +953,62 @@ class FAISSVectorStore(BaseVectorStore):
             ) from e
 
     def _load_from_disk(self, path: Path | None = None) -> None:
-        """Load data from disk."""
+        """Validate all persisted state before making it available."""
         load_path = path or self.index_path
-
-        # Load FAISS index
-        faiss_path = load_path / "faiss.index"
-        if faiss_path.exists():
-            try:
-                idx = faiss.read_index(str(faiss_path))
-                # Ensure we have ID-mapped index for remove_ids support
-                if not isinstance(idx, faiss.IndexIDMap | faiss.IndexIDMap2):
-                    # Only wrap if the index is empty
-                    if idx.ntotal == 0:
-                        self.index = faiss.IndexIDMap2(idx)
-                    else:
-                        # If index has data, we need to create a new IDMap2 and transfer data
-                        logger.warning(
-                            "Existing index has data, creating new IDMap2 wrapper"
-                        )
-                        self._initialize_index()
-                        # Transfer existing data if needed
-                        if hasattr(idx, "reconstruct"):
-                            # This is complex, so for now just use the existing index
-                            self.index = idx
-                        else:
-                            self.index = faiss.IndexIDMap2(idx)
-                else:
-                    self.index = idx
-            except Exception as e:
-                logger.warning(f"Failed to load FAISS index: {e}, creating new index")
+        try:
+            if (
+                (load_path / _LEGACY_DOCUMENTS_FILENAME).exists()
+                and not (load_path / _DOCUMENTS_FILENAME).exists()
+            ):
+                raise _legacy_pickle_error(load_path / _LEGACY_DOCUMENTS_FILENAME)
+            if not inspect_committed(load_path):
                 self._initialize_index()
-        else:
-            # No existing index, create new one
-            self._initialize_index()
+                self.documents = {}
+                self.docid_to_faissid = {}
+                self.faissid_to_docid = {}
+                self._next_faiss_id = 1
+                self._persistence_failed = False
+                return
 
-        # Load document data only from the safe JSON format. Legacy pickle
-        # is rejected before any deserialization can occur.
-        documents_path = load_path / _DOCUMENTS_FILENAME
-        legacy_documents_path = load_path / _LEGACY_DOCUMENTS_FILENAME
-        if documents_path.exists():
-            try:
-                self.documents = _load_documents_file(documents_path)
-            except (OSError, ValueError, TypeError, KeyError) as e:
-                raise VectorStoreError(
-                    f"Failed to load FAISS document data: {e}",
-                    store_type="faiss",
-                    operation="load",
-                    details=str(e),
-                ) from e
-        elif legacy_documents_path.exists():
-            raise _legacy_pickle_error(legacy_documents_path)
+            with (load_path / "metadata.json").open(encoding="utf-8") as handle:
+                metadata = json.load(handle)
+            if not isinstance(metadata, dict):
+                raise ValueError("Invalid FAISS metadata")
+            if "persistence_version" in metadata and (
+                type(metadata["persistence_version"]) is not int
+                or metadata["persistence_version"] != 1
+                or not (load_path / MANIFEST).is_file()
+            ):
+                raise persistence_error("FAISS committed manifest is missing or incompatible")
+            documents = _load_documents_file(load_path / _DOCUMENTS_FILENAME)
+            index = faiss.read_index(str(load_path / "faiss.index"))
+            if not isinstance(index, faiss.IndexIDMap | faiss.IndexIDMap2) and index.ntotal == 0:
+                index = faiss.IndexIDMap2(index)
+            self._validate_snapshot(index, documents, metadata)
+            if metadata["index_type"] not in {"flat", "ivf", "hnsw"}:
+                raise ValueError("Invalid FAISS index type")
+            if metadata["similarity_metric"] not in {"cosine", "l2", "ip"}:
+                raise ValueError("Invalid FAISS metric")
+            if type(metadata["normalize_embeddings"]) is not bool:
+                raise ValueError("Invalid FAISS normalization flag")
 
-        # Load metadata
-        metadata_path = load_path / "metadata.json"
-        if metadata_path.exists():
-            try:
-                with open(metadata_path) as f:
-                    metadata = json.load(f)
-
-                self.embedding_dimension = metadata.get(
-                    "embedding_dimension", self.embedding_dimension
-                )
-                self.index_type = metadata.get("index_type", self.index_type)
-                self.similarity_metric = metadata.get(
-                    "similarity_metric", self.similarity_metric
-                )
-                self.normalize_embeddings = metadata.get(
-                    "normalize_embeddings", self.normalize_embeddings
-                )
-                self.docid_to_faissid = metadata.get("docid_to_faissid", {})
-                faissid_to_docid_str = metadata.get("faissid_to_docid", {})
-                self.faissid_to_docid = {
-                    int(k): v for k, v in faissid_to_docid_str.items()
-                }
-                self._next_faiss_id = int(
-                    metadata.get(
-                        "next_faiss_id",
-                        max([0, *list(self.faissid_to_docid.keys())]) + 1,
-                    )
-                )
-            except (json.JSONDecodeError, ValueError) as e:
-                logger.warning(f"Failed to load metadata from JSON: {e}")
-                # Keep default values
+            self.index = index
+            self.documents = documents
+            self.embedding_dimension = metadata["embedding_dimension"]
+            self.index_type = metadata["index_type"]
+            self.similarity_metric = metadata["similarity_metric"]
+            self.normalize_embeddings = metadata["normalize_embeddings"]
+            self.docid_to_faissid = metadata["docid_to_faissid"]
+            self.faissid_to_docid = {
+                int(k): v for k, v in metadata["faissid_to_docid"].items()
+            }
+            self._next_faiss_id = metadata["next_faiss_id"]
+            self._persistence_failed = False
+        except Exception as exc:
+            self._persistence_failed = True
+            if isinstance(exc, VectorStoreError):
+                raise
+            raise persistence_error("Failed to validate persisted FAISS store") from exc
 
     async def _rebuild_index(self) -> None:
         """Rebuild the FAISS index from current documents."""
@@ -1030,6 +1065,7 @@ class FAISSVectorStore(BaseVectorStore):
 
     def get_document_count(self) -> int:
         """Get total document count in store."""
+        self._assert_usable()
         if hasattr(self, "documents"):
             return len(self.documents)
         return getattr(self.index, "ntotal", 0) if hasattr(self, "index") else 0
@@ -1372,6 +1408,7 @@ class FAISSStore(FAISSVectorStore):
 
     def _sync_search(self, query_embedding: list[float], top_k: int) -> "SearchResult":
         """Synchronous version of search for legacy compatibility."""
+        self._assert_usable()
         from ragbot.rag.store.base import SearchResult
 
         # Check if we have metadata (test compatibility) or no documents
@@ -1478,18 +1515,29 @@ class FAISSStore(FAISSVectorStore):
         return self.query(query_vec, top_k)
 
     def clear(self) -> "FAISSStore._AwaitableNone":
-        """Clear store; can be used sync or awaited (returns awaitable-None)."""
-        if hasattr(self.index, "reset"):
-            self.index.reset()
-        self.documents.clear()
-        self.id_to_index.clear()
-        self.index_to_id.clear()
-        if hasattr(self, "metadata"):
-            self.metadata.clear()
+        """Synchronously publish a durable empty generation before returning."""
+        self._assert_usable()
+        try:
+            with self._lock:
+                self.index.reset()
+                self.documents.clear()
+                self.docid_to_faissid.clear()
+                self.faissid_to_docid.clear()
+                self.id_to_index.clear()
+                self.index_to_id.clear()
+                self.texts.clear()
+                if hasattr(self, "metadata"):
+                    self.metadata.clear()
+                self._next_faiss_id = 1
+                self._sync_save()
+        except Exception:
+            self._persistence_failed = True
+            raise
         return FAISSStore._AwaitableNone()
 
     def get_document_count(self) -> int:
         """Legacy get document count method."""
+        self._assert_usable()
         return getattr(self.index, "ntotal", 0)
 
     store_type_label = "faiss"
@@ -1564,120 +1612,29 @@ class FAISSStore(FAISSVectorStore):
             }
 
     async def save(self, path: str | None = None) -> None:
-        """Legacy save method matching the base store signature."""
-        if path is None:
-            self._sync_save()
-            return
-        original_path = self.index_path
-        try:
-            self.index_path = Path(path)
-            self._sync_save()
-        finally:
-            self.index_path = original_path
+        """Legacy signature uses the same durable publication protocol."""
+        await super().save(path)
 
     def load(self, path: str | None = None) -> "FAISSStore._AwaitableNone":
-        """Dual sync/async load method compatible with tests and base class."""
-        # Detect alternate corrupted filename used in tests
-        alt_index = self.index_path / "index.faiss"
-        if alt_index.exists():
-            raise VectorStoreError(
-                "Corrupted index detected",
-                store_type="faiss",
-                operation="load",
-            )
-        self._sync_load()
+        """Synchronous or awaitable legacy load."""
+        self._assert_usable()
+        load_path = Path(path) if path else self.index_path
+        if (load_path / "index.faiss").exists():
+            raise persistence_error("Corrupted index detected")
+        self._load_from_disk(load_path)
+        self.texts = [doc.content for doc in self.documents.values()]
+        self.dimension = self.embedding_dimension
         return FAISSStore._AwaitableNone()
 
     def _sync_load(self) -> None:
-        """Synchronous load method for legacy compatibility."""
-        try:
-            if (
-                self.legacy_documents_path.exists()
-                and not self.documents_path.exists()
-            ):
-                raise _legacy_pickle_error(self.legacy_documents_path)
-            if not all(
-                p.exists()
-                for p in [
-                    self.faiss_index_path,
-                    self.documents_path,
-                    self.metadata_path,
-                ]
-            ):
-                logger.warning("Some store files missing, skipping load")
-                return
-
-            # Load FAISS index
-            self.index = faiss.read_index(str(self.faiss_index_path))
-
-            # Load documents from the versioned JSON representation.
-            self.documents = _load_documents_file(self.documents_path)
-
-            # Load metadata
-            with open(self.metadata_path) as f:
-                metadata = json.load(f)
-                self.id_to_index = metadata.get("id_to_index", {})
-                # Convert string keys back to int for index_to_id
-                index_to_id_str = metadata.get("index_to_id", {})
-                self.index_to_id = {int(k): v for k, v in index_to_id_str.items()}
-                self.docid_to_faissid = metadata.get("docid_to_faissid", {})
-                faissid_to_docid_str = metadata.get("faissid_to_docid", {})
-                self.faissid_to_docid = {
-                    int(k): v for k, v in faissid_to_docid_str.items()
-                }
-                self._next_faiss_id = int(
-                    metadata.get(
-                        "next_faiss_id",
-                        max([0, *list(self.faissid_to_docid.keys())]) + 1,
-                    )
-                )
-
-        except Exception as e:
-            logger.error(f"Error loading FAISS store: {e}")
-            raise
+        self.load()
 
     def _sync_save(self) -> None:
-        """Synchronous save method for legacy compatibility."""
         try:
-            save_path = self.index_path
-            save_path.mkdir(parents=True, exist_ok=True)
-
-            # Save FAISS index
-            if self.index is not None:
-                is_mock = type(self.index).__module__.startswith("unittest.mock") or hasattr(self.index, "_mock_return_value")
-                if not is_mock and FAISS_AVAILABLE:
-                    faiss_path = save_path / "faiss.index"
-                    faiss.write_index(self.index, str(faiss_path))
-
-            # Save documents in the versioned JSON representation.
-            documents_path = save_path / _DOCUMENTS_FILENAME
-            _write_documents_file(
-                documents_path,
-                self.documents,
-                keep_embeddings=self.keep_embeddings,
-            )
-
-            # Save metadata
-
-            metadata = {
-                "embedding_dimension": self.embedding_dimension,
-                "index_type": self.index_type,
-                "similarity_metric": self.similarity_metric,
-                "normalize_embeddings": self.normalize_embeddings,
-                "document_count": len(self.documents),
-                "docid_to_faissid": self.docid_to_faissid,
-                "faissid_to_docid": {str(k): v for k, v in self.faissid_to_docid.items()},
-                "next_faiss_id": int(getattr(self, "_next_faiss_id", 1)),
-                "id_to_index": self.id_to_index,
-                "index_to_id": {str(k): v for k, v in self.index_to_id.items()},
-            }
-
-            metadata_path = save_path / "metadata.json"
-            with open(metadata_path, "w") as f:
-                json.dump(metadata, f, indent=2)
-
-        except Exception as e:
-            logger.error(f"Error saving FAISS store: {e}")
+            self._save_sync(self.index_path)
+        except Exception:
+            self._persistence_failed = True
+            raise
 
     async def add_texts(
         self,

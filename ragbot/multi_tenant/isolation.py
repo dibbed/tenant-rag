@@ -81,7 +81,18 @@ def sanitize_upload_filename(raw_name: object, default: str = "upload.bin") -> s
 def safe_resolve_under(base_dir: Path, *parts: str) -> Path:
     """Resolve child path components under ``base_dir``, rejecting escapes."""
     resolved_base = base_dir.resolve()
-    candidate = resolved_base.joinpath(*parts).resolve()
-    if not candidate.is_relative_to(resolved_base):
+    requested = resolved_base.joinpath(*parts)
+    candidate = requested.resolve()
+    if not candidate.is_relative_to(resolved_base) or not requested.is_relative_to(resolved_base):
         raise TenantStorageError("Path escapes tenant boundary", operation="resolve")
+    # Containment alone is insufficient: a symlink to a sibling tenant still
+    # resides inside the shared parent. The requested partition must be the
+    # canonical partition, not an alias.
+    if candidate.relative_to(resolved_base).parts != requested.relative_to(resolved_base).parts:
+        raise TenantStorageError("Path aliases another storage partition", operation="resolve")
+    current = resolved_base
+    for part in requested.relative_to(resolved_base).parts:
+        current = current / part
+        if current.is_symlink():
+            raise TenantStorageError("Symlink storage path is not allowed", operation="resolve")
     return candidate
