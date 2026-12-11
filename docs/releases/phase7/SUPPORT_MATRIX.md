@@ -250,7 +250,7 @@ Approve separate scoped stable core criteria while retaining historical RR-41 re
 - Optional backend gates: pending dependency and actual service qualification.
 - Publication: no authorization recorded.
 
-See [machine-readable matrix](support_matrix.json) for all 29 source hashes, job labels, inventory coverage and decision references. Exact versions and image digests follow Stage 02. G01 is not passed.
+See [machine-readable matrix](support_matrix.json) for all 29 source hashes, job labels, inventory coverage and decision references. Exact versions and image digests follow Stage 02. G01 PASSED on exact merged main `85a759f06c0909199f5c710b1b5b43315c4ea482`; feature qualification remains pending.
 
 ## Dated decision record
 

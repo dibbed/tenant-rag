@@ -25,7 +25,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 ## Stage 01 accepted target scope (not certified)
 
-- [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md) SHA-256 `c71c005c089252e7f5700516e1c37d38ff8f880564cb779f9ebf71af56281353`
+- [SUPPORT_MATRIX.md](SUPPORT_MATRIX.md) SHA-256 `9fb3b3c7f38b72defb871cd66d48345ec775716677ad2be4bae60717bb711171`
 - [support_matrix.json](support_matrix.json) SHA-256 `669ebd359040d9bbed4d064a2353406247eb3fa18f67f16de61273879e62b06b`
 
 - [WSL inventory](artifacts/01/wsl-inventory.json) SHA-256 `6039cc02ee4c199906118d2875e096dc3d9f9144e90c543bfded05b13f2f650b`
@@ -40,3 +40,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [data_consistency_contract.json](data_consistency_contract.json) SHA-256 `21117776d05fc1ffc491a21a7faf5663db863d723703d1e148068535e9298a7d`
 - [requirement_traceability.json](requirement_traceability.json) SHA-256 `b4a62b5041764e723bcfe5925c7e3d4b0eea85ee5bf4387861c2dd5502182545`
 - [0007-scoped-stable-core-and-recovery-contract.md](../../adr/0007-scoped-stable-core-and-recovery-contract.md) SHA-256 `40a0a3a759f64a7b2088798d7b1fe6365a61aaea37f14e295492902248897d2f`
+
+## G01 closure
+
+- [Exact-main verification](artifacts/01/closure-85a759f/g01-verification.json) SHA-256 `7427d649a3336d858bb4596e1f78a49f6326a61cc01d9444922e995046a83335`

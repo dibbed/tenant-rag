@@ -3,7 +3,7 @@
   "plan_revision": "1.0.0",
   "project": "dibbed/tenant-rag",
   "target_version": "2.0.0",
-  "current_stage": "01",
+  "current_stage": "02",
   "stages": [
     {
       "id": "00",
@@ -324,11 +324,11 @@
       "depends_on": [
         "00"
       ],
-      "status": "VERIFYING",
+      "status": "PASSED",
       "entry_sha": "d99d2bac899d92d291bd1658b942f6f929e80c2e",
-      "exit_sha": null,
+      "exit_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
       "entry_version": "2.0.0b1",
-      "exit_version": null,
+      "exit_version": "2.0.0b1",
       "tasks": [
         {
           "id": "P7-01-01",
@@ -384,14 +384,18 @@
           "limitations": [
             "Target contract accepted, not certification. WSL missing supported interpreter and service tooling; Stage 02 selects/install isolated tools as permitted. No new release or provider spending."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
+          "commit_sha": "cca44471271a55aeb345e2420022f937b97170a9",
+          "ci_run_ids": [
+            48843197490,
+            48845073565
+          ],
           "artifacts": [
             "SUPPORT_MATRIX.md",
             "support_matrix.json",
-            "artifacts/01/wsl-inventory.json"
+            "artifacts/01/wsl-inventory.json",
+            "artifacts/01/closure-85a759f/g01-verification.json"
           ],
-          "next_action": "G01 review pending.",
+          "next_action": "Closed at G01; reopen only if contract/evidence invalidated.",
           "depends_on": "G00"
         },
         {
@@ -441,13 +445,17 @@
           "limitations": [
             "Controls identified statically; no negative test claimed executed."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
+          "commit_sha": "cca44471271a55aeb345e2420022f937b97170a9",
+          "ci_run_ids": [
+            48843197490,
+            48845073565
+          ],
           "artifacts": [
             "THREAT_MODEL.md",
-            "threat_model.json"
+            "threat_model.json",
+            "artifacts/01/closure-85a759f/g01-verification.json"
           ],
-          "next_action": "G01 review pending.",
+          "next_action": "Closed at G01; reopen only if contract/evidence invalidated.",
           "depends_on": "P7-01-01"
         },
         {
@@ -476,13 +484,17 @@
           "limitations": [
             "Model/revision historical cache presence only, provenance and actual provider path pending. Targets not measured. WSL resource constraints and no paid calls."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
+          "commit_sha": "cca44471271a55aeb345e2420022f937b97170a9",
+          "ci_run_ids": [
+            48843197490,
+            48845073565
+          ],
           "artifacts": [
             "acceptance_protocol.json",
-            "ACCEPTANCE_CONTRACT.md"
+            "ACCEPTANCE_CONTRACT.md",
+            "artifacts/01/closure-85a759f/g01-verification.json"
           ],
-          "next_action": "G01 review pending.",
+          "next_action": "Closed at G01; reopen only if contract/evidence invalidated.",
           "depends_on": "P7-01-02"
         },
         {
@@ -521,13 +533,17 @@
           "limitations": [
             "Multi-file replacement, archive and local revisions do not establish atomicity; Stage 03/04 actual implementation and fault evidence mandatory. No migration executed in Stage 01."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
+          "commit_sha": "cca44471271a55aeb345e2420022f937b97170a9",
+          "ci_run_ids": [
+            48843197490,
+            48845073565
+          ],
           "artifacts": [
             "DATA_CONSISTENCY_CONTRACT.md",
-            "data_consistency_contract.json"
+            "data_consistency_contract.json",
+            "artifacts/01/closure-85a759f/g01-verification.json"
           ],
-          "next_action": "G01 review pending.",
+          "next_action": "Closed at G01; reopen only if contract/evidence invalidated.",
           "depends_on": "P7-01-03"
         },
         {
@@ -558,13 +574,17 @@
           "limitations": [
             "No runtime test executed in planning stage; CI and exact-main review pending. Publication authorization not yet granted."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
+          "commit_sha": "cca44471271a55aeb345e2420022f937b97170a9",
+          "ci_run_ids": [
+            48843197490,
+            48845073565
+          ],
           "artifacts": [
             "requirement_traceability.json",
-            "../../adr/0007-scoped-stable-core-and-recovery-contract.md"
+            "../../adr/0007-scoped-stable-core-and-recovery-contract.md",
+            "artifacts/01/closure-85a759f/g01-verification.json"
           ],
-          "next_action": "G01 review and exact-head/exact-main CI.",
+          "next_action": "Closed at G01; reopen only if contract/evidence invalidated.",
           "depends_on": "P7-01-04"
         }
       ],
@@ -582,13 +602,12 @@
         "DATA_CONSISTENCY_CONTRACT.md",
         "data_consistency_contract.json",
         "requirement_traceability.json",
-        "../../adr/0007-scoped-stable-core-and-recovery-contract.md"
+        "../../adr/0007-scoped-stable-core-and-recovery-contract.md",
+        "artifacts/01/closure-85a759f/g01-verification.json"
       ],
       "started_at_utc": "2026-12-11T17:35:31.489820+00:00",
-      "finished_at_utc": null,
-      "blockers": [
-        "Exact-head required PR CI, normal merge and exact-main post-merge CI pending."
-      ],
+      "finished_at_utc": "2026-12-11T18:22:01.672562+00:00",
+      "blockers": [],
       "decision_record": [
         {
           "date": "2026-12-11T17:51:44.559083+00:00",
@@ -601,6 +620,10 @@
         {
           "date": "2026-12-11T18:01:46.752248+00:00",
           "decision": "Stage 01 target contract frozen v1.0.0; all six decisions accepted via owner delegation. No performance candidate measured; no runtime, dependency, or release changes. Reference WSL native Linux + Linux CI. Future release authorization remains separate."
+        },
+        {
+          "date": "2026-12-11T18:22:01.672562+00:00",
+          "decision": "G01 passed after PR #21 normal merge and exact-main CI 48845073565 success. 23 reports per run, same skip node IDs/reasons, 28 canonical evidence digests verified. No executable diff. Closure recorded in evidence-only follow-up on Stage 02 branch."
         }
       ]
     },
@@ -610,15 +633,15 @@
       "depends_on": [
         "01"
       ],
-      "status": "NOT_STARTED",
-      "entry_sha": null,
+      "status": "ACTIVE",
+      "entry_sha": "85a759f06c0909199f5c710b1b5b43315c4ea482",
       "exit_sha": null,
-      "entry_version": null,
+      "entry_version": "2.0.0b1",
       "exit_version": null,
       "tasks": [
         {
           "id": "P7-02-01",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Refresh advisories, reachability and dependency graph",
           "scope": "Refresh advisories, reachability and dependency graph",
           "files_read": [],
@@ -711,7 +734,7 @@
         "G02"
       ],
       "evidence_refs": [],
-      "started_at_utc": null,
+      "started_at_utc": "2026-12-11T18:22:01.672562+00:00",
       "finished_at_utc": null,
       "blockers": [],
       "decision_record": []
