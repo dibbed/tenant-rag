@@ -9,3 +9,4 @@ This directory documents key architectural and security boundaries established i
 | [0003](0003-per-tenant-vector-partitioning-and-bounded-lru.md) | Per-Tenant Vector Store Partitioning with Bounded LRU Eviction | Accepted |
 | [0004](0004-tenant-indexed-semantic-cache-invalidation.md) | Tenant-Indexed Semantic Cache with Synchronous Version Invalidation | Accepted |
 | [0005](0005-python311-lockfile-and-oidc-release-gates.md) | Python 3.11+ Baseline, Lockfile Parity, and Gated OIDC Release Pipeline | Accepted |
+| [0006](0006-single-owner-tenant-serving.md) | Single-owner tenant serving boundary | Accepted for scoped serving |

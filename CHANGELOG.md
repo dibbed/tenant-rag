@@ -4,6 +4,8 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
+- Enforce single-worker multi-tenant CLI serving and exclusive local API ownership of configured data/index roots. Existing multi-worker deployments must migrate to WORKERS=1 and one replica per dataset. Remote and direct-library multi-writer operation remains unsupported; see ADR-0006.
+
 - Report failed tenant cache invalidation accurately, serialize local writes/clear and recover Redis on explicit retry; verify independent process reads across successful scoped clear. Fence local generation on index revision; remove fabricated runtime relevance/quality observations. Ten new tests including two security regressions. Distributed mutation guarantees remain unverified.
 
 - Remove unused core orjson requirement after four newly disclosed blocking advisories; regenerate core requirements and lock without changing package versions. Chroma optional extras retain the vulnerable transitive dependency; document NO-GO for untrusted workloads. No advisory suppression.

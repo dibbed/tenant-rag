@@ -52,6 +52,13 @@ def main() -> None:
 
     args, _ = parser.parse_known_args()
 
+    from ragbot.configs.settings import settings
+
+    if args.workers < 1:
+        parser.error("--workers must be positive")
+    if settings.multi_tenant.enabled and args.workers > 1 and not args.reload:
+        parser.error("Multi-tenant serving requires one worker; shared index mutation is not distributed-safe")
+
     logger.info(
         f"Starting RAGBot API server on {args.host}:{args.port} (workers: {args.workers})"
     )

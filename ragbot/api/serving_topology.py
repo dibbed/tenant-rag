@@ -1,0 +1,48 @@
+"""Enforce the supported single-owner local serving topology.
+
+OS file locks are scoped to canonical local roots, not distributed leases.
+Remote shared vector stores still require an operator-enforced single replica.
+"""
+from __future__ import annotations
+
+from contextlib import ExitStack, contextmanager
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from filelock import FileLock, Timeout
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator
+
+    from ragbot.configs.settings import Settings
+
+
+@contextmanager
+def serving_owner(settings: Settings) -> Iterator[None]:
+    """Fail before opening tenant stores if another local API owner exists."""
+    if not settings.multi_tenant.enabled:
+        yield
+        return
+
+    roots = {Path(settings.data_dir).resolve()}
+    provider = str(settings.vector_db).lower()
+    cfg = settings.store
+    if provider == "faiss":
+        roots.add(Path(cfg.store_path or settings.store_path).resolve())
+    elif provider in ("chroma", "chromadb"):
+        roots.add(Path(cfg.chroma_persist_directory).resolve())
+    elif provider == "qdrant" and cfg.qdrant_path:
+        roots.add(Path(cfg.qdrant_path).resolve())
+
+    with ExitStack() as stack:
+        for root in sorted(roots):
+            root.mkdir(parents=True, exist_ok=True)
+            lock = FileLock(str(root / ".tenantrag-api-owner.lock"), timeout=0)
+            try:
+                stack.enter_context(lock)
+            except Timeout as exc:
+                raise RuntimeError(
+                    "Another TenantRAG API owner already holds a configured local data/index root; "
+                    "stop it before starting a new process"
+                ) from exc
+        yield

@@ -33,6 +33,18 @@ if TYPE_CHECKING:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+    from ragbot.api.serving_topology import serving_owner
+    from ragbot.configs.settings import settings
+
+    # Acquire outside the service startup exception handler: a competing
+    # owner is a fatal startup error, not a degraded service.
+    with serving_owner(settings):
+        async with _service_lifespan(app):
+            yield
+
+
+@asynccontextmanager
+async def _service_lifespan(app: FastAPI) -> AsyncIterator[None]:
     """
     Application lifespan context manager.
 

@@ -4,7 +4,7 @@ Base: `0b5f945a84c85e278bc09330d513e4de6c029915` (remote main). Branch `research
 
 This is an evidence-backed interim ledger, not the full definition of done. Statuses apply to scoped experiments as described, not generalized production claims. Some independent tasks ran concurrently; grouped pilot was created after v1 exploration, and fixed pilot configurations were chosen before pilot held-out scoring. V1 historical held-out outcomes were not used for new tuning. No post-pilot held-out tuning.
 
-Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=20; FIXED_VERIFIED=15; IN_PROGRESS=3; BLOCKED=1; REJECTED_WITH_EVIDENCE=2; TODO=0. Terminal scoped tasks: 38/42 (90.5%); not a measure of release readiness.
+Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=20; FIXED_VERIFIED=16; IN_PROGRESS=2; BLOCKED=1; REJECTED_WITH_EVIDENCE=2; TODO=0. Terminal scoped tasks: 39/42 (92.9%); not a measure of release readiness.
 
 | Task | Objective | Status | Evidence / remaining work |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=20; FIXED_VERIFIED=15; I
 | RR-25 | Pre-fusion isolation audit | FIXED_VERIFIED | Controlled foreign-owner regressions plus actual FAISS/Chroma/local and network Qdrant tenant factory, identical IDs, concurrent searches, deletion/reset/reopen verified. Legacy unlabelled documents rely on partition; no universal or hostile-backend guarantee. |
 | RR-26 | Adversarial tenant evaluation | EXPERIMENT_COMPLETE | Earlier 384 conflicting-tenant combinations; new AI pilot 1,200 strategy/query rows with zero observed candidate scope violations. Foreign candidate tests and cache regressions; no broad API security proof. |
 | RR-27 | Cache consistency | FIXED_VERIFIED | Prior reranker cache regressions fixed. Five new red-to-green semantic cache version regressions: exact explicit namespace matching and generation boundary version bump. Full authorization/concurrency matrix outstanding under RR-28/36. |
-| RR-28 | Concurrency/failure handling | IN_PROGRESS | Nine real Redis tests pass (strict invalidation, write/clear ordering, explicit recovery, independent process); local index revision fence rejects reset-during-generation, other tenant unaffected. Distributed mutation/write fencing, multi-process model limits and transport atomicity remain unverified. |
+| RR-28 | Concurrency/failure handling | FIXED_VERIFIED | Scoped single-owner serving: nine real Redis tests, local revision and per-loop inference fences, CLI rejects multiple tenant workers, real lifespan takes local root locks, independent process contention/release proven. Distributed multi-writer and multi-host rollout explicitly rejected under ADR-0006; not implemented. |
 | RR-29 | Matched performance | EXPERIMENT_COMPLETE | Scoped six-arm HTTP serving benchmark complete: 252 requests, pinned neural models, separate process RSS/setup, widths 1/4/nominal 8, uncached/prime/warm, zero observed HTTP errors/scope violations; 36 local LLM calls separate. Not production LLM serving, sustained load, or multi-worker coherence. |
 | RR-30 | Corpus scalability | EXPERIMENT_COMPLETE | Prior 100/1000/10000 sequential sweep plus 1k/2,5,10 tenants and 10k/10 tenants, arrival widths 1/4/8, 24 matched queries/strategy/cell, 1152 rows, zero observed scope violations/errors. Synthetic in-process workload only; real server capacity not claimed. |
 | RR-31 | Pareto analysis | EXPERIMENT_COMPLETE | Frozen six-arm exploratory quality/latency and descriptive quality/HTTP p95/RSS frontiers recorded, seven Holm comparisons; no significant adoption. Different quality and serving samples, no causal or production Pareto claim. |
@@ -44,11 +44,11 @@ Status counts: VERIFIED_EXISTING=1; EXPERIMENT_COMPLETE=20; FIXED_VERIFIED=15; I
 | RR-34 | Report generation | FIXED_VERIFIED | Machine-readable artifacts and interim report, evidence index, methodology, security/scale/limitations and dataset cards. |
 | RR-35 | Unit/regression tests | FIXED_VERIFIED | New finite/aligned neural output and timeout tests; combined focused suite 326 passes (8 warnings) on final local source; Ruff/Bandit passed. |
 | RR-36 | Integration/security tests | FIXED_VERIFIED | Current focused combined 374 pass/1 skip (network Qdrant stopped); separate actual 4-backend matrix 4 pass, Redis/backend/ratelimit 10 pass. Prior exact HEAD 46f2b4a security 400 per Python and real PostgreSQL 23 pass. Fresh complete CI tracked RR-37. |
-| RR-37 | CI gates | IN_PROGRESS | Exact 0343932 verification 48804118928 all 20 jobs passed; 1284 passed/36 skipped per Python, security 402 each, PostgreSQL 23, core dependency audit 150 packages/zero advisories; package 48804118993 all build/smoke jobs passed. Fresh runtime commit requires new CI. Optional Chroma audit remains report-only with findings. |
-| RR-38 | Final regression audit | IN_PROGRESS | Current local 504 passed/1 skip, real Redis 9 passed, four fake-metric regressions fixed, two security tests added (404 manifest); Ruff/Bandit passed. Network Qdrant fresh retry rejected truncated archive; previous four-backend evidence retained. Fresh CI and deployment limits remain. |
+| RR-37 | CI gates | IN_PROGRESS | Exact c7248ef verification 48808772210 all 20 jobs success, 1294 passed/36 skipped per Python, security 404 each, PostgreSQL 23, core dependency audit 150 packages/zero advisories; package 48808771954 build/four smoke tests pass. New topology commit requires exact-head CI. |
+| RR-38 | Final regression audit | IN_PROGRESS | Prior c7248ef exact CI green and 504 local passes/1 skip; topology + entrypoint tests 12 pass; current combined 516 passed/1 skip, full Ruff and changed Bandit pass; local MyPy timed out, CI gate mandatory. Fresh network Qdrant archive remains truncated after alternate URL/range attempts, previous actual network pass retained. |
 | RR-39 | Documentation | FIXED_VERIFIED | Bilingual READMEs and changelog, methodology/report/evidence/limitations. Historical results preserved. |
 | RR-40 | Research transparency | FIXED_VERIFIED | Raw historical outputs, corpus hashes, pinned model and environment, commands, limitations and negative results committed; no fabricated independent judgment. |
-| RR-41 | Release readiness | BLOCKED | No independent human gold or untouched final holdout; no justified default adoption. Core dependency gate passed at 0343932; optional Chroma transitive advisories remain unpatched. Distributed serving and fresh CI limits retained. No version/tag/release change. |
+| RR-41 | Release readiness | BLOCKED | NO-GO for default adoption/release: independent human gold absent, no untouched release holdout, optional Chroma advisories unpatched, final topology CI pending. Distributed rollout rejected (ADR-0006). No main/version/tag/release change. |
 | RR-42 | Community follow-up | FIXED_VERIFIED | COMMUNITY_FOLLOWUP_DRAFT.md prepared; not posted. |
 
 ## Evidence and continuation
@@ -81,3 +81,7 @@ New 2026-12-10 upstream disclosure; core dependency removed without an exception
 ## Runtime concurrency and metric integrity checkpoint
 
 See [runtime concurrency audit](docs/research/retrieval-optimization/RUNTIME_CONCURRENCY_AUDIT.md). Exact previous checkpoint green, current local Redis and regression tests pass. No unsupported distributed or release claim.
+
+## Single-owner serving scope decision
+
+[ADR-0006](docs/adr/0006-single-owner-tenant-serving.md) defines supported single-owner serving and rejects distributed rollout. Exact c7248ef CI green. New source has local topology proof; exact new CI mandatory. No human review or distributed guarantee fabricated.
