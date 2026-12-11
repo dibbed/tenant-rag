@@ -91,6 +91,22 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
             require(set(relevant) == set(TABLES), "tenant tables missing")
             require(all(r["relrowsecurity"] and r["relforcerowsecurity"] and r["owner"] == "upgrade_owner" for r in relevant.values()), "RLS or owner mismatch")
             require(await conn.scalar(text("SELECT count(*) FROM tenants")) == 0, "unscoped tenant read")
+            functions = (await conn.execute(text("""
+                SELECT p.proname, p.prosecdef, pg_get_userbyid(p.proowner) AS owner,
+                       has_function_privilege(current_user,p.oid,'EXECUTE') AS app_can_execute,
+                       EXISTS (
+                         SELECT 1 FROM aclexplode(coalesce(p.proacl,acldefault('f',p.proowner))) a
+                         WHERE a.grantee=0 AND a.privilege_type='EXECUTE'
+                       ) AS public_can_execute
+                FROM pg_proc p WHERE p.pronamespace='public'::regnamespace
+                AND p.proname IN ('lookup_api_key_auth','lookup_session_auth','list_tenant_ids_admin',
+                                  'deactivate_expired_api_keys_admin','delete_expired_sessions_admin')
+            """))).mappings().all()
+            require(len(functions) == 5, "auth/admin functions missing")
+            require(all(r["prosecdef"] and r["owner"] == "upgrade_owner" and r["app_can_execute"] and not r["public_can_execute"] for r in functions), "auth/admin function ACL mismatch")
+            await conn.execute(text("SELECT pg_catalog.set_config('app.is_system_admin','true',true)"))
+            require(await conn.scalar(text("SELECT count(*) FROM tenants")) == 0, "runtime forged admin RLS context")
+
         if args.mode == "seed":
             for tenant in TENANTS:
                 created = await mgr.create_tenant(name=tenant, tenant_id=tenant, tier=TenantTier.ENTERPRISE, plan=TenantPlan.TRIAL)
@@ -126,7 +142,7 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
         elif args.mode == "verify":
             state = json.loads(args.private.read_text(encoding="utf-8"))
         else:
-            return {"status": "pass", "mode": "fresh", "rls": True, "unscoped_default_deny": True}
+            return {"status": "pass", "mode": "fresh", "rls": True, "unscoped_default_deny": True, "function_acl": "pass"}
         result: dict[str, Any] = {}
         for tenant in TENANTS:
             entry = state[tenant]
@@ -171,7 +187,7 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
                 require(hashes(path) == before, "repeat save changed generation bytes")
                 require((path / "faiss-manifest.json").is_file(), "missing candidate manifest")
             result[tenant] = {"table_counts": counts, "documents": len(expected), "role": entry["role"], "active_revoked_expired_session": "pass", "foreign_scope": "refused"}
-        return {"status": "pass", "mode": args.mode, "version": args.version, "python": sys.version.split()[0], "tenants": result, "rls": True}
+        return {"status": "pass", "mode": args.mode, "version": args.version, "python": sys.version.split()[0], "tenants": result, "rls": True, "function_acl": "pass"}
     finally:
         await runtime.dispose()
 

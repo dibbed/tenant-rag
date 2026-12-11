@@ -45,6 +45,8 @@ printf '::add-mask::%s\n' "$owner_password" "$app_password"
 pg psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -v owner_password="$owner_password" -v app_password="$app_password" <<'SQL'
 CREATE ROLE upgrade_owner LOGIN PASSWORD :'owner_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
 CREATE ROLE upgrade_app LOGIN PASSWORD :'app_password' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+-- PostgreSQL requires this explicit privilege to bind a custom GUC to a function.
+GRANT SET ON PARAMETER "app.is_system_admin" TO upgrade_owner;
 CREATE DATABASE phase7_source OWNER upgrade_owner;
 CREATE DATABASE phase7_target OWNER upgrade_owner;
 CREATE DATABASE phase7_fresh OWNER upgrade_owner;
@@ -83,9 +85,23 @@ upgrade "$old" "$work/legacy" phase7_source
 grant_runtime phase7_source
 DATABASE_URL="$(app_url phase7_source)" "$old" "$fixture" --mode seed --version "$LEGACY_VERSION" --root "$work/original" --private "$work/private.json" --report "$report/baseline.json"
 # Quiesced source; old process exited. Never overwrite source.
-pg pg_dump -U postgres -Fc --no-owner --no-acl phase7_source > "$work/pre-upgrade.dump"
+db_digest() {
+  pg psql -X -U postgres -d "$1" -At -v ON_ERROR_STOP=1 <<'SQL' | sha256sum | cut -d' ' -f1
+SELECT 'tenants', to_jsonb(t) FROM tenants t ORDER BY to_jsonb(t)::text;
+SELECT 'tenant_users', to_jsonb(t) FROM tenant_users t ORDER BY to_jsonb(t)::text;
+SELECT 'tenant_api_keys', to_jsonb(t) FROM tenant_api_keys t ORDER BY to_jsonb(t)::text;
+SELECT 'tenant_quotas', to_jsonb(t) FROM tenant_quotas t ORDER BY to_jsonb(t)::text;
+SELECT 'tenant_usage', to_jsonb(t) FROM tenant_usage t ORDER BY to_jsonb(t)::text;
+SELECT 'tenant_audit_logs', to_jsonb(t) FROM tenant_audit_logs t ORDER BY to_jsonb(t)::text;
+SELECT 'tenant_sessions', to_jsonb(t) FROM tenant_sessions t ORDER BY to_jsonb(t)::text;
+SQL
+}
+source_db_digest="$(db_digest phase7_source)"
+
+pg pg_dump -U postgres -Fc phase7_source > "$work/pre-upgrade.dump"
 sha256sum "$work/pre-upgrade.dump" | cut -d' ' -f1 > "$report/database-dump.sha256"
-pg pg_restore -U postgres --role=upgrade_owner --no-owner --no-acl --exit-on-error --single-transaction -d phase7_target < "$work/pre-upgrade.dump"
+pg pg_restore -U postgres --role=upgrade_owner --no-owner --exit-on-error --single-transaction -d phase7_target < "$work/pre-upgrade.dump"
+test "$(db_digest phase7_target)" = "$source_db_digest"
 cp -a "$work/original" "$work/migrated"
 ( cd "$work/original"; find . -type f -print0 | sort -z | xargs -0 sha256sum ) > "$work/source-before.sha256"
 upgrade "$new" "$work/candidate" phase7_target
@@ -93,6 +109,8 @@ upgrade "$new" "$work/candidate" phase7_target
 grant_runtime phase7_target
 DATABASE_URL="$(app_url phase7_target)" "$new" "$fixture" --mode verify --version "$candidate_version" --root "$work/migrated" --private "$work/private.json" --report "$report/target.json"
 ( cd "$work/original"; sha256sum --check "$work/source-before.sha256" )
+test "$(db_digest phase7_source)" = "$source_db_digest"
+printf '%s\n' "$source_db_digest" > "$report/source-row-digest.sha256"
 upgrade "$new" "$work/candidate" phase7_fresh
 grant_runtime phase7_fresh
 DATABASE_URL="$(app_url phase7_fresh)" "$new" "$fixture" --mode fresh --version "$candidate_version" --root "$work/fresh" --private "$work/unused" --report "$report/fresh.json"
@@ -110,5 +128,5 @@ import json,pathlib,sys
 report,sha,old_sha,old,new=sys.argv[1:]
 p=pathlib.Path(report)
 assert all(json.loads((p/f"{n}.json").read_text())["status"]=="pass" for n in ("baseline","target","fresh"))
-(p/"verification.json").write_text(json.dumps({"status":"pass","source_sha":sha,"legacy_source_sha":old_sha,"legacy_version":old,"candidate_version":new,"schema_head":"phase5_0005","original_vector_hashes_unchanged":True,"repeat_upgrade":"pass","unknown_future_revision":"refused","runtime_role":"non-owner NOBYPASSRLS","scope":"isolated public-wheel upgrade and PostgreSQL clone, synthetic application tenant/auth and FAISS library data; crash/restore acceptance separate"},indent=2)+"\n")
+(p/"verification.json").write_text(json.dumps({"status":"pass","source_sha":sha,"legacy_source_sha":old_sha,"legacy_version":old,"candidate_version":new,"schema_head":"phase5_0005","original_vector_hashes_unchanged":True,"original_db_rows_unchanged":True,"restored_db_rows_equal_before_candidate":True,"repeat_upgrade":"pass","unknown_future_revision":"refused","runtime_role":"non-owner NOBYPASSRLS","scope":"isolated public-wheel upgrade and PostgreSQL clone, synthetic application tenant/auth and FAISS library data; crash/restore acceptance separate"},indent=2)+"\n")
 PY
