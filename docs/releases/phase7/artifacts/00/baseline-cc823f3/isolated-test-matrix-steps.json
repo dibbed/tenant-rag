@@ -1,0 +1,56 @@
+{
+  "source_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "started_utc": "2026-12-11T17:08:15.8668036Z",
+  "steps": [
+    {
+      "name": "Python 3.11 isolated dev/test sync",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:09:20.9488523Z"
+    },
+    {
+      "name": "Python 3.11 pip check",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:09:21.1591804Z"
+    },
+    {
+      "name": "Python 3.11 full collection",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:09:50.6452394Z"
+    },
+    {
+      "name": "Python 3.11 security manifest collection",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:10:04.8544890Z"
+    },
+    {
+      "name": "Python 3.11 deterministic RAG evaluation",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:10:18.6644293Z"
+    },
+    {
+      "name": "Python 3.12 isolated dev/test sync",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:10:29.4826958Z"
+    },
+    {
+      "name": "Python 3.12 pip check",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:10:29.7309979Z"
+    },
+    {
+      "name": "Python 3.12 full collection",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:11:02.4725267Z"
+    },
+    {
+      "name": "Python 3.12 security manifest collection",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:11:16.6795485Z"
+    },
+    {
+      "name": "Python 3.12 deterministic RAG evaluation",
+      "exit_code": 0,
+      "utc": "2026-12-11T17:11:31.4104088Z"
+    }
+  ]
+}

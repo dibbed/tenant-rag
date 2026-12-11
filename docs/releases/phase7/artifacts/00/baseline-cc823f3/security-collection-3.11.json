@@ -1,0 +1,27 @@
+{
+  "check": "security-suite-manifest",
+  "collection_problems": [],
+  "manifest": {
+    "collected": 404,
+    "expected": 404,
+    "missing": [],
+    "path": "tests/security/suite_manifest.json",
+    "paths": [
+      "tests/security",
+      "tests/unit/test_edge_client_address.py",
+      "tests/unit/test_edge_cors_policy.py",
+      "tests/unit/test_edge_rate_limit_store.py",
+      "tests/integration/test_edge_rate_limit_redis.py",
+      "tests/integration/test_edge_uvicorn_server.py",
+      "tests/integration/test_multi_tenant_isolation.py"
+    ],
+    "unexpected": []
+  },
+  "mode": "blocking",
+  "problems": [],
+  "python": "3.11.9",
+  "schema": 1,
+  "status": "pass",
+  "summary": "404 tests collected, 404 tests in the manifest",
+  "title": "Security Regression Suite manifest"
+}

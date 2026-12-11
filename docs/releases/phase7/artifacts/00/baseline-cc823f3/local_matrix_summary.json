@@ -1,0 +1,68 @@
+{
+  "source_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "job_id": "a77cd88dc1df4bd48f1af2df929cb154",
+  "job_status": "succeeded",
+  "job_exit_code": 0,
+  "matrix": {
+    "3.11": {
+      "full_collected": 1335,
+      "collection_seconds": 24.75,
+      "collection_output_sha256": "2bec14b0c5ef226780f741172fde581f10600aa29c804b86489c1563525ff066",
+      "security_collected": 404,
+      "security_manifest_status": "passed (collection, not execution)",
+      "rag_gate_status": "passed",
+      "semantic_cache_safety": 6,
+      "quality_mode": "deterministic evaluation, not real provider or independent human review",
+      "pip_check_packages": 167
+    },
+    "3.12": {
+      "full_collected": 1335,
+      "collection_seconds": 28.21,
+      "collection_output_sha256": "91b44e81c2bcd215cb8517a77bf63bf0e01d00628c1fb9258d898dcb1b688c70",
+      "security_collected": 404,
+      "security_manifest_status": "passed (collection, not execution)",
+      "rag_gate_status": "passed",
+      "semantic_cache_safety": 6,
+      "quality_mode": "deterministic evaluation, not real provider or independent human review",
+      "pip_check_packages": 167
+    }
+  },
+  "original_report_digests": {
+    "package-verification.json": {
+      "original_sha256": "64f5e0289e0d10058c7aed3f96f7f8c12d6ffa5eda9415263bb14b4b3e84a242",
+      "original_bytes": 8181
+    },
+    "fresh-core-audit.json": {
+      "original_sha256": "65e863bf0b4e7fa843f44502e8754f59041f19b8d6b1dd448b342e842173175f",
+      "original_bytes": 3725
+    },
+    "corpus-verification.json": {
+      "original_sha256": "5093e40d24cda6d6743c4313fa8b30f25fd51b9386fb26536fb6b8e6d771774d",
+      "original_bytes": 2322
+    },
+    "isolated-baseline-steps.json": {
+      "original_sha256": "7390ea18fee9313395c546d66b3352cac1ae6ea6da6c4c84071f46bc11efa376",
+      "original_bytes": 1253
+    },
+    "isolated-test-matrix-steps.json": {
+      "original_sha256": "c361a1fe12007bf911d99af9783b9087468a69b77613e56b5151eefda8cc9eeb",
+      "original_bytes": 1479
+    },
+    "security-collection-3.11.json": {
+      "original_sha256": "05b49ac083900520fff9cf3bd2af99995680e9853318336e61ab2f9fd6af54c2",
+      "original_bytes": 772
+    },
+    "security-collection-3.12.json": {
+      "original_sha256": "89a49640939a424788375d69380cb5cc7067c2f118761a3963c1bbbcd714fa95",
+      "original_bytes": 772
+    },
+    "local-rag-eval-3.11.json": {
+      "original_sha256": "30a4639d148f9a4004b05f919d596aea63d94eabd5eef2555de1805597d58e35",
+      "original_bytes": 4454
+    },
+    "local-rag-eval-3.12.json": {
+      "original_sha256": "7802819e1d835d65f7e55963fd367110286d1a18ce647ff91610d5de0b485496",
+      "original_bytes": 4454
+    }
+  }
+}

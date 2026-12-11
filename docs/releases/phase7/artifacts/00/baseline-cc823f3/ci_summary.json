@@ -1,0 +1,500 @@
+{
+  "source_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "run_id": 48819418165,
+  "url": "https://github.com/dibbed/tenant-rag/actions/runs/48819418165",
+  "jobs": [
+    {
+      "id": 150103882729,
+      "name": "Dependency Vulnerability Check",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883035,
+      "name": "Static Analysis (bandit, blocking)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883178,
+      "name": "Security Regression Suite (Python 3.11)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883302,
+      "name": "Container Build Check",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883336,
+      "name": "Optional Extra Audit (vectorstores)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883363,
+      "name": "Security Regression Suite (Python 3.12)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883367,
+      "name": "Tests (Python 3.11)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883435,
+      "name": "Tests (Python 3.12)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883481,
+      "name": "Static Analysis (ruff, blocking)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883483,
+      "name": "PostgreSQL Verification",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883554,
+      "name": "Optional Extra Audit (test)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883577,
+      "name": "Optional Extra Audit (ocr)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883578,
+      "name": "Static Analysis (mypy, blocking)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883593,
+      "name": "Optional Extra Audit (dev)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883616,
+      "name": "Optional Extra Audit (hf)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883725,
+      "name": "Optional Extra Audit (ml)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883816,
+      "name": "Optional Extra Audit (full)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883884,
+      "name": "Optional Extra Audit (docs)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150103883939,
+      "name": "Optional Extra Audit (offline)",
+      "conclusion": "success"
+    },
+    {
+      "id": 150108217014,
+      "name": "Verification Summary",
+      "conclusion": "success"
+    }
+  ],
+  "reports": {
+    "verification-container/container.json": {
+      "sha256": "f566197dfd495f88756cec774f9631d631e7144c606ca165084c58fc1e26ddf3",
+      "bytes": 7254,
+      "check": "container",
+      "mode": "blocking",
+      "counts": null,
+      "problems_count": 0,
+      "python": "3.12.16",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-dependency-audit/dependency-audit.json": {
+      "sha256": "fdc7c6facc9eb73b00e787d50cd7e84714f7a50e8f68d2e5c9dace5c7f35527e",
+      "bytes": 4104,
+      "check": "dependency-audit",
+      "mode": "blocking",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "problems_count": 0,
+      "python": "3.11.18",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-dependency-audit/sbom.cdx.json": {
+      "sha256": "d39032444509f1e1a1173d65a1510c3a13461440a2592a5e4b706bdeabddeaa4",
+      "bytes": 43993,
+      "check": null,
+      "mode": null,
+      "counts": null,
+      "problems_count": 0,
+      "python": null,
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-dependency-audit/secret-scan.json": {
+      "sha256": "f1a72dc0d24fc9036d972fd03302d2950830cd96685213dbfbded62f263804a4",
+      "bytes": 173,
+      "check": "secret-scan",
+      "mode": "blocking",
+      "counts": null,
+      "problems_count": 0,
+      "python": null,
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-optional-extra-dev/optional-extra-dev.json": {
+      "sha256": "93b754501f97057da519056f3e681789ffb052126a0b6c41c780dd7e2ae91ec1",
+      "bytes": 11774,
+      "check": "optional-extra-dev",
+      "mode": "report-only",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 7,
+        "LOW": 3,
+        "MODERATE": 7,
+        "UNKNOWN": 0
+      },
+      "problems_count": 1,
+      "python": "3.11.18",
+      "blocking_count": 7,
+      "accepted_count": 0,
+      "non_blocking_count": 10,
+      "lookup_error_count": 0
+    },
+    "verification-optional-extra-docs/optional-extra-docs.json": {
+      "sha256": "73b2f4f3974f619a9554a624d7a87ec575bcb3541e4e7b9128333756a66d50ce",
+      "bytes": 4469,
+      "check": "optional-extra-docs",
+      "mode": "report-only",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "problems_count": 0,
+      "python": "3.11.18",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-optional-extra-full/optional-extra-full.json": {
+      "sha256": "944bbccd62da57665496afaba19f2ab47db83f959a58a495727f0aff36549416",
+      "bytes": 10743,
+      "check": "optional-extra-full",
+      "mode": "report-only",
+      "counts": {
+        "CRITICAL": 2,
+        "HIGH": 5,
+        "LOW": 0,
+        "MODERATE": 4,
+        "UNKNOWN": 4
+      },
+      "problems_count": 1,
+      "python": "3.11.18",
+      "blocking_count": 11,
+      "accepted_count": 0,
+      "non_blocking_count": 4,
+      "lookup_error_count": 0
+    },
+    "verification-optional-extra-hf/optional-extra-hf.json": {
+      "sha256": "05539f126baa19a6248a3660b27f4f5d34b3cb78c542c3ac1be4ee5e4f4079e7",
+      "bytes": 4103,
+      "check": "optional-extra-hf",
+      "mode": "report-only",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "problems_count": 0,
+      "python": "3.11.18",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-optional-extra-ml/optional-extra-ml.json": {
+      "sha256": "be46120488bcd03f8278b631df66121f9736ee40d2606c0d47725c606e0eca5c",
+      "bytes": 4103,
+      "check": "optional-extra-ml",
+      "mode": "report-only",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "problems_count": 0,
+      "python": "3.11.18",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-optional-extra-ocr/optional-extra-ocr.json": {
+      "sha256": "f1720f271b76ea832a1c9a0cd0f11db024f9add7cf9760cc862a1731ea317196",
+      "bytes": 6512,
+      "check": "optional-extra-ocr",
+      "mode": "report-only",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 5,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "problems_count": 1,
+      "python": "3.11.18",
+      "blocking_count": 5,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-optional-extra-offline/optional-extra-offline.json": {
+      "sha256": "67107e271b15ef03950de5b50c4eeb31bdfbe0829bf36bdd034d1abe3cb08eb2",
+      "bytes": 4113,
+      "check": "optional-extra-offline",
+      "mode": "report-only",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      },
+      "problems_count": 0,
+      "python": "3.11.18",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-optional-extra-test/optional-extra-test.json": {
+      "sha256": "ac037d908ee9bec3b45330a98e365142633eda32b8a00d27229e52df287b97a2",
+      "bytes": 5343,
+      "check": "optional-extra-test",
+      "mode": "report-only",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 1,
+        "LOW": 0,
+        "MODERATE": 1,
+        "UNKNOWN": 0
+      },
+      "problems_count": 1,
+      "python": "3.11.18",
+      "blocking_count": 1,
+      "accepted_count": 0,
+      "non_blocking_count": 1,
+      "lookup_error_count": 0
+    },
+    "verification-optional-extra-vectorstores/optional-extra-vectorstores.json": {
+      "sha256": "770ac570af7d723bd3a4afcd9722c8ca29e076d5066010b3a6e3822294656314",
+      "bytes": 10759,
+      "check": "optional-extra-vectorstores",
+      "mode": "report-only",
+      "counts": {
+        "CRITICAL": 2,
+        "HIGH": 5,
+        "LOW": 0,
+        "MODERATE": 4,
+        "UNKNOWN": 4
+      },
+      "problems_count": 1,
+      "python": "3.11.18",
+      "blocking_count": 11,
+      "accepted_count": 0,
+      "non_blocking_count": 4,
+      "lookup_error_count": 0
+    },
+    "verification-postgresql/postgresql.json": {
+      "sha256": "837534028e9b28b2731f8966ba9811f8f83713442d442b3933dd3ca2e1ae7cdc",
+      "bytes": 205,
+      "check": "postgresql",
+      "mode": "blocking",
+      "counts": null,
+      "problems_count": 0,
+      "python": null,
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-security-py3.11/security-py3.11.json": {
+      "sha256": "ebe4ce313d71c3e6e1dc822086808d59a1de7823ae07a3cf99f2718add8dd914",
+      "bytes": 1023,
+      "check": "security-suite",
+      "mode": "blocking",
+      "counts": {
+        "collected": 404,
+        "error": 0,
+        "failed": 0,
+        "passed": 404,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "problems_count": 0,
+      "python": "3.11.18",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-security-py3.12/security-py3.12.json": {
+      "sha256": "2513ccf9cb2dfcaa12eabf8d79ee3b84a05c0b0d066e71636d2ca446efd5b396",
+      "bytes": 1024,
+      "check": "security-suite",
+      "mode": "blocking",
+      "counts": {
+        "collected": 404,
+        "error": 0,
+        "failed": 0,
+        "passed": 404,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "problems_count": 0,
+      "python": "3.12.16",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-static-bandit/static-bandit.json": {
+      "sha256": "128506eac63a6cad55a0e21f4ca5b35160cf58252b300c94d63eca6e52fc8636",
+      "bytes": 1374,
+      "check": "static-bandit",
+      "mode": "blocking",
+      "counts": null,
+      "problems_count": 0,
+      "python": "3.12.16",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-static-mypy/static-mypy.json": {
+      "sha256": "e3fa61b0623548402d276f629cebfa61bce5d12672e9d5e5da0ec969e6a7ac83",
+      "bytes": 552,
+      "check": "static-mypy",
+      "mode": "blocking",
+      "counts": null,
+      "problems_count": 0,
+      "python": "3.12.16",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-static-ruff/static-ruff.json": {
+      "sha256": "d5992b3d343bbe08fe76516b634c9773a605d57c66f026fa732f331b201ff07a",
+      "bytes": 421,
+      "check": "static-ruff",
+      "mode": "blocking",
+      "counts": null,
+      "problems_count": 0,
+      "python": "3.12.16",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-tests-py3.11/rag-eval-py3.11.json": {
+      "sha256": "962d6076db387fefacd6890eb059b04dfce9fde81c04220d30ee779d2980fe5d",
+      "bytes": 4276,
+      "check": null,
+      "mode": null,
+      "counts": null,
+      "problems_count": 0,
+      "python": null,
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-tests-py3.11/tests-py3.11.json": {
+      "sha256": "f2a0eae040fc93eacebc1464a1807ae3fc318579856d8978f06f2b42223ddc2c",
+      "bytes": 8570,
+      "check": "tests",
+      "mode": "blocking",
+      "counts": {
+        "collected": 1335,
+        "error": 0,
+        "failed": 0,
+        "passed": 1299,
+        "skipped": 36,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "problems_count": 0,
+      "python": "3.11.18",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-tests-py3.12/rag-eval-py3.12.json": {
+      "sha256": "af87d9a80e6c9834699c79201e25e092bec6c984c484fc7fdd07e4806562a79b",
+      "bytes": 4283,
+      "check": null,
+      "mode": null,
+      "counts": null,
+      "problems_count": 0,
+      "python": null,
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    },
+    "verification-tests-py3.12/tests-py3.12.json": {
+      "sha256": "4c0e59a6c169ac79a7be2019e0f1c617c0d120d449cbc4dcc24cafb15705f0d2",
+      "bytes": 8569,
+      "check": "tests",
+      "mode": "blocking",
+      "counts": {
+        "collected": 1335,
+        "error": 0,
+        "failed": 0,
+        "passed": 1299,
+        "skipped": 36,
+        "xfailed": 0,
+        "xpassed": 0
+      },
+      "problems_count": 0,
+      "python": "3.12.16",
+      "blocking_count": 0,
+      "accepted_count": 0,
+      "non_blocking_count": 0,
+      "lookup_error_count": 0
+    }
+  }
+}

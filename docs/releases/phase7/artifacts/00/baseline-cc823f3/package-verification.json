@@ -1,0 +1,268 @@
+{
+  "source_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "verified_files": [
+    {
+      "filename": "tenant_rag-2.0.0b1-py3-none-any.whl",
+      "sha256": "301dcdd6db11b6bf2f7b7031ea938a3aa8b8c71bae9ffc753101ee3bd8caa7b9",
+      "bytes": 645651
+    },
+    {
+      "filename": "tenant_rag-2.0.0b1.tar.gz",
+      "sha256": "f5bfd86f452611111c69ebb2ace91759a930b49116b8c9c3013b7bc61311c39d",
+      "bytes": 591693
+    }
+  ],
+  "wheel_metadata": {
+    "name": "tenant-rag",
+    "version": "2.0.0b1",
+    "requires_python": "<3.13,>=3.11.5",
+    "extras": [
+      "dev",
+      "full",
+      "offline",
+      "ocr",
+      "ml",
+      "hf",
+      "vectorstores",
+      "docs",
+      "test"
+    ],
+    "requirements": [
+      "certifi>=2026.10.18",
+      "filelock>=4.3.0",
+      "soupsieve>=4.0.0",
+      "setuptools>=84.1.0",
+      "scikit-learn<2,>=1.5.0",
+      "pydantic<3.0.0,>=2.7.1",
+      "pydantic-settings<3.0.0,>=2.3.0",
+      "loguru==0.7.2",
+      "python-dotenv==1.2.2",
+      "openai==1.99.9",
+      "faiss-cpu==1.12.0",
+      "torch==2.14.0",
+      "transformers==5.17.0",
+      "accelerate==1.15.0",
+      "sentence-transformers==6.1.0",
+      "tokenizers<0.24.0,>=0.23.1",
+      "safetensors<1.0,>=0.4.5",
+      "huggingface_hub<2.0,>=1.5.0",
+      "tiktoken==0.7.0",
+      "PyMuPDF==1.24.5",
+      "beautifulsoup4==4.12.3",
+      "requests==2.34.2",
+      "httpx==0.27.0",
+      "fake-useragent==1.5.1",
+      "pypdf==6.21.4",
+      "python-docx==1.2.0",
+      "python-pptx==0.6.23",
+      "openpyxl==3.1.2",
+      "markdown==3.8.1",
+      "Pillow==13.0.0",
+      "pytesseract==0.3.10",
+      "spacy==3.7.5",
+      "langdetect==1.0.9",
+      "redis==5.0.7",
+      "SQLAlchemy==2.0.31",
+      "alembic==1.13.2",
+      "asyncpg==0.31.0",
+      "numpy==1.26.4",
+      "pandas==2.2.2",
+      "aiohttp==3.14.4",
+      "fastapi==0.141.1",
+      "starlette==1.7.0",
+      "python-multipart==0.0.32",
+      "uvicorn==0.30.1",
+      "prometheus-client==0.20.0",
+      "structlog==24.1.0",
+      "grafana-api==1.0.3",
+      "psutil==5.9.8",
+      "cryptography==50.0.1",
+      "pyjwt==2.15.0",
+      "bcrypt==4.1.3",
+      "uvloop>=0.21.0; sys_platform != \"win32\"",
+      "healthcheck==1.3.3",
+      "instructor==1.3.3",
+      "ollama==0.2.1",
+      "anthropic==0.28.1",
+      "pytest==8.4.2; extra == \"dev\"",
+      "pytest-asyncio==1.1.0; extra == \"dev\"",
+      "pytest-cov==5.0.0; extra == \"dev\"",
+      "pytest-mock==3.14.0; extra == \"dev\"",
+      "hypothesis==6.104.2; extra == \"dev\"",
+      "factory-boy==3.3.0; extra == \"dev\"",
+      "mypy==1.10.1; extra == \"dev\"",
+      "ruff==0.12.12; extra == \"dev\"",
+      "pre-commit==3.7.1; extra == \"dev\"",
+      "bandit==1.7.9; extra == \"dev\"",
+      "types-markdown==3.10.2.20260712; extra == \"dev\"",
+      "chromadb>=0.5.0; extra == \"full\"",
+      "qdrant-client>=1.9.0; extra == \"full\"",
+      "transformers==5.17.0; extra == \"offline\"",
+      "torch==2.14.0; extra == \"offline\"",
+      "accelerate==1.15.0; extra == \"offline\"",
+      "sentence-transformers==6.1.0; extra == \"offline\"",
+      "tokenizers<0.24.0,>=0.23.1; extra == \"offline\"",
+      "safetensors<1.0,>=0.4.5; extra == \"offline\"",
+      "huggingface_hub<2.0,>=1.5.0; extra == \"offline\"",
+      "pytesseract==0.3.10; extra == \"ocr\"",
+      "easyocr==1.7.1; extra == \"ocr\"",
+      "google-cloud-vision==3.7.2; extra == \"ocr\"",
+      "Pillow==13.0.0; extra == \"ocr\"",
+      "scikit-learn<2,>=1.5.0; extra == \"ml\"",
+      "torch==2.14.0; extra == \"ml\"",
+      "transformers==5.17.0; extra == \"ml\"",
+      "torch==2.14.0; extra == \"hf\"",
+      "transformers==5.17.0; extra == \"hf\"",
+      "accelerate==1.15.0; extra == \"hf\"",
+      "sentence-transformers==6.1.0; extra == \"hf\"",
+      "chromadb>=0.5.0; extra == \"vectorstores\"",
+      "qdrant-client>=1.9.0; extra == \"vectorstores\"",
+      "mkdocs==1.6.0; extra == \"docs\"",
+      "mkdocs-material==9.7.7; extra == \"docs\"",
+      "pytest==8.4.2; extra == \"test\"",
+      "pytest-asyncio==1.1.0; extra == \"test\"",
+      "pytest-cov==5.0.0; extra == \"test\"",
+      "pytest-mock==3.14.0; extra == \"test\"",
+      "hypothesis==6.104.2; extra == \"test\"",
+      "factory-boy==3.3.0; extra == \"test\"",
+      "aioresponses==0.7.9; extra == \"test\"",
+      "qdrant-client>=1.9.0; extra == \"test\"",
+      "scikit-learn<2,>=1.5.0; extra == \"test\""
+    ]
+  },
+  "build_sbom": {
+    "sha256": "184b319af6a8c81e152b82e13edc220b0900342af8129c119c17374ba05d6c9f",
+    "component": {
+      "type": "application",
+      "bom-ref": "pkg:pypi/tenant-rag@2.0.0b1",
+      "name": "tenant-rag",
+      "version": "2.0.0b1",
+      "purl": "pkg:pypi/tenant-rag@2.0.0b1",
+      "licenses": [
+        {
+          "license": {
+            "id": "MIT"
+          }
+        }
+      ]
+    },
+    "dependency_components": 30
+  },
+  "github_release": {
+    "assets": [
+      {
+        "digest": "sha256:2e8026b5133ef70d744b01aba25d6615d63e353036dcae288a4ccdaf16af2ba9",
+        "name": "runtime-sbom-windows-py312.cdx.json",
+        "size": 40158
+      },
+      {
+        "digest": "sha256:184b319af6a8c81e152b82e13edc220b0900342af8129c119c17374ba05d6c9f",
+        "name": "sbom.cdx.json",
+        "size": 9433
+      },
+      {
+        "digest": "sha256:29c29403a0f2d3884effab47b59f44e32e8f06a01c369303e76e569b855c051e",
+        "name": "SHA256SUMS.txt",
+        "size": 196
+      },
+      {
+        "digest": "sha256:301dcdd6db11b6bf2f7b7031ea938a3aa8b8c71bae9ffc753101ee3bd8caa7b9",
+        "name": "tenant_rag-2.0.0b1-py3-none-any.whl",
+        "size": 645651
+      },
+      {
+        "digest": "sha256:f5bfd86f452611111c69ebb2ace91759a930b49116b8c9c3013b7bc61311c39d",
+        "name": "tenant_rag-2.0.0b1.tar.gz",
+        "size": 591693
+      }
+    ],
+    "isDraft": false,
+    "isPrerelease": true,
+    "tagName": "v2.0.0b1",
+    "url": "https://github.com/dibbed/tenant-rag/releases/tag/v2.0.0b1"
+  },
+  "dry_run": {
+    "conclusion": "success",
+    "headSha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "databaseId": 150104024049,
+        "name": "build"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150104391386,
+        "name": "smoke (3.12, sdist)"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150104391429,
+        "name": "smoke (3.11, sdist)"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150104391434,
+        "name": "smoke (3.11, wheel)"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150104391514,
+        "name": "smoke (3.12, wheel)"
+      },
+      {
+        "conclusion": "skipped",
+        "databaseId": 150106982609,
+        "name": "release-gate"
+      },
+      {
+        "conclusion": "skipped",
+        "databaseId": 150106983747,
+        "name": "publish"
+      }
+    ],
+    "status": "completed"
+  },
+  "publish_run": {
+    "conclusion": "success",
+    "headSha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+    "jobs": [
+      {
+        "conclusion": "success",
+        "databaseId": 150108687659,
+        "name": "build"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150108912687,
+        "name": "smoke (3.12, wheel)"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150108912694,
+        "name": "smoke (3.11, sdist)"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150108912701,
+        "name": "smoke (3.11, wheel)"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150108913195,
+        "name": "smoke (3.12, sdist)"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150109853612,
+        "name": "release-gate"
+      },
+      {
+        "conclusion": "success",
+        "databaseId": 150109903843,
+        "name": "publish"
+      }
+    ],
+    "status": "completed"
+  }
+}
