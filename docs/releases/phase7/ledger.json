@@ -1550,17 +1550,35 @@
           "status": "IN_PROGRESS",
           "description": "Migrate actual published 1.0.0 data to the v2 candidate",
           "scope": "Migrate actual published 1.0.0 data to the v2 candidate",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "Actual PyPI 1.0.0 and b1 wheel FAISS and database migration sources"
+          ],
+          "files_changed": [
+            "scripts/verification/phase7/probe_public_vector_migration.py"
+          ],
           "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "green_evidence": "artifacts/03/public-vector-migration-b873e66/vector-smoke.json",
+          "commands": [
+            "Download version-specific PyPI wheel/sdist; verify SHA-256 and sizes",
+            "Inspect wheel source via AST; run direct FAISS migration smoke from extracted wheel code",
+            "Ruff check and repeat pilot"
+          ],
+          "assertions": [
+            "All four actual public release files match registry digest and size.",
+            "Both actual legacy wheel versions create two independent nonempty tenant roots and one empty root; candidate copies preserve content, counts and retrieval identity, write manifest, reopen twice; original hashes unchanged."
+          ],
+          "limitations": [
+            "Wheel code extracted to disposable paths and metadata version checked; shared dependency runtime, not independent historical dependency resolution or install qualification.",
+            "Direct FAISS vector fixtures, not API/auth/roles/key/DB migration, process-kill, backup/restore or RPO/RTO evidence.",
+            "Initial Ruff import ordering finding fixed, final Ruff pass and smoke rerun identical observations."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Acquire and hash verify public 1.0.0 and b1 distributions; inspect actual formats and construct isolated synthetic legacy fixtures before candidate migration.",
+          "artifacts": [
+            "artifacts/03/public-vector-migration-b873e66/registry-provenance.json",
+            "artifacts/03/public-vector-migration-b873e66/vector-smoke.json"
+          ],
+          "next_action": "Complete separately resolved legacy environments and actual PostgreSQL/API/key/role migration and interrupted/retry qualification before P7-03-02 closure.",
           "depends_on": "P7-03-01"
         },
         {
@@ -1628,7 +1646,9 @@
         "artifacts/03/persistence-audit-9fc8afa/local-tests.json",
         "artifacts/03/persistence-audit-9fc8afa/mypy.json",
         "artifacts/03/persistence-audit-9fc8afa/verification.json",
-        "PERSISTENCE_AUDIT.md"
+        "PERSISTENCE_AUDIT.md",
+        "artifacts/03/public-vector-migration-b873e66/registry-provenance.json",
+        "artifacts/03/public-vector-migration-b873e66/vector-smoke.json"
       ],
       "started_at_utc": "2026-12-11T21:25:03.126550+00:00",
       "finished_at_utc": null,
@@ -1641,6 +1661,10 @@
         {
           "date": "2026-12-11T22:08:27.669101+00:00",
           "decision": "Audit and local integrity hardening verified at b873e66114c66d48a6fc9f486ba75f42e451d898; P7-03-02 active. Fail closed instead of silently recovering incomplete roots. G03 pending actual migration, restore and crash qualification."
+        },
+        {
+          "date": "2026-12-11T22:13:05.809440+00:00",
+          "decision": "Public-wheel direct FAISS migration pilot passed twice using shared verified dependency runtime. P7-03-02 remains IN_PROGRESS; no PostgreSQL or full legacy environment migration claim."
         }
       ]
     },

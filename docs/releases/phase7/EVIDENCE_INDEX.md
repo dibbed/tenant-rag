@@ -334,3 +334,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [verification.json](artifacts/03/persistence-audit-9fc8afa/verification.json) SHA-256 `4a42d9148873bbaeb8b8f39a8a67ea0ddc023d22a2b4004d4f126851757d4cba`
 
 - [PERSISTENCE_AUDIT.md](PERSISTENCE_AUDIT.md) SHA-256 `1faead4e18b5b769d3aa65fce84d01901e9fbb079f09120ae9129f1cc54756f7`
+
+- [registry-provenance.json](artifacts/03/public-vector-migration-b873e66/registry-provenance.json) SHA-256 `45698ed0ca22392de72084644c7f10f1d46786f8ab16b6870be61ad90224f201`
+
+- [vector-smoke.json](artifacts/03/public-vector-migration-b873e66/vector-smoke.json) SHA-256 `bf9d5a0ed14bf63104d7e97dfcf57947b1009b7696473b589fb8ca4f65fbc570`
