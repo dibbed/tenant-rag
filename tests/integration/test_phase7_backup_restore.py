@@ -6,6 +6,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from ragbot import __version__
 from ragbot.api.serving_topology import serving_owner
 from ragbot.rag.store.base import VectorDocument
 from ragbot.rag.store.faiss_store import FAISSVectorStore
@@ -36,7 +37,7 @@ async def test_real_generations_preserved_and_foreign_partition_refused(tmp_path
     inventory = vector_inventory(root, ["alpha", "beta", "empty"], 4, payload / "vectors")
     assert inventory["shared"]["chunks"] == inventory["tenants/empty"]["chunks"] == 0
     assert inventory["tenants/alpha"]["chunks"] == inventory["tenants/beta"]["chunks"] == 1
-    metadata = {"source_revision": "a" * 40, "package_version": "2.0.0b2",
+    metadata = {"source_revision": "a" * 40, "package_version": __version__,
                 "schema_revision": "phase5_0005", "scope": "whole-deployment",
                 "key_ref": "test-key", "model": {"dimension": 4},
                 "database": {"tenants": ["alpha", "beta", "empty"]}, "vectors": inventory}

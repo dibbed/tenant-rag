@@ -25,7 +25,7 @@ import asyncpg
 from filelock import FileLock, Timeout
 
 from ragbot import __version__
-from ragbot.multi_tenant.isolation import validate_tenant_id
+from ragbot.multi_tenant.isolation import is_valid_tenant_id
 from ragbot.rag.store.faiss_persistence import (
     FILES,
     MANIFEST,
@@ -105,7 +105,7 @@ def maintenance_fence(data_root: Path, vector_root: Path) -> Iterator[None]:
             require(not lock.is_symlink(), "Invalid maintenance lock")
             try:
                 stack.enter_context(FileLock(str(lock), timeout=0))
-                require(not (root / PENDING).exists(), "Recovery candidate is not ready")
+                require(not (root / PENDING).exists() and not (root / PENDING).is_symlink(), "Recovery candidate is not ready")
             except Timeout as exc:
                 raise SnapshotError("Stop the existing serving owner before backup") from exc
         yield
@@ -131,13 +131,20 @@ def _store_inventory(root: Path, tenant: str | None, dimension: int) -> dict[str
             "files": {f: file_digest(root / f) for f in (*FILES, MANIFEST)}}
 
 
-def vector_inventory(root: Path, tenants: list[str], dimension: int,
-                     destination: Path | None = None) -> dict[str, Any]:
+def validate_tenants(tenants: list[str]) -> None:
+    require(isinstance(tenants, list) and all(isinstance(t, str) for t in tenants),
+            "Invalid tenant inventory")
     require(len(tenants) <= 10 and len(set(tenants)) == len(tenants),
             "Unsupported tenant count or duplicate tenant identity")
     for tenant_id in tenants:
-        validate_tenant_id(tenant_id)
+        require(is_valid_tenant_id(tenant_id), "Invalid tenant identity")
     require(len({t.casefold() for t in tenants}) == len(tenants), "Aliased tenant identity")
+
+
+def vector_inventory(root: Path, tenants: list[str], dimension: int,
+                     destination: Path | None = None) -> dict[str, Any]:
+    validate_tenants(tenants)
+    require(type(dimension) is int and dimension > 0, "Invalid embedding dimension")
     directory(root)
     allowed = {*FILES, MANIFEST, OWNER_LOCK, "tenants"}
     require(all(p.name in allowed and not p.is_symlink() for p in root.iterdir()),
@@ -168,8 +175,11 @@ def vector_inventory(root: Path, tenants: list[str], dimension: int,
 
 def verify_vectors(payload: Path, manifest: dict[str, Any]) -> None:
     expected = manifest["vectors"]
+    require(isinstance(expected, dict), "Invalid vector inventory")
     dimension = manifest["model"]["dimension"]
     tenants = manifest["database"]["tenants"]
+    validate_tenants(tenants)
+    require(type(dimension) is int and dimension > 0, "Invalid embedding dimension")
     require(set(expected) == {"shared", *(f"tenants/{t}" for t in tenants)},
             "Vector tenant inventory mismatch")
     for label, details in expected.items():
@@ -261,7 +271,25 @@ class Postgres:
         """) == self.owner, "Unexpected database owner")
         return result
 
+    async def dedicated_schema(self, conn: asyncpg.Connection) -> None:
+        schemas = await conn.fetch("""
+            SELECT nspname FROM pg_namespace
+            WHERE nspname !~ '^pg_' AND nspname<>'information_schema'
+        """)
+        require({r["nspname"] for r in schemas} == {"public"},
+                "Only the dedicated public TenantRAG schema is supported")
+        extensions = await conn.fetch("SELECT extname FROM pg_extension")
+        require({r["extname"] for r in extensions} == {"plpgsql"},
+                "Unexpected database extensions")
+
+    async def runtime_connect(self, conn: asyncpg.Connection) -> bool:
+        return bool(await conn.fetchval(
+            "SELECT has_database_privilege($1::name,current_database(),'CONNECT')",
+            self.runtime,
+        ))
+
     async def inventory(self, conn: asyncpg.Connection) -> dict[str, Any]:
+        await self.dedicated_schema(conn)
         roles = await self.roles(conn)
         require(await conn.fetchval("SELECT version_num FROM public.alembic_version") == SCHEMA,
                 "Incompatible Alembic revision")
@@ -340,7 +368,7 @@ class Postgres:
     async def dump(self, database: str, path: Path, snapshot: str) -> None:
         def run() -> None:
             with path.open("xb") as handle:
-                subprocess.run(["pg_dump", "--format=custom", "--dbname", database,
+                subprocess.run(["pg_dump", "--no-password", "--format=custom", "--dbname", database,
                                 "--snapshot", snapshot], stdout=handle,
                                stderr=subprocess.PIPE, env=self.env(), check=True, timeout=300)
             path.chmod(0o600)
@@ -349,7 +377,7 @@ class Postgres:
     async def restore(self, database: str, path: Path) -> None:
         def run() -> None:
             with path.open("rb") as handle:
-                subprocess.run(["pg_restore", "--exit-on-error", "--single-transaction",
+                subprocess.run(["pg_restore", "--no-password", "--exit-on-error", "--single-transaction",
                                 "--dbname", database], stdin=handle, stdout=subprocess.DEVNULL,
                                stderr=subprocess.PIPE, env=self.env(), check=True, timeout=300)
         await asyncio.to_thread(run)
@@ -366,7 +394,8 @@ async def backup(args: argparse.Namespace) -> dict[str, Any]:
     require(not args.output.resolve().is_relative_to(data)
             and not args.output.resolve().is_relative_to(vector)
             and not args.output.resolve().is_relative_to(sources), "Snapshot output overlaps source")
-    require(not args.key_file.resolve().is_relative_to(sources), "Key file must be separate")
+    require(not any(args.key_file.resolve().is_relative_to(root) for root in (data, vector, sources)),
+            "Key file must be separate from authoritative roots")
     key = read_key(args.key_file)
     with maintenance_fence(data, vector), tempfile.TemporaryDirectory(
         prefix=".tenantrag-capture-", dir=staging
@@ -382,6 +411,7 @@ async def backup(args: argparse.Namespace) -> dict[str, Any]:
                 size = int(await conn.fetchval("SELECT pg_database_size(current_database())"))
                 require(size <= MAX_PAYLOAD and shutil.disk_usage(staging).free >= 3 * size,
                         "Database outside supported size or insufficient staging space")
+                require(await pg.runtime_connect(conn), "Source runtime cannot connect")
                 inventory = await pg.inventory(conn)
                 point = await conn.fetchval("SELECT transaction_timestamp()")
                 snapshot = await conn.fetchval("SELECT pg_export_snapshot()")
@@ -432,6 +462,8 @@ async def restore(args: argparse.Namespace) -> dict[str, Any]:
         conn = await pg.connect(args.database)
         try:
             await pg.no_clients(conn)
+            await pg.dedicated_schema(conn)
+            require(not await pg.runtime_connect(conn), "Revoke destination runtime CONNECT before restore")
             require(await pg.roles(conn) == expected["roles"], "Destination role mismatch")
             require(await conn.fetchval("""
                 SELECT count(*) FROM pg_class WHERE relnamespace='public'::regnamespace
@@ -457,6 +489,7 @@ async def restore(args: argparse.Namespace) -> dict[str, Any]:
             conn = await pg.connect(args.database)
             async with conn.transaction(isolation="repeatable_read"):
                 await pg.no_clients(conn)
+                require(not await pg.runtime_connect(conn), "Destination runtime access changed during restore")
                 actual = await pg.inventory(conn)
                 require(actual == {k: v for k, v in expected.items() if k not in ("name", "snapshot_point_utc", "source_files")},
                         "Restored database inventory mismatch")
@@ -482,7 +515,7 @@ async def restore(args: argparse.Namespace) -> dict[str, Any]:
                       "snapshot_age_seconds": (datetime.now(UTC) - datetime.fromisoformat(expected["snapshot_point_utc"])).total_seconds(),
                       "stage_seconds": time.monotonic() - start,
                       "tenants": len(expected["tenants"]), "rows_and_catalog": "equal",
-                      "vector_reopen": "pass"}
+                      "vector_reopen": "pass", "runtime_connect": "disabled"}
             record = destination / "RECOVERY_STAGED.json"
             record.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
             sync_file(record)

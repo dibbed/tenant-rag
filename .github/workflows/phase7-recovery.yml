@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/phase7-recovery.yml'
       - 'scripts/verification/phase7/phase7_recovery.sh'
+      - 'scripts/verification/phase7/verify_recovery_*.py'
       - 'scripts/verification/phase7/verify_upgrade_fixture.py'
       - 'ragbot/**'
       - 'tests/integration/test_phase7_*'

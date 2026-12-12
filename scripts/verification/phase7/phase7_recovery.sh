@@ -35,6 +35,8 @@ CREATE DATABASE snap_source OWNER upgrade_owner;
 CREATE DATABASE snap_target OWNER upgrade_owner;
 CREATE DATABASE snap_bad OWNER upgrade_owner;
 CREATE DATABASE snap_partial OWNER upgrade_owner;
+CREATE DATABASE snap_open OWNER upgrade_owner;
+REVOKE CONNECT ON DATABASE snap_target, snap_bad, snap_partial FROM PUBLIC, upgrade_app;
 SQL
 owner_url() { printf 'postgresql+asyncpg://upgrade_owner:%s@127.0.0.1:5432/%s' "$owner_password" "$1"; }
 app_url() { printf 'postgresql+asyncpg://upgrade_app:%s@127.0.0.1:5432/%s' "$app_password" "$1"; }
@@ -66,6 +68,9 @@ DATABASE_URL="$(app_url snap_source)" "$python" "$fixture" --mode seed --version
 printf 'alpha English\nسند فارسی\n' > "$work/source/documents/alpha.txt"
 printf 'beta English\n' > "$work/source/documents/beta.txt"
 printf 'stale derived cache should not be recovered\n' > "$work/source/data/stale-cache.json"
+scale="$repo/scripts/verification/phase7/verify_recovery_scale.py"
+DATABASE_URL="$(app_url snap_source)" "$python" "$scale" --mode seed --vector-root "$work/source/داده" --sources "$work/source/documents" --private "$work/scale-private.json" --report "$report/scale-baseline.json"
+
 "$python" - "$work/key" <<'PY'
 import os,pathlib,sys
 p=pathlib.Path(sys.argv[1])
@@ -137,6 +142,7 @@ test ! -e "$work/corrupt-target"
 test "$(pg psql -X -U postgres -d snap_bad -Atc "SELECT count(*) FROM pg_class WHERE relnamespace='public'::regnamespace")" = 0
 if recover --database snap_source --input "$work/snapshot.trag" --destination "$work/same-db-target" > "$report/same-db-refusal.json"; then exit 1; fi
 test ! -e "$work/same-db-target"
+"$python" "$repo/scripts/verification/phase7/verify_recovery_faults.py" "$work" "$report" "$GITHUB_SHA"
 # Actual restore to a fresh DB and fresh filesystem; no role or schema edits
 # after restore may conceal ACL loss. The offline canary below intentionally
 # performs mutations on this disposable candidate; it is not promoted live.
@@ -149,13 +155,21 @@ test ! -e "$work/restored/stale-cache.json"
 cmp "$work/source/documents/alpha.txt" "$work/restored/sources/alpha.txt"
 cmp "$work/source/documents/beta.txt" "$work/restored/sources/beta.txt"
 if recover --database snap_target --input "$work/snapshot.trag" --destination "$work/restored" > "$report/existing-target-refusal.json"; then exit 1; fi
+# Only the disposable offline canary gets runtime CONNECT after staged verification.
+pg psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'GRANT CONNECT ON DATABASE snap_target TO upgrade_app'
 DATABASE_URL="$(app_url snap_target)" DATA_DIR="$work/restored" STORE_PATH="$work/restored/vectors" "$python" "$fixture" --mode verify --version "$version" --root "$work/restored" --vector-root "$work/restored/vectors" --private "$work/private.json" --report "$report/canary.json"
+DATABASE_URL="$(app_url snap_target)" DATA_DIR="$work/restored" STORE_PATH="$work/restored/vectors" "$python" "$scale" --mode verify --vector-root "$work/restored/vectors" --sources "$work/restored/sources" --private "$work/scale-private.json" --report "$report/scale-canary.json"
 "$python" - "$report" "$started" "$GITHUB_SHA" <<'PY'
 import json,pathlib,sys,time
 p=pathlib.Path(sys.argv[1]);elapsed=time.monotonic()-float(sys.argv[2])
 assert elapsed<=900
 assert json.loads((p/"canary.json").read_text())["service_checks"]["status"]=="pass"
-(p/"recovery-drill.json").write_text(json.dumps({"status":"pass","source_sha":sys.argv[3],"drill_seconds_including_offline_auth_retrieval_mutation":elapsed,"limit_seconds":900,"scope":"3 synthetic tenants, 3 chunks; staged offline candidate, not live service readiness","postgres":"17","actual_pg_dump_restore":True},indent=2)+"\n")
+assert json.loads((p/"scale-canary.json").read_text())==json.loads((p/"scale-baseline.json").read_text())
+m=json.loads((p/"manifest-summary.json").read_text())
+assert m["tenant_count"]==10 and sum(m["vector_counts"].values())==2000
+assert json.loads((p/"restore.json").read_text())["runtime_connect"]=="disabled"
+assert json.loads((p/"negative-drill.json").read_text())["status"]=="pass"
+(p/"recovery-drill.json").write_text(json.dumps({"status":"pass","source_sha":sys.argv[3],"drill_seconds_including_offline_auth_retrieval_mutation":elapsed,"limit_seconds":900,"scope":"10 synthetic tenants, 1000 source IDs, 2000 chunks; staged offline candidate, not live service readiness","postgres":"17","actual_pg_dump_restore":True},indent=2)+"\n")
 PY
 ( cd "$work/source/داده"; sha256sum --check "$work/vector-before" )
 ( cd "$work/source/documents"; sha256sum --check "$work/sources-before" )

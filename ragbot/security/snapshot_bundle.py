@@ -248,6 +248,7 @@ def seal_snapshot(payload: Path, output: Path, key: bytes,
             stream.write(encryptor.tag)
             stream.flush()
             os.fsync(stream.fileno())
+        staged.chmod(0o600)
         # Authenticate the complete candidate before making it visible.
         with open_snapshot(staged, key, expected_revision=metadata["source_revision"],
                            work_dir=root.parent) as (_, verified):

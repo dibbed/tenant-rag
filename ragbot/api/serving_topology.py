@@ -40,7 +40,8 @@ def serving_owner(settings: Settings) -> Iterator[None]:
             lock = FileLock(str(root / ".tenantrag-api-owner.lock"), timeout=0)
             try:
                 stack.enter_context(lock)
-                if (root / ".tenantrag-recovery-pending").exists():
+                pending = root / ".tenantrag-recovery-pending"
+                if pending.exists() or pending.is_symlink():
                     raise RuntimeError("TenantRAG recovery candidate is not ready for serving")
             except Timeout as exc:
                 raise RuntimeError(

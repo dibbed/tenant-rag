@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from ragbot import __version__
 from ragbot.security.snapshot_bundle import (
     SnapshotError,
     open_snapshot,
@@ -29,7 +30,7 @@ def fixture(tmp_path):
     key = os.urandom(32)
     metadata = {
         "source_revision": "a" * 40,
-        "package_version": "2.0.0b2",
+        "package_version": __version__,
         "schema_revision": "phase5_0005",
         "scope": "whole-deployment",
         "key_ref": "fixture-key",
