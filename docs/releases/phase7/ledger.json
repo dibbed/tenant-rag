@@ -2569,7 +2569,7 @@
         },
         {
           "id": "P7-04-03",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Cache key identity and invalidation under failures",
           "scope": "Cache key identity and invalidation under failures",
           "files_read": [
@@ -2611,7 +2611,7 @@
             "tests/unit/test_performance_benchmarks.py"
           ],
           "red_evidence": "artifacts/04/cache-expansion-d287fa2/qualification.json",
-          "green_evidence": "artifacts/04/cache-expansion-d287fa2/qualification.json",
+          "green_evidence": "artifacts/04/cache-acceptance-244c170/qualification.json",
           "commands": [
             "isolated WSL pytest focused 128 nodes",
             "Ruff changed files",
@@ -2628,7 +2628,8 @@
             "Exact-head CI 21/21 success at c014854 with real redis:7-alpine and postgres:17 services; 1465 passed, 36 registered skips, 0 failed on Python 3.12; security suite manifest 462 nodes with 10 added and 0 removed.",
             "Reopened: 10 reproduced failures; 221+1 focused passes, 1 registered skip; 491 manifest nodes, all 465 retained; exact candidate source and manifest verified; Ruff/MyPy/Bandit and secret scan pass.",
             "Actual Redis 15/15 in both security and full lanes at 000ce47; 491/491 security per Python; actual PG 23/23, package, crash, recovery and upgrade pass. Full Python 3.11 1484 pass/36 skip; Python 3.12 1483 pass/36 skip/1 failed owner probe shutdown.",
-            "Expansion cache audit: 7/8 baseline red, final 226 pass/1 skip, 499 manifest nodes all 491 retained; 14 owner lifecycle tests pass under branch coverage; static/secret gates pass; five staged hashes match tested snapshots."
+            "Expansion cache audit: 7/8 baseline red, final 226 pass/1 skip, 499 manifest nodes all 491 retained; 14 owner lifecycle tests pass under branch coverage; static/secret gates pass; five staged hashes match tested snapshots.",
+            "Exact-head 244c170 all five workflows success; verification 21/21, full 1492 pass/36 skip each, security 499/499 each, real Redis 15/15 each in full and security, PG 23/23, all owner probes, package 5/5, upgrade/recovery/crash success; identical merge tree."
           ],
           "limitations": [
             "Local real Redis and Docker remain unavailable; the new clear() regression and the Redis failure matrix ran only in the CI service container with UUID-scoped synthetic keys.",
@@ -2637,7 +2638,8 @@
             "Local focused tests used Python 3.12.8 on Windows with SQLite and synthetic model doubles; no paid provider call and no performance number claimed.",
             "Bandit passes its blocking threshold with 94 low-severity findings; not a claim of zero findings. G04 remains ACTIVE; no merge or release.",
             "Prior exact-head CI success did not prove the missing actual transport/late-write cases or new reproduced defects. Prior acceptance superseded; 15 actual Redis cases are collected and required on new CI, not yet passed.",
-            "Prior exact-head cumulative CI failed owner-probe cleanup; original baseline passed locally, strengthened disposable supervisor test without changing supported shutdown. New-head CI required. No stable certification."
+            "Prior exact-head cumulative CI failed owner-probe cleanup; original baseline passed locally, strengthened disposable supervisor test without changing supported shutdown. New-head CI required. No stable certification.",
+            "Prior pending CI and owner probe regression resolved by cache-acceptance-244c170. Earlier expansion raw key limitation superseded by hashed profile keys; query strings remain local values. Other scoped limitations retained."
           ],
           "commit_sha": "d287fa288ee5e2700c774ec80e09eed5b477f6f2",
           "ci_run_ids": [
@@ -2650,7 +2652,12 @@
             48991012496,
             48991005946,
             48991006026,
-            48991006087
+            48991006087,
+            48993140899,
+            48993140933,
+            48993136814,
+            48993136837,
+            48993136855
           ],
           "artifacts": [
             "artifacts/04/cache-contract-d618e32/qualification.json",
@@ -2658,14 +2665,15 @@
             "CACHE_CONTRACT_AUDIT.md",
             "artifacts/04/cache-requalification-531f84c/qualification.json",
             "artifacts/04/cache-expansion-d287fa2/qualification.json",
-            "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md"
+            "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md",
+            "artifacts/04/cache-acceptance-244c170/qualification.json"
           ],
-          "next_action": "Qualify all required CI on the pushed candidate, including 499 mandatory security nodes, actual 15 Redis cases and owner probes; then accept P7-04-03 and resume P7-04-04.",
+          "next_action": "Accepted within supported cache scope; P7-04-04 active.",
           "depends_on": "P7-04-02"
         },
         {
           "id": "P7-04-04",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Bound inference, timeouts, admission and shutdown",
           "scope": "Bound inference, timeouts, admission and shutdown",
           "files_read": [
@@ -2711,7 +2719,7 @@
           "artifacts": [
             "artifacts/04/health-probe-bounds/qualification.json"
           ],
-          "next_action": "Resume existing health-probe-qualified bounded inference work only after P7-04-03 requalification.",
+          "next_action": "Implement and qualify bounded native inference, provider deadlines, admission and shutdown in order; retain health checkpoint.",
           "depends_on": "P7-04-03"
         },
         {
@@ -2742,7 +2750,8 @@
         "artifacts/04/owner-ci-regression-7e125a6/qualification.json",
         "artifacts/04/cache-requalification-531f84c/qualification.json",
         "artifacts/04/cache-expansion-d287fa2/qualification.json",
-        "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md"
+        "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md",
+        "artifacts/04/cache-acceptance-244c170/qualification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -2779,6 +2788,10 @@
         {
           "date": "2026-12-12T15:42:59.309927+00:00",
           "decision": "Actual Redis matrix complete at prior head 000ce47, but full Python 3.12 CI failed owner-probe cleanup. New expansion cache privacy/bounds defects reproduced and fixed; owner probe strengthened. P7-04-03 remains IN_PROGRESS at d287fa288ee5e2700c774ec80e09eed5b477f6f2. G04 ACTIVE; P7-04-04 paused."
+        },
+        {
+          "date": "2026-12-12T16:50:06.772539+00:00",
+          "decision": "P7-04-03 accepted on exact head 244c170 after all five workflows passed. P7-04-04 active; G04 remains ACTIVE."
         }
       ]
     },
