@@ -850,3 +850,5 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [qualification.json](artifacts/04/mutation-ordering-3f18656/qualification.json) SHA-256 `d8dfa11c186e57c34da773ee8d0be92bb20b23b4ce37e285e42b80a2d86093de`
 
 - [MUTATION_ORDERING_AUDIT.md](MUTATION_ORDERING_AUDIT.md) SHA-256 `f5582fc87f35577821c511facaabe9c227cf3f2cdf7e880b919799844604546c`
+
+- [qualification.json](artifacts/04/mutation-acceptance-cf6cf68/qualification.json) SHA-256 `2d452a3bfb10544ba09c0240f71c73b0dcd5dc03a83512a291649fbf5886d77b`

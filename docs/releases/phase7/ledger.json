@@ -2498,7 +2498,7 @@
         },
         {
           "id": "P7-04-02",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Mutation/query ordering and revision semantics",
           "scope": "Mutation/query ordering and revision semantics",
           "files_read": [
@@ -2531,14 +2531,15 @@
             "docs/releases/phase7/artifacts/04/mutation-ordering-3f18656/qualification.json"
           ],
           "red_evidence": "artifacts/04/mutation-ordering-3f18656/qualification.json",
-          "green_evidence": "artifacts/04/mutation-ordering-3f18656/qualification.json",
+          "green_evidence": "artifacts/04/mutation-acceptance-cf6cf68/qualification.json",
           "commands": [
             "Isolated exact-base WSL pytest deterministic Event/thread barriers and actual FAISS/ASGI fixtures; 114 focused passing; official security manifest update/check; Ruff, blocking MyPy/Bandit; staged hashes and secret scan."
           ],
           "assertions": [
             "All 18 required interleavings mapped to local tests; 9 baseline red, supplementary red checks, final 114/114 focused green.",
             "Known-reservation compensation, native write permit drain, response and cache publication checks, same-tenant rejection and independent tenants, LRU capacity and global reset admission, durable dirty fence and ABA-safe local revision.",
-            "Security manifest 430/430 collected, 404 old IDs preserved, 26 added; exact staged SHA-256 verified."
+            "Security manifest 430/430 collected, 404 old IDs preserved, 26 added; exact staged SHA-256 verified.",
+            "Exact-head cumulative PR CI 21/21, 1432 passed/36 skipped per interpreter, dedicated security 430/430 each, PostgreSQL 23/23, all 9 actual Redis regressions each, package 5/5 applicable, actual crash/recovery and immutable 1.0.0/b1 upgrade green. PR merge tree equals candidate."
           ],
           "limitations": [
             "Local WSL Python 3.12.14, real FAISS files and ASGI router with synthetic model/accounting doubles; not a new real PostgreSQL/Redis or real-model qualification. Actual CI and G03 regression workflows required at current product head.",
@@ -2547,20 +2548,28 @@
             "LRU capacity rejects a new tenant store when all cached candidates are active; no unbounded pin overflow. Store eviction removes cache references rather than closing an active object.",
             "Local query reservation compensation covers known reservations on unsuccessful service exit; ambiguous DB transaction outcomes, repeated cancellation during DB compensation, delivery after service completion and accounting across midnight are not separately certified here.",
             "Local generation label does not certify complete cache key identity, Redis distributed helper semantics, cache citation shape or bounded cache cleanup; P7-04-03 remains TODO.",
-            "No stable release, version bump, PR merge, or G04 certification."
+            "No stable release, version bump, PR merge, or G04 certification.",
+            "Previously pending cumulative evidence resolved by mutation-acceptance-cf6cf68; other task-specific limitations retained."
           ],
           "commit_sha": "3f186560fdeb6c8058f09b2b0a32d3e56be254ab",
-          "ci_run_ids": [],
+          "ci_run_ids": [
+            48968526479,
+            48968526414,
+            48968523031,
+            48968523016,
+            48968523024
+          ],
           "artifacts": [
             "artifacts/04/mutation-ordering-3f18656/qualification.json",
-            "MUTATION_ORDERING_AUDIT.md"
+            "MUTATION_ORDERING_AUDIT.md",
+            "artifacts/04/mutation-acceptance-cf6cf68/qualification.json"
           ],
-          "next_action": "Check exact-head verification/security, package, actual crash/recovery/upgrade workflows; record cumulative evidence before closing P7-04-02 or entering P7-04-03.",
+          "next_action": "Completed within mutation ordering scope; P7-04-03 active.",
           "depends_on": "P7-04-01"
         },
         {
           "id": "P7-04-03",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Cache key identity and invalidation under failures",
           "scope": "Cache key identity and invalidation under failures",
           "files_read": [],
@@ -2573,7 +2582,7 @@
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [],
-          "next_action": "Cache key identity and invalidation under failures",
+          "next_action": "Audit live cache identity and helper usage; reproduce and fix cache payload and identity/bounds/lifecycle defects; execute isolated real Redis failure matrix before closing.",
           "depends_on": "P7-04-02"
         },
         {
@@ -2640,6 +2649,10 @@
         {
           "date": "2026-12-12T11:25:14.724927+00:00",
           "decision": "P7-04-02 local green on 3f18656, 114/114, 430 manifest collection, real FAISS and ASGI synthetic provider/accounting. Remains IN_PROGRESS pending cumulative CI and actual G03 regression; G04 remains ACTIVE."
+        },
+        {
+          "date": "2026-12-12T11:38:31.466911+00:00",
+          "decision": "P7-04-02 FIXED_VERIFIED at qualified head cf6cf68; exact tree cumulative CI success, P7-04-03 IN_PROGRESS. G04 remains ACTIVE."
         }
       ]
     },
