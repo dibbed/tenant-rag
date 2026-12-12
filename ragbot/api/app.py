@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import inspect
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Any
 
@@ -52,68 +51,62 @@ async def _service_lifespan(app: FastAPI) -> AsyncIterator[None]:
     Initializes heavy services (retriever, embedder, vector store, QA chain)
     once on startup and ensures clean shutdown and resource release on exit.
     """
+    from ragbot.configs.settings import settings
+
     logger.info("Initializing RAGBot API application lifecycle...")
-    try:
-        if getattr(app.state, "integration_service", None) is not None:
-            integration_service = app.state.integration_service
-            if not getattr(integration_service, "_initialized", False):
-                await integration_service.initialize()
-            app.state.rag_service = integration_service.get_rag_service()
-        else:
-            integration_service = await get_integration_service()
-            app.state.integration_service = integration_service
-            app.state.rag_service = integration_service.get_rag_service()
-
-        # Initialize plugin system if enabled
-        if app.state.rag_service:
-            from ragbot.configs.settings import settings
-
-            plugins_cfg = getattr(settings, "plugins", object())
-            if (getattr(plugins_cfg, "enabled", False) or getattr(
-                settings, "auto_load_plugins", False
-            )) and hasattr(app.state.rag_service, "initialize_plugin_system"):
-                await app.state.rag_service.initialize_plugin_system()
-
-        logger.info("RAGBot application services initialized successfully")
-    except Exception as exc:
-        logger.error(f"Failed to initialize shared services during startup: {exc}")
-        app.state.integration_service = None
-        app.state.rag_service = None
-
-    # Security (C9): delete expired rate limit records even when no request
-    # arrives, and release the shared rate limit store on shutdown.
+    service = getattr(app.state, "integration_service", None)
     rate_limiter = getattr(app.state, "rate_limiter", None)
-    if rate_limiter is not None:
-        rate_limiter.start_background_sweep()
-
-    yield
-
-    logger.info("Shutting down RAGBot API application services...")
-    if rate_limiter is not None:
-        await rate_limiter.aclose()
     try:
-        # Gracefully stop active plugins
-        if app.state.rag_service and getattr(
-            app.state.rag_service, "plugin_manager", None
-        ):
-            try:
-                active_pids = list(
-                    app.state.rag_service.plugin_manager.active_plugins.keys()
-                )
-                for pid in active_pids:
-                    await app.state.rag_service.plugin_manager.stop_plugin(pid)
-            except Exception as plug_err:
-                logger.warning(f"Error stopping plugins during shutdown: {plug_err}")
+        try:
+            if service is None:
+                if settings.multi_tenant.enabled:
+                    service = await get_integration_service(fresh_owner=True)
+                else:
+                    service = await get_integration_service()
+            elif not getattr(service, "_initialized", False):
+                await service.initialize()
+            app.state.integration_service = service
+            app.state.rag_service = service.get_rag_service()
+            if settings.multi_tenant.enabled and app.state.rag_service is None:
+                raise RuntimeError("Required managed RAG service missing")
+            rag = app.state.rag_service
+            plugins_cfg = getattr(settings, "plugins", object())
+            if rag and (getattr(plugins_cfg, "enabled", False) or getattr(
+                settings, "auto_load_plugins", False
+            )) and hasattr(rag, "initialize_plugin_system"):
+                await rag.initialize_plugin_system()
+            logger.info("RAGBot application services initialized successfully")
+        except Exception as exc:
+            logger.error("Shared service startup failed", error_type=type(exc).__name__)
+            app.state.integration_service = None
+            app.state.rag_service = None
+            if settings.multi_tenant.enabled:
+                raise RuntimeError("Managed service startup failed") from exc
 
-        svc = getattr(app.state, "integration_service", None)
-        if svc is not None and hasattr(svc, "shutdown"):
-            shutdown_res = svc.shutdown()
-            if inspect.isawaitable(shutdown_res):
-                await shutdown_res
-        await shutdown_integration_service()
-        logger.info("RAGBot API application shutdown complete")
-    except Exception as exc:
-        logger.error(f"Error during application shutdown: {exc}")
+        if rate_limiter is not None:
+            rate_limiter.start_background_sweep()
+        yield
+    finally:
+        # Keep the outer owner context held during cleanup, even when startup,
+        # the ASGI lifespan body, or the rate limiter fails.
+        try:
+            if rate_limiter is not None:
+                await rate_limiter.aclose()
+        finally:
+            try:
+                rag = getattr(app.state, "rag_service", None)
+                if rag and getattr(rag, "plugin_manager", None):
+                    try:
+                        for pid in list(rag.plugin_manager.active_plugins):
+                            await rag.plugin_manager.stop_plugin(pid)
+                    except Exception as exc:
+                        logger.warning("Plugin shutdown failed", error_type=type(exc).__name__)
+                if service is not None:
+                    await shutdown_integration_service(service)
+                logger.info("RAGBot API application shutdown complete")
+            finally:
+                app.state.integration_service = None
+                app.state.rag_service = None
 
 
 def create_app(lifespan_context: Any = lifespan) -> FastAPI:
