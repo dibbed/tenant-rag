@@ -675,14 +675,14 @@ async def test_semantic_invalidation_cannot_reuse_prior_generation(service_fixtu
     service.invalidate_tenant_caches = RAGService.invalidate_tenant_caches.__get__(service)
     try:
         for tenant in ("alpha", "beta"):
-            await cache.cache_answer(
-                "fixture", f"prior {tenant}", ["synthetic"], {},
-                confidence_score=1.0, tenant_id=tenant,
-                **service._cache_version_context(tenant_id=tenant, has_retriever=True),
-            )
+            # Seed through the live service, so even the older mutation
+            # regression uses a genuine versioned citation snapshot.
+            service._generate_answer.return_value = f"prior {tenant}"
+            assert (await service.query_documents("fixture", top_k=1, tenant_id=tenant)).answer == f"prior {tenant}"
+        assert len(cache.cache) == 2
         old_revision = service._index_revision_context("alpha")
         beta_revision = service._index_revision_context("beta")
-        assert (await service.query_documents("fixture", tenant_id="alpha")).answer == "prior alpha"
+        assert (await service.query_documents("fixture", top_k=1, tenant_id="alpha")).metadata["cached"] is True
         if clear_failure:
             # Explicit failure must never ACK: the durable dirty fence rejects
             # even a known-good prior cache entry while beta remains available.
@@ -694,9 +694,9 @@ async def test_semantic_invalidation_cannot_reuse_prior_generation(service_fixtu
             with pytest.raises(TenantStorageError):
                 assert_no_pending(data)
             with pytest.raises(TenantStorageError):
-                await service.query_documents("fixture", tenant_id="alpha")
+                await service.query_documents("fixture", top_k=1, tenant_id="alpha")
             assert service._index_revision_context("beta") == beta_revision
-            assert (await service.query_documents("fixture", tenant_id="beta")).answer == "prior beta"
+            assert (await service.query_documents("fixture", top_k=1, tenant_id="beta")).answer == "prior beta"
             return
 
         # A cache implementation that returns success without deleting or
@@ -712,7 +712,7 @@ async def test_semantic_invalidation_cannot_reuse_prior_generation(service_fixtu
         service._tenant_retrievers["alpha"].retrieve.return_value = list(alpha.documents.values())
         service._generate_answer.return_value = "fresh alpha"
         assert (await service.query_documents("fixture", top_k=1, tenant_id="alpha")).answer == "fresh alpha"
-        assert (await service.query_documents("fixture", tenant_id="beta")).answer == "prior beta"
+        assert (await service.query_documents("fixture", top_k=1, tenant_id="beta")).answer == "prior beta"
     finally:
         if cache._cleanup_task is not None:
             cache._cleanup_task.cancel()
@@ -748,3 +748,359 @@ async def test_global_reset_refuses_active_writer_and_preserves_tenant_generatio
     assert set(FAISSVectorStore(index_path=str(beta.index_path), dimension=4).documents) == beta_ids
     assert not service._active_mutations
     assert not service._global_reset_in_progress
+
+async def _prepare_cache_contract(service_fixture, monkeypatch):
+    service, _, _, alpha, _ = service_fixture
+    assert (await service.ingest_document(
+        "synthetic", "text", metadata={"source": "fixture.pdf", "page": 2}, tenant_id="alpha"
+    )).success
+    _prepare_query(service, alpha)
+    embedder = MagicMock()
+    embedder.embed_texts = AsyncMock(return_value=[[1., 0., 0., 0.]])
+    cache = SemanticCache(embedder=embedder)
+    service.semantic_cache = cache
+    monkeypatch.setattr(settings, "enable_redis", False)
+    return service, cache
+
+
+@pytest.mark.asyncio
+async def test_cache_hit_preserves_response_grounding(service_fixture, monkeypatch):
+    service, cache = await _prepare_cache_contract(service_fixture, monkeypatch)
+    try:
+        first = await service.query_documents("fixture", top_k=1, tenant_id="alpha")
+        second = await service.query_documents("fixture", top_k=1, tenant_id="alpha")
+        assert service._generate_answer.await_count == 1
+        assert second.metadata["cached"] is True
+        assert second.sources == first.sources == ["fixture.pdf"]
+        assert second.retrieved_chunks == first.retrieved_chunks
+        assert second.metadata["citations"] == first.metadata["citations"]
+        assert second.metadata["references"] == first.metadata["references"]
+        assert second.metadata["citations"][0]["document_id"]
+        assert second.metadata["tenant_id"] == "alpha"
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("changed", ["language", "top_k", "threshold", "model", "retrieval", "history"])
+async def test_cache_answer_request_identity(service_fixture, monkeypatch, changed):
+    service, cache = await _prepare_cache_contract(service_fixture, monkeypatch)
+    question = "Which policy document gives the required retention duration for customer records?"
+    kwargs = {"lang": "en", "top_k": 1, "similarity_threshold": 0.1, "tenant_id": "alpha"}
+    try:
+        first = await service.query_documents(question, **kwargs)
+        assert first.answer == "synthetic prior answer"
+        assert len(cache.cache) == 1
+        if changed == "language":
+            kwargs["lang"] = "fa"
+        elif changed == "top_k":
+            kwargs["top_k"] = 2
+        elif changed == "threshold":
+            kwargs["similarity_threshold"] = 0.9
+        elif changed == "model":
+            monkeypatch.setattr(settings.llm, "model", "synthetic-other-model")
+        elif changed == "retrieval":
+            monkeypatch.setattr(settings.retrieve, "hybrid_default_alpha", 0.13)
+        else:
+            kwargs["conversation_history"] = [{"role": "user", "content": "Previous user context"}]
+            assert service._contextualize_retrieval_query(question, kwargs["conversation_history"]) == question
+        service._generate_answer.return_value = "fresh answer"
+        result = await service.query_documents(question, **kwargs)
+        assert result.answer == "fresh answer"
+        assert service._generate_answer.await_count == 2
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
+
+
+@pytest.mark.asyncio
+async def test_semantic_cache_defensive_copy_and_bounded_embeddings():
+    embedder = MagicMock()
+    embedder.embed_texts = AsyncMock(return_value=[[1., 0., 0., 0.]])
+    cache = SemanticCache(max_size=3, embedder=embedder)
+    context = ["original"]
+    metadata = {"sources": ["fixture.pdf"]}
+    try:
+        await cache.cache_answer("first", "answer", context, metadata, tenant_id="alpha")
+        context.append("changed")
+        metadata["sources"].append("changed")
+        hit = await cache.get_similar_answer("first", tenant_id="alpha")
+        assert hit.context == ["original"]
+        assert hit.metadata == {"sources": ["fixture.pdf"]}
+        hit.context.append("changed after read")
+        hit.metadata["sources"].append("changed after read")
+        again = await cache.get_similar_answer("first", tenant_id="alpha")
+        assert again.context == ["original"]
+        assert again.metadata == {"sources": ["fixture.pdf"]}
+        for i in range(20):
+            await cache.get_similar_answer(f"unique query {i}", tenant_id="alpha")
+        assert len(cache.embedding_cache) <= cache.max_size
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
+
+
+@pytest.mark.asyncio
+async def test_semantic_cache_key_is_unambiguous():
+    cache = SemanticCache()
+    try:
+        first = cache._generate_cache_key("query", [1.0], tenant_id="alpha", index_version="a|b", embedding_model="c")
+        second = cache._generate_cache_key("query", [1.0], tenant_id="alpha", index_version="a", embedding_model="b|c")
+        assert first != second
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
+
+@pytest.mark.asyncio
+async def test_live_cache_does_not_infer_equivalence_from_embedding_alone(service_fixture, monkeypatch):
+    service, cache = await _prepare_cache_contract(service_fixture, monkeypatch)
+    try:
+        # The synthetic embedder produces the same vector; neither question
+        # contains a distinct numeric/date/negation fact signature.
+        await service.query_documents("fixture", top_k=1, tenant_id="alpha")
+        service._generate_answer.return_value = "fresh answer"
+        result = await service.query_documents("unrelated", top_k=1, tenant_id="alpha")
+        assert result.answer == "fresh answer"
+        assert service._generate_answer.await_count == 2
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("corruption", ["tenant", "source_shape", "missing_schema"])
+async def test_live_cache_rejects_malformed_or_wrong_tenant_snapshot(service_fixture, monkeypatch, corruption):
+    service, cache = await _prepare_cache_contract(service_fixture, monkeypatch)
+    try:
+        await service.query_documents("fixture", top_k=1, tenant_id="alpha")
+        entry = next(iter(cache.cache.values()))
+        if corruption == "tenant":
+            entry.tenant_id = "beta"
+        elif corruption == "source_shape":
+            entry.metadata["sources"] = "not a source list"
+        else:
+            entry.metadata.pop("response_schema", None)
+        service._generate_answer.return_value = "fresh answer"
+        result = await service.query_documents("fixture", top_k=1, tenant_id="alpha")
+        assert result.answer == "fresh answer"
+        assert service._generate_answer.await_count == 2
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
+
+
+@pytest.mark.asyncio
+async def test_memory_cache_defensive_copy():
+    from ragbot.caching.memory_cache import MemoryCache
+
+    cache = MemoryCache(max_size=3)
+    payload = {"sources": ["fixture.pdf"]}
+    try:
+        assert await cache.set("synthetic-key", payload)
+        payload["sources"].append("changed after write")
+        hit = await cache.get("synthetic-key")
+        assert hit == {"sources": ["fixture.pdf"]}
+        hit["sources"].append("changed after read")
+        assert await cache.get("synthetic-key") == {"sources": ["fixture.pdf"]}
+    finally:
+        await cache.close()
+
+
+@pytest.mark.asyncio
+async def test_semantic_embedding_cache_bound_even_without_answer_hits():
+    embedder = MagicMock()
+    embedder.embed_texts = AsyncMock(return_value=[[1., 0., 0., 0.]])
+    cache = SemanticCache(max_size=3, embedder=embedder)
+    try:
+        for i in range(20):
+            assert await cache.get_similar_answer(f"unique query {i}", tenant_id="alpha") is None
+        assert len(cache.embedding_cache) <= cache.max_size
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
+
+@pytest.mark.asyncio
+async def test_cache_manager_cancellation_releases_partial_backends(monkeypatch):
+    import importlib
+
+    from ragbot.caching.cache_manager import CacheConfig, CacheManager
+    from ragbot.caching.memory_cache import MemoryCache
+    from ragbot.caching.redis_cache import RedisCache
+
+    module = importlib.import_module("ragbot.caching.cache_manager")
+    monkeypatch.setattr(settings, "enable_redis", True)
+    entered, release = asyncio.Event(), asyncio.Event()
+    memory_backends, redis_backends = [], []
+
+    def memory_factory(*args, **kwargs):
+        backend = MemoryCache(*args, **kwargs)
+        memory_backends.append(backend)
+        return backend
+
+    async def blocked_ping():
+        entered.set()
+        await release.wait()
+        return True
+
+    def redis_factory(*args, **kwargs):
+        backend = RedisCache(*args, **kwargs)
+        backend.ping = blocked_ping if not redis_backends else AsyncMock(return_value=True)
+        backend.close = AsyncMock(wraps=backend.close)
+        redis_backends.append(backend)
+        return backend
+
+    monkeypatch.setattr(module, "MemoryCache", memory_factory)
+    monkeypatch.setattr(module, "RedisCache", redis_factory)
+    manager = CacheManager(CacheConfig(semantic_enabled=False))
+    startup = asyncio.create_task(manager.initialize())
+    try:
+        await asyncio.wait_for(entered.wait(), 5)
+        startup.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await startup
+        assert not manager._initialized
+        assert manager._l1_cache is None and manager._l2_cache is None
+        assert memory_backends[0]._cleanup_task.done()
+        redis_backends[0].close.assert_awaited_once()
+        await manager.initialize()
+        assert manager._initialized and manager._l2_cache is redis_backends[1]
+    finally:
+        release.set()
+        await manager.close()
+        for backend in memory_backends:
+            await backend.close()
+        for backend in redis_backends:
+            await backend.close()
+
+
+@pytest.mark.asyncio
+async def test_cache_manager_failed_ping_closes_unpublished_client(monkeypatch):
+    import importlib
+
+    from ragbot.caching.cache_manager import CacheConfig, CacheManager
+    from ragbot.caching.redis_cache import RedisCache
+
+    module = importlib.import_module("ragbot.caching.cache_manager")
+    monkeypatch.setattr(settings, "enable_redis", True)
+    candidate = RedisCache()
+    candidate.ping = AsyncMock(return_value=False)
+    candidate.close = AsyncMock(wraps=candidate.close)
+    monkeypatch.setattr(module, "RedisCache", lambda **_kwargs: candidate)
+    manager = CacheManager(CacheConfig(l1_enabled=False, semantic_enabled=False))
+    try:
+        await manager.initialize()
+        assert manager._initialized and manager._l2_cache is None
+        candidate.close.assert_awaited_once()
+    finally:
+        await manager.close()
+        await candidate.close()
+
+
+@pytest.mark.asyncio
+async def test_cache_manager_close_stops_semantic_cleanup(monkeypatch):
+    from ragbot.caching.cache_manager import CacheConfig, CacheManager
+
+    monkeypatch.setattr(settings.semantic_cache, "enable_semantic_cache", True)
+    manager = CacheManager(CacheConfig(l1_enabled=False, l2_enabled=False))
+    await manager.initialize()
+    cache = manager._semantic_cache
+    assert cache is not None
+    task = cache._cleanup_task
+    assert task is not None
+    try:
+        await manager.close()
+        assert task.done()
+        assert manager._semantic_cache is None
+    finally:
+        if not task.done():
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+
+
+@pytest.mark.asyncio
+async def test_adaptive_cache_bookkeeping_stays_bounded():
+    from ragbot.caching.adaptive_cache import AdaptiveCache
+
+    embedder = MagicMock()
+    embedder.embed_texts = AsyncMock(return_value=[[1., 0., 0., 0.]])
+    cache = AdaptiveCache(max_size=3, embedder=embedder, eviction_strategy="adaptive")
+    try:
+        for i in range(12):
+            await cache.cache_answer(f"unique {i}", "answer", [], {}, tenant_id="alpha")
+        for _ in range(12):
+            await cache.cache_answer("repeat", "answer", [], {}, tenant_id="alpha")
+        assert len(cache.cache) <= 3
+        assert len(cache.access_patterns) <= 3
+        assert len(cache.temporal_patterns) <= 3
+        assert len(cache.quality_scores) <= 3
+        assert len(cache.eviction_history) <= 3
+        assert len(cache.temporal_patterns["repeat"]) <= 3
+        assert len(cache._key_bucket) == len(cache.cache)
+        await cache.clear_cache("alpha")
+        assert not cache.access_patterns and not cache.temporal_patterns and not cache.quality_scores
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
+
+
+@pytest.mark.asyncio
+async def test_semantic_cache_bounded_epochs_do_not_reuse_prior_revision():
+    cache = SemanticCache(max_size=2)
+    try:
+        old_alpha = cache.bump_index_version("alpha")
+        cache.bump_index_version("beta")
+        cache.bump_index_version("gamma")
+        assert len(cache._tenant_epochs) <= 2
+        assert cache.get_index_version("alpha") != old_alpha
+        old_unseen = cache.get_index_version("unseen")
+        cache.bump_index_version()
+        assert cache.get_index_version("unseen") != old_unseen
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
+
+
+@pytest.mark.asyncio
+async def test_exact_cache_helper_has_unambiguous_identity_and_payload(monkeypatch):
+    from ragbot.caching.cache_manager import CacheConfig, CacheManager
+
+    monkeypatch.setattr(settings, "enable_redis", False)
+    manager = CacheManager(CacheConfig(semantic_enabled=False, l2_enabled=False))
+    manager.query_cache_enabled = True
+    try:
+        one = manager._build_query_cache_key("q", "en", "p|top_k=1", tenant_id="alpha")
+        two = manager._build_query_cache_key("q", "en", "p", top_k=1, tenant_id="alpha")
+        assert one != two
+        await manager.initialize()
+        assert await manager._l1_cache.set(two, ["malformed payload"])
+        assert await manager.get_cached_query_result("q", "en", "p", top_k=1, tenant_id="alpha") is None
+    finally:
+        await manager.close()
+
+
+def test_redis_envelope_rejects_boolean_version():
+    from ragbot.caching.redis_cache import RedisCache
+
+    cache = RedisCache()
+    with pytest.raises(ValueError):
+        cache._deserialize(b'{"version":true,"value":{"answer":"synthetic"}}')

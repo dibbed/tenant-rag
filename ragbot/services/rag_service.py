@@ -7,7 +7,10 @@ including document ingestion, query processing, and health monitoring.
 
 import asyncio
 import contextlib
+import copy
 import hashlib
+import json
+import math
 import shutil
 import time
 import uuid
@@ -1658,10 +1661,13 @@ class RAGService:
         top_k = top_k or settings.rag.top_k
         index_revision = self._index_revision_context(tenant_id)
         retriever = self.get_retriever(tenant_id)
-        cache_ctx = self._cache_version_context(
-            tenant_id=tenant_id,
-            has_retriever=retriever is not None,
-        )
+        def current_cache_context() -> dict[str, str]:
+            return self._cache_version_context(
+                tenant_id=tenant_id, has_retriever=retriever is not None,
+                lang=lang, top_k=top_k, similarity_threshold=similarity_threshold,
+            )
+
+        cache_ctx = current_cache_context()
         retrieval_query = self._contextualize_retrieval_query(
             question, conversation_history
         )
@@ -1671,6 +1677,7 @@ class RAGService:
         # in a Redis-configured deployment, including Redis connection failures.
         use_semantic_cache = (
             self.semantic_cache is not None
+            and not conversation_history
             and retrieval_query == question
             and not (tenant_id is not None and settings.enable_redis)
         )
@@ -1679,25 +1686,21 @@ class RAGService:
                 cached_result = await self.semantic_cache.get_similar_answer(
                     question,
                     tenant_id=tenant_id,
+                    exact_query=True,
                     **cache_ctx,
                 )
-                if cached_result and index_revision == self._index_revision_context(tenant_id) and cache_ctx == self._cache_version_context(
-                    tenant_id=tenant_id, has_retriever=retriever is not None
+                cached_qr = None
+                if (
+                    cached_result
+                    and index_revision == self._index_revision_context(tenant_id)
+                    and cache_ctx == current_cache_context()
                 ):
-                    logger.info("Found semantically similar answer in cache")
-                    cached_qr = QueryResult(
-                        answer=cached_result.answer,
-                        sources=cached_result.context,
-                        confidence_score=cached_result.confidence_score,
-                        processing_time=time.time() - start_time,
-                        language=lang,
-                        retrieved_chunks=cached_result.context,
-                        metadata={
-                            **cached_result.metadata,
-                            "cached": True,
-                            **({"tenant_id": tenant_id} if tenant_id else {}),
-                        },
+                    cached_qr = self._validated_cached_response(
+                        cached_result, question, lang, top_k, similarity_threshold,
+                        tenant_id, start_time,
                     )
+                if cached_qr is not None:
+                    logger.info("Found matching versioned answer in cache")
                     await self._trigger_plugin_hooks(
                         HookType.PRE_RESPONSE,
                         {
@@ -2035,9 +2038,7 @@ class RAGService:
                 and self.semantic_cache is not None
                 and confidence_score > 0.7
                 and index_revision == self._index_revision_context(tenant_id)
-                and cache_ctx == self._cache_version_context(
-                    tenant_id=tenant_id, has_retriever=retriever is not None
-                )
+                and cache_ctx == current_cache_context()
             ):
                 try:
                     await self.semantic_cache.cache_answer(
@@ -2045,11 +2046,11 @@ class RAGService:
                         answer=answer_text,
                         context=context_texts,
                         metadata={
+                            **{k: v for k, v in (result.metadata or {}).items() if k != "question"},
+                            "response_schema": 1,
                             "language": lang,
-                            "timestamp": time.time(),
-                            "top_k": top_k,
-                            "similarity_threshold": similarity_threshold,
-                            "retrieved_count": len(scoped_chunks),
+                            "sources": result.sources,
+                            "retrieved_chunks": result.retrieved_chunks,
                         },
                         confidence_score=confidence_score,
                         tenant_id=tenant_id,
@@ -2939,11 +2940,71 @@ class RAGService:
             self._leave_tenant_mutation(marker)
             self._unregister_active_mutation()
 
+    @staticmethod
+    def _validated_cached_response(
+        entry: Any, question: str, lang: str, top_k: int,
+        similarity_threshold: float | None, tenant_id: str | None,
+        start_time: float,
+    ) -> QueryResult | None:
+        """Reject legacy, malformed or differently scoped answer snapshots."""
+        metadata = getattr(entry, "metadata", None)
+        if (
+            getattr(entry, "tenant_id", None) != tenant_id
+            or getattr(entry, "query", None) != question
+            or not isinstance(getattr(entry, "answer", None), str)
+            or not isinstance(metadata, dict)
+            or metadata.get("response_schema") != 1
+            or metadata.get("language") != lang
+            or metadata.get("top_k") != top_k
+            or metadata.get("similarity_threshold") != similarity_threshold
+            or metadata.get("tenant_id") != tenant_id
+        ):
+            return None
+        for key in ("sources", "retrieved_chunks", "references"):
+            value = metadata.get(key)
+            if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+                return None
+        citations = metadata.get("citations")
+        count = metadata.get("retrieved_count")
+        confidence = getattr(entry, "confidence_score", None)
+        if (
+            not isinstance(citations, list)
+            or not all(isinstance(item, dict) for item in citations)
+            or type(count) is not int or count < 0
+            or not isinstance(confidence, int | float)
+            or isinstance(confidence, bool)
+            or not math.isfinite(confidence) or not 0 <= confidence <= 1
+        ):
+            return None
+        for citation in citations:
+            if (
+                not isinstance(citation.get("span"), dict)
+                or (citation.get("source") is not None and not isinstance(citation["source"], str))
+                or any(citation.get(key) is not None and not isinstance(citation[key], str)
+                       for key in ("document_id", "chunk_id"))
+            ):
+                return None
+        snapshot = copy.deepcopy(metadata)
+        sources = snapshot.pop("sources")
+        previews = snapshot.pop("retrieved_chunks")
+        snapshot.pop("response_schema")
+        snapshot.pop("language")
+        snapshot["question"] = question
+        snapshot["cached"] = True
+        return QueryResult(
+            answer=entry.answer, sources=sources, confidence_score=float(confidence),
+            processing_time=time.time() - start_time, language=lang,
+            retrieved_chunks=previews, metadata=snapshot,
+        )
+
     def _cache_version_context(
         self,
         *,
         tenant_id: str | None,
         has_retriever: bool,
+        lang: str = "en",
+        top_k: int | None = None,
+        similarity_threshold: float | None = None,
     ) -> dict[str, str]:
         """Return version/model/strategy namespace attributes for semantic cache entries."""
         index_version = "v1"
@@ -2962,14 +3023,43 @@ class RAGService:
         )
         strategy = "advanced" if has_retriever else "basic"
         cfg = settings.advanced_retrieval
-        if has_retriever and cfg.experimental_fusion != "legacy":
-            # Experimental scores and windows are not interchangeable with legacy cache entries.
-            strategy = (
-                f"experimental:{cfg.experimental_fusion}:{cfg.experimental_candidate_window}:"
-                f"{cfg.experimental_sparse_weight}:{cfg.experimental_normalization}:{cfg.experimental_rank_constant}:"
-                f"{cfg.enable_hybrid}:{cfg.keyword_search_enabled}:{cfg.enable_expansion}:"
-                f"{cfg.enable_reranking}:{cfg.reranker_model}:{cfg.reranker_threshold}"
-            )
+        chain = getattr(self, "qa_chain", None)
+        embedder = getattr(self, "embedder", None)
+        # Tenant authorization exposes the same corpus to all authorized query
+        # principals in the reference profile. No document-level ACL is supported.
+        # Only non-secret output-affecting settings are included.
+        profile = {
+            "language": lang,
+            "top_k": top_k or settings.rag.top_k,
+            "similarity_threshold": similarity_threshold,
+            "max_context_tokens": getattr(settings.rag, "max_context_tokens", 4000),
+            "max_question_chars": getattr(settings.rag, "max_question_chars", 2000),
+            "scope": "authorized-tenant-corpus" if tenant_id is not None else "default-corpus",
+            "vector_backend": settings.vector_db,
+            "similarity_metric": settings.store.similarity_metric,
+            "advanced": cfg.model_dump(mode="json") if has_retriever else None,
+            "retrieval": settings.retrieve.model_dump(mode="json"),
+            "embedding": [settings.embedding.provider, settings.embedding.model,
+                          str(getattr(embedder, "revision", "")),
+                          type(embedder).__qualname__, emb_model],
+            "llm": [settings.llm.provider, settings.llm.model, settings.llm.hf_model,
+                    settings.llm.temperature, settings.llm.max_tokens,
+                    str(getattr(chain, "llm_provider", "")),
+                    str(getattr(chain, "model_name", "")),
+                    str(getattr(chain, "hf_model", "")),
+                    str(getattr(chain, "temperature", "")),
+                    str(getattr(chain, "max_tokens", "")),
+                    str(getattr(chain, "revision", ""))],
+            "filter": [str(getattr(settings.vector_store, name, None)) for name in (
+                "enable_advanced_filtering", "enable_custom_scoring", "enable_aggregation",
+            )],
+            "query_policy": "exact-standalone-v1",
+            "citation_policy": "structured-source-snapshot-v1",
+        }
+        profile_digest = hashlib.sha256(
+            json.dumps(profile, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        ).hexdigest()
+        strategy = f"{strategy}:{profile_digest}"
         # Cache deletion/epoch bump can fail independently of the durable
         # mutation. Namespace every service answer by its local revision too;
         # an old generation can never match a newly admitted query.
@@ -2978,7 +3068,7 @@ class RAGService:
             "index_version": f"{index_version}:g{global_revision}:t{tenant_revision}",
             "embedding_model": emb_model,
             # Entries produced before pre-generation ownership filtering are stale.
-            "prompt_version": "v3_tenant_context_boundary",
+            "prompt_version": "v4_tenant_context_and_citation_snapshot",
             "retrieval_strategy": strategy,
         }
 

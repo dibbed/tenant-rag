@@ -159,6 +159,9 @@ async def test_semantic_cache_tenant_index_isolation_and_sync_mutation() -> None
         confidence_score=1.0,
         tenant_id="tenant_gamma",
     )
+    # Untagged legacy entries cannot establish a current generation.
+    assert await cache.get_similar_answer("Manual policy query", tenant_id="tenant_gamma") is None
+    cache.cache["manual_key"].index_version = cache.get_index_version("tenant_gamma")
     hit_g = await cache.get_similar_answer("Manual policy query", tenant_id="tenant_gamma")
     assert hit_g is not None
     assert hit_g.answer == "Manual answer"
