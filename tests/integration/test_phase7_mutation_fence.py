@@ -5,6 +5,7 @@ at the usage API boundary; they do not pretend a mock is actual PostgreSQL.
 """
 from __future__ import annotations
 
+import json
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, patch
 
@@ -13,9 +14,14 @@ import pytest
 from ragbot.api.serving_topology import serving_owner
 from ragbot.configs.settings import settings
 from ragbot.multi_tenant.tenant_manager import TenantManager
-from ragbot.rag.exceptions import TenantStorageError
+from ragbot.rag.exceptions import TenantStorageError, VectorStoreError
 from ragbot.rag.store.faiss_store import FAISSVectorStore
 from ragbot.security.maintenance_snapshot import maintenance_fence
+from ragbot.security.pending_recovery import (
+    prior_accounting,
+    read_receipts,
+    select_vectors,
+)
 from ragbot.security.snapshot_bundle import SnapshotError
 from ragbot.services.mutation_fence import PendingMutation, assert_no_pending
 from ragbot.services.rag_service import RAGService
@@ -157,3 +163,65 @@ async def test_quota_denial_is_not_a_dirty_mutation(service_fixture):
     manager.finalize_tenant_usage.assert_not_awaited()
     manager.release_tenant_usage.assert_not_awaited()
     assert_no_pending(data)
+
+@pytest.mark.asyncio
+async def test_uncertain_delete_preserves_service_prior_generation(service_fixture):
+    service, _, data, alpha, _ = service_fixture
+    await service.ingest_document("synthetic", "text", tenant_id="alpha")
+    ids = list(alpha.documents)
+    service.invalidate_tenant_caches.side_effect = RuntimeError("synthetic late failure")
+    with pytest.raises(TenantStorageError):
+        await service.delete_documents(ids, tenant_id="alpha")
+    assert alpha.get_document_count() == 0
+    journal = data / ".tenantrag-mutations"
+    receipt = json.loads((journal / "alpha.json").read_text())
+    assert receipt["phase"] == "prepared"
+    assert receipt["prior"]["files"]
+    prior = FAISSVectorStore(index_path=str(journal / "alpha.prior"), dimension=4)
+    assert list(prior.documents) == ids
+    assert prior.documents[ids[0]].content == "synthetic"
+
+
+@pytest.mark.asyncio
+async def test_mutation_id_and_tenant_metadata_are_not_user_controlled(service_fixture):
+    service, _, _, alpha, _ = service_fixture
+    a = await service.ingest_document("synthetic", "text", tenant_id="alpha",
+                                      metadata={"document_id": "forged", "chunk_id": "forged",
+                                                "tenant_id": "beta", "chunk_index": 99})
+    b = await service.ingest_document("synthetic", "text", tenant_id="alpha")
+    assert a.success and b.success and a.document_id != b.document_id
+    assert set(alpha.documents) == {a.document_id + "_chunk_0", b.document_id + "_chunk_0"}
+    for doc in alpha.documents.values():
+        assert doc.metadata["tenant_id"] == "alpha"
+        assert doc.metadata["chunk_id"] == doc.id
+        assert doc.metadata["chunk_index"] == 0
+
+@pytest.mark.asyncio
+async def test_offline_selection_and_corrupt_prior_refusal(service_fixture, tmp_path):
+    service, _, data, alpha, beta = service_fixture
+    baseline = await service.ingest_document("synthetic", "text", tenant_id="alpha")
+    await service.ingest_document("synthetic", "text", tenant_id="beta")
+    service.invalidate_tenant_caches.side_effect = RuntimeError("synthetic late failure")
+    with pytest.raises(TenantStorageError):
+        await service.delete_documents(list(alpha.documents), tenant_id="alpha")
+    receipts = read_receipts(data, ["alpha", "beta"])
+    target = tmp_path / "selected"
+    select_vectors(data, data.parent / "vectors", target, ["alpha", "beta"], receipts)
+    reopened = FAISSVectorStore(index_path=str(target / "tenants" / "alpha"), dimension=4)
+    other = FAISSVectorStore(index_path=str(target / "tenants" / "beta"), dimension=4)
+    assert list(reopened.documents) == [baseline.document_id + "_chunk_0"]
+    assert other.documents.keys() == beta.documents.keys()
+    assert alpha.get_document_count() == 0
+    (data / ".tenantrag-mutations" / "alpha.prior" / "documents.json").write_bytes(b"damage")
+    with pytest.raises((SnapshotError, VectorStoreError), match="manifest|generation"):
+        select_vectors(data, data.parent / "vectors", tmp_path / "corrupt", ["alpha", "beta"], receipts)
+
+
+def test_accounting_reconciliation_refuses_unrecognized_state():
+    receipt = {"usage_before": {"documents": 3, "storage": 0.125, "date": "2026-01-01"},
+               "ingest_bytes": 1000}
+    assert prior_accounting(receipt, (3, 0.125)) == (3, 0.125)
+    assert prior_accounting(receipt, (4, 0.125)) == (3, 0.125)
+    assert prior_accounting(receipt, (4, 0.125 + 1000 / 1e9)) == (3, 0.125)
+    with pytest.raises(SnapshotError, match="Unrecognized"):
+        prior_accounting(receipt, (5, 0.125))

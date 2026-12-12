@@ -2,6 +2,7 @@
 
 import asyncio
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
@@ -591,7 +592,8 @@ class TenantManager:
 
 
     async def reserve_tenant_usage(
-        self, tenant_id: str, operation: str, *, usage_date: date | None = None
+        self, tenant_id: str, operation: str, *, usage_date: date | None = None,
+        before_reserve: Callable[[date, int, float], None] | None = None,
     ) -> bool:
         """Atomically reserve tenant quota before external work begins."""
         if operation not in {"query", "document", "storage"}:
@@ -638,6 +640,11 @@ class TenantManager:
                 )
                 return False
 
+            if operation == "document" and before_reserve is not None:
+                # The quota row lock protects the reservation decision until
+                # commit. Persist its previous accounting before the UPDATE.
+                before_reserve(today, int(usage.documents_count if usage else 0),
+                               float(usage.storage_used_gb if usage else 0.0))
             if operation in {"query", "document"}:
                 await usage_repo.increment(
                     tenant_id=tenant_id,

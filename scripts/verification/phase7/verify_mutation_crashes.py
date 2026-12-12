@@ -27,7 +27,7 @@ from ragbot.rag.store.faiss_persistence import FILES, MANIFEST, file_digest
 from ragbot.rag.store.faiss_store import FAISSVectorStore
 from ragbot.security.maintenance_snapshot import maintenance_fence
 from ragbot.security.snapshot_bundle import SnapshotError
-from ragbot.services.mutation_fence import assert_no_pending
+from ragbot.services.mutation_fence import PendingMutation, assert_no_pending
 from ragbot.services.rag_service import RAGService
 
 CASES = ("before-reserve", "after-reserve", "after-vector", "after-finalize",
@@ -162,6 +162,13 @@ async def child(root: Path, tenant: str, foreign: str, case: str) -> None:
                     await original_finalize(*args, **kwargs)
                     barrier(root)
                 manager.finalize_tenant_usage = finalize
+            if case == "committed-cleanup":
+                original_record = PendingMutation._record
+                def record(self, **fields):
+                    original_record(self, **fields)
+                    if fields.get("phase") == "committed":
+                        barrier(root)
+                PendingMutation._record = record
             if case.endswith("before-return"):
                 async def interrupt_invalidation(_identity):
                     barrier(root)
@@ -204,7 +211,7 @@ async def verify(root: Path, tenant: str, foreign: str, case: str, before: dict)
         expected_usage = 1 if case == "before-reserve" or case.startswith(("delete", "reset")) else 2
         expected_chunks = 0 if case.startswith(("delete", "reset")) else 1 if case in {"before-reserve","after-reserve"} else 2
         expected_size = before[tenant]["usage"][1]
-        if case in {"after-finalize", "after-ack"}:
+        if case in {"after-finalize", "after-ack", "committed-cleanup"}:
             expected_size += len(NEW.encode()) / 1e9
         require(observed_count == expected_usage and abs(observed_size - expected_size) < 1e-12,
                 "actual usage outcome mismatch")

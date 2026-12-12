@@ -10,6 +10,7 @@ import contextlib
 import hashlib
 import shutil
 import time
+import uuid
 from collections import OrderedDict
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -381,6 +382,8 @@ class RAGService:
         if task is None:
             raise TenantStorageError("Managed mutation requires a running task", tenant_id=tenant_id)
         marker = PendingMutation.begin(Path(settings.data_dir), tenant_id, operation)
+        vector_root = Path(settings.store.store_path or settings.store_path)
+        marker.prepare(safe_resolve_under(vector_root / "tenants", tenant_id))
         if not hasattr(self, "_mutation_owners"):
             self._mutation_owners: dict[str, asyncio.Task[Any]] = {}
         self._mutation_owners[tenant_id] = task
@@ -1157,7 +1160,7 @@ class RAGService:
         if source_type is None:
             source_type = self._detect_source_type(source)
 
-        document_id = f"{source_type}_{hash(source)}_{int(start_time)}"
+        document_id = f"{source_type}_{uuid.uuid4().hex}"
         marker: PendingMutation | None = None
         reserved = False
         vector_started = False
@@ -1170,9 +1173,11 @@ class RAGService:
             if tenant_id and self.tenant_manager:
                 if marker is not None:
                     reservation_kwargs["usage_date"] = datetime.now(UTC).date()
+                    reservation_kwargs["before_reserve"] = marker.record_usage
                 reserved = await self.tenant_manager.reserve_tenant_usage(
                     tenant_id, "document", **reservation_kwargs
                 )
+                reservation_kwargs.pop("before_reserve", None)
                 if not reserved:
                     if marker is not None:
                         marker.complete()
@@ -1217,6 +1222,8 @@ class RAGService:
                     "end": getattr(chunk, "end_index", 0),
                 }
                 chunk_meta = {
+                    **chunk.metadata,
+                    **(metadata or {}),
                     "chunk_id": f"{document_id}_chunk_{i}",
                     "document_id": document_id,
                     "source": source,
@@ -1225,8 +1232,6 @@ class RAGService:
                     "total_chunks": len(chunks),
                     "span": span,
                     **({"tenant_id": tenant_id} if tenant_id else {}),
-                    **chunk.metadata,
-                    **(metadata or {}),
                 }
                 chunk_metadata.append(chunk_meta)
 
@@ -1252,6 +1257,8 @@ class RAGService:
                 encrypted_embeddings = None
 
             # Step 6: Store in vector database
+            if marker is not None:
+                marker.record_ingest_bytes(len(document.text.encode("utf-8")))
             vector_started = True
             await self._store_chunks(
                 chunk_texts,

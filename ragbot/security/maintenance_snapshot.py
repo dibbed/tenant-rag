@@ -94,10 +94,12 @@ def canonical_digest(value: Any) -> str:
 
 
 @contextmanager
-def maintenance_fence(data_root: Path, vector_root: Path, *, activating: bool = False) -> Iterator[None]:
+def maintenance_fence(data_root: Path, vector_root: Path, *, activating: bool = False,
+                      reconciling: bool = False) -> Iterator[None]:
     """Acquire the exact local API owner locks; no shared-host/distributed claim."""
     from contextlib import ExitStack
 
+    require(not (activating and reconciling), "Incompatible maintenance mode")
     roots = {directory(data_root), directory(vector_root)}
     with ExitStack() as stack:
         for root in sorted(roots):
@@ -108,10 +110,14 @@ def maintenance_fence(data_root: Path, vector_root: Path, *, activating: bool = 
                 from ragbot.rag.exceptions import TenantStorageError
                 from ragbot.services.mutation_fence import assert_no_pending
 
-                try:
-                    assert_no_pending(root)
-                except TenantStorageError as exc:
-                    raise SnapshotError("Pending mutation requires explicit recovery") from exc
+                # Only the dedicated reconciliation path may acquire dirty
+                # source roots. It separately authenticates and validates all
+                # receipts; ordinary backup/activation still refuses them.
+                if not reconciling or root != directory(data_root):
+                    try:
+                        assert_no_pending(root)
+                    except TenantStorageError as exc:
+                        raise SnapshotError("Pending mutation requires explicit recovery") from exc
                 pending = root / PENDING
                 if activating:
                     require(pending.is_file() and not pending.is_symlink(),
@@ -638,10 +644,11 @@ async def activate(args: argparse.Namespace) -> dict[str, Any]:
 
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("backup", "restore", "activate"))
+    p.add_argument("action", choices=("backup", "restore", "activate", "reconcile"))
     p.add_argument("--confirm-quiesced", action="store_true", required=True)
     p.add_argument("--confirm-verified-drill", action="store_true")
     p.add_argument("--database", required=True, type=name)
+    p.add_argument("--scratch-database", type=name)
     p.add_argument("--owner-role", required=True, type=name)
     p.add_argument("--runtime-role", required=True, type=name)
     p.add_argument("--key-file", required=True, type=Path)
@@ -662,11 +669,16 @@ def main() -> int:
     require(os.name == "posix" and args.dimension > 0, "Linux maintenance lane required")
     require(re.fullmatch(r"[a-f0-9]{40}", args.revision), "Exact source revision required")
     require(bool(args.model) and bool(args.model_revision), "Model provenance required")
-    fields = ("data_root", "vector_root", "sources", "output") if args.action == "backup" else ("input", "destination")
+    fields = ("data_root", "vector_root", "sources", "output") if args.action in ("backup", "reconcile") else ("input", "destination")
+    if args.action == "reconcile":
+        fields += ("scratch_database",)
     if not all(getattr(args, f) is not None for f in fields):
         p.error("Missing action-specific paths")
     try:
-        result = asyncio.run({"backup": backup, "restore": restore, "activate": activate}[args.action](args))
+        from ragbot.security.pending_recovery import reconcile
+
+        result = asyncio.run({"backup": backup, "restore": restore, "activate": activate,
+                              "reconcile": reconcile}[args.action](args))
     except Exception as exc:
         # Keep database credentials, paths, and raw query/data out of normal logs.
         print(json.dumps({"status": "failed", "error_type": type(exc).__name__,

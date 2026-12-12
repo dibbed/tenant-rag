@@ -9,10 +9,19 @@ test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 work="$(mktemp -d "$RUNNER_TEMP/phase7-crash-XXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 report="$repo/verification-reports/phase7-crash"
-mkdir -p "$report" "$work/cases" "$work/run"
+mkdir -p "$report" "$work/cases" "$work/run" "$work/bin"
 python="$repo/.venv/bin/python"
 export CUDA_VISIBLE_DEVICES="" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false ENABLE_REDIS=false TESTING=true
 unset PYTHONPATH TEST_DATABASE_URL TEST_REDIS_URL TEST_QDRANT_URL UV_PROJECT_ENVIRONMENT
+export PGHOST=127.0.0.1 PGPORT=5432 PGUSER=postgres PGPASSWORD=postgres
+for tool in pg_dump pg_restore; do
+  cat > "$work/bin/$tool" <<EOF
+#!/usr/bin/env bash
+exec docker exec -i -e PGHOST -e PGPORT -e PGUSER -e PGPASSWORD -e PGSSLMODE "\$CRASH_PG_CONTAINER" $tool "\$@"
+EOF
+  chmod 700 "$work/bin/$tool"
+done
+export PATH="$work/bin:$PATH"
 pg() { docker exec -i "$CRASH_PG_CONTAINER" "$@"; }
 owner_password="$("$python" -c 'import secrets; print(secrets.token_hex(24))')"
 app_password="$("$python" -c 'import secrets; print(secrets.token_hex(24))')"
@@ -54,5 +63,8 @@ s=dict(line.split("|",1) for line in pathlib.Path(sys.argv[1]).read_text().split
 assert s["server_version"].startswith("17.")
 assert all(s[k]=="on" for k in ("fsync","synchronous_commit","full_page_writes"))
 PY
+pg psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'CREATE DATABASE phase7_crash_template WITH TEMPLATE phase7_crash OWNER crash_owner'
 export DATABASE_URL="postgresql+asyncpg://crash_app:$app_password@127.0.0.1:5432/phase7_crash"
 "$python" "$repo/scripts/verification/phase7/verify_mutation_crashes.py" "$work/cases" "$report/crash-report.json"
+
+"$python" "$repo/scripts/verification/phase7/verify_pending_reconciliation.py" "$work/reconciliation" "$report/reconciliation-report.json"

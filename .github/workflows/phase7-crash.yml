@@ -7,6 +7,7 @@ on:
       - '.github/workflows/phase7-crash.yml'
       - 'scripts/verification/phase7/phase7_crash.sh'
       - 'scripts/verification/phase7/verify_mutation_crashes.py'
+      - 'scripts/verification/phase7/verify_pending_reconciliation.py'
       - 'ragbot/**'
       - 'tests/integration/test_phase7_*'
       - 'migrations/**'
