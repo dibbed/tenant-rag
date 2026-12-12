@@ -1,0 +1,42 @@
+{
+  "date": "2026-12-12T20:47:57.482897+00:00",
+  "task": "P7-04-04",
+  "prior_qualification_preserved": true,
+  "prior_head": "d936da5786e6c7fbbacad5fd87e2e88a5d681b3f",
+  "ci_ruff_failure": {
+    "run": 49023859873,
+    "job": 150791615208,
+    "findings": 7,
+    "file": "docs/releases/phase7/artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py",
+    "cause": "Archived executable probe was omitted from prior changed-product-only Ruff check."
+  },
+  "original_script": {
+    "path": "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py.txt",
+    "sha256": "eb6d68a804c7cf8e32d73f4150566dd598f1bf4c2851f126bf0d401f194e15f3"
+  },
+  "replay_script": {
+    "path": "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py",
+    "sha256": "06edce3d12d6ee69f43819216b88bd300f1b1693fc9873ad1169ed2bbdd90148",
+    "changes": "Imports, format, explicit loop event bindings and main guard. No product changes."
+  },
+  "local_replay": {
+    "job": "b84cd0115da14e65ae087abd34af45c4",
+    "exit": 0,
+    "cycles": 25,
+    "queued_cancelled": 100,
+    "active_cancelled": 25,
+    "overload_rejected": 25,
+    "actual_dispatched": 25,
+    "unique_worker_threads": 5,
+    "peak_native_active": 1,
+    "peak_admitted": 5,
+    "remaining_tasks": 0,
+    "remaining_admitted": 0
+  },
+  "full_repository_ruff": {
+    "version": "0.12.12",
+    "findings": 0,
+    "status": "pass"
+  },
+  "limitations": "Final cumulative CI must pass on corrected head. Historical exact qualification source preserved, no gate promotion."
+}

@@ -2766,7 +2766,8 @@
             "Readiness and remaining runtime red/green: 4 + 8 + 1 red; 167 focused pass/1 skip/1 offline deselection; final 16 container checks + actual ASGI liveness/readiness/auth and 2 recovery fixture probes, 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes.",
             "7 red regressions, 168 focused passes/1 skip/1 offline deselection, 40 WSL passes, blocking static checks and manifest 554; staged hashes and secret scan.",
             "4 red regressions, 182 focused passes/1 skip/1 offline deselection, 11 WSL passes, blocking static checks and manifest 558; staged hashes and secret scan.",
-            "Exact tree equality for PR merge, actual CI logs, isolated repeated cancellation probe and staged evidence integrity."
+            "Exact tree equality for PR merge, actual CI logs, isolated repeated cancellation probe and staged evidence integrity.",
+            "Whole-repository Ruff failure in archived probe reproduced and corrected; original bytes preserved in .py.txt; lint-clean replay passed 25 cycles, peak native active 1, no residual tasks/admissions; full repo Ruff 0 findings."
           ],
           "assertions": [
             "The reachable Telegram probe no longer owns a thread pool per call: three probes construct at most one pool.",
@@ -2872,7 +2873,9 @@
             "artifacts/04/remaining-runtime-0ccb430/qualification.json",
             "artifacts/04/query-budget-d483920/qualification.json",
             "artifacts/04/runtime-acceptance-8d72cb1/qualification.json",
-            "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py"
+            "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py.txt",
+            "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py",
+            "artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json"
           ],
           "next_action": "Completed; P7-04-05 is next.",
           "depends_on": "P7-04-03"
@@ -2966,10 +2969,17 @@
             "Only scoped managed runtime and tested legacy helpers qualified locally; arbitrary third-party/direct-library messages and externally configured logging sinks not covered by a blanket privacy guarantee. Evaluation-specific telemetry remains separate, configured models and offline labels not a multi-tenant identity surface.",
             "Rate limit fallback is per-instance and is not an exact shared-window guarantee across outage/recovery; Redis remote calls can complete ambiguously.",
             "No real-model quality, provider capacity or distributed consistency claim. No paid calls, no owner data/Redis/PG used. One existing offline real-model test deselected locally, still included in cumulative CI.",
-            "Exact-head cumulative CI required before promoting P7-04-05 or G04. No merge or release."
+            "Exact-head cumulative CI required before promoting P7-04-05 or G04. No merge or release.",
+            "CI 49023859873 failed full-repository Ruff on archived cancellation evidence script (7 findings); corrected without product changes, old bytes retained and probe rerun. New-head CI required."
           ],
           "commit_sha": "4e49fe9f553338b527711884b308174c75273e15",
-          "ci_run_ids": [],
+          "ci_run_ids": [
+            49023859873,
+            49023859894,
+            49023854965,
+            49023854973,
+            49023854997
+          ],
           "artifacts": [
             "artifacts/04/observability-4e49fe9/qualification.json",
             "CONCURRENCY_AND_FAILURES.md"
@@ -2997,9 +3007,11 @@
         "artifacts/04/remaining-runtime-0ccb430/qualification.json",
         "artifacts/04/query-budget-d483920/qualification.json",
         "artifacts/04/runtime-acceptance-8d72cb1/qualification.json",
-        "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py",
+        "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py.txt",
         "artifacts/04/observability-4e49fe9/qualification.json",
-        "CONCURRENCY_AND_FAILURES.md"
+        "CONCURRENCY_AND_FAILURES.md",
+        "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py",
+        "artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -3072,6 +3084,10 @@
         {
           "date": "2026-12-12T20:42:06.093659+00:00",
           "decision": "P7-04-05 implemented at 4e49fe9f553338b527711884b308174c75273e15 and qualified locally; stage contract and ADR committed. G04 remains ACTIVE; 24/58 terminal; exact candidate cumulative CI required."
+        },
+        {
+          "date": "2026-12-12T20:47:57.482897+00:00",
+          "decision": "G04 remains ACTIVE: full-repo Ruff exposed 7 archived probe findings, fixed and original evidence retained; actual replay passed and full repo Ruff clean. No product change, no gate promotion."
         }
       ]
     },
