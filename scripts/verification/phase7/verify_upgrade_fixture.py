@@ -69,6 +69,7 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
         database=DatabaseSettings(url=os.environ["DATABASE_URL"]),
         multi_tenant=MultiTenantSettings(enabled=True, default_tier="enterprise"),
     )
+    defaults = {"vector_db": cfg.vector_db, "top_k": cfg.rag.top_k, "keep_embeddings": cfg.store.store_keep_embeddings, "embedding_model": cfg.embedding.model, "enable_redis": cfg.enable_redis}
     mgr = TenantManager(cfg)
     auth = TenantAuth(mgr)
     runtime = mgr._database_runtime
@@ -145,7 +146,7 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
         elif args.mode == "verify":
             state = json.loads(args.private.read_text(encoding="utf-8"))
         else:
-            return {"status": "pass", "mode": "fresh", "rls": True, "unscoped_default_deny": True, "function_acl": "pass"}
+            return {"status": "pass", "mode": "fresh", "rls": True, "unscoped_default_deny": True, "function_acl": "pass", "defaults": defaults}
         result: dict[str, Any] = {}
         for tenant in TENANTS:
             entry = state[tenant]
@@ -193,7 +194,7 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
         service_checks = None
         if args.mode == "verify":
             service_checks = await exercise_service(root, mgr)
-        return {"status": "pass", "mode": args.mode, "version": args.version, "python": sys.version.split()[0], "tenants": result, "rls": True, "function_acl": "pass", "service_checks": service_checks}
+        return {"status": "pass", "mode": args.mode, "version": args.version, "python": sys.version.split()[0], "tenants": result, "rls": True, "function_acl": "pass", "service_checks": service_checks, "defaults": defaults}
     finally:
         await runtime.dispose()
 

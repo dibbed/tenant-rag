@@ -81,8 +81,32 @@ SQL
 cd "$work/run"
 export DATA_DIR="$work/run/data" STORE_PATH="$work/run/store"
 fixture="$repo/scripts/verification/phase7/verify_upgrade_fixture.py"
+catalog() {
+  pg psql -X -U postgres -d "$1" -At -v ON_ERROR_STOP=1 <<'SQL'
+SELECT 'constraint', c.relname, k.conname, k.contype, k.convalidated, pg_get_constraintdef(k.oid)
+FROM pg_constraint k JOIN pg_class c ON c.oid=k.conrelid
+WHERE c.relnamespace='public'::regnamespace AND c.relname IN
+('tenants','tenant_users','tenant_api_keys','tenant_quotas','tenant_usage','tenant_audit_logs','tenant_sessions')
+ORDER BY c.relname,k.conname;
+SELECT 'index', t.relname, i.relname, x.indisvalid, x.indisready, pg_get_indexdef(x.indexrelid)
+FROM pg_index x JOIN pg_class t ON t.oid=x.indrelid JOIN pg_class i ON i.oid=x.indexrelid
+WHERE t.relnamespace='public'::regnamespace AND t.relname IN
+('tenants','tenant_users','tenant_api_keys','tenant_quotas','tenant_usage','tenant_audit_logs','tenant_sessions')
+ORDER BY t.relname,i.relname;
+SQL
+}
 upgrade "$old" "$work/legacy" phase7_source
 grant_runtime phase7_source
+catalog phase7_source > "$report/source-catalog.txt"
+python - "$report/source-catalog.txt" <<'PY'
+import collections,pathlib,sys
+rows=[line.split("|") for line in pathlib.Path(sys.argv[1]).read_text().splitlines()]
+constraints=[r for r in rows if r[0]=="constraint"]
+indexes=[r for r in rows if r[0]=="index"]
+assert collections.Counter(r[3] for r in constraints)=={"p":7,"f":8,"c":14,"u":3}
+assert len(indexes)==16 and all(r[3:5]==["t","t"] for r in indexes)
+assert all(r[4]=="t" for r in constraints)
+PY
 DATABASE_URL="$(app_url phase7_source)" "$old" "$fixture" --mode seed --version "$LEGACY_VERSION" --root "$work/original" --private "$work/private.json" --report "$report/baseline.json"
 # Quiesced source; old process exited. Never overwrite source.
 db_digest() {
@@ -109,12 +133,16 @@ DATABASE_URL="$(app_url phase7_target)" "$new" "$fixture" --mode interrupt --ver
 upgrade "$new" "$work/candidate" phase7_target
 upgrade "$new" "$work/candidate" phase7_target
 grant_runtime phase7_target
+catalog phase7_target > "$report/target-catalog.txt"
+cmp "$report/source-catalog.txt" "$report/target-catalog.txt"
 DATABASE_URL="$(app_url phase7_target)" "$new" "$fixture" --mode verify --version "$candidate_version" --root "$work/migrated" --private "$work/private.json" --report "$report/target.json"
 ( cd "$work/original"; sha256sum --check "$work/source-before.sha256" )
 test "$(db_digest phase7_source)" = "$source_db_digest"
 printf '%s\n' "$source_db_digest" > "$report/source-row-digest.sha256"
 upgrade "$new" "$work/candidate" phase7_fresh
 grant_runtime phase7_fresh
+catalog phase7_fresh > "$report/fresh-catalog.txt"
+cmp "$report/source-catalog.txt" "$report/fresh-catalog.txt"
 DATABASE_URL="$(app_url phase7_fresh)" "$new" "$fixture" --mode fresh --version "$candidate_version" --root "$work/fresh" --private "$work/unused" --report "$report/fresh.json"
 upgrade "$new" "$work/candidate" phase7_future
 pg psql -X -U postgres -d phase7_future -v ON_ERROR_STOP=1 -c "UPDATE alembic_version SET version_num='phase7_unknown_future'"
@@ -130,5 +158,6 @@ import json,pathlib,sys
 report,sha,old_sha,old,new=sys.argv[1:]
 p=pathlib.Path(report)
 assert all(json.loads((p/f"{n}.json").read_text())["status"]=="pass" for n in ("baseline","target","fresh","interruption"))
-(p/"verification.json").write_text(json.dumps({"status":"pass","source_sha":sha,"legacy_source_sha":old_sha,"legacy_version":old,"candidate_version":new,"schema_head":"phase5_0005","original_vector_hashes_unchanged":True,"original_db_rows_unchanged":True,"restored_db_rows_equal_before_candidate":True,"repeat_upgrade":"pass","interruption_and_fresh_copy_retry":"pass","unknown_future_revision":"refused","runtime_role":"non-owner NOBYPASSRLS","scope":"isolated public-wheel upgrade and PostgreSQL clone, synthetic application tenant/auth and FAISS library data; crash/restore acceptance separate"},indent=2)+"\n")
+assert json.loads((p/"baseline.json").read_text())["defaults"] == json.loads((p/"target.json").read_text())["defaults"] == json.loads((p/"fresh.json").read_text())["defaults"]
+(p/"verification.json").write_text(json.dumps({"status":"pass","source_sha":sha,"legacy_source_sha":old_sha,"legacy_version":old,"candidate_version":new,"schema_head":"phase5_0005","original_vector_hashes_unchanged":True,"original_db_rows_unchanged":True,"restored_db_rows_equal_before_candidate":True,"repeat_upgrade":"pass","catalog_constraints":32,"catalog_indexes":16,"catalog_exact_match":True,"interruption_and_fresh_copy_retry":"pass","unknown_future_revision":"refused","runtime_role":"non-owner NOBYPASSRLS","scope":"isolated public-wheel upgrade and PostgreSQL clone, synthetic application tenant/auth and FAISS library data; crash/restore acceptance separate"},indent=2)+"\n")
 PY
