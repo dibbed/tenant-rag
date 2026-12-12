@@ -105,6 +105,13 @@ def maintenance_fence(data_root: Path, vector_root: Path, *, activating: bool = 
             require(not lock.is_symlink(), "Invalid maintenance lock")
             try:
                 stack.enter_context(FileLock(str(lock), timeout=0))
+                from ragbot.rag.exceptions import TenantStorageError
+                from ragbot.services.mutation_fence import assert_no_pending
+
+                try:
+                    assert_no_pending(root)
+                except TenantStorageError as exc:
+                    raise SnapshotError("Pending mutation requires explicit recovery") from exc
                 pending = root / PENDING
                 if activating:
                     require(pending.is_file() and not pending.is_symlink(),
