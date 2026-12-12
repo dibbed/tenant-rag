@@ -2677,49 +2677,70 @@
           "description": "Bound inference, timeouts, admission and shutdown",
           "scope": "Bound inference, timeouts, admission and shutdown",
           "files_read": [
+            "ragbot/configs/settings.py",
             "ragbot/outputs/health.py",
             "ragbot/outputs/health_endpoints.py",
-            "ragbot/rag/retrieve/reranker.py",
-            "ragbot/rag/retrieve/query_expansion.py",
-            "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/rag/embeddings/base.py",
+            "ragbot/rag/embeddings/huggingface_embedder.py",
+            "ragbot/rag/embeddings/openai_embedder.py",
+            "ragbot/rag/embeddings/st_embedder.py",
             "ragbot/rag/qa/chain.py",
-            "ragbot/utils/async_processor.py",
-            "ragbot/utils/batch_processor.py",
+            "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/rag/retrieve/query_expansion.py",
+            "ragbot/rag/retrieve/reranker.py",
             "ragbot/rag/store/faiss_store.py",
+            "ragbot/services/graceful_degradation.py",
             "ragbot/services/integration_service.py",
-            "ragbot/services/graceful_degradation.py"
+            "ragbot/services/rag_service.py",
+            "ragbot/utils/async_processor.py",
+            "ragbot/utils/batch_processor.py"
           ],
           "files_changed": [
             "ragbot/outputs/health.py",
+            "ragbot/rag/embeddings/huggingface_embedder.py",
+            "ragbot/rag/embeddings/st_embedder.py",
+            "ragbot/rag/qa/chain.py",
+            "ragbot/rag/retrieve/query_expansion.py",
+            "ragbot/rag/retrieve/reranker.py",
+            "ragbot/utils/native_inference.py",
+            "tests/security/suite_manifest.json",
             "tests/security/test_health_probe_bounds.py",
-            "tests/security/suite_manifest.json"
+            "tests/security/test_native_inference_bounds.py"
           ],
-          "red_evidence": "artifacts/04/health-probe-bounds/qualification.json",
-          "green_evidence": "artifacts/04/health-probe-bounds/qualification.json",
+          "red_evidence": "artifacts/04/native-bounds-5a3ad2f/qualification.json",
+          "green_evidence": "artifacts/04/native-bounds-5a3ad2f/qualification.json",
           "commands": [
             "pytest tests/security/test_health_probe_bounds.py (red then green)",
             "pytest tests/unit tests/integration -k health",
             "ruff check changed files",
             "mypy ragbot/outputs/health.py",
-            "security --update-manifest"
+            "security --update-manifest",
+            "isolated native thread barrier red/green; focused reranker, query expansion, mutation and lifecycle pytest 92 pass/1 skip; security manifest update/check; Ruff; full blocking MyPy/Bandit; secret scan and staged digest verification"
           ],
           "assertions": [
             "The reachable Telegram probe no longer owns a thread pool per call: three probes construct at most one pool.",
-            "Health records and the error log never contain the bot token on a request failure, and an upstream body is not echoed; 3/3 new regressions green from 3/3 red."
+            "Health records and the error log never contain the bot token on a request failure, and an upstream body is not echoed; 3/3 new regressions green from 3/3 red.",
+            "Native partial checkpoint: 4 reproduced defects; 92 pass, 1 skip, 7 new tests, 506 manifest nodes all 499 retained. One active native worker + eight waiting callers per serving loop, executor future retains permit across caller cancel/timeout; cross-instance and cross-component capacity shared."
           ],
           "limitations": [
             "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
             "Probe evidence uses deterministic doubles and a recorder logger; no real Telegram or provider call was made.",
-            "Previously completed health-probe checkpoint preserved; further work paused pending requalification of P7-04-03."
+            "Previously completed health-probe checkpoint preserved; further work paused pending requalification of P7-04-03.",
+            "Partial checkpoint only; no real-model or load/soak qualification. Synchronous library calls and multiple event loops are outside this async per-loop bound.",
+            "Per-tenant admission/fairness, HTTP overload mapping, batch task bounds, provider retry/deadline policy and remote client close-once still pending. Native worker retention does not cancel remote compute.",
+            "Lazy HF pipeline load and generation are separate gate invocations; total request deadline not implemented. Eager model constructors, synchronous dimension lookup and tenant retriever construction still need audit.",
+            "Shutdown admission freeze/drain before owner release, ST cache capacity, direct sync model ownership and complete logging sanitation not yet qualified.",
+            "Real native inference is bounded by call count, not internal model threads, batch memory or total request work. CI on exact new head pending. No G04 promotion, version bump, merge or release."
           ],
-          "commit_sha": "fa36a50da4b84934cee593ca9273b1630a683b65",
+          "commit_sha": "5a3ad2f5ca8a4b241721c8d127a70b633af4a9f8",
           "ci_run_ids": [
             48976724218
           ],
           "artifacts": [
-            "artifacts/04/health-probe-bounds/qualification.json"
+            "artifacts/04/health-probe-bounds/qualification.json",
+            "artifacts/04/native-bounds-5a3ad2f/qualification.json"
           ],
-          "next_action": "Implement and qualify bounded native inference, provider deadlines, admission and shutdown in order; retain health checkpoint.",
+          "next_action": "Qualify exact-head CI; continue P7-04-04 provider elapsed budget/retry policy, bounded batch/task admission, tenant fairness, native lifecycle drain, cleanup and HTTP failure mapping. Do not mark complete or begin P7-04-05 until all acceptance conditions pass.",
           "depends_on": "P7-04-03"
         },
         {
@@ -2751,7 +2772,8 @@
         "artifacts/04/cache-requalification-531f84c/qualification.json",
         "artifacts/04/cache-expansion-d287fa2/qualification.json",
         "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md",
-        "artifacts/04/cache-acceptance-244c170/qualification.json"
+        "artifacts/04/cache-acceptance-244c170/qualification.json",
+        "artifacts/04/native-bounds-5a3ad2f/qualification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -2792,6 +2814,10 @@
         {
           "date": "2026-12-12T16:50:06.772539+00:00",
           "decision": "P7-04-03 accepted on exact head 244c170 after all five workflows passed. P7-04-04 active; G04 remains ACTIVE."
+        },
+        {
+          "date": "2026-12-12T16:58:05.953953+00:00",
+          "decision": "P7-04-04 native worker admission checkpoint 5a3ad2f5ca8a4b241721c8d127a70b633af4a9f8 locally verified. Remains IN_PROGRESS; 23/58 terminal; G04 ACTIVE; full CI pending."
         }
       ]
     },

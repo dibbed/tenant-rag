@@ -1,0 +1,92 @@
+{
+  "task": "P7-04-04",
+  "status": "IN_PROGRESS",
+  "date": "2026-12-12T16:58:05.953953+00:00",
+  "base_sha": "8efbe789486f3c870d13fe33cc6ed138b24a0ee7",
+  "product_sha": "5a3ad2f5ca8a4b241721c8d127a70b633af4a9f8",
+  "prerequisite": "P7-04-03 FIXED_VERIFIED at 244c170, acceptance 8efbe78",
+  "contract": {
+    "scope": "single serving event loop, async native inference only",
+    "active_workers_per_loop": 1,
+    "max_waiters_per_loop": 8,
+    "admission": "FIFO lock with bounded admission, reject excess; no per-tenant quota/fairness guarantee yet",
+    "deadline": "one elapsed timeout per gate invocation, including queue wait; configured operation timeout",
+    "cancellation": "shield executor future; release permit in actual completion callback, observe late errors; cancellation before dispatch removes admission"
+  },
+  "paths": [
+    "HuggingFace async encode",
+    "ST lazy load and encode",
+    "QAChain lazy HF pipeline load and native generation",
+    "Ollama synchronous SDK call offloaded",
+    "CrossEncoder prediction",
+    "AI query expansion"
+  ],
+  "red_evidence": {
+    "job_id": "a03475732eef433fae6c9b6031f56014",
+    "exit_code": 1,
+    "failed": 4,
+    "passed": 0,
+    "warnings": 4,
+    "nodes": [
+      "test_cancelled_generation_keeps_shared_native_permit",
+      "test_generation_and_reranker_share_native_capacity",
+      "test_ai_query_expansion_runs_native_model_off_event_loop",
+      "test_st_lazy_model_load_runs_off_event_loop"
+    ]
+  },
+  "green_evidence": {
+    "job_id": "58f8ef3cbba2462aa6ec8e9a781deb86",
+    "exit_code": 0,
+    "passed": 92,
+    "failed": 0,
+    "skipped": 1,
+    "warnings": 4,
+    "elapsed_seconds": 8.91,
+    "new_tests": 7,
+    "manifest_before": 499,
+    "manifest_after": 506,
+    "removed": 0,
+    "manifest_status": "pass"
+  },
+  "static_analysis": {
+    "job_id": "4663f0b035074befa7bf5ea47cca0722",
+    "exit_code": 0,
+    "ruff": "all seven changed Python files pass",
+    "mypy": "blocking full project pass, 0 errors",
+    "bandit": {
+      "status": "pass",
+      "high": 0,
+      "medium": 0,
+      "low": 94
+    },
+    "secret_scan": {
+      "status": "pass",
+      "files_scanned": 1114,
+      "findings": 0
+    }
+  },
+  "environment": {
+    "behavior": "Windows Python 3.12.8 isolated archive, actual threads with deterministic model doubles",
+    "static": "WSL Python 3.12.14 isolated archive",
+    "paid_api_calls": 0,
+    "owner_redis": "not used"
+  },
+  "source_hashes": {
+    "ragbot/rag/embeddings/huggingface_embedder.py": "179a4453562fc93556252ef0c8b3a47469733c11dfda7abc078880e017c8c9c7",
+    "ragbot/rag/embeddings/st_embedder.py": "22075078e24564bfdc98b6cc988ad57f3e4e54fa1dedd7c9d0c7d5d6f0ff5fab",
+    "ragbot/rag/qa/chain.py": "0cc6962975ef0edc526bdea211b1b3c85b28f6fb095aafd81056a743f28280cf",
+    "ragbot/rag/retrieve/query_expansion.py": "1159758928929818b22075036b9ff4d05bee6cc13367afd8e891af9cd081cb97",
+    "ragbot/rag/retrieve/reranker.py": "42a0b21aeb740011fccec747af77606e8c1a78604b4cd4c56b717a10c7ce1c28",
+    "ragbot/utils/native_inference.py": "02e877472743e1c2041f7d52fb170e2fb04181b292025a94669dd88f27b4cdfa",
+    "tests/security/suite_manifest.json": "eb4f2202ee75e51a7f495ecc3a99d2e980ae71258df15142b447f2579c42e1e5",
+    "tests/security/test_native_inference_bounds.py": "080f6d0ecdf35969a18c2b8696904fa8a7caee53c9f767984fb4cf97f7809406"
+  },
+  "limitations": [
+    "Partial checkpoint only; no real-model or load/soak qualification. Synchronous library calls and multiple event loops are outside this async per-loop bound.",
+    "Per-tenant admission/fairness, HTTP overload mapping, batch task bounds, provider retry/deadline policy and remote client close-once still pending. Native worker retention does not cancel remote compute.",
+    "Lazy HF pipeline load and generation are separate gate invocations; total request deadline not implemented. Eager model constructors, synchronous dimension lookup and tenant retriever construction still need audit.",
+    "Shutdown admission freeze/drain before owner release, ST cache capacity, direct sync model ownership and complete logging sanitation not yet qualified.",
+    "Real native inference is bounded by call count, not internal model threads, batch memory or total request work. CI on exact new head pending. No G04 promotion, version bump, merge or release."
+  ],
+  "next_action": "Qualify exact-head CI; continue P7-04-04 provider elapsed budget/retry policy, bounded batch/task admission, tenant fairness, native lifecycle drain, cleanup and HTTP failure mapping. Do not mark complete or begin P7-04-05 until all acceptance conditions pass."
+}
