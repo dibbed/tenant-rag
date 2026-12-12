@@ -47,10 +47,37 @@ from ragbot.security.snapshot_bundle import (
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-TABLES = (
-    "tenants", "tenant_users", "tenant_api_keys", "tenant_quotas",
-    "tenant_usage", "tenant_audit_logs", "tenant_sessions",
-)
+ROW_QUERIES = {
+    "tenants": (
+        "SELECT to_jsonb(t)::text AS row FROM public.tenants "
+        "t ORDER BY to_jsonb(t)::text"
+    ),
+    "tenant_users": (
+        "SELECT to_jsonb(t)::text AS row FROM public.tenant_users "
+        "t ORDER BY to_jsonb(t)::text"
+    ),
+    "tenant_api_keys": (
+        "SELECT to_jsonb(t)::text AS row FROM public.tenant_api_keys "
+        "t ORDER BY to_jsonb(t)::text"
+    ),
+    "tenant_quotas": (
+        "SELECT to_jsonb(t)::text AS row FROM public.tenant_quotas "
+        "t ORDER BY to_jsonb(t)::text"
+    ),
+    "tenant_usage": (
+        "SELECT to_jsonb(t)::text AS row FROM public.tenant_usage "
+        "t ORDER BY to_jsonb(t)::text"
+    ),
+    "tenant_audit_logs": (
+        "SELECT to_jsonb(t)::text AS row FROM public.tenant_audit_logs "
+        "t ORDER BY to_jsonb(t)::text"
+    ),
+    "tenant_sessions": (
+        "SELECT to_jsonb(t)::text AS row FROM public.tenant_sessions "
+        "t ORDER BY to_jsonb(t)::text"
+    ),
+}
+TABLES = tuple(ROW_QUERIES)
 OWNER_LOCK = ".tenantrag-api-owner.lock"
 PENDING = ".tenantrag-recovery-pending"
 AUTH_FUNCTIONS = {
@@ -367,7 +394,7 @@ class Postgres:
             digest = hashlib.sha256()
             count = 0
             # Fixed internal table names only. Hash complete canonical rows, no raw data in manifest.
-            async for row in conn.cursor(f"SELECT to_jsonb(t)::text AS row FROM public.{table} t ORDER BY to_jsonb(t)::text"):
+            async for row in conn.cursor(ROW_QUERIES[table]):
                 raw = row["row"].encode()
                 digest.update(len(raw).to_bytes(8, "big"))
                 digest.update(raw)
