@@ -1547,21 +1547,32 @@
         },
         {
           "id": "P7-03-02",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Migrate actual published 1.0.0 data to the v2 candidate",
           "scope": "Migrate actual published 1.0.0 data to the v2 candidate",
           "files_read": [
             "Actual PyPI 1.0.0 and b1 wheel FAISS and database migration sources"
           ],
           "files_changed": [
-            "scripts/verification/phase7/probe_public_vector_migration.py"
+            "scripts/verification/phase7/probe_public_vector_migration.py",
+            "scripts/verification/phase7/verify_upgrade_fixture.py",
+            "scripts/verification/phase7/phase7_upgrade.sh",
+            ".github/workflows/phase7-upgrade.yml",
+            "docs/features/postgresql-multitenancy/README.md",
+            "docs/ONBOARDING.md",
+            "docs/ONBOARDING.fa.md",
+            "docs/releases/phase7/MIGRATION_QUALIFICATION.md"
           ],
           "red_evidence": "artifacts/03/public-postgres-upgrade-dc75936/qualification.json",
-          "green_evidence": "artifacts/03/public-postgres-upgrade-dc75936/qualification.json",
+          "green_evidence": "artifacts/03/actual-upgrade-138ed2f/qualification.json",
           "commands": [
             "Download version-specific PyPI wheel/sdist; verify SHA-256 and sizes",
             "Inspect wheel source via AST; run direct FAISS migration smoke from extracted wheel code",
-            "Ruff check and repeat pilot"
+            "Ruff check and repeat pilot",
+            "Actual isolated frozen public-wheel upgrade matrix",
+            "Real SIGKILL and fresh-copy retry",
+            "Catalog comparison 32 constraints and 16 indexes per lane",
+            "Real PostgreSQL regression 23 tests; local migration-focused 76 tests"
           ],
           "assertions": [
             "All four actual public release files match registry digest and size.",
@@ -1569,7 +1580,10 @@
             "Actual public wheels installed into separate locked historical environments; candidate installed noneditable separately; pip checks pass.",
             "Three tenant roots, three document/chunk fixtures, three users, nine keys and three sessions per upgrade; all original vector bytes and database rows unchanged, clone row digest equals original prior to candidate verification.",
             "RLS forced on all seven tables and narrow SECURITY DEFINER function owner/ACL checks passed; forged system-admin context rejected; active credentials/session valid, revoked and expired credentials and foreign scopes refused.",
-            "Fresh schema head and repeated upgrades pass; unknown future revision rejected without changing its revision."
+            "Fresh schema head and repeated upgrades pass; unknown future revision rejected without changing its revision.",
+            "Both expanded service/interruption lanes pass at exact candidate commit; citations, unlabeled physical isolation, persistent reset/delete, cache and retry pass.",
+            "Live source/target/fresh catalogs identical: 32 validated constraints and 16 indexes per lane, selected defaults unchanged.",
+            "23/23 real PostgreSQL and 76/76 local focused tests passed without skips."
           ],
           "limitations": [
             "Wheel code extracted to disposable paths and metadata version checked; shared dependency runtime, not independent historical dependency resolution or install qualification.",
@@ -1577,12 +1591,18 @@
             "Initial Ruff import ordering finding fixed, final Ruff pass and smoke rerun identical observations.",
             "This run predates expanded service citations/delete/reset/real interruption checks at cb7a0af; those must pass separately.",
             "Direct vector API and application tenant/auth methods, not full HTTP or actual LLM. No full G03 durability or backup/restore acceptance.",
-            "Historical dependency resolution is permitted only for isolated synthetic upgrade qualification, not a supported serving path."
+            "Historical dependency resolution is permitted only for isolated synthetic upgrade qualification, not a supported serving path.",
+            "Earlier pilot limitations superseded by final separate installs and actual PG/service/interruption qualification; no full HTTP/model, cross-store accounting, operational encrypted restore or G03 certification.",
+            "Initial fixture invalid max_context_tokens assignment corrected; expanded reruns pass.",
+            "No owner data changes or Windows migration certification."
           ],
-          "commit_sha": null,
+          "commit_sha": "138ed2fab3006c41537654ce17a4df8339d888f8",
           "ci_run_ids": [
             48901305873,
-            48901585715
+            48901585715,
+            48902387025,
+            48902745021,
+            48903279040
           ],
           "artifacts": [
             "artifacts/03/public-vector-migration-b873e66/registry-provenance.json",
@@ -1601,14 +1621,40 @@
             "artifacts/03/public-postgres-upgrade-dc75936/stable/fresh.json",
             "artifacts/03/public-postgres-upgrade-dc75936/stable/source-row-digest.sha256",
             "artifacts/03/public-postgres-upgrade-dc75936/stable/target.json",
-            "artifacts/03/public-postgres-upgrade-dc75936/stable/verification.json"
+            "artifacts/03/public-postgres-upgrade-dc75936/stable/verification.json",
+            "artifacts/03/actual-upgrade-138ed2f/b1/baseline.json",
+            "artifacts/03/actual-upgrade-138ed2f/b1/database-dump.sha256",
+            "artifacts/03/actual-upgrade-138ed2f/b1/distribution.json",
+            "artifacts/03/actual-upgrade-138ed2f/b1/fresh-catalog.txt",
+            "artifacts/03/actual-upgrade-138ed2f/b1/fresh.json",
+            "artifacts/03/actual-upgrade-138ed2f/b1/interruption.json",
+            "artifacts/03/actual-upgrade-138ed2f/b1/source-catalog.txt",
+            "artifacts/03/actual-upgrade-138ed2f/b1/source-row-digest.sha256",
+            "artifacts/03/actual-upgrade-138ed2f/b1/target-catalog.txt",
+            "artifacts/03/actual-upgrade-138ed2f/b1/target.json",
+            "artifacts/03/actual-upgrade-138ed2f/b1/verification.json",
+            "artifacts/03/actual-upgrade-138ed2f/local-tests.json",
+            "artifacts/03/actual-upgrade-138ed2f/postgres/report.json",
+            "artifacts/03/actual-upgrade-138ed2f/qualification.json",
+            "artifacts/03/actual-upgrade-138ed2f/stable/baseline.json",
+            "artifacts/03/actual-upgrade-138ed2f/stable/database-dump.sha256",
+            "artifacts/03/actual-upgrade-138ed2f/stable/distribution.json",
+            "artifacts/03/actual-upgrade-138ed2f/stable/fresh-catalog.txt",
+            "artifacts/03/actual-upgrade-138ed2f/stable/fresh.json",
+            "artifacts/03/actual-upgrade-138ed2f/stable/interruption.json",
+            "artifacts/03/actual-upgrade-138ed2f/stable/source-catalog.txt",
+            "artifacts/03/actual-upgrade-138ed2f/stable/source-row-digest.sha256",
+            "artifacts/03/actual-upgrade-138ed2f/stable/target-catalog.txt",
+            "artifacts/03/actual-upgrade-138ed2f/stable/target.json",
+            "artifacts/03/actual-upgrade-138ed2f/stable/verification.json",
+            "MIGRATION_QUALIFICATION.md"
           ],
-          "next_action": "Verify expanded actual migration workflow cb7a0af, including service citations, legacy unlabelled ownership, delete/reset, cache and interrupted migration retry. Close only verified task, not G03.",
+          "next_action": "Closed. Proceed with P7-03-03; G03 not certified.",
           "depends_on": "P7-03-01"
         },
         {
           "id": "P7-03-03",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Build verified backup and restore workflow",
           "scope": "Build verified backup and restore workflow",
           "files_read": [],
@@ -1621,7 +1667,7 @@
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [],
-          "next_action": "Build verified backup and restore workflow",
+          "next_action": "Audit existing SecureBackupManager and exclusive ownership boundary; implement and prove scoped encrypted snapshot/restore, tamper/refusal and measured RPO/RTO on disposable resources.",
           "depends_on": "P7-03-02"
         },
         {
@@ -1688,7 +1734,33 @@
         "artifacts/03/public-postgres-upgrade-dc75936/stable/fresh.json",
         "artifacts/03/public-postgres-upgrade-dc75936/stable/source-row-digest.sha256",
         "artifacts/03/public-postgres-upgrade-dc75936/stable/target.json",
-        "artifacts/03/public-postgres-upgrade-dc75936/stable/verification.json"
+        "artifacts/03/public-postgres-upgrade-dc75936/stable/verification.json",
+        "artifacts/03/actual-upgrade-138ed2f/b1/baseline.json",
+        "artifacts/03/actual-upgrade-138ed2f/b1/database-dump.sha256",
+        "artifacts/03/actual-upgrade-138ed2f/b1/distribution.json",
+        "artifacts/03/actual-upgrade-138ed2f/b1/fresh-catalog.txt",
+        "artifacts/03/actual-upgrade-138ed2f/b1/fresh.json",
+        "artifacts/03/actual-upgrade-138ed2f/b1/interruption.json",
+        "artifacts/03/actual-upgrade-138ed2f/b1/source-catalog.txt",
+        "artifacts/03/actual-upgrade-138ed2f/b1/source-row-digest.sha256",
+        "artifacts/03/actual-upgrade-138ed2f/b1/target-catalog.txt",
+        "artifacts/03/actual-upgrade-138ed2f/b1/target.json",
+        "artifacts/03/actual-upgrade-138ed2f/b1/verification.json",
+        "artifacts/03/actual-upgrade-138ed2f/local-tests.json",
+        "artifacts/03/actual-upgrade-138ed2f/postgres/report.json",
+        "artifacts/03/actual-upgrade-138ed2f/qualification.json",
+        "artifacts/03/actual-upgrade-138ed2f/stable/baseline.json",
+        "artifacts/03/actual-upgrade-138ed2f/stable/database-dump.sha256",
+        "artifacts/03/actual-upgrade-138ed2f/stable/distribution.json",
+        "artifacts/03/actual-upgrade-138ed2f/stable/fresh-catalog.txt",
+        "artifacts/03/actual-upgrade-138ed2f/stable/fresh.json",
+        "artifacts/03/actual-upgrade-138ed2f/stable/interruption.json",
+        "artifacts/03/actual-upgrade-138ed2f/stable/source-catalog.txt",
+        "artifacts/03/actual-upgrade-138ed2f/stable/source-row-digest.sha256",
+        "artifacts/03/actual-upgrade-138ed2f/stable/target-catalog.txt",
+        "artifacts/03/actual-upgrade-138ed2f/stable/target.json",
+        "artifacts/03/actual-upgrade-138ed2f/stable/verification.json",
+        "MIGRATION_QUALIFICATION.md"
       ],
       "started_at_utc": "2026-12-11T21:25:03.126550+00:00",
       "finished_at_utc": null,
@@ -1709,6 +1781,10 @@
         {
           "date": "2026-12-12T00:01:06.538275+00:00",
           "decision": "Both independently installed actual historical packages migrated successfully on PostgreSQL 17.12 at dc75936. Explicit migration-owner parameter SET grant and ACL preservation required. P7-03-02 stays IN_PROGRESS until expanded checks."
+        },
+        {
+          "date": "2026-12-12T00:11:27.239793+00:00",
+          "decision": "P7-03-02 FIXED_VERIFIED on exact 138ed2f: actual 1.0.0/b1 upgrades, 32 constraints/16 indexes, PG 23/23 and local 76/76. P7-03-03 active only. G03 not certified."
         }
       ]
     },

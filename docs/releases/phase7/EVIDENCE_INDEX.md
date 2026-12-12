@@ -368,3 +368,55 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [target.json](artifacts/03/public-postgres-upgrade-dc75936/stable/target.json) SHA-256 `d3735037f7cc59c678493c4ff5536b9c781a692c01de34b8eb5a6543fbe27c57`
 
 - [verification.json](artifacts/03/public-postgres-upgrade-dc75936/stable/verification.json) SHA-256 `a42c448d654d9f0515d047136e92fd425352dde47dd8b4683f549429429f4492`
+
+- [baseline.json](artifacts/03/actual-upgrade-138ed2f/b1/baseline.json) SHA-256 `c836f9607944c45b12414cb56912acc8029b68f14d98354bf653c45895e5303c`
+
+- [database-dump.sha256](artifacts/03/actual-upgrade-138ed2f/b1/database-dump.sha256) SHA-256 `90192b31dfb43042244e5b6050714b386632557a0261d9968a78edb5fc4f0007`
+
+- [distribution.json](artifacts/03/actual-upgrade-138ed2f/b1/distribution.json) SHA-256 `efcc2b109e4fcbc11fffb96a380e6628ea7cf8462135a13f7b5bd40dab7c78f7`
+
+- [fresh-catalog.txt](artifacts/03/actual-upgrade-138ed2f/b1/fresh-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [fresh.json](artifacts/03/actual-upgrade-138ed2f/b1/fresh.json) SHA-256 `4e1918b3d6343b82421faa74aca3209931cc9cf3416e7b24f228c8612203a51f`
+
+- [interruption.json](artifacts/03/actual-upgrade-138ed2f/b1/interruption.json) SHA-256 `110a2a3bbb4774aaeb1b98c7e4c6e33b4224d8f0ecd83d57ac40c57d42fa688f`
+
+- [source-catalog.txt](artifacts/03/actual-upgrade-138ed2f/b1/source-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [source-row-digest.sha256](artifacts/03/actual-upgrade-138ed2f/b1/source-row-digest.sha256) SHA-256 `8c0dac2d8b3d3f4745405596831cf38c2fbc9fe0b0a62cb9d499190b34764ec4`
+
+- [target-catalog.txt](artifacts/03/actual-upgrade-138ed2f/b1/target-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [target.json](artifacts/03/actual-upgrade-138ed2f/b1/target.json) SHA-256 `7d8a52d79451ed9c46fef239c690cf38ccda886d55abfb5affd41c0b95e6d1e5`
+
+- [verification.json](artifacts/03/actual-upgrade-138ed2f/b1/verification.json) SHA-256 `67a86c5d17490d6e82b0ae323710e36de03cfc0183d7bfde7bb30576cc7d3e39`
+
+- [local-tests.json](artifacts/03/actual-upgrade-138ed2f/local-tests.json) SHA-256 `f39a391a637cb1fd6ed864ef6a31a3c00b9f80962a2d417d3befda710fde0733`
+
+- [report.json](artifacts/03/actual-upgrade-138ed2f/postgres/report.json) SHA-256 `c5c04b5a85dc636c5c97c5ffeb88929c9a3eae3114c7455649e70bef7b7bc8dc`
+
+- [qualification.json](artifacts/03/actual-upgrade-138ed2f/qualification.json) SHA-256 `55e8ed214005ef99b701f38e9df10d85cd4e6483964d27dbf7ea677277dff8b1`
+
+- [baseline.json](artifacts/03/actual-upgrade-138ed2f/stable/baseline.json) SHA-256 `d863e5155cdfb85f225a78bb0361edf71bcf20c27ae392815176e75c0b157cb1`
+
+- [database-dump.sha256](artifacts/03/actual-upgrade-138ed2f/stable/database-dump.sha256) SHA-256 `f6f81fb408a43c5093c390094cd621bedbe614f8d9fa92e66cdd423e92bbd2c1`
+
+- [distribution.json](artifacts/03/actual-upgrade-138ed2f/stable/distribution.json) SHA-256 `7c3d032be756ab8fb0aebce0d0752f8e58897322b6998fae967a95d853ee7867`
+
+- [fresh-catalog.txt](artifacts/03/actual-upgrade-138ed2f/stable/fresh-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [fresh.json](artifacts/03/actual-upgrade-138ed2f/stable/fresh.json) SHA-256 `4e1918b3d6343b82421faa74aca3209931cc9cf3416e7b24f228c8612203a51f`
+
+- [interruption.json](artifacts/03/actual-upgrade-138ed2f/stable/interruption.json) SHA-256 `110a2a3bbb4774aaeb1b98c7e4c6e33b4224d8f0ecd83d57ac40c57d42fa688f`
+
+- [source-catalog.txt](artifacts/03/actual-upgrade-138ed2f/stable/source-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [source-row-digest.sha256](artifacts/03/actual-upgrade-138ed2f/stable/source-row-digest.sha256) SHA-256 `0651a96897666ad0b06c0f9a9dcac8922855544e2d8000142d068eba9711caea`
+
+- [target-catalog.txt](artifacts/03/actual-upgrade-138ed2f/stable/target-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [target.json](artifacts/03/actual-upgrade-138ed2f/stable/target.json) SHA-256 `7d8a52d79451ed9c46fef239c690cf38ccda886d55abfb5affd41c0b95e6d1e5`
+
+- [verification.json](artifacts/03/actual-upgrade-138ed2f/stable/verification.json) SHA-256 `e525d584683ffadac7fae11fd9733fbcc5db480e066991b81f6226ffbc65cd15`
+
+- [MIGRATION_QUALIFICATION.md](MIGRATION_QUALIFICATION.md) SHA-256 `7c7c55d6b76ed9f89b046f8c94307011d290aaf0366e593244399bedc847f308`

@@ -1,0 +1,14 @@
+{
+  "status": "pass",
+  "mode": "fresh",
+  "rls": true,
+  "unscoped_default_deny": true,
+  "function_acl": "pass",
+  "defaults": {
+    "vector_db": "faiss",
+    "top_k": 4,
+    "keep_embeddings": true,
+    "embedding_model": "text-embedding-ada-002",
+    "enable_redis": false
+  }
+}

@@ -72,8 +72,11 @@ OPENAI_API_KEY=<your_provider_api_key>
 
 TenantRAG separates the **migration owner** (runs `alembic upgrade head`) from the **runtime role** (`tenantrag_app` with `NOSUPERUSER`, `NOBYPASSRLS`, `NOINHERIT`):
 
+Run these provisioning commands as a database administrator. Grant the custom parameter only to the migration owner, not the runtime role. Preserve function ACLs during logical restore.
+
 ```sql
-CREATE ROLE tenantrag_owner LOGIN PASSWORD '<owner_password>';
+CREATE ROLE tenantrag_owner LOGIN PASSWORD '<owner_password>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+GRANT SET ON PARAMETER "app.is_system_admin" TO tenantrag_owner;
 CREATE DATABASE tenantrag OWNER tenantrag_owner;
 
 \c tenantrag

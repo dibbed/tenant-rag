@@ -72,8 +72,11 @@ OPENAI_API_KEY=<your_provider_api_key>
 
 TenantRAG نقش **مالک Migration** (`tenantrag_owner`) را از نقش **اجرایی برنامه** (`tenantrag_app` با `NOSUPERUSER` و `NOBYPASSRLS` و `NOINHERIT`) جدا نگه می‌دارد:
 
+این دستورات را مدیر پایگاه داده اجرا کند. مجوز پارامتر اختصاصی فقط برای مالک Migration است، نه نقش اجرایی. هنگام بازیابی منطقی، مجوزهای توابع را حفظ کنید.
+
 ```sql
-CREATE ROLE tenantrag_owner LOGIN PASSWORD '<owner_password>';
+CREATE ROLE tenantrag_owner LOGIN PASSWORD '<owner_password>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+GRANT SET ON PARAMETER "app.is_system_admin" TO tenantrag_owner;
 CREATE DATABASE tenantrag OWNER tenantrag_owner;
 
 \c tenantrag
