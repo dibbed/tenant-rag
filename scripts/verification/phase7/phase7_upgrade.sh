@@ -103,6 +103,8 @@ sha256sum "$work/pre-upgrade.dump" | cut -d' ' -f1 > "$report/database-dump.sha2
 pg pg_restore -U postgres --role=upgrade_owner --no-owner --exit-on-error --single-transaction -d phase7_target < "$work/pre-upgrade.dump"
 test "$(db_digest phase7_target)" = "$source_db_digest"
 cp -a "$work/original" "$work/migrated"
+DATABASE_URL="$(app_url phase7_target)" "$new" "$fixture" --mode interrupt --version "$candidate_version" --root "$work/original" --private "$work/interruption" --report "$report/interruption.json"
+
 ( cd "$work/original"; find . -type f -print0 | sort -z | xargs -0 sha256sum ) > "$work/source-before.sha256"
 upgrade "$new" "$work/candidate" phase7_target
 upgrade "$new" "$work/candidate" phase7_target
@@ -127,6 +129,6 @@ python - "$report" "$GITHUB_SHA" "$old_sha" "$LEGACY_VERSION" "$candidate_versio
 import json,pathlib,sys
 report,sha,old_sha,old,new=sys.argv[1:]
 p=pathlib.Path(report)
-assert all(json.loads((p/f"{n}.json").read_text())["status"]=="pass" for n in ("baseline","target","fresh"))
-(p/"verification.json").write_text(json.dumps({"status":"pass","source_sha":sha,"legacy_source_sha":old_sha,"legacy_version":old,"candidate_version":new,"schema_head":"phase5_0005","original_vector_hashes_unchanged":True,"original_db_rows_unchanged":True,"restored_db_rows_equal_before_candidate":True,"repeat_upgrade":"pass","unknown_future_revision":"refused","runtime_role":"non-owner NOBYPASSRLS","scope":"isolated public-wheel upgrade and PostgreSQL clone, synthetic application tenant/auth and FAISS library data; crash/restore acceptance separate"},indent=2)+"\n")
+assert all(json.loads((p/f"{n}.json").read_text())["status"]=="pass" for n in ("baseline","target","fresh","interruption"))
+(p/"verification.json").write_text(json.dumps({"status":"pass","source_sha":sha,"legacy_source_sha":old_sha,"legacy_version":old,"candidate_version":new,"schema_head":"phase5_0005","original_vector_hashes_unchanged":True,"original_db_rows_unchanged":True,"restored_db_rows_equal_before_candidate":True,"repeat_upgrade":"pass","interruption_and_fresh_copy_retry":"pass","unknown_future_revision":"refused","runtime_role":"non-owner NOBYPASSRLS","scope":"isolated public-wheel upgrade and PostgreSQL clone, synthetic application tenant/auth and FAISS library data; crash/restore acceptance separate"},indent=2)+"\n")
 PY
