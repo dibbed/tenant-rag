@@ -24,9 +24,9 @@ Use separate credentials for schema migration and application runtime.
 
 The migration owner creates and owns the schema objects. On PostgreSQL 17, a non-superuser migration owner needs explicit permission to bind the custom system-context parameter to the security-definer functions in the historical Alembic revisions. A database administrator provisions this before migration:
 
-\`\`\`sql
+```sql
 GRANT SET ON PARAMETER "app.is_system_admin" TO tenantrag_owner;
-\`\`\`
+```
 
 Grant this parameter privilege to the migration owner, not to the application role. This is not a grant of table ownership, superuser status or BYPASSRLS to runtime. The actual tenant RLS policy additionally requires the caller to be the table owner for system context. Preserve function ACLs during logical dump/restore, including revoked PUBLIC execution. Do not use a no-ACL restore without explicitly restoring and verifying all required privileges.
 

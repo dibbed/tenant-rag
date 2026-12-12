@@ -245,7 +245,6 @@ async def exercise_service(root: Path, mgr: Any) -> dict[str, Any]:
     settings.store.store_path = str(root / "داده")
     settings.vector_store.enable_advanced_queries = False
     settings.vector_store.enable_encryption = False
-    settings.rag.max_context_tokens = 0  # no tokenizer network in this synthetic fixture
     with patch.object(settings.multi_tenant, "enabled", False):
         service = RAGService(
             loaders={"fixture": object()}, chunker=object(), embedder=embedder,
@@ -259,7 +258,7 @@ async def exercise_service(root: Path, mgr: Any) -> dict[str, Any]:
     try:
         # Basic retrieval lane, real store factory, real query/citation generation,
         # real cache and database. Stage 06 separately qualifies actual models.
-        with patch.object(service, "get_retriever", return_value=None):
+        with patch.object(service, "get_retriever", return_value=None), patch("tiktoken.get_encoding", return_value=None):
             async def query(tenant: str, question: str = "fixture exact") -> Any:
                 result = await service.query_documents(question, top_k=1, tenant_id=tenant)
                 require(not result.metadata.get("error"), "service query failed")
