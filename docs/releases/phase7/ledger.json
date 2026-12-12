@@ -1672,10 +1672,18 @@
             "scripts/backup.sh",
             "tests/integration/test_phase7_backup_legacy_safety.py",
             "scripts/verification/phase7/probe_legacy_archive_retention.py",
-            "docs/releases/phase7/BACKUP_RECOVERY_AUDIT.md"
+            "docs/releases/phase7/BACKUP_RECOVERY_AUDIT.md",
+            "ragbot/security/snapshot_bundle.py",
+            "ragbot/security/maintenance_snapshot.py",
+            "ragbot/api/serving_topology.py",
+            "scripts/verification/phase7/verify_upgrade_fixture.py",
+            "scripts/verification/phase7/phase7_recovery.sh",
+            ".github/workflows/phase7-recovery.yml",
+            "tests/integration/test_phase7_snapshot_validation.py",
+            "tests/integration/test_phase7_backup_restore.py"
           ],
           "red_evidence": "artifacts/03/legacy-backup-f228b31/regression.json",
-          "green_evidence": "artifacts/03/legacy-backup-f228b31/regression.json",
+          "green_evidence": "artifacts/03/coordinated-recovery-164b057/qualification.json",
           "commands": [
             "Real FAISS legacy archive regressions (three red then green)",
             "Synthetic legacy Bash archive retention probe before/after",
@@ -1684,21 +1692,48 @@
           "assertions": [
             "Ambiguous backend sources/targets and absent destinations refused; full manifest preflight before write.",
             "Legacy Bash retains existing archives and refuses duplicate names/traversal in synthetic fixture; no automatic deletion.",
-            "55/55 broader local tests passed without skips."
+            "55/55 broader local tests passed without skips.",
+            "Authenticated bounded AES-256-GCM snapshot of actual PostgreSQL exported snapshot, exact FAISS generations and selected original sources; no overwrite; strict digest and version checks.",
+            "Real PG17+FAISS backup/restore 3 tenants, 3 chunks; restored row/catalog digests and canaries pass; original immutable; 20.95s offline drill.",
+            "Actual separate process owner lock refusal; corruption/same source DB/existing root refused before destination writes; pending markers block serving.",
+            "87/87 broader local tests, configured MyPy 185 files, migration regression 3/3 jobs."
           ],
           "limitations": [
             "Partial legacy hardening only; no authoritative backup/restore, RPO/RTO, process fault or cross-store consistency certificate.",
             "Legacy global CLI restore without explicit destination now refuses rather than returning false success; complete supported maintenance workflow pending.",
             "Legacy shell unencrypted, may include sensitive contents; protected storage and stopped owner are explicit requirements, not verified production backup.",
-            "No full cumulative CI or native Windows run for f228b31."
+            "No full cumulative CI or native Windows run for f228b31.",
+            "Three tenants and three chunks only; target 10-tenant/1000-source/2000-chunk scope remains unqualified",
+            "No production activation: pending markers intentionally retained; model doubles and offline canary",
+            "No actual live HTTP readiness, cross-store acknowledgment or RPO disaster guarantee",
+            "Whole-deployment only; isolated per-tenant DB restore not certified; Qdrant recovery not certified",
+            "Encrypted host staging and external writer shutdown are explicit operator prerequisites; no actual power loss guarantee",
+            "ComputerPilot supervisor restart briefly prevented workflow creation; verified files and retried without duplicate changes"
           ],
-          "commit_sha": "f228b31c19b5041d8d0841317afd1ea88d203142",
-          "ci_run_ids": [],
+          "commit_sha": "164b0572ff1f35ce15d963e8abe6daf8e00d0d9c",
+          "ci_run_ids": [
+            48947067302,
+            48947067237
+          ],
           "artifacts": [
             "artifacts/03/legacy-backup-f228b31/regression.json",
-            "BACKUP_RECOVERY_AUDIT.md"
+            "BACKUP_RECOVERY_AUDIT.md",
+            "artifacts/03/coordinated-recovery-164b057/baseline.json",
+            "artifacts/03/coordinated-recovery-164b057/canary.json",
+            "artifacts/03/coordinated-recovery-164b057/capture.json",
+            "artifacts/03/coordinated-recovery-164b057/corrupt-refusal.json",
+            "artifacts/03/coordinated-recovery-164b057/envelope.sha256",
+            "artifacts/03/coordinated-recovery-164b057/existing-target-refusal.json",
+            "artifacts/03/coordinated-recovery-164b057/local-verification.json",
+            "artifacts/03/coordinated-recovery-164b057/manifest-summary.json",
+            "artifacts/03/coordinated-recovery-164b057/owner-refusal.json",
+            "artifacts/03/coordinated-recovery-164b057/qualification.json",
+            "artifacts/03/coordinated-recovery-164b057/recovery-drill.json",
+            "artifacts/03/coordinated-recovery-164b057/restore.json",
+            "artifacts/03/coordinated-recovery-164b057/same-db-refusal.json",
+            "artifacts/03/coordinated-recovery-164b057/source-preservation.json"
           ],
-          "next_action": "Implement versioned protected authoritative snapshot/restore, enforce exclusive ownership, validate actual DB and vector recovery and RPO/RTO; do not promote G03.",
+          "next_action": "Strengthen semantic manifest validation and destination database guard; run full declared small scope and actual partial-restore/active-client negative cases; document staged recovery and readiness boundary.",
           "depends_on": "P7-03-02"
         },
         {
@@ -1793,7 +1828,21 @@
         "artifacts/03/actual-upgrade-138ed2f/stable/verification.json",
         "MIGRATION_QUALIFICATION.md",
         "artifacts/03/legacy-backup-f228b31/regression.json",
-        "BACKUP_RECOVERY_AUDIT.md"
+        "BACKUP_RECOVERY_AUDIT.md",
+        "artifacts/03/coordinated-recovery-164b057/baseline.json",
+        "artifacts/03/coordinated-recovery-164b057/canary.json",
+        "artifacts/03/coordinated-recovery-164b057/capture.json",
+        "artifacts/03/coordinated-recovery-164b057/corrupt-refusal.json",
+        "artifacts/03/coordinated-recovery-164b057/envelope.sha256",
+        "artifacts/03/coordinated-recovery-164b057/existing-target-refusal.json",
+        "artifacts/03/coordinated-recovery-164b057/local-verification.json",
+        "artifacts/03/coordinated-recovery-164b057/manifest-summary.json",
+        "artifacts/03/coordinated-recovery-164b057/owner-refusal.json",
+        "artifacts/03/coordinated-recovery-164b057/qualification.json",
+        "artifacts/03/coordinated-recovery-164b057/recovery-drill.json",
+        "artifacts/03/coordinated-recovery-164b057/restore.json",
+        "artifacts/03/coordinated-recovery-164b057/same-db-refusal.json",
+        "artifacts/03/coordinated-recovery-164b057/source-preservation.json"
       ],
       "started_at_utc": "2026-12-11T21:25:03.126550+00:00",
       "finished_at_utc": null,
@@ -1822,6 +1871,10 @@
         {
           "date": "2026-12-12T00:19:02.831075+00:00",
           "decision": "P7-03-03 remains IN_PROGRESS. Legacy archive safety defects fixed locally at f228b31. Preserve prior archives; refuse ambiguous/missing targets rather than fake successful restore. Full coordinated recovery remains required."
+        },
+        {
+          "date": "2026-12-12T07:32:59.074897+00:00",
+          "decision": "Real coordinated whole-deployment recovery baseline passed at 164b057; 3-tenant 3-chunk offline drill 20.95s. No promotion: scope/negative/operational acceptance pending."
         }
       ]
     },

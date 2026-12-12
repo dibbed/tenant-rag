@@ -424,3 +424,31 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [regression.json](artifacts/03/legacy-backup-f228b31/regression.json) SHA-256 `f7e7eeae8630c237dfc9bc96c0224e8aa2e7b6e3c2950b0d06607b901b9ee9f9`
 
 - [BACKUP_RECOVERY_AUDIT.md](BACKUP_RECOVERY_AUDIT.md) SHA-256 `b407c53138820c4441f0effbb3d353a2bdfe8e1058a5e47a9b12a4f96c14e83a`
+
+- [baseline.json](artifacts/03/coordinated-recovery-164b057/baseline.json) SHA-256 `bc2d4793ac65d18e3cf131baea1d181a400b2b7bfc427c8adde99d7cfab0367c`
+
+- [canary.json](artifacts/03/coordinated-recovery-164b057/canary.json) SHA-256 `7d8a52d79451ed9c46fef239c690cf38ccda886d55abfb5affd41c0b95e6d1e5`
+
+- [capture.json](artifacts/03/coordinated-recovery-164b057/capture.json) SHA-256 `a7e646a21b5f471ca45f775ff19d7b0532a3eec6c4c1a8ea82321c87aa4824b0`
+
+- [corrupt-refusal.json](artifacts/03/coordinated-recovery-164b057/corrupt-refusal.json) SHA-256 `63521dada55972510445dc587bf438313a0f3014c52937aa31c79b3d3c54f4c8`
+
+- [envelope.sha256](artifacts/03/coordinated-recovery-164b057/envelope.sha256) SHA-256 `40d99dfc818a8054ae47a732aea5c1c256f65e6129161ba7c17ed9245bc2f8c8`
+
+- [existing-target-refusal.json](artifacts/03/coordinated-recovery-164b057/existing-target-refusal.json) SHA-256 `90e86bc2816a7a6a4ca079bd0eede0ea502fb70eeb331bf4fc1469fe31ec09af`
+
+- [local-verification.json](artifacts/03/coordinated-recovery-164b057/local-verification.json) SHA-256 `c881cfa28e53d6ab6e449d62efa88e38dcd4212e9889cdc73e5ab51af6ed90d4`
+
+- [manifest-summary.json](artifacts/03/coordinated-recovery-164b057/manifest-summary.json) SHA-256 `b89c23170ccde5390ae882165222a9a72f0ffa4c276b1578e50d1a6f5ed555a2`
+
+- [owner-refusal.json](artifacts/03/coordinated-recovery-164b057/owner-refusal.json) SHA-256 `12a7297b53120525922874d44a6284e1a31743a512cd227fff3d884ca99dd555`
+
+- [qualification.json](artifacts/03/coordinated-recovery-164b057/qualification.json) SHA-256 `720eee3bc7c9724da341b76ee2e3e0f644583278b3458785daa458b6e21d005e`
+
+- [recovery-drill.json](artifacts/03/coordinated-recovery-164b057/recovery-drill.json) SHA-256 `31db16e25762be40d4b44b52a5f902089d9c0e7062bab5567cf03d044950925a`
+
+- [restore.json](artifacts/03/coordinated-recovery-164b057/restore.json) SHA-256 `2a16d628bf2b5635dcc94fc17c2d10eaeb93346b2016dd45857d6d39d00d58c2`
+
+- [same-db-refusal.json](artifacts/03/coordinated-recovery-164b057/same-db-refusal.json) SHA-256 `626e20d724e1387eca4aa7020b2e1036bae6bad5ef0c216c8c8d6bde09d80833`
+
+- [source-preservation.json](artifacts/03/coordinated-recovery-164b057/source-preservation.json) SHA-256 `938c5bc3870d1637fd25d2d41fd8dc7ca075d11388ade592b02f71cc0e32cb29`
