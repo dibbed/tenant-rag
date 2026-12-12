@@ -2412,28 +2412,75 @@
       "depends_on": [
         "03"
       ],
-      "status": "NOT_STARTED",
-      "entry_sha": null,
+      "status": "ACTIVE",
+      "entry_sha": "fef5c95831cf4cb4fc62551e259b785e5311fbdc",
       "exit_sha": null,
-      "entry_version": null,
+      "entry_version": "2.0.0b2",
       "exit_version": null,
       "tasks": [
         {
           "id": "P7-04-01",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Audit local owner enforcement and lifecycle",
           "scope": "Audit local owner enforcement and lifecycle",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
-          "commit_sha": null,
-          "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Audit local owner enforcement and lifecycle",
+          "files_read": [
+            "ragbot/api/serving_topology.py",
+            "ragbot/main.py",
+            "main.py",
+            "ragbot/api/app.py",
+            "ragbot/api/dependencies.py",
+            "ragbot/services/integration_service.py",
+            "ragbot/services/rag_service.py",
+            "ragbot/configs/settings.py",
+            "ragbot/security/maintenance_snapshot.py",
+            "docs/adr/0006-single-owner-tenant-serving.md",
+            "Dockerfile",
+            "docker-compose.yml",
+            "tests/evaluation/test_serving_topology.py",
+            "tests/unit/test_entrypoints.py",
+            "tests/unit/test_rag_service_lifecycle.py"
+          ],
+          "files_changed": [
+            "ragbot/api/app.py",
+            "ragbot/api/dependencies.py",
+            "ragbot/api/serving_topology.py",
+            "ragbot/security/maintenance_snapshot.py",
+            "ragbot/services/integration_service.py",
+            "tests/integration/test_phase7_owner_lifecycle.py",
+            "Dockerfile",
+            "docker-compose.yml",
+            "docs/adr/0006-single-owner-tenant-serving.md",
+            "docs/releases/phase7/OWNER_LIFECYCLE_AUDIT.md",
+            ".github/workflows/phase7-crash.yml",
+            ".github/workflows/phase7-recovery.yml",
+            ".github/workflows/phase7-upgrade.yml"
+          ],
+          "red_evidence": "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
+          "green_evidence": "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
+          "commands": [
+            "Exact-base WSL native isolated pytest red/green, actual direct Uvicorn subprocess/supervisor/reload and real OS owner SIGKILL, prior topology/lifecycle/recovery regressions; Ruff, MyPy 187 files, Bandit."
+          ],
+          "assertions": [
+            "Seven reproduced defects corrected; managed startup fail-closed and root ownership aligned, dependency cannot open unowned service, singleton not adopted, cleanup once under lock, linked locks refused.",
+            "Final 41/41, 14 new tests; actual direct Uvicorn normal/reload and competing two-worker/reload/direct refusal; canonical alias, nested/identical roots, maintenance and process death tested."
+          ],
+          "limitations": [
+            "Local Linux reference only, actual OS lock and direct Uvicorn processes with deterministic service fixture; no real-model or production readiness claim.",
+            "Exact canonical roots/aliases fenced; unrelated deployments must have disjoint directory trees. Arbitrary nested overlap between separately configured deployments, hostile filesystem replacement, remote Qdrant, custom lifespan and direct library external writers require operator responsibility or are unsupported.",
+            "Normal/exception lifecycle cleanup verified; native thread/task drain, shutdown failures and admission bounds remain P7-04-04. Mutation/query revision and cache/LRU semantics are separate tasks.",
+            "Final local 41/41, 14 new owner tests, Ruff/MyPy and Bandit pass; exact product actual G03 regression workflows and cumulative CI pending. No G04 certification or stable release."
+          ],
+          "commit_sha": "65db6a5ebafe348a7ec1cbf74e87bf4c0c546226",
+          "ci_run_ids": [
+            48961883300,
+            48961883294,
+            48961883299
+          ],
+          "artifacts": [
+            "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
+            "OWNER_LIFECYCLE_AUDIT.md"
+          ],
+          "next_action": "Local task acceptance complete; preserve exact actual recovery/cumulative CI before G04. Proceed to P7-04-02 mutation/query interleaving audit.",
           "depends_on": "G03"
         },
         {
@@ -2512,11 +2559,19 @@
       "required_gates": [
         "G04"
       ],
-      "evidence_refs": [],
-      "started_at_utc": null,
+      "evidence_refs": [
+        "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
+        "OWNER_LIFECYCLE_AUDIT.md"
+      ],
+      "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
       "blockers": [],
-      "decision_record": []
+      "decision_record": [
+        {
+          "date": "2026-12-12T10:14:11.601847+00:00",
+          "decision": "G03 merged PR23 at fef5c95831cf4cb4fc62551e259b785e5311fbdc; main CI 48960863233 success. P7-04-01 locally FIXED_VERIFIED on 65db6a5ebafe348a7ec1cbf74e87bf4c0c546226 with real owner/lifecycle probes; Stage04 active, next P7-04-02. Actual G03 regression CI pending; no G04."
+        }
+      ]
     },
     {
       "id": "05",

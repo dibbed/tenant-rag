@@ -1,0 +1,488 @@
+{
+  "status": "task_verified_local",
+  "task": "P7-04-01",
+  "source_sha": "65db6a5ebafe348a7ec1cbf74e87bf4c0c546226",
+  "base_main_sha": "fef5c95831cf4cb4fc62551e259b785e5311fbdc",
+  "base_archive": "b9f6afa",
+  "changed_product_and_test_blobs_verified": [
+    "ragbot/api/app.py",
+    "ragbot/api/dependencies.py",
+    "ragbot/api/serving_topology.py",
+    "ragbot/security/maintenance_snapshot.py",
+    "ragbot/services/integration_service.py",
+    "tests/integration/test_phase7_owner_lifecycle.py"
+  ],
+  "verified_at_utc": "2026-12-12T10:14:11.601847+00:00",
+  "main_G03": {
+    "pr": 23,
+    "merge_sha": "fef5c95831cf4cb4fc62551e259b785e5311fbdc",
+    "ci_run": 48960863233,
+    "status": "success"
+  },
+  "jobs": {
+    "initial_red": "ff3480e8be794b2c8431ba7a656b3037",
+    "initial_typecheck_failed": "134d7bbbea644a2886590d24074dcc05",
+    "initial_green": "42f1e10ff6b849fb9c91b2fff2df9a00",
+    "uvicorn_green": "a560a3474c424e3d98a4646d9781e040",
+    "final_lint_failed": "380c64cd18564644966f43328376f9bf",
+    "final_green": "6d0ed5cbbf774389b8066e038b6d97eb"
+  },
+  "reports": {
+    "initial_red": {
+      "counts": {
+        "tests": 5,
+        "failures": 5,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_failed_managed_startup_is_fatal_and_closes_under_lock",
+          "result": "failure"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_exception_during_lifespan_closes_singleton_exactly_once",
+          "result": "failure"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_dependency_never_lazily_opens_unowned_service",
+          "result": "failure"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_store_factory_uses_the_locked_root",
+          "result": "failure"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_linked_owner_lock_is_refused_without_touching_target",
+          "result": "failure"
+        }
+      ]
+    },
+    "initial_green": {
+      "counts": {
+        "tests": 34,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_failed_managed_startup_is_fatal_and_closes_under_lock",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_exception_during_lifespan_closes_singleton_exactly_once",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_dependency_never_lazily_opens_unowned_service",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_store_factory_uses_the_locked_root",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_linked_owner_lock_is_refused_without_touching_target",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_owner_process_death_alias_and_maintenance",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_missing_managed_service_never_starts",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_tenant_cli_rejects_multiple_workers",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_single_owner_excludes_independent_process_and_releases",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_distinct_index_roots_do_not_conflict",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_real_lifespan_rejects_second_owner_before_service_initialization",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_root_main_delegates_to_package_main",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_default_arguments",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_custom_cli_arguments",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_reload_flag",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_keyboard_interrupt_handled",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_fatal_exception_exits",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_app_lifespan_lifecycle",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_app_creation_and_health_probe",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_rag_service_lifecycle::test_shutdown_disposes_tenant_database_runtime",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_rag_service_lifecycle::test_shutdown_is_safe_without_multi_tenant_manager",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_pending_marker_is_exclusive_and_survives_abandoned_writer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_linked_marker_directory_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_finalize_failure_fences_committed_vector_and_restart",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_success_and_safe_prewrite_failure_clear_marker",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_reset_and_delete_failure_remain_fenced",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_quota_denial_is_not_a_dirty_mutation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_uncertain_delete_preserves_service_prior_generation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_mutation_id_and_tenant_metadata_are_not_user_controlled",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_offline_selection_and_corrupt_prior_refusal",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_accounting_reconciliation_refuses_unrecognized_state",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_real_generations_preserved_and_foreign_partition_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_same_owner_lock_and_pending_marker_exclude_serving",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_activation_fence_requires_both_pending_markers",
+          "result": "pass"
+        }
+      ]
+    },
+    "direct_uvicorn_green": {
+      "counts": {
+        "tests": 12,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_failed_managed_startup_is_fatal_and_closes_under_lock",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_exception_during_lifespan_closes_singleton_exactly_once",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_dependency_never_lazily_opens_unowned_service",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_store_factory_uses_the_locked_root",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_linked_owner_lock_is_refused_without_touching_target",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_owner_process_death_alias_and_maintenance",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_missing_managed_service_never_starts",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_conflicting_owner_fails_lifespan[direct]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_conflicting_owner_fails_lifespan[reload]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_conflicting_owner_fails_lifespan[workers]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_normal_shutdown_and_reload[False]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_normal_shutdown_and_reload[True]",
+          "result": "pass"
+        }
+      ]
+    },
+    "extra_red": {
+      "counts": {
+        "tests": 2,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_api_refuses_preopened_library_singleton",
+          "result": "failure"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_linked_maintenance_lock_is_refused_without_touching_target",
+          "result": "failure"
+        }
+      ]
+    },
+    "final_green": {
+      "counts": {
+        "tests": 41,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_failed_managed_startup_is_fatal_and_closes_under_lock",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_exception_during_lifespan_closes_singleton_exactly_once",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_dependency_never_lazily_opens_unowned_service",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_store_factory_uses_the_locked_root",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_linked_owner_lock_is_refused_without_touching_target",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_owner_process_death_alias_and_maintenance",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_missing_managed_service_never_starts",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_conflicting_owner_fails_lifespan[direct]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_conflicting_owner_fails_lifespan[reload]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_conflicting_owner_fails_lifespan[workers]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_normal_shutdown_and_reload[False]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_direct_uvicorn_normal_shutdown_and_reload[True]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_managed_api_refuses_preopened_library_singleton",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_owner_lifecycle::test_linked_maintenance_lock_is_refused_without_touching_target",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_tenant_cli_rejects_multiple_workers",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_single_owner_excludes_independent_process_and_releases",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_distinct_index_roots_do_not_conflict",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_real_lifespan_rejects_second_owner_before_service_initialization",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_root_main_delegates_to_package_main",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_default_arguments",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_custom_cli_arguments",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_reload_flag",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_keyboard_interrupt_handled",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_package_main_fatal_exception_exits",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_app_lifespan_lifecycle",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_entrypoints.TestApplicationEntrypoints::test_app_creation_and_health_probe",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_rag_service_lifecycle::test_shutdown_disposes_tenant_database_runtime",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_rag_service_lifecycle::test_shutdown_is_safe_without_multi_tenant_manager",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_pending_marker_is_exclusive_and_survives_abandoned_writer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_linked_marker_directory_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_finalize_failure_fences_committed_vector_and_restart",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_success_and_safe_prewrite_failure_clear_marker",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_reset_and_delete_failure_remain_fenced",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_quota_denial_is_not_a_dirty_mutation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_uncertain_delete_preserves_service_prior_generation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_mutation_id_and_tenant_metadata_are_not_user_controlled",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_offline_selection_and_corrupt_prior_refusal",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_accounting_reconciliation_refuses_unrecognized_state",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_real_generations_preserved_and_foreign_partition_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_same_owner_lock_and_pending_marker_exclude_serving",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_activation_fence_requires_both_pending_markers",
+          "result": "pass"
+        }
+      ]
+    }
+  },
+  "static": {
+    "ruff": "pass",
+    "mypy_source_files": 187,
+    "bandit": {
+      "tool_exit": 1,
+      "counts": {
+        "HIGH": 0,
+        "MEDIUM": 0,
+        "LOW": 94
+      },
+      "errors": [],
+      "blocking": 0
+    }
+  },
+  "red_classification": [
+    "Initial five: startup failure admitted traffic, exception skipped shutdown, managed dependency opened unowned service, factory root differed from locked root, linked lock was not controlled refusal.",
+    "Additional two: preopened library singleton adopted; maintenance accepted hardlinked lock.",
+    "Initial type assignment and final import ordering failures corrected before final green. No weakened regression or suppressed finding."
+  ],
+  "pending_actual_regressions": {
+    "crash": 48961883300,
+    "upgrade": 48961883294,
+    "recovery": 48961883299
+  },
+  "limitations": [
+    "Local Linux reference only, actual OS lock and direct Uvicorn processes with deterministic service fixture; no real-model or production readiness claim.",
+    "Exact canonical roots/aliases fenced; unrelated deployments must have disjoint directory trees. Arbitrary nested overlap between separately configured deployments, hostile filesystem replacement, remote Qdrant, custom lifespan and direct library external writers require operator responsibility or are unsupported.",
+    "Normal/exception lifecycle cleanup verified; native thread/task drain, shutdown failures and admission bounds remain P7-04-04. Mutation/query revision and cache/LRU semantics are separate tasks.",
+    "Final local 41/41, 14 new owner tests, Ruff/MyPy and Bandit pass; exact product actual G03 regression workflows and cumulative CI pending. No G04 certification or stable release."
+  ]
+}

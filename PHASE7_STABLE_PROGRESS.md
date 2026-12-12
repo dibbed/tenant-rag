@@ -1,5 +1,7 @@
 # Phase 7 stable progress
 
+**Current: G00-G03 PASSED and merged PR23 at fef5c958; Stage 04 ACTIVE, P7-04-01 locally FIXED_VERIFIED, next P7-04-02. 21/58 tasks, 4/12 gates.** [Owner lifecycle audit](docs/releases/phase7/OWNER_LIFECYCLE_AUDIT.md) and [proof](docs/releases/phase7/artifacts/04/owner-lifecycle-65db6a5/qualification.json). Final 41/41, 14 real owner probes; actual recovery/cumulative CI pending, no G04. Public package versions unchanged.
+
 **Current: G00-G03 PASSED. Stage 03 complete within the managed reference scope; 20/58 tasks, 4/12 gates. Stage 04 unlocked, not started.** [Migration and recovery acceptance](docs/releases/phase7/MIGRATION_AND_RECOVERY.md) on exact product d9d29a7. Public beta 2.0.0b2 and stable 1.0.0 unchanged; PR 23 integration requires current protected checks. No stable certification.
 
 ## Historical execution checkpoints
@@ -21,3 +23,5 @@ P7-03-04 IN_PROGRESS: [Crash checkpoint](docs/releases/phase7/CRASH_RECOVERY_CHE
 P7-03-04 FIXED_VERIFIED; P7-03-05 IN_PROGRESS. 19/58 tasks, 3/12 gates. [Reconciliation runbook](docs/releases/phase7/PENDING_MUTATION_RECOVERY.md) and [actual seven-case proof](docs/releases/phase7/artifacts/03/reconciliation-8998abf/qualification.json). 8998abf actual crash/recovery/upgrade all pass; full 2 citation regressions fixed 4778746 with 36/36 targeted. Exact integrated and cumulative G03 acceptance pending.
 
 P7-03-05 FIXED_VERIFIED; G03 PASSED on exact d9d29a7 product candidate. 20/58 tasks terminal, 4/12 gates. [Recovery acceptance](docs/releases/phase7/RECOVERY_ACCEPTANCE.md). 32 CI checks successful, two publication skips; both Python lanes 1402 pass, 36 skip, 0 fail; security 404/404 each; actual 23 PG; 9 kills/7 reconciliations; near-cap restore 78.53s. Stage 04 eligible, not started. Branch integration subject to current PR checks. No stable publication.
+
+P7-04-01 locally FIXED_VERIFIED at 65db6a5, final 41/41 with 14 new tests, actual Uvicorn and process-death probes, no skips. G03 merge and main CI success. Next P7-04-02, G04 open.

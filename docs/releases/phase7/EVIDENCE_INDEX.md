@@ -838,3 +838,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [verification.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/verification.json) SHA-256 `e5522bcd82e4d0c1a70f6d247be0ced3512936d78ae1972d1c36fc6224ccb0bd`
 
 - [MIGRATION_AND_RECOVERY.md](MIGRATION_AND_RECOVERY.md) SHA-256 `62e9e19075e1dbbb4bd32f8358044d7135aa1fa5696aab34f760d5eac201351e`
+
+- [qualification.json](artifacts/04/owner-lifecycle-65db6a5/qualification.json) SHA-256 `57272a5724254193668c9a00aba6d78b8d94faf12305db6b2a9bd8b3b695e20d`
+
+- [OWNER_LIFECYCLE_AUDIT.md](OWNER_LIFECYCLE_AUDIT.md) SHA-256 `49385e333e3113ae2f162afca9e2c33c41255f1e2ef8eced132fbe27f08ca9f6`
