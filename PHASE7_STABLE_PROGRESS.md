@@ -1,5 +1,7 @@
 # Phase 7 stable progress
 
+**Current: G00-G03 PASSED. P7-04-02 IN_PROGRESS, local mutation ordering candidate 3f18656 green; 21/58 terminal tasks (36.21%), 4/12 gates.** 114 focused tests, security manifest 430/430 collection, all prior 404 retained, Ruff/MyPy/Bandit pass; actual cumulative CI, crash/recovery/upgrade pending. [Audit](docs/releases/phase7/MUTATION_ORDERING_AUDIT.md) | [Evidence](docs/releases/phase7/artifacts/04/mutation-ordering-3f18656/qualification.json). G04 ACTIVE; no version change.
+
 **Current: G00-G03 PASSED. P7-04-01 FIXED_VERIFIED; P7-04-02 IN_PROGRESS, Stage 04 ACTIVE; 21/58 terminal tasks (36.21%), 4/12 gates.** Exact-head CI 21/21, 1416 passed/36 skipped per Python; security 404/404 each, actual PG 23/23, package and crash/recovery green. [Owner acceptance](docs/releases/phase7/artifacts/04/owner-acceptance-41ccb60/qualification.json). No G04 promotion or version change.
 
 **Current: G00-G03 PASSED. Stage 04 ACTIVE; P7-04-01 reopened (IN_PROGRESS) pending exact-head cumulative CI, 20/58 terminal tasks, 4/12 gates.** Prior recovery/upgrade/crash jobs passed; full CI 48962078670 failed both Python lanes. Test-only candidate 7e125a6 passes 3/3 focused with branch coverage. [Regression evidence](docs/releases/phase7/artifacts/04/owner-ci-regression-7e125a6/qualification.json). G04 open, no version change.

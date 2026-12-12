@@ -846,3 +846,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [qualification.json](artifacts/04/owner-ci-regression-7e125a6/qualification.json) SHA-256 `39a9bf893168d750a1c918bc046d76e06385c91f1ab8c3b306ecae73cddc5c4d`
 
 - [qualification.json](artifacts/04/owner-acceptance-41ccb60/qualification.json) SHA-256 `52d01bf4313f04c5ed7d3fa4dfc618e26f728ad7a399262445ed94cfa24fce7b`
+
+- [qualification.json](artifacts/04/mutation-ordering-3f18656/qualification.json) SHA-256 `d8dfa11c186e57c34da773ee8d0be92bb20b23b4ce37e285e42b80a2d86093de`
+
+- [MUTATION_ORDERING_AUDIT.md](MUTATION_ORDERING_AUDIT.md) SHA-256 `f5582fc87f35577821c511facaabe9c227cf3f2cdf7e880b919799844604546c`

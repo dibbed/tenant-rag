@@ -2501,17 +2501,61 @@
           "status": "IN_PROGRESS",
           "description": "Mutation/query ordering and revision semantics",
           "scope": "Mutation/query ordering and revision semantics",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
-          "commit_sha": null,
+          "files_read": [
+            "ragbot/services/rag_service.py",
+            "ragbot/services/mutation_fence.py",
+            "ragbot/rag/store/faiss_store.py",
+            "ragbot/caching/semantic_cache.py",
+            "ragbot/caching/adaptive_cache.py",
+            "ragbot/caching/cache_manager.py",
+            "ragbot/rag/retrieve/hybrid_search.py",
+            "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/rag/retrieve/reranker.py",
+            "ragbot/api/routes/query.py",
+            "ragbot/api/routes/documents.py",
+            "tests/security/test_phase2_tenant_storage_isolation.py",
+            "tests/security/test_cache_version_boundary.py",
+            "docs/releases/phase7/DATA_CONSISTENCY_CONTRACT.md",
+            "docs/releases/phase7/SUPPORT_MATRIX.md"
+          ],
+          "files_changed": [
+            "ragbot/api/routes/documents.py",
+            "ragbot/api/routes/query.py",
+            "ragbot/caching/semantic_cache.py",
+            "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/rag/store/faiss_store.py",
+            "ragbot/services/rag_service.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "tests/security/suite_manifest.json",
+            "docs/releases/phase7/MUTATION_ORDERING_AUDIT.md",
+            "docs/releases/phase7/artifacts/04/mutation-ordering-3f18656/qualification.json"
+          ],
+          "red_evidence": "artifacts/04/mutation-ordering-3f18656/qualification.json",
+          "green_evidence": "artifacts/04/mutation-ordering-3f18656/qualification.json",
+          "commands": [
+            "Isolated exact-base WSL pytest deterministic Event/thread barriers and actual FAISS/ASGI fixtures; 114 focused passing; official security manifest update/check; Ruff, blocking MyPy/Bandit; staged hashes and secret scan."
+          ],
+          "assertions": [
+            "All 18 required interleavings mapped to local tests; 9 baseline red, supplementary red checks, final 114/114 focused green.",
+            "Known-reservation compensation, native write permit drain, response and cache publication checks, same-tenant rejection and independent tenants, LRU capacity and global reset admission, durable dirty fence and ABA-safe local revision.",
+            "Security manifest 430/430 collected, 404 old IDs preserved, 26 added; exact staged SHA-256 verified."
+          ],
+          "limitations": [
+            "Local WSL Python 3.12.14, real FAISS files and ASGI router with synthetic model/accounting doubles; not a new real PostgreSQL/Redis or real-model qualification. Actual CI and G03 regression workflows required at current product head.",
+            "Provider boundary is logical invocation, not transport atomicity or remote cancellation; native inference drain/admission is P7-04-04.",
+            "Single-owner event-loop reference only. No distributed locks or multiple writers across owners. Default/global reset clears default durable store and derived caches, not tenant durable stores.",
+            "LRU capacity rejects a new tenant store when all cached candidates are active; no unbounded pin overflow. Store eviction removes cache references rather than closing an active object.",
+            "Local query reservation compensation covers known reservations on unsuccessful service exit; ambiguous DB transaction outcomes, repeated cancellation during DB compensation, delivery after service completion and accounting across midnight are not separately certified here.",
+            "Local generation label does not certify complete cache key identity, Redis distributed helper semantics, cache citation shape or bounded cache cleanup; P7-04-03 remains TODO.",
+            "No stable release, version bump, PR merge, or G04 certification."
+          ],
+          "commit_sha": "3f186560fdeb6c8058f09b2b0a32d3e56be254ab",
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Reproduce deterministic mutation/query interleavings, fix proven gaps, and verify all P7-04-02 acceptance cases before opening P7-04-03.",
+          "artifacts": [
+            "artifacts/04/mutation-ordering-3f18656/qualification.json",
+            "MUTATION_ORDERING_AUDIT.md"
+          ],
+          "next_action": "Check exact-head verification/security, package, actual crash/recovery/upgrade workflows; record cumulative evidence before closing P7-04-02 or entering P7-04-03.",
           "depends_on": "P7-04-01"
         },
         {
@@ -2592,6 +2636,10 @@
         {
           "date": "2026-12-12T10:53:36.657637+00:00",
           "decision": "P7-04-01 FIXED_VERIFIED at qualified head 41ccb60; exact tree cumulative CI success, P7-04-02 IN_PROGRESS. G04 remains ACTIVE."
+        },
+        {
+          "date": "2026-12-12T11:25:14.724927+00:00",
+          "decision": "P7-04-02 local green on 3f18656, 114/114, 430 manifest collection, real FAISS and ASGI synthetic provider/accounting. Remains IN_PROGRESS pending cumulative CI and actual G03 regression; G04 remains ACTIVE."
         }
       ]
     },
