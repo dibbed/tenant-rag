@@ -1857,17 +1857,65 @@
           "status": "IN_PROGRESS",
           "description": "Crash, disk fault and partial write recovery",
           "scope": "Crash, disk fault and partial write recovery",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
-          "commit_sha": null,
-          "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Trace actual mutation acknowledgments and cross-store commit boundaries; implement durable fail-closed recovery state and deterministic child process kill matrix.",
+          "files_read": [
+            "ragbot/api/routes/documents.py",
+            "ragbot/services/rag_service.py",
+            "ragbot/multi_tenant/tenant_manager.py",
+            "ragbot/database/repositories.py",
+            "ragbot/database/models.py",
+            "ragbot/api/serving_topology.py",
+            "ragbot/rag/store/faiss_store.py",
+            "ragbot/rag/store/faiss_persistence.py",
+            "docs/releases/phase7/DATA_CONSISTENCY_CONTRACT.md"
+          ],
+          "files_changed": [
+            "ragbot/api/serving_topology.py",
+            "ragbot/multi_tenant/tenant_manager.py",
+            "ragbot/rag/store/faiss_persistence.py",
+            "ragbot/security/maintenance_snapshot.py",
+            "ragbot/services/mutation_fence.py",
+            "ragbot/services/rag_service.py",
+            "tests/integration/test_phase7_crash_recovery.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "scripts/verification/phase7/verify_mutation_crashes.py",
+            "scripts/verification/phase7/phase7_crash.sh",
+            ".github/workflows/phase7-crash.yml",
+            "docs/releases/phase7/CRASH_RECOVERY_CHECKPOINT.md"
+          ],
+          "red_evidence": "artifacts/03/crash-recovery-5c6b72b/local-regressions.json",
+          "green_evidence": "artifacts/03/crash-recovery-5c6b72b/qualification.json",
+          "commands": [
+            "Real partial-chunk acknowledgment regression; real FAISS SIGKILL boundary tests; actual local fence regressions and MyPy; restricted PG17 process-kill workflow; before-image extraction and corruption refusal"
+          ],
+          "assertions": [
+            "Partial chunk acknowledgment no longer succeeds. Durable exclusive per-tenant marker and pinned usage date; uncertain write fails closed in service, startup and normal backup.",
+            "Actual PG17.12 nine SIGKILL cases at 53a1296: three acknowledged committed/reopened, six uncertain fenced, foreign state unchanged, synchronous durability settings on.",
+            "Prior FAISS generation preserved and extracted to fresh root after actual reset/delete mid-rename, malformed image and incomplete current refused; 63/63 latest local tests with 11 actual child kills."
+          ],
+          "limitations": [
+            "Cross-store mutation journal is a durable fail-closed fence, not a transactional rollback or automatic reconciliation protocol. Actual after-reserve and after-vector cases exhibit partial accounting; source remains unavailable. Need explicit verified recovery selection/reconciliation into a new deployment, preserving prior acknowledged data.",
+            "Prior FAISS generation extraction verified for interrupted writes and corrupted-image refusal; vector-only export is not PostgreSQL or service activation authorization. Prior image is transaction-owned scratch, retired only after current manifest fsync; no owner snapshot deletion.",
+            "Reference managed Linux local PostgreSQL 17 + FAISS; Qdrant/tenant-only/remote writer and power loss not certified. Full provider/cache concurrency and real model checks remain later gates.",
+            "Document usage and logical ingested UTF-8 bytes treated as daily historical consumption; reset/delete do not refund history. Live storage quota semantics remain unverified; explicitly document/reconcile policy before G03/G05.",
+            "Latest 5c6b72b actual crash/upgrade/recovery CI and full cumulative blocking CI not yet verified; actual PG report belongs to 53a1296. No stable release or merge."
+          ],
+          "commit_sha": "5c6b72b4e330da8116de3a3db9714db134608e91",
+          "ci_run_ids": [
+            48952565341,
+            48952565177,
+            48952565183,
+            48953433819,
+            48953433824,
+            48953433898
+          ],
+          "artifacts": [
+            "artifacts/03/crash-recovery-5c6b72b/actual-postgres-crash-report.json",
+            "artifacts/03/crash-recovery-5c6b72b/local-regressions.json",
+            "artifacts/03/crash-recovery-5c6b72b/postgres-durability.tsv",
+            "artifacts/03/crash-recovery-5c6b72b/qualification.json",
+            "CRASH_RECOVERY_CHECKPOINT.md"
+          ],
+          "next_action": "Verify exact 5c6b72b crash/upgrade/recovery CI; implement or explicitly qualify recoverable PostgreSQL accounting reconciliation with selected FAISS generation in fresh isolated destination; then close only after no acknowledged loss and required acceptance.",
           "depends_on": "P7-03-03"
         },
         {
@@ -2038,7 +2086,12 @@
         "artifacts/03/recovery-final-aa378c6/near-cap/scale-canary.json",
         "artifacts/03/recovery-final-aa378c6/near-cap/source-preservation.json",
         "artifacts/03/recovery-final-aa378c6/qualification.json",
-        "RECOVERY_FINAL_QUALIFICATION.md"
+        "RECOVERY_FINAL_QUALIFICATION.md",
+        "artifacts/03/crash-recovery-5c6b72b/actual-postgres-crash-report.json",
+        "artifacts/03/crash-recovery-5c6b72b/local-regressions.json",
+        "artifacts/03/crash-recovery-5c6b72b/postgres-durability.tsv",
+        "artifacts/03/crash-recovery-5c6b72b/qualification.json",
+        "CRASH_RECOVERY_CHECKPOINT.md"
       ],
       "started_at_utc": "2026-12-11T21:25:03.126550+00:00",
       "finished_at_utc": null,
@@ -2083,6 +2136,10 @@
         {
           "date": "2026-12-12T08:08:23.867326+00:00",
           "decision": "P7-03-03 FIXED_VERIFIED within explicit whole-deployment reference scope on aa378c6. Both actual recovery lanes and three migration jobs pass. P7-03-04 active only; G03 not certified."
+        },
+        {
+          "date": "2026-12-12T08:41:41.636142+00:00",
+          "decision": "P7-03-04 partial: local FAISS before-image and durable tenant fence, actual PG nine kill cases, previous migration/recovery green. Historical usage semantics preserved; automatic cross-store reconciliation not certified. Latest exact CI pending; no G03 promotion."
         }
       ]
     },

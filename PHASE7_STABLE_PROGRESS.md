@@ -11,3 +11,5 @@ P7-03-03 partial: [count-boundary coordinated recovery](docs/releases/phase7/art
 P7-03-03: [activation/ASGI and capacity evidence](docs/releases/phase7/artifacts/03/recovery-activation-2df41a9/qualification.json) passes 81.92s readiness canary, 2/2 actual envelope faults, 1,068,499,472-byte transport in 13.36s. [Activation supplement](docs/releases/phase7/RECOVERY_ACTIVATION_QUALIFICATION.md). Exact integrated count/near-cap CI aa378c6 pending; no G03 promotion.
 
 P7-03-03 FIXED_VERIFIED; P7-03-04 IN_PROGRESS. 18/58 tasks terminal, 3/12 gates. [Final recovery qualification](docs/releases/phase7/RECOVERY_FINAL_QUALIFICATION.md): both count and near-cap real PG/FAISS/ASGI lanes pass; 1,069,690,456 bytes, 78.57s; no G03 certification.
+
+P7-03-04 IN_PROGRESS: [Crash checkpoint](docs/releases/phase7/CRASH_RECOVERY_CHECKPOINT.md) records real PG 9 SIGKILL cases at 53a1296, 3 ACK reopen/6 uncertain fenced; prior recovery/migration green. 5c6b72b preserves previous FAISS generation, 63/63 local and 11 actual vector SIGKILL cases. Actual cross-store reconciliation and exact cumulative acceptance pending. 18/58 tasks, 3/12 gates.

@@ -1,0 +1,37 @@
+{
+  "status": "partial_verified",
+  "task": "P7-03-04",
+  "source_sha": "5c6b72b4e330da8116de3a3db9714db134608e91",
+  "prior_source_sha": "53a12961a98e9b11445e925904388e2eb98e26f0",
+  "actual_pg_run": 48952565341,
+  "actual_pg_job": 150563005943,
+  "actual_pg_cases": 9,
+  "actual_pg_acknowledged_reopened": 3,
+  "actual_pg_uncertain_fenced": 6,
+  "postgres": {
+    "fsync": "on",
+    "full_page_writes": "on",
+    "server_version": "17.12",
+    "synchronous_commit": "on"
+  },
+  "prior_recovery_run": 48952565177,
+  "prior_recovery_jobs": 2,
+  "prior_upgrade_run": 48952565183,
+  "prior_upgrade_jobs": 3,
+  "local_latest_tests": 63,
+  "local_latest_failures": 0,
+  "local_latest_skips": 0,
+  "local_latest_process_kill_cases": 11,
+  "next_runs": {
+    "recovery": 48953433819,
+    "upgrade": 48953433824,
+    "crash": 48953433898
+  },
+  "limitations": [
+    "Cross-store mutation journal is a durable fail-closed fence, not a transactional rollback or automatic reconciliation protocol. Actual after-reserve and after-vector cases exhibit partial accounting; source remains unavailable. Need explicit verified recovery selection/reconciliation into a new deployment, preserving prior acknowledged data.",
+    "Prior FAISS generation extraction verified for interrupted writes and corrupted-image refusal; vector-only export is not PostgreSQL or service activation authorization. Prior image is transaction-owned scratch, retired only after current manifest fsync; no owner snapshot deletion.",
+    "Reference managed Linux local PostgreSQL 17 + FAISS; Qdrant/tenant-only/remote writer and power loss not certified. Full provider/cache concurrency and real model checks remain later gates.",
+    "Document usage and logical ingested UTF-8 bytes treated as daily historical consumption; reset/delete do not refund history. Live storage quota semantics remain unverified; explicitly document/reconcile policy before G03/G05.",
+    "Latest 5c6b72b actual crash/upgrade/recovery CI and full cumulative blocking CI not yet verified; actual PG report belongs to 53a1296. No stable release or merge."
+  ]
+}

@@ -612,3 +612,13 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [qualification.json](artifacts/03/recovery-final-aa378c6/qualification.json) SHA-256 `fa46c0594e936e2ebd5587926c48198b0d2118507437a6cde171a016dd0a123c`
 
 - [RECOVERY_FINAL_QUALIFICATION.md](RECOVERY_FINAL_QUALIFICATION.md) SHA-256 `7550f3d61616dabf95efe82632c09036b535092c6efe4064d85f43b1cf62114c`
+
+- [actual-postgres-crash-report.json](artifacts/03/crash-recovery-5c6b72b/actual-postgres-crash-report.json) SHA-256 `d805f5fd2b2e699fce12e859a804ecaee2791c5515fc8af7a250d736de9e8bf7`
+
+- [local-regressions.json](artifacts/03/crash-recovery-5c6b72b/local-regressions.json) SHA-256 `57eccd55cef09258a17e241a534b54e12ec068a5d63ed965725d349a4a935b24`
+
+- [postgres-durability.tsv](artifacts/03/crash-recovery-5c6b72b/postgres-durability.tsv) SHA-256 `323b87f40df2ef574f20a275fba01f9b02fcbcf0d9d522649eacd9aad5dd80c1`
+
+- [qualification.json](artifacts/03/crash-recovery-5c6b72b/qualification.json) SHA-256 `9d2c46bf16ccf40b92dc59ad6e7aa7c1123b5c781d2c14995885c5682d3c673a`
+
+- [CRASH_RECOVERY_CHECKPOINT.md](CRASH_RECOVERY_CHECKPOINT.md) SHA-256 `d360045599853f9e3fe6f6f94a71217a03868f9de0c87d3f5ce7d956bf39cacc`
