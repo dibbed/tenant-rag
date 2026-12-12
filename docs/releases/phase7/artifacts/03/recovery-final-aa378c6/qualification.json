@@ -1,0 +1,197 @@
+{
+  "status": "pass",
+  "task": "P7-03-03",
+  "source_sha": "aa378c6957c20e69357ffd3da3d7da262de1b231",
+  "ci_run": 48950010618,
+  "jobs": [
+    150554696068,
+    150554696464
+  ],
+  "upgrade_run": 48950010572,
+  "upgrade_jobs": [
+    150554696423,
+    150554696463,
+    150554696499
+  ],
+  "lanes": {
+    "count": {
+      "capture": {
+        "bytes": 1191496,
+        "files": 1040,
+        "generation": "7285cf8a8874447db68286366b1b0caf",
+        "snapshot_point_utc": "2026-12-12T08:03:47.291434+00:00",
+        "status": "sealed",
+        "tenants": 10
+      },
+      "restore": {
+        "generation": "7285cf8a8874447db68286366b1b0caf",
+        "manifest_sha256": "7757a69487ececa8d302ae701b646303771c70eb5612da3ab58d2087764660bf",
+        "rows_and_catalog": "equal",
+        "runtime_connect": "disabled",
+        "snapshot_age_seconds": 86.850589,
+        "snapshot_point_utc": "2026-12-12T08:03:47.291434+00:00",
+        "source_revision": "aa378c6957c20e69357ffd3da3d7da262de1b231",
+        "stage_seconds": 1.1201323390000084,
+        "status": "staged-not-ready",
+        "target_database": "snap_target",
+        "tenants": 10,
+        "vector_reopen": "pass"
+      },
+      "drill": {
+        "status": "pass",
+        "source_sha": "aa378c6957c20e69357ffd3da3d7da262de1b231",
+        "drill_seconds_including_offline_auth_retrieval_mutation": 45.11115272699999,
+        "ready_seconds_including_fresh_activation_and_asgi_canaries": 88.54508578000002,
+        "limit_seconds": 900,
+        "scope": "10 synthetic tenants, 1000 source IDs, 2000 chunks; offline clone plus fresh activated ASGI lifecycle and HTTP canaries, deterministic models",
+        "postgres": "17",
+        "actual_pg_dump_restore": true,
+        "near_cap": false,
+        "encrypted_bytes": 1191496,
+        "source_padding": null
+      },
+      "http": {
+        "status": "pass",
+        "health_status": "healthy",
+        "tenant_http_queries": {
+          "phase7-alpha": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-beta": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-empty": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-0": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-1": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-2": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-3": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-4": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-5": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-6": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          }
+        },
+        "revoked_expired_anonymous": 401,
+        "foreign_scope": 403,
+        "scope": "real ASGI lifespan/routes, actual PostgreSQL/FAISS/cache/auth, deterministic model doubles, no network listener"
+      }
+    },
+    "near-cap": {
+      "capture": {
+        "bytes": 1069690456,
+        "files": 1040,
+        "generation": "aba145e69eff4ac88ef5f75415aacf80",
+        "snapshot_point_utc": "2026-12-12T08:03:58.150631+00:00",
+        "status": "sealed",
+        "tenants": 10
+      },
+      "restore": {
+        "generation": "aba145e69eff4ac88ef5f75415aacf80",
+        "manifest_sha256": "3c31cde01229b849d62ca88ef511c835f2b5b9f880a1d6593685e66f16030e83",
+        "rows_and_catalog": "equal",
+        "runtime_connect": "disabled",
+        "snapshot_age_seconds": 50.402936,
+        "snapshot_point_utc": "2026-12-12T08:03:58.150631+00:00",
+        "source_revision": "aa378c6957c20e69357ffd3da3d7da262de1b231",
+        "stage_seconds": 7.256380158000013,
+        "status": "staged-not-ready",
+        "target_database": "snap_target",
+        "tenants": 10,
+        "vector_reopen": "pass"
+      },
+      "drill": {
+        "status": "pass",
+        "source_sha": "aa378c6957c20e69357ffd3da3d7da262de1b231",
+        "drill_seconds_including_offline_auth_retrieval_mutation": 39.292557894000026,
+        "ready_seconds_including_fresh_activation_and_asgi_canaries": 78.56543751400002,
+        "limit_seconds": 900,
+        "scope": "10 synthetic tenants, 1000 source IDs, 2000 chunks; offline clone plus fresh activated ASGI lifecycle and HTTP canaries, deterministic models",
+        "postgres": "17",
+        "actual_pg_dump_restore": true,
+        "near_cap": true,
+        "encrypted_bytes": 1069690456,
+        "source_padding": "synthetic original-source sparse bytes"
+      },
+      "http": {
+        "status": "pass",
+        "health_status": "healthy",
+        "tenant_http_queries": {
+          "phase7-alpha": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-beta": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-empty": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-0": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-1": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-2": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-3": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-4": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-5": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          },
+          "phase7-scale-6": {
+            "status": 200,
+            "scope_and_citations": "pass"
+          }
+        },
+        "revoked_expired_anonymous": 401,
+        "foreign_scope": 403,
+        "scope": "real ASGI lifespan/routes, actual PostgreSQL/FAISS/cache/auth, deterministic model doubles, no network listener"
+      }
+    }
+  },
+  "scope_decision": "whole deployment only per DATA_CONSISTENCY_CONTRACT; tenant-only restore refused",
+  "limitations": [
+    "Reference whole-deployment Linux local PostgreSQL 17 + FAISS only; tenant-only restore explicitly unsupported; Qdrant not qualified.",
+    "Near-cap original-source padding synthetic; 1000 source IDs/999 physical files/2000 chunks, actual ASGI in-process with deterministic model doubles, no production network/model RTO guarantee.",
+    "RPO last completed verified snapshot, measured age not universal zero loss; separate key custody, encrypted host staging and quiescence required.",
+    "Cross-store acknowledgment, real mutation crash recovery and cumulative gate remain P7-03-04/05; no power-loss claim."
+  ]
+}

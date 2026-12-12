@@ -1,0 +1,42 @@
+{
+  "status": "pass",
+  "tenants": {
+    "phase7-scale-0": {
+      "source_ids": 143,
+      "chunks": 287,
+      "auth_rls_retrieval": "pass"
+    },
+    "phase7-scale-1": {
+      "source_ids": 143,
+      "chunks": 287,
+      "auth_rls_retrieval": "pass"
+    },
+    "phase7-scale-2": {
+      "source_ids": 143,
+      "chunks": 287,
+      "auth_rls_retrieval": "pass"
+    },
+    "phase7-scale-3": {
+      "source_ids": 143,
+      "chunks": 286,
+      "auth_rls_retrieval": "pass"
+    },
+    "phase7-scale-4": {
+      "source_ids": 143,
+      "chunks": 286,
+      "auth_rls_retrieval": "pass"
+    },
+    "phase7-scale-5": {
+      "source_ids": 143,
+      "chunks": 286,
+      "auth_rls_retrieval": "pass"
+    },
+    "phase7-scale-6": {
+      "source_ids": 139,
+      "chunks": 278,
+      "auth_rls_retrieval": "pass"
+    }
+  },
+  "source_ids": 997,
+  "chunks": 1997
+}
