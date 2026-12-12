@@ -76,6 +76,7 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
     require(runtime is not None, "database runtime missing")
     assert runtime is not None
     root = args.root
+    vector_root = args.vector_root or (root / "داده")
     state: dict[str, Any] = {}
     try:
         # The runtime connection must not be a superuser, schema owner or
@@ -131,7 +132,7 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
                 entry["session"] = session
                 state[tenant] = entry
                 rows = DOCS[tenant]
-                store = FAISSVectorStore(index_path=str(root / "داده" / "tenants" / tenant), dimension=4)
+                store = FAISSVectorStore(index_path=str(vector_root / "tenants" / tenant), dimension=4)
                 if rows:
                     ids = await store.add_documents([
                         VectorDocument(i, value, vec, {"source": f"{tenant}.txt", "document_id": i, "chunk_id": i, **({"tenant_id": tenant} if i != "distinct" else {})})
@@ -174,7 +175,7 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
                 key_rows = (await db.execute(text("SELECT key_hash FROM tenant_api_keys"))).scalars().all()
                 require(all(h and h not in entry["keys"].values() for h in key_rows), "raw key persisted")
                 require(int(await db.scalar(text("SELECT coalesce(sum(documents_count),0) FROM tenant_usage")) or 0) == len(DOCS[tenant]), "usage count mismatch")
-            path = root / "داده" / "tenants" / tenant
+            path = vector_root / "tenants" / tenant
             store = FAISSVectorStore(index_path=str(path), dimension=4)
             expected = {i: (value, tenant if i != "distinct" else None, i) for i, value, _ in DOCS[tenant]}
             actual = {d.id: (d.content, d.metadata.get("tenant_id"), d.metadata["document_id"]) for d in await store.get_all_documents()}
@@ -193,13 +194,13 @@ async def verify(args: argparse.Namespace) -> dict[str, Any]:
             result[tenant] = {"table_counts": counts, "documents": len(expected), "role": entry["role"], "active_revoked_expired_session": "pass", "foreign_scope": "refused"}
         service_checks = None
         if args.mode == "verify":
-            service_checks = await exercise_service(root, mgr)
+            service_checks = await exercise_service(root, mgr, vector_root)
         return {"status": "pass", "mode": args.mode, "version": args.version, "python": sys.version.split()[0], "tenants": result, "rls": True, "function_acl": "pass", "service_checks": service_checks, "defaults": defaults}
     finally:
         await runtime.dispose()
 
 
-async def exercise_service(root: Path, mgr: Any) -> dict[str, Any]:
+async def exercise_service(root: Path, mgr: Any, vector_root: Path) -> dict[str, Any]:
     """Real service, FAISS, PostgreSQL and semantic cache; deterministic model doubles.
 
     The legacy unlabelled chunk is accepted only from its verified isolated root.
@@ -243,7 +244,7 @@ async def exercise_service(root: Path, mgr: Any) -> dict[str, Any]:
     default_store = FAISSVectorStore(index_path=str(root / "shared-unused"), dimension=4)
     settings.vector_db = "faiss"
     settings.enable_redis = False
-    settings.store.store_path = str(root / "داده")
+    settings.store.store_path = str(vector_root)
     settings.vector_store.enable_advanced_queries = False
     settings.vector_store.enable_encryption = False
     with patch.object(settings.multi_tenant, "enabled", False):
@@ -281,14 +282,14 @@ async def exercise_service(root: Path, mgr: Any) -> dict[str, Any]:
             after = await query(alpha)
             require("alpha English" not in after.answer and not after.metadata.get("cached"), "deleted answer survived cache invalidation")
             require(all(c.get("document_id") != "same" for c in after.metadata["citations"]), "deleted citation survived")
-            alpha_path = root / "داده" / "tenants" / alpha
+            alpha_path = vector_root / "tenants" / alpha
             require(FAISSVectorStore(index_path=str(alpha_path), dimension=4).get_document_count() == 1, "delete not persistent")
             require(await service.reset_store(alpha), "tenant reset failed")
             require((await query(alpha)).answer == "NO_CONTEXT", "reset returned old content")
             require(FAISSVectorStore(index_path=str(alpha_path), dimension=4).get_document_count() == 0, "reset not persistent")
             require((await query(beta)).answer == "beta English", "foreign tenant changed after reset")
             require(service._index_revision_context(beta) == beta_revision, "foreign tenant revision changed")
-            require(FAISSVectorStore(index_path=str(root / "داده" / "tenants" / beta), dimension=4).get_document_count() == 1, "foreign tenant disk changed")
+            require(FAISSVectorStore(index_path=str(vector_root / "tenants" / beta), dimension=4).get_document_count() == 1, "foreign tenant disk changed")
         return {"status": "pass", "scope": "basic service retrieval, deterministic model doubles, actual local semantic cache/FAISS/PostgreSQL", "citations": "pass", "legacy_unlabelled_physically_isolated": "pass", "delete_reset_reopen": "pass", "warm_cache_invalidation": "pass", "foreign_reset_isolation": "pass", "config_retry": "pass", "unsupported_backend_refusal": "pass", "accounting_reconciliation": "not certified"}
     finally:
         if cache._cleanup_task is not None:
@@ -357,6 +358,7 @@ def main() -> int:
     p.add_argument("--mode", choices=["seed", "verify", "fresh", "interrupt"], required=True)
     p.add_argument("--version", required=True)
     p.add_argument("--root", type=Path, required=True)
+    p.add_argument("--vector-root", type=Path)
     p.add_argument("--private", type=Path, required=True)
     p.add_argument("--report", type=Path, required=True)
     args = p.parse_args()
