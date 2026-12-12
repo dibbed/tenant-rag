@@ -891,10 +891,14 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 - [qualification.json](artifacts/04/observability-4e49fe9/qualification.json) SHA-256 `56c9666cd0b972ce3a2dd2e6938caabdcbf150e4eb661237882bec4431e0648d`
 
-- [CONCURRENCY_AND_FAILURES.md](CONCURRENCY_AND_FAILURES.md) SHA-256 `fffce68d8427b1f539c4d3bcfa68538ffdb5401ab75937c1623649296bc56069`
+- [Pre-acceptance CONCURRENCY_AND_FAILURES.md](artifacts/04/acceptance-1693552/CONCURRENCY_AND_FAILURES.pre-acceptance.md) SHA-256 `fffce68d8427b1f539c4d3bcfa68538ffdb5401ab75937c1623649296bc56069`
 
 - [verify_repeated_cancel.py](artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py) SHA-256 `06edce3d12d6ee69f43819216b88bd300f1b1693fc9873ad1169ed2bbdd90148`
 
 - [script-lint-requalification.json](artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json) SHA-256 `47c8d6e9e69879a2b46b122df20e57b27f8c787c14bf0c9f9238f59dd5437176`
 
 - [qualification.json](artifacts/04/observability-regression-d6fe984/qualification.json) SHA-256 `76cf4ff9bdb7a8e62bc4cbb806087590e0fd8db9db3364501dc6d76e98844e2e`
+
+- [CONCURRENCY_AND_FAILURES.md](CONCURRENCY_AND_FAILURES.md) SHA-256 `8da2c6db3884a7968ebeb151dd1ecc806a4a194911b3487df19b24ffb1d47d9e`
+
+- [qualification.json](artifacts/04/acceptance-1693552/qualification.json) SHA-256 `8c733afa255fbf32e2982d67794b418fa4bfddb0c2358d34eeb06728e4eeedbf`

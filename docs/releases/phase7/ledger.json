@@ -3,7 +3,7 @@
   "plan_revision": "1.0.0",
   "project": "dibbed/tenant-rag",
   "target_version": "2.0.0",
-  "current_stage": "04",
+  "current_stage": "05",
   "stages": [
     {
       "id": "00",
@@ -2412,11 +2412,11 @@
       "depends_on": [
         "03"
       ],
-      "status": "ACTIVE",
+      "status": "PASSED",
       "entry_sha": "fef5c95831cf4cb4fc62551e259b785e5311fbdc",
-      "exit_sha": null,
+      "exit_sha": "1693552fdb67dd6fc810c0bedc723539ab98ecb5",
       "entry_version": "2.0.0b2",
-      "exit_version": null,
+      "exit_version": "2.0.0b2",
       "tasks": [
         {
           "id": "P7-04-01",
@@ -2882,7 +2882,7 @@
         },
         {
           "id": "P7-04-05",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Observability and failure classification",
           "scope": "Observability and failure classification",
           "files_read": [
@@ -2956,10 +2956,11 @@
             "tests/security/test_observability_contract.py"
           ],
           "red_evidence": "artifacts/04/observability-regression-d6fe984/qualification.json",
-          "green_evidence": "artifacts/04/observability-regression-d6fe984/qualification.json",
+          "green_evidence": "artifacts/04/acceptance-1693552/qualification.json",
           "commands": [
             "Five baseline failures; four additional verified baseline failures; 427 broad pass/1 skip/1 offline deselection; final 39 targeted and 53 WSL pass, Ruff/MyPy/Bandit, manifest 570, secret scan and staged source hashes.",
-            "Exact-head full CI reproduced two regressions per Python. 134 focused passes, whole-repository Ruff 0 findings and manifest 572, 1135-file secret scan clean; staged source matches isolated test snapshot."
+            "Exact-head full CI reproduced two regressions per Python. 134 focused passes, whole-repository Ruff 0 findings and manifest 572, 1135-file secret scan clean; staged source matches isolated test snapshot.",
+            "Verified exact PR merge tree equals branch tree, workflow conclusions and individual job logs, full/security counts and real-service tests; evidence-only gate close."
           ],
           "assertions": [
             "Sink redaction protects private structured fields and nested payloads, suppresses exception value/traceback; selected managed-path logging no longer emits raw source previews, tenant identity or exception strings. Canary tests verify actual text/JSON files and health response.",
@@ -2970,7 +2971,8 @@
             "Redis rate limiter outage fallback still counts locally; one recovery probe at a time; no bypass of local decision.",
             "Normalize metric reads to same finite vocabulary as writes; unknown store names share explicit other bucket, never become retained identifiers.",
             "Preserve only the exact fixed Chroma policy message when matching ValueError; retain type-only text for other errors.",
-            "Two new regression tests assert bounded read/write behavior and safe known policy vs private backend exception. Existing tests unchanged."
+            "Two new regression tests assert bounded read/write behavior and safe known policy vs private backend exception. Existing tests unchanged.",
+            "Exact candidate all five workflows passed; full 1569 and security 572 per Python; real Redis 15 per lane, PG 23, container, recovery, upgrade, crash and package qualified. Both old regression nodes passed in both full suites."
           ],
           "limitations": [
             "Only scoped managed runtime and tested legacy helpers qualified locally; arbitrary third-party/direct-library messages and externally configured logging sinks not covered by a blanket privacy guarantee. Evaluation-specific telemetry remains separate, configured models and offline labels not a multi-tenant identity surface.",
@@ -2982,7 +2984,7 @@
             "No product changes beyond the two observed regressions. All tests retained, actual CI required; prior failed full suites not counted as green.",
             "No paid providers or owner services used. No merge, release or gate promotion yet."
           ],
-          "commit_sha": "d6fe9841cfef61856ee452c762e5b1796a474b95",
+          "commit_sha": "1693552fdb67dd6fc810c0bedc723539ab98ecb5",
           "ci_run_ids": [
             49023859873,
             49023859894,
@@ -2990,14 +2992,21 @@
             49023854973,
             49023854997,
             49024485108,
-            49024485097
+            49024485097,
+            49027893416,
+            49027893411,
+            49027888973,
+            49027889022,
+            49027888928
           ],
           "artifacts": [
             "artifacts/04/observability-4e49fe9/qualification.json",
             "CONCURRENCY_AND_FAILURES.md",
-            "artifacts/04/observability-regression-d6fe984/qualification.json"
+            "artifacts/04/observability-regression-d6fe984/qualification.json",
+            "artifacts/04/acceptance-1693552/CONCURRENCY_AND_FAILURES.pre-acceptance.md",
+            "artifacts/04/acceptance-1693552/qualification.json"
           ],
-          "next_action": "Qualify exact cumulative CI on corrected candidate; record G04 acceptance only on verified success.",
+          "next_action": "Completed; G04 passed. Stage 05 eligible, not started.",
           "depends_on": "P7-04-04"
         }
       ],
@@ -3025,10 +3034,12 @@
         "CONCURRENCY_AND_FAILURES.md",
         "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py",
         "artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json",
-        "artifacts/04/observability-regression-d6fe984/qualification.json"
+        "artifacts/04/observability-regression-d6fe984/qualification.json",
+        "artifacts/04/acceptance-1693552/CONCURRENCY_AND_FAILURES.pre-acceptance.md",
+        "artifacts/04/acceptance-1693552/qualification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-12T21:35:07.448626+00:00",
       "blockers": [],
       "decision_record": [
         {
@@ -3106,6 +3117,10 @@
         {
           "date": "2026-12-12T21:22:04.963653+00:00",
           "decision": "G04 remains ACTIVE: full CI d7c2f2f had two identical failures per Python (bounded analytics lookup and safe backend policy message). Corrected d6fe9841cfef61856ee452c762e5b1796a474b95 passes 134 local tests and manifest 572; exact cumulative CI required."
+        },
+        {
+          "date": "2026-12-12T21:35:07.448626+00:00",
+          "decision": "G04 PASSED at 1693552fdb67dd6fc810c0bedc723539ab98ecb5; exact cumulative CI all five workflows and 21 verification jobs pass, all five tasks FIXED_VERIFIED. No version bump or stable authorization. Stage 05 not started."
         }
       ]
     },

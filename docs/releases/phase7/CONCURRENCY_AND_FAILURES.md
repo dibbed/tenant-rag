@@ -1,6 +1,6 @@
 # Stage 04: Concurrency and failures
 
-**Gate status: ACTIVE, final exact-head cumulative CI pending.** This document describes the implemented contract and observed evidence, not a stable release or measured capacity guarantee. Scope: the single-owner managed multi-tenant HTTP API with local tenant stores defined in ADR-0006 and ADR-0007.
+**Gate status: PASSED (G04), all five tasks FIXED_VERIFIED.** This document describes the implemented contract and observed evidence, not a stable release or measured capacity guarantee. Scope: the single-owner managed multi-tenant HTTP API with local tenant stores defined in ADR-0006 and ADR-0007.
 
 ## 1. Ownership and lifecycle
 
@@ -58,6 +58,8 @@ Text and JSON log sinks sanitize known secret patterns and sensitive structured 
 
 ## 6. Evidence and gate decision
 
-P7-04-01/02/03/04 are FIXED_VERIFIED in ledger. P7-04-05 implementation candidate 4e49fe9 passed local 427 focused tests, 39 final targeted tests and 53 WSL tests including real owner lifecycle; security manifest now 570 (all 558 prior nodes retained); blocking static checks and secret scan pass. Prior exact 8d72cb1 all five CI workflows passed: 21 verification jobs, full 1555/36 skip each Python, security 558 each, real Redis 15 per lane and PostgreSQL 23, actual Docker/package/upgrade/recovery/crash.
+G04 PASSED on qualified head `1693552fdb67dd6fc810c0bedc723539ab98ecb5` (tested merge tree `98059913bbd0da314bafd07a94e0847d8c83cff9`). All five required workflows succeeded: 21 verification jobs, 1,569 full tests and 36 skips on each Python version, 572 security tests per version with no failures or skips, 15 actual Redis regressions per full/security lane, 23 PostgreSQL tests, real container smoke, package build and four install smokes, three upgrade checks, mutation crash and both coordinated recovery scenarios. The archived cancellation probe lint failure and both observability full-suite regressions were corrected and requalified. Existing security manifest nodes were retained.
 
-See ledger.json, EXECUTION_LOG.md, EVIDENCE_INDEX.md, and artifacts/04/observability-4e49fe9/qualification.json for red/green jobs and source hashes. **Final candidate cumulative CI pending. G04 cannot pass, merge cannot proceed and Stage 05 cannot open until final acceptance is recorded.** Stage 06 real-model quality and Stage 07 measured capacity/soak remain outside this gate.
+See [exact acceptance evidence](artifacts/04/acceptance-1693552/qualification.json) and the ledger, execution log and evidence index. The former candidate report is retained byte-for-byte at [CONCURRENCY_AND_FAILURES.pre-acceptance.md](artifacts/04/acceptance-1693552/CONCURRENCY_AND_FAILURES.pre-acceptance.md). Unknown store labels intentionally aggregate in the bounded other bucket; health preserves the fixed safe Chroma exclusion explanation without arbitrary backend exception text.
+
+All P7-04 tasks are FIXED_VERIFIED. Stage 05 is eligible and remains NOT_STARTED. No version bump, publication or stable-release authorization. Engineering capacity limits and real-model quality/soak remain outside this gate.

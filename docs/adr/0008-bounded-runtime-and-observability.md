@@ -1,6 +1,6 @@
 # ADR-0008: Bounded managed runtime and truthful observability
 
-Status: Implemented candidate; final G04 CI qualification pending.
+Status: Accepted for scoped managed runtime; G04 PASSED.
 
 Context: a caller deadline does not cancel native or remote work. Process-local tenant indexes and caches require exclusive managed ownership. Unbounded admission, arbitrary metric label values and raw exception payloads can defeat capacity and privacy boundaries.
 
@@ -12,4 +12,4 @@ Use sanitized operational logs, server-generated correlation IDs and finite runt
 
 Consequences: conservative policy caps, not load-qualified capacity. Noncooperative native work may delay shutdown; transport cancellation cannot stop remote compute. No distributed concurrency or shared-window guarantee. Legacy direct library calls, evaluation-specific data and arbitrary external logger sinks remain outside the managed privacy/capacity contract.
 
-Evidence and operational contract: [Stage 04 concurrency/failures](../releases/phase7/CONCURRENCY_AND_FAILURES.md). No G04 approval, release, or Stage 05 entry until exact candidate CI and final decision are recorded.
+Evidence and operational contract: [Stage 04 concurrency/failures](../releases/phase7/CONCURRENCY_AND_FAILURES.md). G04 qualification is recorded at the exact tested implementation; Stage 05 eligible but not started. This does not authorize a release.
