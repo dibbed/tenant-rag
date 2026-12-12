@@ -236,6 +236,12 @@ class HealthChecker:
 
         return HealthStatus.UNKNOWN
 
+    @staticmethod
+    def _redact_secret(message: str) -> str:
+        """Remove the configured bot token from a message before it is stored."""
+        secret = str(getattr(settings, "bot_token", "") or "")
+        return message.replace(secret, "***") if secret else message
+
     async def check_telegram_api(self) -> ComponentHealth:
         """Check Telegram Bot API health using requests."""
         start_time = time.time()
@@ -251,18 +257,13 @@ class HealthChecker:
             )
 
         try:
-            import asyncio
-            from concurrent.futures import ThreadPoolExecutor
-
-            # Telegram Bot API getMe endpoint
+            # Telegram Bot API getMe endpoint. The token is part of the URL, so
+            # every message derived from this call is redacted.
             url = f"https://api.telegram.org/bot{settings.bot_token}/getMe"
 
-            # Run requests in thread pool to avoid blocking
-            loop = asyncio.get_event_loop()
-            with ThreadPoolExecutor() as executor:
-                response = await loop.run_in_executor(
-                    executor, lambda: requests.get(url, timeout=10)
-                )
+            # Reuse the shared loop worker: a probe must not own a thread pool
+            # whose lifetime outlives the check.
+            response = await asyncio.to_thread(requests.get, url, timeout=10)
 
             response_time = time.time() - start_time
 
@@ -292,7 +293,8 @@ class HealthChecker:
                         f"Telegram API error: {data.get('description', 'Unknown error')}"
                     )
             else:
-                raise Exception(f"HTTP {response.status_code}: {response.text}")
+                # The upstream body may echo request material; keep only the code.
+                raise Exception(f"HTTP {response.status_code}")
 
             self.component_health[component_name] = health
             logger.debug(
@@ -376,12 +378,13 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=self._redact_secret(str(e)),
             )
 
             self.component_health[component_name] = health
             logger.error(
-                f"Telegram API health check failed: {e}", response_time=response_time
+                f"Telegram API health check failed: {self._redact_secret(str(e))}",
+                response_time=response_time,
             )
 
             return health

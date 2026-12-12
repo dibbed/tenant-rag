@@ -2644,20 +2644,51 @@
         },
         {
           "id": "P7-04-04",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Bound inference, timeouts, admission and shutdown",
           "scope": "Bound inference, timeouts, admission and shutdown",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "files_read": [
+            "ragbot/outputs/health.py",
+            "ragbot/outputs/health_endpoints.py",
+            "ragbot/rag/retrieve/reranker.py",
+            "ragbot/rag/retrieve/query_expansion.py",
+            "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/rag/qa/chain.py",
+            "ragbot/utils/async_processor.py",
+            "ragbot/utils/batch_processor.py",
+            "ragbot/rag/store/faiss_store.py",
+            "ragbot/services/integration_service.py",
+            "ragbot/services/graceful_degradation.py"
+          ],
+          "files_changed": [
+            "ragbot/outputs/health.py",
+            "tests/security/test_health_probe_bounds.py",
+            "tests/security/suite_manifest.json"
+          ],
+          "red_evidence": "artifacts/04/health-probe-bounds/qualification.json",
+          "green_evidence": "artifacts/04/health-probe-bounds/qualification.json",
+          "commands": [
+            "pytest tests/security/test_health_probe_bounds.py (red then green)",
+            "pytest tests/unit tests/integration -k health",
+            "ruff check changed files",
+            "mypy ragbot/outputs/health.py",
+            "security --update-manifest"
+          ],
+          "assertions": [
+            "The reachable Telegram probe no longer owns a thread pool per call: three probes construct at most one pool.",
+            "Health records and the error log never contain the bot token on a request failure, and an upstream body is not echoed; 3/3 new regressions green from 3/3 red."
+          ],
+          "limitations": [
+            "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
+            "Probe evidence uses deterministic doubles and a recorder logger; no real Telegram or provider call was made.",
+            "Exact-head CI for this checkpoint is pending."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Bound inference, timeouts, admission and shutdown",
+          "artifacts": [
+            "artifacts/04/health-probe-bounds/qualification.json"
+          ],
+          "next_action": "Trace every task, thread, executor, batch and provider request site; bound admission, provider timeout, retry budget and shutdown ordering with barrier-based race tests.",
           "depends_on": "P7-04-03"
         },
         {

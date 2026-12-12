@@ -1,0 +1,67 @@
+{
+  "task": "P7-04-04",
+  "status": "IN_PROGRESS",
+  "checkpoint": "health probe thread ownership and secret redaction",
+  "base_sha": "7bb2232936836120bc9e8b67adc0588907bdda2c",
+  "product_sha": null,
+  "environment": {
+    "os": "Windows 11 (Git Bash)",
+    "python": "3.12.8",
+    "database": "none for this checkpoint",
+    "redis": "none for this checkpoint",
+    "paid_api_calls": 0
+  },
+  "red_evidence": [
+    {
+      "suite": "tests/security/test_health_probe_bounds.py",
+      "baseline": "7bb2232 working tree before the fix",
+      "tests": 3,
+      "failed": 3,
+      "passed": 0,
+      "decisive_messages": [
+        "health probe must not create a private ThreadPoolExecutor (one pool per probe)",
+        "Telegram API health check failed: HTTP 500: upstream-body-canary-value (upstream body echoed)",
+        "bot token present in the generic error record and log line"
+      ]
+    }
+  ],
+  "green_evidence": [
+    {
+      "suite": "tests/security/test_health_probe_bounds.py",
+      "passed": 3,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "tests/unit and tests/integration selected by -k health",
+      "passed": 7,
+      "failed": 0,
+      "deselected": 876
+    }
+  ],
+  "static_analysis": {
+    "ruff": "pass",
+    "mypy": "no issues found in ragbot/outputs/health.py",
+    "security_manifest_after_update": {
+      "before": 462,
+      "after": 465,
+      "added": 3,
+      "removed": 0
+    }
+  },
+  "artifact_hashes": {
+    "ragbot/outputs/health.py": "e5e3684cfa58cc6ae23f00da9bff709156ad7c7eb96594727292581d683a89b6",
+    "tests/security/test_health_probe_bounds.py": "784731a660796b63b72c01fa9927216d5031bf276e58c0e20582dbd0ea320726"
+  },
+  "defects_fixed": [
+    "check_telegram_api built a new ThreadPoolExecutor for every probe and used asyncio.get_event_loop(); repeated readiness probes grew thread count without bound. It now awaits asyncio.to_thread on the shared loop worker.",
+    "A non-200 upstream response raised an exception whose message included response.text, and the generic handler stored and logged str(e). Only the status code is kept now.",
+    "A request failure can carry the getMe URL, which contains the bot token. Health messages and the error log line are redacted against the configured token."
+  ],
+  "limitations": [
+    "This checkpoint covers only the health probe. Admission control, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are still open in P7-04-04.",
+    "No real Telegram, provider or service call was made; the probe was exercised with deterministic doubles and the logger was replaced to assert redaction.",
+    "Exact-head CI for this checkpoint is pending at the time of writing."
+  ],
+  "next_action": "Trace every task, thread, executor, batch and provider request site; then bound admission, provider timeout, retry budget and shutdown ordering with barrier-based race tests."
+}
