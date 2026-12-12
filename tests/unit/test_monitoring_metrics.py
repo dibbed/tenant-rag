@@ -5,6 +5,7 @@ This module provides comprehensive unit tests for the monitoring
 and evaluation components implemented in Phase 1.
 """
 
+import hashlib
 import time
 from unittest.mock import Mock
 
@@ -670,17 +671,21 @@ class TestCacheAnalytics:
 
         analytics.record_cache_hit(query, similarity_score, confidence_score)
 
+        digest = hashlib.sha256(query.encode("utf-8")).hexdigest()
         assert analytics.cache_stats["hits"] == 1
         assert analytics.cache_stats["total_accesses"] == 1
-        assert query in analytics.access_patterns
-        assert analytics.access_patterns[query] == 1
+        # Analytics count a stable query identity and never keep the raw text.
+        assert query not in analytics.access_patterns
+        assert analytics.access_patterns == {digest: 1}
         assert len(analytics.similarity_scores) == 1
         assert len(analytics.confidence_scores) == 1
         assert len(analytics.cache_history) == 1
+        assert analytics.cache_history[0]["query_digest"] == digest
+        assert analytics.cache_history[0]["query_length"] == len(query)
 
         # Test multiple hits for same query
         analytics.record_cache_hit(query, 0.9, 0.95)
-        assert analytics.access_patterns[query] == 2
+        assert analytics.access_patterns[digest] == 2
         assert analytics.cache_stats["hits"] == 2
 
     def test_record_cache_miss(self):
@@ -694,7 +699,10 @@ class TestCacheAnalytics:
         assert analytics.cache_stats["total_accesses"] == 1
         assert len(analytics.cache_history) == 1
         assert analytics.cache_history[0]["event"] == "miss"
-        assert analytics.cache_history[0]["query"] == query
+        assert "query" not in analytics.cache_history[0]
+        assert analytics.cache_history[0]["query_digest"] == (
+            hashlib.sha256(query.encode("utf-8")).hexdigest()
+        )
 
     def test_record_cache_eviction(self):
         """Test cache eviction recording."""
@@ -708,7 +716,8 @@ class TestCacheAnalytics:
         assert analytics.cache_stats["evictions"] == 1
         assert len(analytics.cache_history) == 1
         assert analytics.cache_history[0]["event"] == "eviction"
-        assert analytics.cache_history[0]["query"] == evicted_query
+        assert "query" not in analytics.cache_history[0]
+        assert analytics.cache_history[0]["query_length"] == len(evicted_query)
         assert analytics.cache_history[0]["reason"] == reason
 
     def test_record_ttl_expiration(self):
@@ -721,7 +730,8 @@ class TestCacheAnalytics:
         assert analytics.cache_stats["ttl_expired"] == 1
         assert len(analytics.cache_history) == 1
         assert analytics.cache_history[0]["event"] == "ttl_expired"
-        assert analytics.cache_history[0]["query"] == expired_query
+        assert "query" not in analytics.cache_history[0]
+        assert analytics.cache_history[0]["query_length"] == len(expired_query)
 
     def test_record_embedding_generation_time(self):
         """Test embedding generation time recording."""

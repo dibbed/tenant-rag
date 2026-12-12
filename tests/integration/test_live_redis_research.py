@@ -7,6 +7,7 @@ import uuid
 
 import pytest
 
+from ragbot.caching.base import CacheKey
 from ragbot.caching.cache_manager import CacheConfig, CacheManager
 from ragbot.caching.redis_cache import RedisCache
 from ragbot.configs.settings import settings
@@ -52,6 +53,37 @@ async def test_real_redis_two_worker_query_cache_invalidation(monkeypatch):
         await client.delete(*keys, sentinel)
         await reader.close()
         await writer.close()
+        await client.aclose()
+
+
+@pytest.mark.asyncio
+async def test_real_redis_clear_covers_every_owned_namespace(monkeypatch):
+    """A full clear must drop embedding and chunk entries and keep foreign keys."""
+    from redis.asyncio import Redis
+
+    monkeypatch.setattr(settings, "enable_redis", True)
+    monkeypatch.setattr(settings.redis, "url", URL)
+    text = "synthetic embedding text " + uuid.uuid4().hex
+    source = "synthetic-source-" + uuid.uuid4().hex
+    embedding_key = CacheKey.embedding(text, "test-model")
+    chunks_key = CacheKey.document_chunks(source, 100, 10)
+    sentinel = "ratelimit:v1:" + uuid.uuid4().hex
+    manager = CacheManager(CacheConfig(semantic_enabled=False))
+    client = Redis.from_url(URL)
+    try:
+        await client.set(sentinel, b"keep", ex=60)
+        await manager.initialize()
+        assert manager._l2_cache is not None
+        assert await manager.cache_embedding(text, "test-model", [0.5, 0.5])
+        assert await manager.cache_document_chunks(source, ["chunk"], 100, 10)
+        assert await client.exists(embedding_key, chunks_key) == 2
+        assert await manager.clear() is True
+        assert await client.exists(embedding_key) == 0
+        assert await client.exists(chunks_key) == 0
+        assert await client.get(sentinel) == b"keep"
+    finally:
+        await client.delete(embedding_key, chunks_key, sentinel)
+        await manager.close()
         await client.aclose()
 
 

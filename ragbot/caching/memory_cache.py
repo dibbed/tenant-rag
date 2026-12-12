@@ -308,5 +308,3 @@ class MemoryCache(BaseCache):
         if removed:
             logger.debug(f"Trimmed {removed} entries from memory cache")
         return removed
-        if hasattr(self, "_cleanup_task") and self._cleanup_task and not self._cleanup_task.done():
-            self._cleanup_task.cancel()

@@ -10,10 +10,11 @@ import contextlib
 import copy
 import hashlib
 import json
+import math
 import time
 from collections import defaultdict
 from collections.abc import Callable
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
 import numpy as np
@@ -688,26 +689,101 @@ class SemanticCache:
             "stats": await self.get_cache_stats(),
         }
 
+    @staticmethod
+    def _entry_from_snapshot(entry_data: Any) -> CacheEntry:
+        """Build one validated entry from an untrusted snapshot mapping.
+
+        Raises:
+            ValueError: the mapping is not a valid cache entry.
+        """
+        if not isinstance(entry_data, dict):
+            raise ValueError("Cache snapshot entry must be a mapping")
+        known = {item.name for item in fields(CacheEntry)}
+        try:
+            entry = CacheEntry(
+                **{key: value for key, value in entry_data.items() if key in known}
+            )
+        except TypeError as exc:
+            raise ValueError(f"Cache snapshot entry is incomplete: {exc}") from exc
+
+        if not isinstance(entry.query, str) or not isinstance(entry.answer, str):
+            raise ValueError("Cache snapshot entry has a non-text query or answer")
+        embedding = entry.query_embedding
+        if not isinstance(embedding, list) or not embedding:
+            raise ValueError("Cache snapshot entry has no embedding")
+        if not all(
+            isinstance(value, int | float)
+            and not isinstance(value, bool)
+            and math.isfinite(float(value))
+            for value in embedding
+        ):
+            raise ValueError("Cache snapshot entry has a non-finite embedding")
+        if not isinstance(entry.context, list) or not all(
+            isinstance(item, str) for item in entry.context
+        ):
+            raise ValueError("Cache snapshot entry has an invalid context")
+        if not isinstance(entry.metadata, dict):
+            raise ValueError("Cache snapshot entry has invalid metadata")
+        if entry.tenant_id is not None and not isinstance(entry.tenant_id, str):
+            raise ValueError("Cache snapshot entry has an invalid tenant")
+        if not math.isfinite(float(entry.confidence_score)):
+            raise ValueError("Cache snapshot entry has a non-finite confidence score")
+        return entry
+
     async def import_cache(self, cache_data: dict[str, Any]) -> None:
-        """واردات کش.
+        """واردات کش از یک Snapshot معتبر و محدود.
+
+        Identity هر ورودی از محتوای خود آن ساخته می‌شود؛ کلید ارسالی Caller
+        هرگز به‌عنوان هویت ذخیره‌سازی پذیرفته نمی‌شود.
 
         Args:
             cache_data: داده‌های کش برای وارد کردن
-        """
-        if "cache_entries" in cache_data:
-            for key, entry_data in cache_data["cache_entries"].items():
-                entry = CacheEntry(**entry_data)
-                if key in self.cache:
-                    self._remove_entry(key)
-                self.cache[key] = entry
-                self._index_entry(key, entry)
-                self._total_access_count += entry.access_count
 
-        if "stats" in cache_data:
-            stats = cache_data["stats"]
-            self.hit_count = stats.get("hit_count", 0)
-            self.miss_count = stats.get("miss_count", 0)
-            self.eviction_count = stats.get("eviction_count", 0)
+        Raises:
+            ValueError: Snapshot نامعتبر یا بزرگ‌تر از ظرفیت پیکربندی‌شده است.
+        """
+        if not isinstance(cache_data, dict):
+            raise ValueError("Cache snapshot must be a mapping")
+        entries = cache_data.get("cache_entries", {})
+        if not isinstance(entries, dict):
+            raise ValueError("Cache snapshot entries must be a mapping")
+        if len(entries) > self.max_size:
+            raise ValueError(
+                "Cache snapshot exceeds the configured cache capacity"
+            )
+
+        validated: list[tuple[str, CacheEntry]] = []
+        for entry_data in entries.values():
+            entry = self._entry_from_snapshot(entry_data)
+            validated.append(
+                (
+                    self._generate_cache_key(
+                        entry.query,
+                        entry.query_embedding,
+                        tenant_id=entry.tenant_id,
+                        index_version=entry.index_version,
+                        embedding_model=entry.embedding_model,
+                        prompt_version=entry.prompt_version,
+                        retrieval_strategy=entry.retrieval_strategy,
+                    ),
+                    entry,
+                )
+            )
+
+        for key, entry in validated:
+            if key in self.cache:
+                self._remove_entry(key)
+            self.cache[key] = entry
+            self._index_entry(key, entry)
+        self._total_access_count = sum(
+            cached.access_count for cached in self.cache.values()
+        )
+
+        stats = cache_data.get("stats")
+        if isinstance(stats, dict):
+            self.hit_count = max(0, int(stats.get("hit_count", 0)))
+            self.miss_count = max(0, int(stats.get("miss_count", 0)))
+            self.eviction_count = max(0, int(stats.get("eviction_count", 0)))
 
     def _record_cache_metrics(self) -> None:
         """Record cache metrics to Prometheus."""

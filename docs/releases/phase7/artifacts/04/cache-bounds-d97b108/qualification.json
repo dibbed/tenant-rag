@@ -1,0 +1,104 @@
+{
+  "task": "P7-04-03",
+  "status": "IN_PROGRESS",
+  "checkpoint": "cache bounds, raw-query hygiene, snapshot validation, owned-prefix clear",
+  "base_sha": "d97b10829bc56d7117f900a6ae21459579524091",
+  "product_sha": null,
+  "environment": {
+    "os": "Windows 11 (Git Bash)",
+    "python": "3.12.8",
+    "venv": ".venv (project locked environment)",
+    "database": "SQLite for focused tests; no PostgreSQL in this checkpoint",
+    "redis": "not available locally (no redis-server, no docker on WSL); real Redis lane is CI-only",
+    "paid_api_calls": 0
+  },
+  "commands": [
+    ".venv/Scripts/python.exe -m pytest tests/security/test_cache_bounds_and_import.py -p no:randomly -q --no-cov",
+    ".venv/Scripts/python.exe -m pytest tests/unit/test_semantic_cache.py tests/unit/test_monitoring_metrics.py tests/security/test_cache_version_boundary.py tests/security/test_cache_bounds_and_import.py tests/integration/test_phase7_mutation_fence.py tests/evaluation/test_rag_eval_gate.py tests/unit/test_performance_benchmarks.py -p no:randomly -q --no-cov",
+    ".venv/Scripts/python.exe -m ruff check ragbot/outputs/metrics.py ragbot/caching tests/security/test_cache_bounds_and_import.py tests/unit/test_monitoring_metrics.py tests/integration/test_live_redis_research.py --no-fix",
+    ".venv/Scripts/python.exe -m mypy ragbot/caching/semantic_cache.py ragbot/caching/redis_cache.py ragbot/caching/cache_manager.py ragbot/caching/memory_cache.py ragbot/outputs/metrics.py --ignore-missing-imports",
+    ".venv/Scripts/python.exe scripts/verification/static_analysis.py bandit --mode blocking --report <tmp>/bandit.json",
+    ".venv/Scripts/python.exe scripts/verification/secret_scan.py --root . --report <tmp>/secret-scan.json",
+    ".venv/Scripts/python.exe scripts/verification/run_suite.py security --update-manifest"
+  ],
+  "red_evidence": [
+    {
+      "suite": "tests/security/test_cache_bounds_and_import.py",
+      "baseline": "d97b108 working tree before the fix",
+      "tests": 10,
+      "failed": 8,
+      "passed": 2,
+      "failed_nodes": [
+        "test_analytics_collections_stay_bounded",
+        "test_analytics_counts_stay_exact_when_history_is_trimmed",
+        "test_analytics_retains_no_raw_query",
+        "test_analytics_logs_hide_raw_query",
+        "test_import_rejects_non_mapping_entry",
+        "test_import_refuses_payload_over_capacity",
+        "test_import_rebuilds_content_identity",
+        "test_manager_clear_resets_query_cache_bookkeeping"
+      ],
+      "decisive_message": "AssertionError: assert 16000 <= 1000 (cache_history after 4000 queries)"
+    }
+  ],
+  "green_evidence": [
+    {
+      "suite": "tests/security/test_cache_bounds_and_import.py",
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0
+    },
+    {
+      "suite": "cache, metrics, mutation-fence, eval-gate and benchmark regressions",
+      "passed": 176,
+      "failed": 0,
+      "skipped": 1,
+      "skip_reason": "pre-registered live Redis node requires TEST_REDIS_URL"
+    }
+  ],
+  "test_results": {
+    "new_regressions": 10,
+    "existing_security_manifest": {
+      "before": 452,
+      "after": 462,
+      "added": 10,
+      "removed": 0
+    }
+  },
+  "static_analysis": {
+    "ruff": "pass",
+    "mypy_changed_modules": "no issues found in 5 source files",
+    "mypy_blocking_report_note": "scripts/verification/static_analysis.py wrote status pass with summary '0 errors in 0 files'; direct mypy on the changed modules was run to avoid relying on that summary",
+    "bandit_blocking": "0 high, 0 medium, 94 low",
+    "secret_scan": {
+      "files_scanned": 1102,
+      "findings": 0
+    }
+  },
+  "artifact_hashes": {
+    "ragbot/outputs/metrics.py": "2aeafe022878d17394aafa1c746667d89dc61aed65d71d34e2bac8f0b0215d01",
+    "ragbot/caching/semantic_cache.py": "c27843bf1e90c327d461cc59eafd0a45647a75c533af58205406f18b35d24514",
+    "ragbot/caching/redis_cache.py": "91d2a47fbcdd2dce9a843a53a1f27e61be7f17bf1162408ed33722dba217f5ed",
+    "ragbot/caching/cache_manager.py": "956ca50cd29178773896e02e0833e0a99ace6e2026bb9df7dee0bb363aef911f",
+    "ragbot/caching/memory_cache.py": "69e09cf15d778ab1ebe5d5a6fc3173231d10f1b509f84b1e1e2d4dd1071e98db",
+    "tests/security/test_cache_bounds_and_import.py": "736d7a1ce1923d2613f971457a29818115d05aea88dba2e1a6436d5a986298c1",
+    "tests/unit/test_monitoring_metrics.py": "6c9bb992290c29500f48950b2423ebcb8d7abb735888712686fcbd1d10481507",
+    "tests/integration/test_live_redis_research.py": "7b2260e285c964a427f9526659075a3f7cebfaf3e11596aa2b5e0fb6691172cb",
+    "tests/security/suite_manifest.json": "418d236751b8b47b9f426c3fc76faa19b4d6392c3d9abe5c0e6ee978b878d81a",
+    "docs/redis_keys.md": "6aa014a36e76ee056a419c8152e3ea59f12da8849505a4e2f2ceaf7d8b137e02",
+    "ragbot/caching/README.md": "80abb0bb1d05f0529fda40cc4c59486c9c54afefd8f0ffb20155275d372044d2"
+  },
+  "deliverables": {
+    "cache_inventory_rows": 9,
+    "new_document": "docs/releases/phase7/CACHE_CONTRACT_AUDIT.md (inventory, defects, verification)",
+    "rewritten_document": "docs/redis_keys.md",
+    "corrected_document": "ragbot/caching/README.md"
+  },
+  "limitations": [
+    "Local real Redis is unavailable; the redis:7-alpine CI lane is the only real-service evidence for the new clear() regression and must pass on the pushed SHA.",
+    "No PostgreSQL or FAISS multi-process work in this checkpoint; no distributed stale-writer guarantee is claimed.",
+    "Query expansion and reranker caches keep raw query text in bounded in-process keys (item 8 of the inventory); documented, not changed.",
+    "No paid provider call and no benchmark number is claimed in this checkpoint."
+  ],
+  "next_action": "Push the checkpoint, verify the exact-head Verification Pipeline including both real Redis lanes, then mark P7-04-03 FIXED_VERIFIED and start P7-04-04."
+}

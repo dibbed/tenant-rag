@@ -5,6 +5,7 @@ This module provides Prometheus metrics collection for monitoring
 system performance, user activity, and error rates.
 """
 
+import hashlib
 import time
 from collections import defaultdict
 from collections.abc import Iterator
@@ -1356,6 +1357,12 @@ class CacheAnalytics:
     including hit rates, deduplication ratios, memory usage, and efficiency metrics.
     """
 
+    # Telemetry is process-wide and lives for the whole runtime, so every
+    # collection that grows per event is capped. Counters stay exact.
+    _HISTORY_LIMIT = 1000
+    _ACCESS_PATTERN_LIMIT = 1000
+    _SCORE_LIMIT = 1000
+
     def __init__(self) -> None:
         """Initialize cache analytics."""
         self.cache_stats = {
@@ -1373,6 +1380,39 @@ class CacheAnalytics:
         self.similarity_scores: list[float] = []
         self.memory_usage_history: list[dict[str, Any]] = []
 
+    @staticmethod
+    def _query_digest(query: str) -> str:
+        """Return a stable non-reversible query identity.
+
+        Analytics keep counts per query without retaining user text.
+        """
+        return hashlib.sha256(query.encode("utf-8")).hexdigest()
+
+    def _record_access(self, query: str) -> None:
+        """Count one access for the query identity, with a bounded key set."""
+        digest = self._query_digest(query)
+        self.access_patterns[digest] = self.access_patterns.get(digest, 0) + 1
+        while len(self.access_patterns) > self._ACCESS_PATTERN_LIMIT:
+            self.access_patterns.pop(next(iter(self.access_patterns)))
+
+    def _record_event(self, event: dict[str, Any], query: str) -> None:
+        """Append one bounded history event that carries no raw query text."""
+        self.cache_history.append(
+            {
+                "timestamp": time.time(),
+                "query_digest": self._query_digest(query),
+                "query_length": len(query),
+                **event,
+            }
+        )
+        del self.cache_history[: max(0, len(self.cache_history) - self._HISTORY_LIMIT)]
+
+    @staticmethod
+    def _append_bounded(values: list[float], value: float, limit: int) -> None:
+        """Append one score and keep only the most recent ``limit`` values."""
+        values.append(value)
+        del values[: max(0, len(values) - limit)]
+
     def record_cache_hit(
         self, query: str, similarity_score: float, confidence_score: float
     ) -> None:
@@ -1387,22 +1427,16 @@ class CacheAnalytics:
         self.cache_stats["hits"] += 1
         self.cache_stats["total_accesses"] += 1
 
-        # Record access pattern
-        self.access_patterns[query] = self.access_patterns.get(query, 0) + 1
-
-        # Record scores
-        self.similarity_scores.append(similarity_score)
-        self.confidence_scores.append(confidence_score)
-
-        # Record history
-        self.cache_history.append(
+        self._record_access(query)
+        self._append_bounded(self.similarity_scores, similarity_score, self._SCORE_LIMIT)
+        self._append_bounded(self.confidence_scores, confidence_score, self._SCORE_LIMIT)
+        self._record_event(
             {
-                "timestamp": time.time(),
                 "event": "hit",
-                "query": query,
                 "similarity_score": similarity_score,
                 "confidence_score": confidence_score,
-            }
+            },
+            query,
         )
 
         logger.debug(
@@ -1422,12 +1456,9 @@ class CacheAnalytics:
         self.cache_stats["misses"] += 1
         self.cache_stats["total_accesses"] += 1
 
-        # Record history
-        self.cache_history.append(
-            {"timestamp": time.time(), "event": "miss", "query": query}
-        )
+        self._record_event({"event": "miss"}, query)
 
-        logger.debug("Cache miss recorded", query=query)
+        logger.debug("Cache miss recorded", query_length=len(query))
 
     def record_cache_eviction(
         self, evicted_query: str, reason: str = "size_limit"
@@ -1441,17 +1472,13 @@ class CacheAnalytics:
         """
         self.cache_stats["evictions"] += 1
 
-        # Record history
-        self.cache_history.append(
-            {
-                "timestamp": time.time(),
-                "event": "eviction",
-                "query": evicted_query,
-                "reason": reason,
-            }
-        )
+        self._record_event({"event": "eviction", "reason": reason}, evicted_query)
 
-        logger.debug("Cache eviction recorded", query=evicted_query, reason=reason)
+        logger.debug(
+            "Cache eviction recorded",
+            query_length=len(evicted_query),
+            reason=reason,
+        )
 
     def record_ttl_expiration(self, expired_query: str) -> None:
         """
@@ -1462,12 +1489,9 @@ class CacheAnalytics:
         """
         self.cache_stats["ttl_expired"] += 1
 
-        # Record history
-        self.cache_history.append(
-            {"timestamp": time.time(), "event": "ttl_expired", "query": expired_query}
-        )
+        self._record_event({"event": "ttl_expired"}, expired_query)
 
-        logger.debug("TTL expiration recorded", query=expired_query)
+        logger.debug("TTL expiration recorded", query_length=len(expired_query))
 
     def record_embedding_generation_time(self, generation_time: float) -> None:
         """

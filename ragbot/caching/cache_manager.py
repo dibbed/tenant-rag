@@ -391,6 +391,10 @@ class CacheManager:
         if self._l2_cache and not await self._l2_cache.clear():
             success = False
 
+        # Deleted keys must not stay in the bounded exact-query index.
+        async with self._query_cache_lock:
+            self._query_cache_index.clear()
+
         return success
 
     # Specialized caching methods
