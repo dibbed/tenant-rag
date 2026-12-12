@@ -1,0 +1,43 @@
+{
+  "task": "P7-03-02",
+  "status": "partial_verified",
+  "source_sha": "dc7593616ea673e40a8c6b16f6946a296e376ce3",
+  "run_id": 48901585715,
+  "run_conclusion": "success",
+  "jobs": {
+    "1.0.0": 150393715608,
+    "2.0.0b1": 150393715269
+  },
+  "postgres": {
+    "version": "17.12",
+    "image_digest": "sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67"
+  },
+  "python": "3.12.16",
+  "installed_distributions_including_project": {
+    "legacy_1.0.0": 152,
+    "legacy_b1": 151,
+    "candidate": 151
+  },
+  "initial_red": {
+    "run_id": 48901305873,
+    "sha": "01b5e85afb59e2ddf1929555c9d57a8ebdba3ef5",
+    "jobs": [
+      150392758160,
+      150392758336
+    ],
+    "failure": "Both legacy Alembic migrations failed in phase5_0004: permission denied to set parameter app.is_system_admin. Independent installs and pip checks passed before failure.",
+    "fix": "Grant SET on the custom parameter only to dedicated migration owner; preserve dump ACLs and validate runtime nonowner, no bypass and PUBLIC execution revocation."
+  },
+  "assertions": [
+    "Actual public wheels installed into separate locked historical environments; candidate installed noneditable separately; pip checks pass.",
+    "Three tenant roots, three document/chunk fixtures, three users, nine keys and three sessions per upgrade; all original vector bytes and database rows unchanged, clone row digest equals original prior to candidate verification.",
+    "RLS forced on all seven tables and narrow SECURITY DEFINER function owner/ACL checks passed; forged system-admin context rejected; active credentials/session valid, revoked and expired credentials and foreign scopes refused.",
+    "Fresh schema head and repeated upgrades pass; unknown future revision rejected without changing its revision."
+  ],
+  "limitations": [
+    "This run predates expanded service citations/delete/reset/real interruption checks at cb7a0af; those must pass separately.",
+    "Direct vector API and application tenant/auth methods, not full HTTP or actual LLM. No full G03 durability or backup/restore acceptance.",
+    "Historical dependency resolution is permitted only for isolated synthetic upgrade qualification, not a supported serving path."
+  ],
+  "recorded_at_utc": "2026-12-12T00:01:06.538275+00:00"
+}

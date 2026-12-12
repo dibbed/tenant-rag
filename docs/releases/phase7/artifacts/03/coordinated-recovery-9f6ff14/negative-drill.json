@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "source_sha": "9f6ff14e98d0d90059a2b0436997bec1199bfd26",
+  "active_db_writer": "refused",
+  "authenticated_wrong_tenant": "refused",
+  "runtime_connect_open": "refused",
+  "partial_restore": "controlled ENOSPC after actual PostgreSQL restore",
+  "partial_pending_markers": true,
+  "partial_runtime_connect": "disabled",
+  "partial_retry": "refused",
+  "invalid_destination_untouched": true
+}

@@ -1,0 +1,71 @@
+{
+  "status": "partial_verified",
+  "task": "P7-03-03",
+  "source_sha": "9f6ff14e98d0d90059a2b0436997bec1199bfd26",
+  "ci_run": 48947996074,
+  "ci_job": 150548279626,
+  "ci_conclusion": "success",
+  "upgrade_regression": {
+    "run_id": 48947996073,
+    "conclusion": "success",
+    "jobs": 3
+  },
+  "capture": {
+    "bytes": 1191470,
+    "files": 1040,
+    "generation": "63b81fa5ba0f45f0ae05b5412d3ba51a",
+    "snapshot_point_utc": "2026-12-12T07:40:13.058729+00:00",
+    "status": "sealed",
+    "tenants": 10
+  },
+  "restore": {
+    "generation": "63b81fa5ba0f45f0ae05b5412d3ba51a",
+    "rows_and_catalog": "equal",
+    "runtime_connect": "disabled",
+    "snapshot_age_seconds": 32.4154,
+    "snapshot_point_utc": "2026-12-12T07:40:13.058729+00:00",
+    "stage_seconds": 0.5400524759999996,
+    "status": "staged-not-ready",
+    "tenants": 10,
+    "vector_reopen": "pass"
+  },
+  "drill": {
+    "status": "pass",
+    "source_sha": "9f6ff14e98d0d90059a2b0436997bec1199bfd26",
+    "drill_seconds_including_offline_auth_retrieval_mutation": 26.95002648900001,
+    "limit_seconds": 900,
+    "scope": "10 synthetic tenants, 1000 source IDs, 2000 chunks; staged offline candidate, not live service readiness",
+    "postgres": "17",
+    "actual_pg_dump_restore": true
+  },
+  "negative": {
+    "status": "pass",
+    "source_sha": "9f6ff14e98d0d90059a2b0436997bec1199bfd26",
+    "active_db_writer": "refused",
+    "authenticated_wrong_tenant": "refused",
+    "runtime_connect_open": "refused",
+    "partial_restore": "controlled ENOSPC after actual PostgreSQL restore",
+    "partial_pending_markers": true,
+    "partial_runtime_connect": "disabled",
+    "partial_retry": "refused",
+    "invalid_destination_untouched": true
+  },
+  "source_ids": 1000,
+  "chunks": 2000,
+  "source_files": 999,
+  "local_full": {
+    "tests": 1413,
+    "passed": 1364,
+    "skipped": 49,
+    "failed": 0,
+    "errors": 0
+  },
+  "limitations": [
+    "Exact small-scope count boundary tested, actual encrypted size 1,191,470 bytes, not a 1 GiB test",
+    "Offline service/FAISS/PG/auth canary with deterministic model doubles, no live API activation/readiness RTO certificate yet",
+    "Runtime CONNECT disabled until explicitly granted on isolated offline clone; recovery markers retained; no production promotion",
+    "Whole-deployment only; isolated per-tenant DB restore not certified; Qdrant remains experimental",
+    "No cross-store acknowledged durability or disaster RPO guarantee; actual host protected staging and separate app key custody operator requirements",
+    "No cumulative GitHub blocking CI or native Windows recovery qualification yet"
+  ]
+}

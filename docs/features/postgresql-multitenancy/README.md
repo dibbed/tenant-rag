@@ -22,7 +22,15 @@ Use separate credentials for schema migration and application runtime.
 
 ### Migration owner
 
-The migration owner creates and owns the schema objects and executes:
+The migration owner creates and owns the schema objects. On PostgreSQL 17, a non-superuser migration owner needs explicit permission to bind the custom system-context parameter to the security-definer functions in the historical Alembic revisions. A database administrator provisions this before migration:
+
+```sql
+GRANT SET ON PARAMETER "app.is_system_admin" TO tenantrag_owner;
+```
+
+Grant this parameter privilege to the migration owner, not to the application role. This is not a grant of table ownership, superuser status or BYPASSRLS to runtime. The actual tenant RLS policy additionally requires the caller to be the table owner for system context. Preserve function ACLs during logical dump/restore, including revoked PUBLIC execution. Do not use a no-ACL restore without explicitly restoring and verifying all required privileges.
+
+The migration owner executes:
 
 ```bash
 DATABASE_URL=postgresql+asyncpg://tenantrag_owner:<password>@localhost:5432/tenantrag \
@@ -171,3 +179,10 @@ make verify-container
 ```
 
 CI treats PostgreSQL Verification, Ruff, MyPy, Bandit, dependency audit, the full test matrix, the security regression matrix, and container verification as blocking checks.
+
+
+## Phase 7 source-candidate upgrade and recovery qualification
+
+Actual public 1.0.0 and 2.0.0b1 distributions generated isolated legacy fixtures; migration to the current source candidate, fresh database, repeat and future-schema refusal were exercised with exact published artifacts and matching migration source checkout. See [migration qualification](../../releases/phase7/MIGRATION_QUALIFICATION.md). Preserve prior package/lock, roles, grants, FORCE RLS, function ACLs, source files and authenticated pre-upgrade snapshot. Alembic uses the dedicated migration-owner connection and the runtime role remains non-owner/NOBYPASSRLS. No in-place downgrade.
+
+The current candidate adds [quiesced encrypted PostgreSQL/FAISS backup](../../releases/phase7/RECOVERY_RUNBOOK.md), [fresh activation](../../releases/phase7/RECOVERY_ACTIVATION_QUALIFICATION.md) and [pending mutation reconciliation](../../releases/phase7/PENDING_MUTATION_RECOVERY.md). PostgreSQL and FAISS are not a distributed transaction. Reconcile prepared receipts only in a distinct fresh scratch database with runtime CONNECT revoked, preserve source, verify unaffected rows and generation hashes, seal a new snapshot, then restore and independently verify a new destination. Keep the original and last verified backup. No automatic rollback or power-loss guarantee; the measured reference scope is whole-deployment Linux local PostgreSQL 17 + FAISS. Qdrant and tenant-only restore are not certified. The new recovery commands belong to the source candidate, not previously published immutable wheels.

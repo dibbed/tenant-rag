@@ -2,8 +2,9 @@
 
 import asyncio
 import uuid
+from collections.abc import Callable
 from dataclasses import asdict, replace
-from datetime import UTC, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 from ragbot.database.engine import DatabaseRuntime
@@ -590,12 +591,15 @@ class TenantManager:
             return query, {}
 
 
-    async def reserve_tenant_usage(self, tenant_id: str, operation: str) -> bool:
+    async def reserve_tenant_usage(
+        self, tenant_id: str, operation: str, *, usage_date: date | None = None,
+        before_reserve: Callable[[date, int, float], None] | None = None,
+    ) -> bool:
         """Atomically reserve tenant quota before external work begins."""
         if operation not in {"query", "document", "storage"}:
             return True
 
-        today = datetime.now(UTC).date()
+        today = usage_date or datetime.now(UTC).date()
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
             tenant = await TenantRepository(session).get(tenant_id)
@@ -636,6 +640,11 @@ class TenantManager:
                 )
                 return False
 
+            if operation == "document" and before_reserve is not None:
+                # The quota row lock protects the reservation decision until
+                # commit. Persist its previous accounting before the UPDATE.
+                before_reserve(today, int(usage.documents_count if usage else 0),
+                               float(usage.storage_used_gb if usage else 0.0))
             if operation in {"query", "document"}:
                 await usage_repo.increment(
                     tenant_id=tenant_id,
@@ -649,6 +658,7 @@ class TenantManager:
         tenant_id: str,
         operation: str,
         metadata: dict[str, Any] | None = None,
+        *, usage_date: date | None = None,
     ) -> None:
         """Finalize metadata for a successful reserved operation."""
         if operation not in {"query", "document"}:
@@ -656,23 +666,33 @@ class TenantManager:
 
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
+            if usage_date is not None and operation == "document":
+                usage = await UsageRepository(session).get(tenant_id, usage_date)
+                if usage is None or usage.documents_count <= 0:
+                    raise RuntimeError("Document reservation unavailable")
             await UsageRepository(session).finalize(
                 tenant_id=tenant_id,
-                usage_date=datetime.now(UTC).date(),
+                usage_date=usage_date or datetime.now(UTC).date(),
                 operation=operation,
                 metadata=metadata,
             )
 
-    async def release_tenant_usage(self, tenant_id: str, operation: str) -> None:
+    async def release_tenant_usage(
+        self, tenant_id: str, operation: str, *, usage_date: date | None = None
+    ) -> None:
         """Compensate a reservation when the external operation fails."""
         if operation not in {"query", "document"}:
             return
 
         async with self._begin_postgres() as session:
             await set_tenant_context(session, tenant_id)
+            if usage_date is not None and operation == "document":
+                usage = await UsageRepository(session).get(tenant_id, usage_date)
+                if usage is None or usage.documents_count <= 0:
+                    raise RuntimeError("Document reservation unavailable")
             await UsageRepository(session).release(
                 tenant_id=tenant_id,
-                usage_date=datetime.now(UTC).date(),
+                usage_date=usage_date or datetime.now(UTC).date(),
                 operation=operation,
             )
 

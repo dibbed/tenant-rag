@@ -1,3 +1,23 @@
 # Phase 7 stable progress
 
-G00 and G01 PASSED; Stage 02 P7-02-01 through P7-02-04 FIXED_VERIFIED; P7-02-05 IN_PROGRESS. 14/58 tasks terminal, 2/12 gates passed. PR #22 d708a72 passed 21/21 CI and 5/5 package jobs; both native Windows core profiles and storage reopen passed. Candidate version 2.0.0b2 prepared with unchanged dependency versions and Core export. Exact b2 PR/main CI, dry run, explicit release authorization and registry verification pending. Public 2.0.0b1 unchanged. [Ledger](docs/releases/phase7/ledger.json).
+**Current: G00-G03 PASSED. Stage 03 complete within the managed reference scope; 20/58 tasks, 4/12 gates. Stage 04 unlocked, not started.** [Migration and recovery acceptance](docs/releases/phase7/MIGRATION_AND_RECOVERY.md) on exact product d9d29a7. Public beta 2.0.0b2 and stable 1.0.0 unchanged; PR 23 integration requires current protected checks. No stable certification.
+
+## Historical execution checkpoints
+
+G00, G01 and G02 PASSED. Stage 03 ACTIVE, P7-03-01 and P7-03-02 FIXED_VERIFIED, P7-03-03 IN_PROGRESS; 17/58 tasks terminal, 3/12 gates passed. Public beta 2.0.0b2 remains immutable; stable 1.0.0 remains latest stable. Actual migration from both published packages passes at 138ed2f (CI 3/3, PostgreSQL 23/23, local focused 76/76; 32 constraints and 16 indexes identical per lane). Operational encrypted backup/restore, crash acknowledgment and cross-store reconciliation remain pending. No G03 certification. [Ledger](docs/releases/phase7/ledger.json) | [Migration](docs/releases/phase7/MIGRATION_QUALIFICATION.md) | [Verification](docs/releases/phase7/artifacts/03/actual-upgrade-138ed2f/qualification.json).
+
+P7-03-03 partial: legacy backup safety audit and regressions at f228b31 (55/55 local; 12/12 prior synthetic archives preserved). Complete coordinated PostgreSQL+FAISS snapshot/restore remains pending. [Audit](docs/releases/phase7/BACKUP_RECOVERY_AUDIT.md).
+
+P7-03-03 partial: [coordinated encrypted recovery](docs/releases/phase7/artifacts/03/coordinated-recovery-164b057/qualification.json) passed real PostgreSQL+FAISS 3-tenant offline drill in 20.95s. Full declared scope, fault negatives and readiness still pending. 87 local tests, MyPy 185 files, actual upgrade regression 3/3 green.
+
+P7-03-03 partial: [count-boundary coordinated recovery](docs/releases/phase7/artifacts/03/coordinated-recovery-9f6ff14/qualification.json) passed (10 tenants/1000 source IDs/2000 chunks, 26.95s offline, 1.19 MB); controlled partial restore and active writer refusal. Full local 1364 passed/49 skipped/0 failed (1413). [Runbook](docs/releases/phase7/RECOVERY_RUNBOOK.md). Activation/readiness and later crash/cross-store gates pending.
+
+P7-03-03: [activation/ASGI and capacity evidence](docs/releases/phase7/artifacts/03/recovery-activation-2df41a9/qualification.json) passes 81.92s readiness canary, 2/2 actual envelope faults, 1,068,499,472-byte transport in 13.36s. [Activation supplement](docs/releases/phase7/RECOVERY_ACTIVATION_QUALIFICATION.md). Exact integrated count/near-cap CI aa378c6 pending; no G03 promotion.
+
+P7-03-03 FIXED_VERIFIED; P7-03-04 IN_PROGRESS. 18/58 tasks terminal, 3/12 gates. [Final recovery qualification](docs/releases/phase7/RECOVERY_FINAL_QUALIFICATION.md): both count and near-cap real PG/FAISS/ASGI lanes pass; 1,069,690,456 bytes, 78.57s; no G03 certification.
+
+P7-03-04 IN_PROGRESS: [Crash checkpoint](docs/releases/phase7/CRASH_RECOVERY_CHECKPOINT.md) records real PG 9 SIGKILL cases at 53a1296, 3 ACK reopen/6 uncertain fenced; prior recovery/migration green. 5c6b72b preserves previous FAISS generation, 63/63 local and 11 actual vector SIGKILL cases. Actual cross-store reconciliation and exact cumulative acceptance pending. 18/58 tasks, 3/12 gates.
+
+P7-03-04 FIXED_VERIFIED; P7-03-05 IN_PROGRESS. 19/58 tasks, 3/12 gates. [Reconciliation runbook](docs/releases/phase7/PENDING_MUTATION_RECOVERY.md) and [actual seven-case proof](docs/releases/phase7/artifacts/03/reconciliation-8998abf/qualification.json). 8998abf actual crash/recovery/upgrade all pass; full 2 citation regressions fixed 4778746 with 36/36 targeted. Exact integrated and cumulative G03 acceptance pending.
+
+P7-03-05 FIXED_VERIFIED; G03 PASSED on exact d9d29a7 product candidate. 20/58 tasks terminal, 4/12 gates. [Recovery acceptance](docs/releases/phase7/RECOVERY_ACCEPTANCE.md). 32 CI checks successful, two publication skips; both Python lanes 1402 pass, 36 skip, 0 fail; security 404/404 each; actual 23 PG; 9 kills/7 reconciliations; near-cap restore 78.53s. Stage 04 eligible, not started. Branch integration subject to current PR checks. No stable publication.

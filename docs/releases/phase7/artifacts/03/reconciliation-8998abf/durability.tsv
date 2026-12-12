@@ -1,0 +1,4 @@
+fsync|on
+full_page_writes|on
+server_version|17.12
+synchronous_commit|on

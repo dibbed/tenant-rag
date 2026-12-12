@@ -12,6 +12,8 @@ from typing import TYPE_CHECKING
 from filelock import FileLock, Timeout
 
 from ragbot.configs.store_policy import require_supported_store
+from ragbot.rag.exceptions import TenantStorageError
+from ragbot.services.mutation_fence import assert_no_pending
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -40,6 +42,13 @@ def serving_owner(settings: Settings) -> Iterator[None]:
             lock = FileLock(str(root / ".tenantrag-api-owner.lock"), timeout=0)
             try:
                 stack.enter_context(lock)
+                try:
+                    assert_no_pending(root)
+                except TenantStorageError as exc:
+                    raise RuntimeError("TenantRAG pending mutation requires recovery") from exc
+                pending = root / ".tenantrag-recovery-pending"
+                if pending.exists() or pending.is_symlink():
+                    raise RuntimeError("TenantRAG recovery candidate is not ready for serving")
             except Timeout as exc:
                 raise RuntimeError(
                     "Another TenantRAG API owner already holds a configured local data/index root; "

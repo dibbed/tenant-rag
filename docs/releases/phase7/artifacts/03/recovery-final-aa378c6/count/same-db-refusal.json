@@ -1,0 +1,1 @@
+{"status": "failed", "error_type": "SnapshotError", "reason": "Restore must use a different database"}

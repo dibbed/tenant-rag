@@ -4,6 +4,10 @@ This guide walks from a fresh Python 3.11/3.12 environment to a running multi-te
 
 > **Release note:** [TenantRAG 1.0.0](https://pypi.org/project/tenant-rag/1.0.0/) is published. A fresh Windows Python 3.12.8 environment installed it from PyPI, passed dependency checks and both CLI help checks. For the full PostgreSQL/Alembic workflow below, use the source checkout. See the [Publishing Guide](PUBLISHING.md).
 
+> **Phase 7 upgrade scope:** 1.0.0 remains the stable published release; [2.0.0b2](https://pypi.org/project/tenant-rag/2.0.0b2/) is a published prerelease. The recovery changes in the current source candidate are not in those immutable distributions. Actual published 1.0.0 and b1 upgrades have been qualified in isolated PostgreSQL 17/FAISS fixtures. Use a matching source checkout for Alembic (do not assume migrations are inside the wheel). Stop the sole owner, preserve exact prior package/config and an immutable verified snapshot, restore into a fresh isolated database/root, run the migration and verify RLS, auth, vector identity, citations and readiness before switching. Never downgrade in place.
+
+See [migration qualification](releases/phase7/MIGRATION_QUALIFICATION.md), [encrypted recovery](releases/phase7/RECOVERY_RUNBOOK.md), [activation](releases/phase7/RECOVERY_ACTIVATION_QUALIFICATION.md) and [pending-mutation reconciliation](releases/phase7/PENDING_MUTATION_RECOVERY.md). The reference maintenance lane is whole-deployment Linux local PostgreSQL 17 + FAISS. Qdrant/tenant-only restore and native Windows recovery are not certified. Back up authorized original sources and provision encryption keys separately. No production service or stable-v2 certification follows from synthetic fixtures.
+
 ---
 
 ## 1. Prerequisites
@@ -72,8 +76,11 @@ OPENAI_API_KEY=<your_provider_api_key>
 
 TenantRAG separates the **migration owner** (runs `alembic upgrade head`) from the **runtime role** (`tenantrag_app` with `NOSUPERUSER`, `NOBYPASSRLS`, `NOINHERIT`):
 
+Run these provisioning commands as a database administrator. Grant the custom parameter only to the migration owner, not the runtime role. Preserve function ACLs during logical restore.
+
 ```sql
-CREATE ROLE tenantrag_owner LOGIN PASSWORD '<owner_password>';
+CREATE ROLE tenantrag_owner LOGIN PASSWORD '<owner_password>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+GRANT SET ON PARAMETER "app.is_system_admin" TO tenantrag_owner;
 CREATE DATABASE tenantrag OWNER tenantrag_owner;
 
 \c tenantrag

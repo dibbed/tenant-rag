@@ -1,0 +1,68 @@
+[
+  {
+    "version": "1.0.0",
+    "filename": "tenant_rag-1.0.0-py3-none-any.whl",
+    "sha256": "540adf22f008c81d32fb031de8a0b8ae5084dc99f918fc171ef81eaa2a45ac8f",
+    "size": 626656,
+    "url": "https://files.pythonhosted.org/packages/49/6b/d9978be62dd803833750e67fe76cbab7655cda19bea6c97a8292565109f1/tenant_rag-1.0.0-py3-none-any.whl",
+    "yanked": false,
+    "packagetype": "bdist_wheel",
+    "migration_related_files": [
+      "ragbot/database/__init__.py",
+      "ragbot/database/engine.py",
+      "ragbot/database/legacy_migration.py",
+      "ragbot/database/mappers.py",
+      "ragbot/database/models.py",
+      "ragbot/database/repositories.py",
+      "ragbot/database/tenant_context.py",
+      "ragbot/multi_tenant/tenant_manager.py",
+      "ragbot/rag/store/faiss_store.py",
+      "ragbot/security/secure_backup.py",
+      "ragbot/utils/config_migration.py",
+      "ragbot/utils/migration.py",
+      "ragbot/utils/vector_store_migration.py"
+    ]
+  },
+  {
+    "version": "1.0.0",
+    "filename": "tenant_rag-1.0.0.tar.gz",
+    "sha256": "d7ef2867e512ed9daf92d48de339275c8e0e41e31857dedbd93b101150223503",
+    "size": 573579,
+    "url": "https://files.pythonhosted.org/packages/ab/c6/11d63f04231febc5ef80bf2e18f2abfad02752020aed54e11084571a8281/tenant_rag-1.0.0.tar.gz",
+    "yanked": false,
+    "packagetype": "sdist"
+  },
+  {
+    "version": "2.0.0b1",
+    "filename": "tenant_rag-2.0.0b1-py3-none-any.whl",
+    "sha256": "301dcdd6db11b6bf2f7b7031ea938a3aa8b8c71bae9ffc753101ee3bd8caa7b9",
+    "size": 645651,
+    "url": "https://files.pythonhosted.org/packages/3b/b8/556eb335aae1b4e0b2ba94249f21d13a88544ee4caa88061be3ca6b163c0/tenant_rag-2.0.0b1-py3-none-any.whl",
+    "yanked": false,
+    "packagetype": "bdist_wheel",
+    "migration_related_files": [
+      "ragbot/database/__init__.py",
+      "ragbot/database/engine.py",
+      "ragbot/database/legacy_migration.py",
+      "ragbot/database/mappers.py",
+      "ragbot/database/models.py",
+      "ragbot/database/repositories.py",
+      "ragbot/database/tenant_context.py",
+      "ragbot/multi_tenant/tenant_manager.py",
+      "ragbot/rag/store/faiss_store.py",
+      "ragbot/security/secure_backup.py",
+      "ragbot/utils/config_migration.py",
+      "ragbot/utils/migration.py",
+      "ragbot/utils/vector_store_migration.py"
+    ]
+  },
+  {
+    "version": "2.0.0b1",
+    "filename": "tenant_rag-2.0.0b1.tar.gz",
+    "sha256": "f5bfd86f452611111c69ebb2ace91759a930b49116b8c9c3013b7bc61311c39d",
+    "size": 591693,
+    "url": "https://files.pythonhosted.org/packages/8d/90/c8ed291118ee2ad810a20b4d1f363deb1e8f7d81c27a03ac5991f6d7bfc6/tenant_rag-2.0.0b1.tar.gz",
+    "yanked": false,
+    "packagetype": "sdist"
+  }
+]

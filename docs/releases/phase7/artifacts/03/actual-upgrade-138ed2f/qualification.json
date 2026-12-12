@@ -1,0 +1,45 @@
+{
+  "status": "pass",
+  "task": "P7-03-02",
+  "source_sha": "138ed2fab3006c41537654ce17a4df8339d888f8",
+  "ci_run": 48903279040,
+  "jobs": [
+    150399536766,
+    150399537097,
+    150399537126
+  ],
+  "postgres": "17.12",
+  "postgres_image": "postgres@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67",
+  "python": "3.12.16",
+  "previous_runs": [
+    {
+      "id": 48901305873,
+      "result": "failure",
+      "cause": "migration owner lacked SET parameter permission; corrected with narrow grant and ACL preservation"
+    },
+    {
+      "id": 48901585715,
+      "result": "success"
+    },
+    {
+      "id": 48902387025,
+      "result": "failure",
+      "cause": "fixture assigned nonexistent max_context_tokens; both real SIGKILL tests already passed"
+    },
+    {
+      "id": 48902745021,
+      "result": "success",
+      "scope": "expanded service and interruption tests"
+    }
+  ],
+  "local_tests": 76,
+  "postgres_tests": 23,
+  "catalog_constraints_per_lane": 32,
+  "catalog_indexes_per_lane": 16,
+  "limitations": [
+    "Synthetic fixtures, real database and FAISS, deterministic model doubles, direct service not full HTTP",
+    "No full G03 certification: operational encrypted snapshot/restore, RPO/RTO, cross-store acknowledgment crash/reconciliation still required",
+    "Legacy historical dependencies only in isolated verification",
+    "No owner data, production or Windows qualification in this run"
+  ]
+}

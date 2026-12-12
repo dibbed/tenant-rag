@@ -1,0 +1,23 @@
+{
+  "annotations": [],
+  "check": "static-ruff",
+  "command": "ruff check . --no-fix --output-format json",
+  "details": {
+    "by_code": {},
+    "files": 0
+  },
+  "findings": 0,
+  "mode": "blocking",
+  "problems": [],
+  "python": "3.12.16",
+  "schema": 1,
+  "source_sha": "3a4e1445a10bf506f8f0095621ddbb6dfcaf99f8",
+  "status": "pass",
+  "summary": "0 findings in 0 files",
+  "title": "Style check (Ruff)",
+  "tool": "ruff",
+  "tool_exit_code": 0,
+  "tool_version": "ruff 0.12.12",
+  "warnings": [],
+  "workflow_run_id": "48957997049"
+}

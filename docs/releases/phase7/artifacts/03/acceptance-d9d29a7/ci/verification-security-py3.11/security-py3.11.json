@@ -1,0 +1,45 @@
+{
+  "check": "security-suite",
+  "collection_problems": [],
+  "counts": {
+    "collected": 404,
+    "error": 0,
+    "failed": 0,
+    "passed": 404,
+    "skipped": 0,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "duration_seconds": 20.63,
+  "failed_tests": [],
+  "manifest": {
+    "added_vs_base": [],
+    "base_available": true,
+    "base_ref": "2aa94315e259",
+    "expected": 404,
+    "missing": [],
+    "path": "tests/security/suite_manifest.json",
+    "paths": [
+      "tests/security",
+      "tests/unit/test_edge_client_address.py",
+      "tests/unit/test_edge_cors_policy.py",
+      "tests/unit/test_edge_rate_limit_store.py",
+      "tests/integration/test_edge_rate_limit_redis.py",
+      "tests/integration/test_edge_uvicorn_server.py",
+      "tests/integration/test_multi_tenant_isolation.py"
+    ],
+    "removed_vs_base": [],
+    "unexpected": []
+  },
+  "mode": "blocking",
+  "not_run": [],
+  "problems": [],
+  "python": "3.11.18",
+  "schema": 1,
+  "skipped_tests": [],
+  "source_sha": "3a4e1445a10bf506f8f0095621ddbb6dfcaf99f8",
+  "status": "pass",
+  "summary": "404 passed, 0 failed, 0 errors, 0 skipped",
+  "title": "Security Regression Suite",
+  "workflow_run_id": "48957997049"
+}

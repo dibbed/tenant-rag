@@ -4,6 +4,10 @@
 
 > **وضعیت انتشار PyPI:** [TenantRAG 1.0.0](https://pypi.org/project/tenant-rag/1.0.0/) منتشر شده است. نصب مستقل روی Python 3.12.8 ویندوز، بررسی وابستگی‌ها و اجرای راهنمای CLI موفق بود. برای مراحل کامل PostgreSQL/Alembic زیر، از مخزن سورس استفاده کنید. [راهنمای انتشار](PUBLISHING.md).
 
+> **دامنه مهاجرت فاز ۷:** نسخه 1.0.0 همچنان انتشار پایدار و [2.0.0b2](https://pypi.org/project/tenant-rag/2.0.0b2/) انتشار آزمایشی است. اصلاحات بازیابی کاندیدای سورس فعلی داخل این بسته‌های منتشرشده نیستند. مهاجرت از بسته‌های واقعی 1.0.0 و b1 در محیط آزمایشی مستقل PostgreSQL 17 و FAISS بررسی شده است. Alembic را از سورس متناظر نسخه اجرا کنید. ابتدا تنها مالک سرویس را متوقف کرده، نسخه دقیق قبلی و Snapshot معتبر را حفظ کنید؛ مهاجرت و بازیابی را روی دیتابیس و مسیر تازه انجام دهید و قبل از تغییر مالک، RLS، احراز هویت، شناسه‌ها، ارجاع‌ها و سلامت سرویس را بررسی کنید. Downgrade درجا مجاز نیست.
+
+راهنماهای [مهاجرت](releases/phase7/MIGRATION_QUALIFICATION.md)، [پشتیبان رمزنگاری‌شده](releases/phase7/RECOVERY_RUNBOOK.md)، [فعال‌سازی](releases/phase7/RECOVERY_ACTIVATION_QUALIFICATION.md) و [تطبیق عملیات نیمه‌کاره](releases/phase7/PENDING_MUTATION_RECOVERY.md) را بخوانید. دامنه مرجع بازیابی، کل استقرار Linux محلی با PostgreSQL 17 و FAISS است. بازیابی مستقل Tenant، Qdrant و بازیابی بومی ویندوز تأیید نشده‌اند. فایل‌های اصلی مجاز و کلیدهای رمزنگاری را جداگانه حفظ کنید. تست مصنوعی به معنی تأیید Production یا انتشار Stable v2 نیست.
+
 ---
 
 ## ۱. پیش‌نیازها
@@ -72,8 +76,11 @@ OPENAI_API_KEY=<your_provider_api_key>
 
 TenantRAG نقش **مالک Migration** (`tenantrag_owner`) را از نقش **اجرایی برنامه** (`tenantrag_app` با `NOSUPERUSER` و `NOBYPASSRLS` و `NOINHERIT`) جدا نگه می‌دارد:
 
+این دستورات را مدیر پایگاه داده اجرا کند. مجوز پارامتر اختصاصی فقط برای مالک Migration است، نه نقش اجرایی. هنگام بازیابی منطقی، مجوزهای توابع را حفظ کنید.
+
 ```sql
-CREATE ROLE tenantrag_owner LOGIN PASSWORD '<owner_password>';
+CREATE ROLE tenantrag_owner LOGIN PASSWORD '<owner_password>' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;
+GRANT SET ON PARAMETER "app.is_system_admin" TO tenantrag_owner;
 CREATE DATABASE tenantrag OWNER tenantrag_owner;
 
 \c tenantrag

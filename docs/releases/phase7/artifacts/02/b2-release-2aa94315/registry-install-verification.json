@@ -1,0 +1,61 @@
+{
+  "status": "pass",
+  "source_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+  "version": "2.0.0b2",
+  "profiles": {
+    "linux": {
+      "packages": 151,
+      "python": "3.11.5",
+      "install": "locked constraints",
+      "source": "public PyPI by exact version",
+      "inventory_sha256": "523ed5268ba1c6cc8151e801470f12c2ad300bfb0d397f15f9a241be3c6365a7",
+      "sbom_sha256": "01475b54577a8bc9df093b6490da08a2bcb0ffa09cc03ba440627dc94c6b1af8",
+      "job_id": "71b0282a803841eb8f9675ff89ce6707",
+      "pip_check": "pass",
+      "import_and_cli": "pass"
+    },
+    "windows": {
+      "packages": 133,
+      "python": "3.12.8",
+      "install": "ordinary unconstrained resolution",
+      "source": "public PyPI by exact version",
+      "inventory_sha256": "2581a0627ef4d8c367a27f73e126b254d80da1d7944ed83c4716472fb1c1b920",
+      "sbom_sha256": "5ffce792d283c32f9c18c1fea0c54b5215c0598919a553b90c31fd7717cf0c88",
+      "job_id": "357e4c0c3c674d9d91049096b5018f02",
+      "pip_check": "pass",
+      "import_and_cli": "pass"
+    }
+  },
+  "audit": {
+    "job_id": "1e169f0b05824193b95822b27584e694",
+    "query_count": 188,
+    "advisories": 0,
+    "lookup_errors": [],
+    "observed_at_utc": "2026-12-11T21:22:57.5191292Z",
+    "official_response_digests": {
+      "https://api.osv.dev/v1/querybatch:2964b77d01333426de42d5435f6688d66a90ed39107abc282a76d79d0f31d4be": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:d29b68a77b016aa65691ca55501e0feff3b52c49ecf65977d8890d9587ff6d29": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:11773de4471b0e90f1d6d152b26696cb0db067b3284eff07fc9c9986c92cbfe4": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:454f1dc29da9cddfa8fd5f79a00c6afbfee1c99b6d4f9c6e3811bf6a6dc4a2a2": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:4a7de831c137e9951b704ae74aabaf613c5b38d4449564527f55385bdea9bd14": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:906fd590e54b0210f7d06ab274e86e5d116c67aac7c84e856bd570d9dcbab8cd": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:e3517273f726196504c2f3b0ee6da15d323d58e9f210ad1d226ea26a4c7308ec": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:7de30ceee39b6b835cf4ac05e54e1347ed6d3fe83a865868d01cd41febdd6621": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:f13802aa45127082c51251c8a5da1a097249415e8ad9012a6e6e95edfd29fcb2": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:e12070b479c590ec919d9e141bdce2fb39a1095f1736ab1e915d3dbda6201911": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:16c594ead6523a5792c64503b63b51f70612e1e837d472557545e22e45a1660e": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:d02ddbf5acab2ae8c01225bb1f1dae6600d8371dc0aceb6eba81457633b33a5d": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:558713d89836ee46ed62e56a0b518180a92f61bbbfb90f86d74f207879833c27": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:e51d36a71a83bb7fdb1263ef020b2902a7565209b2a3e024f52c24f9c6c301ef": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:3b6255eee463d723b07bb8983fe46f8de49eeaf7ed53145e76079a5f4d8a9247": "598d3cbbfac6a9785b0c999ef31f9f0ecd6f8463db729f4464d9e514f366fb9d",
+      "https://api.osv.dev/v1/querybatch:247aa36662dcb6e46ee5ff880697df563b1d88d1e7b681bf8c69640c34715eb6": "8aae3a3ad412749da492a6354f42d562767be8de4a8ef26071e143a7f7c0e20c"
+    },
+    "retried_errors": [],
+    "inventory_sha256": "d5a6bf5a20e68016d3e72c11c62c2e37113cc42d5c3d594a18c8c3796fb43f48"
+  },
+  "initial_windows_install": {
+    "job_id": "eeb0d168d4ef41479798225bf4487f5f",
+    "status": "failed",
+    "reason": "Version not found in simple index just after OIDC upload; later canonical simple index contained b2; clean retry passed"
+  }
+}

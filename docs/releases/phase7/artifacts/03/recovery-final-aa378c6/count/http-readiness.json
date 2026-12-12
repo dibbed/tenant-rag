@@ -1,0 +1,49 @@
+{
+  "status": "pass",
+  "health_status": "healthy",
+  "tenant_http_queries": {
+    "phase7-alpha": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    },
+    "phase7-beta": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    },
+    "phase7-empty": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    },
+    "phase7-scale-0": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    },
+    "phase7-scale-1": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    },
+    "phase7-scale-2": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    },
+    "phase7-scale-3": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    },
+    "phase7-scale-4": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    },
+    "phase7-scale-5": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    },
+    "phase7-scale-6": {
+      "status": 200,
+      "scope_and_citations": "pass"
+    }
+  },
+  "revoked_expired_anonymous": 401,
+  "foreign_scope": 403,
+  "scope": "real ASGI lifespan/routes, actual PostgreSQL/FAISS/cache/auth, deterministic model doubles, no network listener"
+}

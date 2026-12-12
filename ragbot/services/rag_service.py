@@ -10,9 +10,11 @@ import contextlib
 import hashlib
 import shutil
 import time
+import uuid
 from collections import OrderedDict
 from dataclasses import dataclass, field
-from datetime import datetime
+from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, TypeVar
 
 from ragbot.analytics import AnalyticsDashboard
@@ -55,6 +57,7 @@ from ragbot.rag.exceptions import (
 from ragbot.rag.store.base import filter_tenant_candidates
 from ragbot.security import EncryptionManager, KeyManager, SecureBackupManager
 from ragbot.services.document_service import DocumentService
+from ragbot.services.mutation_fence import PendingMutation, assert_tenant_clear
 from ragbot.utils.debug_helpers import log_pydantic_error
 
 _CacheValueT = TypeVar("_CacheValueT")
@@ -348,6 +351,53 @@ class RAGService:
             while len(cache_map) > limit:
                 cache_map.pop(next(iter(cache_map)), None)
 
+    def _mutation_journal_enabled(self, tenant_id: str | None) -> bool:
+        return bool(
+            tenant_id
+            and isinstance(getattr(self, "tenant_manager", None), TenantManager)
+            and settings.multi_tenant.enabled
+            and settings.vector_db == "faiss"
+        )
+
+    def _assert_mutation_access(
+        self, tenant_id: str | None, *, allow_writer: bool = False
+    ) -> None:
+        if tenant_id is None or not self._mutation_journal_enabled(tenant_id):
+            return
+        if allow_writer:
+            try:
+                task = asyncio.current_task()
+            except RuntimeError:
+                task = None
+            if task is not None and getattr(self, "_mutation_owners", {}).get(tenant_id) is task:
+                return
+        assert_tenant_clear(Path(settings.data_dir), tenant_id)
+
+    def _begin_tenant_mutation(
+        self, tenant_id: str | None, operation: str
+    ) -> PendingMutation | None:
+        if tenant_id is None or not self._mutation_journal_enabled(tenant_id):
+            return None
+        task = asyncio.current_task()
+        if task is None:
+            raise TenantStorageError("Managed mutation requires a running task", tenant_id=tenant_id)
+        marker = PendingMutation.begin(Path(settings.data_dir), tenant_id, operation)
+        vector_root = Path(settings.store.store_path or settings.store_path)
+        marker.prepare(safe_resolve_under(vector_root / "tenants", tenant_id))
+        if not hasattr(self, "_mutation_owners"):
+            self._mutation_owners: dict[str, asyncio.Task[Any]] = {}
+        self._mutation_owners[tenant_id] = task
+        # Reject in-flight retrieval of a previous generation, even before
+        # the first store or accounting write is attempted.
+        if not hasattr(self, "_tenant_index_revisions"):
+            self._tenant_index_revisions = {}
+        self._tenant_index_revisions[tenant_id] = self._tenant_index_revisions.get(tenant_id, 0) + 1
+        return marker
+
+    def _leave_tenant_mutation(self, marker: PendingMutation | None) -> None:
+        if marker is not None:
+            self._mutation_owners.pop(marker.tenant, None)
+
     def get_vector_store(
         self, tenant_id: str | None = None
     ) -> BaseVectorStore | None:
@@ -366,6 +416,7 @@ class RAGService:
         # Security (C12): the tenant id becomes a path segment and a collection
         # name. Reject ids that could leave the tenant partition.
         validate_tenant_id(tenant_id)
+        self._assert_mutation_access(tenant_id, allow_writer=True)
 
         cached_store = self._lru_get(self._tenant_vector_stores, tenant_id)
         if cached_store is not None:
@@ -376,8 +427,6 @@ class RAGService:
             or getattr(getattr(settings, "multi_tenant", object()), "enabled", False)
         ):
             return self.vector_store
-
-        from pathlib import Path
 
         from ragbot.rag.store.factory import VectorStoreFactory
 
@@ -468,6 +517,7 @@ class RAGService:
         ):
             return self.advanced_retriever
 
+        self._assert_mutation_access(tenant_id)
         cached_retriever = self._lru_get(self._tenant_retrievers, tenant_id)
         if cached_retriever is not None:
             return cached_retriever
@@ -1075,6 +1125,7 @@ class RAGService:
         Returns:
             IngestResult: Result of the ingestion operation
         """
+        self._assert_mutation_access(tenant_id)
         start_time = time.time()
 
         self._increment_counter("total_ingests")
@@ -1104,26 +1155,37 @@ class RAGService:
                     processing_time=0.0,
                     error_message=f"Tenant '{tenant_id}' is not active or does not exist",
                 )
-            can_proceed = await self.tenant_manager.reserve_tenant_usage(
-                tenant_id, "document"
-            )
-            if not can_proceed:
-                return IngestResult(
-                    success=False,
-                    document_id="",
-                    chunks_created=0,
-                    processing_time=0.0,
-                    error_message=f"Tenant '{tenant_id}' exceeded document limits",
-                )
 
         # Auto-detect source type if not provided
         if source_type is None:
             source_type = self._detect_source_type(source)
 
-        document_id = f"{source_type}_{hash(source)}_{int(start_time)}"
+        document_id = f"{source_type}_{uuid.uuid4().hex}"
+        marker: PendingMutation | None = None
+        reserved = False
+        vector_started = False
+        reservation_kwargs: dict[str, Any] = {}
 
         try:
-            logger.info(f"Starting document ingestion: {source} (type: {source_type})")
+            # Marker must precede the quota transaction: a lost response from
+            # reserve is ambiguous too. Never compensate an unknown outcome.
+            marker = self._begin_tenant_mutation(tenant_id, "ingest")
+            if tenant_id and self.tenant_manager:
+                if marker is not None:
+                    reservation_kwargs["usage_date"] = datetime.now(UTC).date()
+                    reservation_kwargs["before_reserve"] = marker.record_usage
+                reserved = await self.tenant_manager.reserve_tenant_usage(
+                    tenant_id, "document", **reservation_kwargs
+                )
+                reservation_kwargs.pop("before_reserve", None)
+                if not reserved:
+                    if marker is not None:
+                        marker.complete()
+                    return IngestResult(
+                        success=False, document_id="", chunks_created=0,
+                        processing_time=0.0, error_message="Tenant document limit exceeded",
+                    )
+            logger.info("Starting document ingestion", source_type=source_type)
 
             # Step 0: Validate document using DocumentService
             if self.document_service is None:
@@ -1159,17 +1221,23 @@ class RAGService:
                     "start": getattr(chunk, "start_index", 0),
                     "end": getattr(chunk, "end_index", 0),
                 }
+                # Source is a display/citation label, not a storage identity
+                # or authorization input. Preserve the established API title
+                # and filename contract without trusting caller-supplied IDs.
+                source_label = (metadata or {}).get("source", chunk.metadata.get("source", source))
+                if not isinstance(source_label, str) or not source_label:
+                    source_label = source
                 chunk_meta = {
+                    **chunk.metadata,
+                    **(metadata or {}),
                     "chunk_id": f"{document_id}_chunk_{i}",
                     "document_id": document_id,
-                    "source": source,
+                    "source": source_label,
                     "source_type": source_type,
                     "chunk_index": i,
                     "total_chunks": len(chunks),
                     "span": span,
                     **({"tenant_id": tenant_id} if tenant_id else {}),
-                    **chunk.metadata,
-                    **(metadata or {}),
                 }
                 chunk_metadata.append(chunk_meta)
 
@@ -1195,6 +1263,9 @@ class RAGService:
                 encrypted_embeddings = None
 
             # Step 6: Store in vector database
+            if marker is not None:
+                marker.record_ingest_bytes(len(document.text.encode("utf-8")))
+            vector_started = True
             await self._store_chunks(
                 chunk_texts,
                 embeddings,
@@ -1228,7 +1299,9 @@ class RAGService:
                 await self.tenant_manager.finalize_tenant_usage(
                     tenant_id,
                     "document",
-                    metadata={"chunks": len(chunks), "document_id": document_id},
+                    metadata={"chunks": len(chunks), "document_id": document_id,
+                              "size_gb": len(document.text.encode("utf-8")) / 1e9},
+                    **reservation_kwargs,
                 )
 
             # Trigger post-ingest hook
@@ -1251,6 +1324,8 @@ class RAGService:
             self._record_metric("ingest_duration", processing_time)
             self._increment_counter("successful_ingests")
 
+            if marker is not None:
+                marker.complete()
             return result
 
         except Exception as e:
@@ -1268,11 +1343,30 @@ class RAGService:
             elif "store" in str(e).lower() or "vector" in str(e).lower():
                 self.component_error_counts["vector_store"] += 1
 
-            # Release a reserved quota slot because the ingest did not succeed.
-            if tenant_id and self.tenant_manager:
-                await self.tenant_manager.release_tenant_usage(
-                    tenant_id, "document"
-                )
+            # Only compensate a known reservation when vector work never
+            # started. A failed store/finalize call can have committed; leave
+            # its durable marker and quota untouched for explicit recovery.
+            if marker is not None:
+                if reserved and not vector_started and tenant_id and self.tenant_manager:
+                    try:
+                        await self.tenant_manager.release_tenant_usage(
+                            tenant_id, "document", **reservation_kwargs
+                        )
+                        marker.complete()
+                    except Exception as compensation_error:
+                        raise TenantStorageError(
+                            "Tenant mutation requires explicit recovery", tenant_id=tenant_id,
+                            operation="ingest",
+                        ) from compensation_error
+                else:
+                    raise TenantStorageError(
+                        "Tenant mutation requires explicit recovery", tenant_id=tenant_id,
+                        operation="ingest",
+                    ) from e
+            elif isinstance(e, TenantStorageError):
+                raise
+            elif reserved and tenant_id and self.tenant_manager:
+                await self.tenant_manager.release_tenant_usage(tenant_id, "document")
 
             # Record failed ingest metrics
             self._record_metric("ingest_duration", processing_time)
@@ -1285,6 +1379,8 @@ class RAGService:
                 processing_time=processing_time,
                 error_message=error_msg,
             )
+        finally:
+            self._leave_tenant_mutation(marker)
 
     def _detect_source_type(self, source: str) -> str:
         """Auto-detect source type from content."""
@@ -1384,10 +1480,14 @@ class RAGService:
             if not target_store:
                 raise DocumentProcessingError("Target vector store is not available")
 
-            await asyncio.wait_for(
+            added_ids = await asyncio.wait_for(
                 target_store.add_texts(texts, embeddings, metadata),
                 timeout=timeout,
             )
+            if len(added_ids) != len(texts) or len(set(added_ids)) != len(texts):
+                raise DocumentProcessingError(
+                    "Vector store did not acknowledge the complete chunk batch"
+                )
             with contextlib.suppress(Exception):
                 logger.info(
                     "Vector add completed",
@@ -1421,6 +1521,7 @@ class RAGService:
         Returns:
             QueryResult: Query result with answer and sources
         """
+        self._assert_mutation_access(tenant_id)
         start_time = time.time()
         self.last_query_time = datetime.now()
 
@@ -1546,7 +1647,12 @@ class RAGService:
                             "query",
                             metadata={"cached": True},
                         )
+                    self._assert_index_revision(tenant_id, index_revision)
                     return cached_qr
+            except TenantStorageError:
+                if tenant_id and self.tenant_manager:
+                    await self.tenant_manager.release_tenant_usage(tenant_id, "query")
+                raise
             except Exception as e:
                 logger.warning("Error checking semantic cache", error_type=type(e).__name__)
                 self.component_error_counts["semantic_cache"] += 1
@@ -1908,6 +2014,7 @@ class RAGService:
             self._record_metric("query_duration", processing_time)
             self._increment_counter("successful_queries")
 
+            self._assert_index_revision(tenant_id, index_revision)
             return result
 
         except TenantStorageError:
@@ -2368,8 +2475,10 @@ class RAGService:
         Returns:
             bool: True if reset was successful, False otherwise
         """
+        marker: PendingMutation | None = None
         try:
             if tenant_id:
+                self._assert_mutation_access(tenant_id)
                 logger.info(f"Resetting vector store and cache for tenant: {tenant_id}")
                 store = self.get_vector_store(tenant_id)
                 if store is None:
@@ -2378,6 +2487,7 @@ class RAGService:
                         tenant_id=tenant_id,
                         operation="reset",
                     )
+                marker = self._begin_tenant_mutation(tenant_id, "reset")
                 if hasattr(store, "clear"):
                     maybe = store.clear()
                     if hasattr(maybe, "__await__"):
@@ -2387,16 +2497,16 @@ class RAGService:
                     if hasattr(maybe, "__await__"):
                         await maybe
                 else:
-                    _cfg = getattr(settings, "store", object())
-                    base_store_path = settings.store_path
-                    tenant_path = base_store_path / "tenants" / tenant_id
-                    if tenant_path.exists():
-                        shutil.rmtree(tenant_path, ignore_errors=True)
+                    raise TenantStorageError(
+                        "Tenant store does not support verified reset", tenant_id=tenant_id,
+                        operation="reset",
+                    )
 
                 self._tenant_vector_stores.pop(tenant_id, None)
                 self._tenant_retrievers.pop(tenant_id, None)
                 await self.invalidate_tenant_caches(tenant_id)
-
+                if marker is not None:
+                    marker.complete()
                 return True
 
             logger.info("Resetting default vector store and associated caches")
@@ -2432,6 +2542,8 @@ class RAGService:
         except Exception as e:
             logger.error(f"Failed to reset vector store: {e!s}", exc_info=True)
             return False
+        finally:
+            self._leave_tenant_mutation(marker)
 
     async def get_health_status(self) -> HealthStatus:
         """
@@ -2716,9 +2828,22 @@ class RAGService:
         store = self.get_vector_store(tenant_id) if tenant_id else self.vector_store
         if store is None:
             return []
-        deleted = await store.delete_documents(document_ids)
-        await self.invalidate_tenant_caches(tenant_id)
-        return list(deleted or [])
+        marker = self._begin_tenant_mutation(tenant_id, "delete")
+        try:
+            deleted = await store.delete_documents(document_ids)
+            await self.invalidate_tenant_caches(tenant_id)
+            if marker is not None:
+                marker.complete()
+            return list(deleted or [])
+        except Exception as exc:
+            if marker is not None:
+                raise TenantStorageError(
+                    "Tenant mutation requires explicit recovery", tenant_id=tenant_id,
+                    operation="delete",
+                ) from exc
+            raise
+        finally:
+            self._leave_tenant_mutation(marker)
 
     def _cache_version_context(
         self,
@@ -2829,6 +2954,7 @@ class RAGService:
                 getattr(self, "_tenant_index_revisions", {}).get(tenant_id, 0) if tenant_id is not None else 0)
 
     def _assert_index_revision(self, tenant_id: str | None, revision: tuple[int, int]) -> None:
+        self._assert_mutation_access(tenant_id)
         if revision != self._index_revision_context(tenant_id):
             raise TenantStorageError("Index changed during query; retry against current documents",
                                      tenant_id=tenant_id, operation="query")

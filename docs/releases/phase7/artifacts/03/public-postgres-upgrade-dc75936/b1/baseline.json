@@ -1,0 +1,55 @@
+{
+  "status": "pass",
+  "mode": "seed",
+  "version": "2.0.0b1",
+  "python": "3.12.16",
+  "tenants": {
+    "phase7-alpha": {
+      "table_counts": {
+        "tenants": 1,
+        "tenant_users": 1,
+        "tenant_api_keys": 3,
+        "tenant_quotas": 1,
+        "tenant_usage": 1,
+        "tenant_audit_logs": 7,
+        "tenant_sessions": 1
+      },
+      "documents": 2,
+      "role": "admin",
+      "active_revoked_expired_session": "pass",
+      "foreign_scope": "refused"
+    },
+    "phase7-beta": {
+      "table_counts": {
+        "tenants": 1,
+        "tenant_users": 1,
+        "tenant_api_keys": 3,
+        "tenant_quotas": 1,
+        "tenant_usage": 1,
+        "tenant_audit_logs": 7,
+        "tenant_sessions": 1
+      },
+      "documents": 1,
+      "role": "manager",
+      "active_revoked_expired_session": "pass",
+      "foreign_scope": "refused"
+    },
+    "phase7-empty": {
+      "table_counts": {
+        "tenants": 1,
+        "tenant_users": 1,
+        "tenant_api_keys": 3,
+        "tenant_quotas": 1,
+        "tenant_usage": 0,
+        "tenant_audit_logs": 7,
+        "tenant_sessions": 1
+      },
+      "documents": 0,
+      "role": "manager",
+      "active_revoked_expired_session": "pass",
+      "foreign_scope": "refused"
+    }
+  },
+  "rls": true,
+  "function_acl": "pass"
+}

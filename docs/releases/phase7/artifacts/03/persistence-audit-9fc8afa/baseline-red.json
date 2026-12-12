@@ -1,0 +1,106 @@
+{
+  "version": "2.0.0b2",
+  "mode": "baseline_capture",
+  "contract_pass": false,
+  "failure_ids": [
+    "P7-PERSIST-001",
+    "P7-PERSIST-002",
+    "P7-PERSIST-003",
+    "P7-PERSIST-004",
+    "P7-PERSIST-005",
+    "P7-PERSIST-006"
+  ],
+  "cases": [
+    {
+      "id": "P7-PERSIST-CONTROL",
+      "observed": {
+        "a_count": 1,
+        "b_count": 1,
+        "isolated": true
+      },
+      "contract_pass": true,
+      "expected": "Independent identical IDs remain isolated after reopen"
+    },
+    {
+      "id": "P7-PERSIST-001",
+      "observed": {
+        "outcome": "opened",
+        "documents": [
+          "same"
+        ],
+        "index_count": 0
+      },
+      "contract_pass": false,
+      "expected": "Corrupt nonempty index must refuse open"
+    },
+    {
+      "id": "P7-PERSIST-002",
+      "observed": {
+        "outcome": "opened",
+        "documents": [],
+        "index_count": 0
+      },
+      "contract_pass": false,
+      "expected": "Existing documents without index must refuse open"
+    },
+    {
+      "id": "P7-PERSIST-003",
+      "observed": {
+        "outcome": "opened",
+        "documents": [
+          "same"
+        ],
+        "index_count": 1
+      },
+      "contract_pass": false,
+      "expected": "Malformed persisted metadata must refuse open"
+    },
+    {
+      "id": "P7-PERSIST-004",
+      "observed": {
+        "outcome": "opened",
+        "documents": [
+          "same"
+        ],
+        "index_count": 2,
+        "write_raised": true,
+        "live_count_after_failure": 2
+      },
+      "contract_pass": false,
+      "expected": "Failed write leaves a consistent committed generation or explicit refusal"
+    },
+    {
+      "id": "P7-PERSIST-005",
+      "observed": {
+        "returned_count": 2,
+        "document_count": 1,
+        "index_count": 2,
+        "write_raised": false
+      },
+      "contract_pass": false,
+      "expected": "Duplicate batch must reject or deduplicate without orphan vectors"
+    },
+    {
+      "id": "P7-PERSIST-006",
+      "observed": {
+        "outcome": "resolved",
+        "aliases_sibling": true
+      },
+      "contract_pass": false,
+      "expected": "Tenant A path must not resolve to tenant B partition"
+    },
+    {
+      "id": "P7-PERSIST-CONTROL-RETRY",
+      "observed": {
+        "requested": 2,
+        "returned": [
+          "second"
+        ],
+        "document_count": 2
+      },
+      "contract_pass": true,
+      "expected": "Document actual add semantics: existing IDs skipped; caller must reconcile"
+    }
+  ],
+  "scope": "Real FAISS local synthetic roots; controlled exceptions, not process-kill or PostgreSQL recovery evidence."
+}

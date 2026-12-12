@@ -1,0 +1,74 @@
+{
+  "status": "pass",
+  "mode": "verify",
+  "version": "2.0.0b2",
+  "python": "3.12.16",
+  "tenants": {
+    "phase7-alpha": {
+      "table_counts": {
+        "tenants": 1,
+        "tenant_users": 1,
+        "tenant_api_keys": 3,
+        "tenant_quotas": 1,
+        "tenant_usage": 1,
+        "tenant_audit_logs": 7,
+        "tenant_sessions": 1
+      },
+      "documents": 2,
+      "role": "admin",
+      "active_revoked_expired_session": "pass",
+      "foreign_scope": "refused"
+    },
+    "phase7-beta": {
+      "table_counts": {
+        "tenants": 1,
+        "tenant_users": 1,
+        "tenant_api_keys": 3,
+        "tenant_quotas": 1,
+        "tenant_usage": 1,
+        "tenant_audit_logs": 7,
+        "tenant_sessions": 1
+      },
+      "documents": 1,
+      "role": "manager",
+      "active_revoked_expired_session": "pass",
+      "foreign_scope": "refused"
+    },
+    "phase7-empty": {
+      "table_counts": {
+        "tenants": 1,
+        "tenant_users": 1,
+        "tenant_api_keys": 3,
+        "tenant_quotas": 1,
+        "tenant_usage": 0,
+        "tenant_audit_logs": 7,
+        "tenant_sessions": 1
+      },
+      "documents": 0,
+      "role": "manager",
+      "active_revoked_expired_session": "pass",
+      "foreign_scope": "refused"
+    }
+  },
+  "rls": true,
+  "function_acl": "pass",
+  "service_checks": {
+    "status": "pass",
+    "scope": "basic service retrieval, deterministic model doubles, actual local semantic cache/FAISS/PostgreSQL",
+    "citations": "pass",
+    "legacy_unlabelled_physically_isolated": "pass",
+    "delete_reset_reopen": "pass",
+    "warm_cache_invalidation": "pass",
+    "foreign_reset_isolation": "pass",
+    "config_retry": "pass",
+    "unsupported_backend_refusal": "pass",
+    "accounting_reconciliation": "not certified"
+  },
+  "defaults": {
+    "vector_db": "faiss",
+    "top_k": 4,
+    "keep_embeddings": true,
+    "embedding_model": "text-embedding-ada-002",
+    "enable_redis": false
+  }
+}

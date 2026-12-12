@@ -1,6 +1,12 @@
 # 🚀 Production Deployment Guide
 
-This guide covers deployment scenarios. The unreleased Phase 7 candidate is not yet production-qualified. Use the accepted [single-owner reference contract](releases/phase7/SUPPORT_MATRIX.md): FAISS, one owner/worker, authenticated PostgreSQL, Redis on/off; Qdrant conditional. Chroma configuration is refused. Historical multi-worker and scale-out examples below are not supported for tenant serving; full operational rewrite is Stage 08.
+This guide covers deployment scenarios. The unreleased Phase 7 candidate is not yet production-qualified. Use the accepted [single-owner reference contract](releases/phase7/SUPPORT_MATRIX.md): FAISS, one owner/worker, authenticated PostgreSQL, Redis on/off; Qdrant experimental. Chroma configuration is refused. Multi-worker and scale-out tenant serving is unsupported; full operational qualification is Stage 08.
+
+## Recovery before admitting traffic
+
+Use the current source candidate's [whole-deployment encrypted snapshot procedure](releases/phase7/RECOVERY_RUNBOOK.md), [activation supplement](releases/phase7/RECOVERY_ACTIVATION_QUALIFICATION.md), [near-cap qualification](releases/phase7/RECOVERY_FINAL_QUALIFICATION.md), and [pending-mutation reconciliation](releases/phase7/PENDING_MUTATION_RECOVERY.md). These are not available by implication in earlier immutable wheels. The managed reference lane requires a stopped exclusive owner, separate migration/runtime roles, explicit privileged maintenance credentials, protected local staging and separate snapshot-key custody. Retain the exact previous package/lock/config and immutable verified off-host backup. A new restore remains fenced until independent verification and fresh activation; never clear marker files manually. Check actual configured application health and scoped auth/query/citation canaries before admitting traffic. Restore the previous package and its compatible snapshot into a fresh environment for rollback, never an in-place schema downgrade. Record post-upgrade write loss/reconciliation explicitly.
+
+Measured recovery used synthetic fixtures with 10 tenants, 1000 source IDs, 2000 chunks and a near-1-GiB encrypted archive; the reference RTO target is 900 seconds, with last completed verified snapshot as backup RPO. ASGI in-process and deterministic model canaries are not production network or provider performance. Real host storage/power loss, tenant-only restore and Qdrant recovery are not certified. Keep authorized original source files separately; temporary uploads do not constitute an original-source archive.
 
 ---
 
@@ -15,7 +21,7 @@ This guide covers deployment scenarios. The unreleased Phase 7 candidate is not 
          - Request Buffering
                        ↓
          ASGI Application Server (Uvicorn)
-         - Process Manager / Multiple Workers
+         - One serving owner / one worker
          - FastAPI Application Instance
          - Edge protection: trusted proxies, CORS allowlist,
            rate limits, request size limit
@@ -30,7 +36,7 @@ This guide covers deployment scenarios. The unreleased Phase 7 candidate is not 
 
 ## 2. Server Prerequisites & Environment
 
-- **Operating System**: Linux (Ubuntu 22.04+ recommended) or Windows Server
+- **Operating System**: Linux local reference deployment (Ubuntu 22.04+); native Windows is a development lane
 - **Python**: 3.11.5 through 3.12
 - **Memory**:
   - Minimum: 4 GB RAM (with SentenceTransformers e5-small-v2 on CPU)
@@ -45,7 +51,7 @@ Create a production `.env` file based on `env.example`:
 # Server Binding
 HOST=0.0.0.0
 PORT=8000
-WORKERS=4
+WORKERS=1
 RELOAD=false
 
 # LLM Configuration
@@ -92,11 +98,11 @@ LOG_LEVEL=INFO
 # Activate virtual environment
 source venv/bin/activate
 
-# Launch production server with 4 worker processes
+# Launch one reference serving worker
 uvicorn ragbot.api.app:app \
   --host 0.0.0.0 \
   --port 8000 \
-  --workers 4 \
+  --workers 1 \
   --access-log \
   --no-proxy-headers
 ```
@@ -117,7 +123,7 @@ User=ragbot
 Group=ragbot
 WorkingDirectory=/opt/ragbot
 EnvironmentFile=/opt/ragbot/.env
-ExecStart=/opt/ragbot/venv/bin/uvicorn ragbot.api.app:app --host 0.0.0.0 --port 8000 --workers 4 --no-proxy-headers
+ExecStart=/opt/ragbot/venv/bin/uvicorn ragbot.api.app:app --host 0.0.0.0 --port 8000 --workers 1 --no-proxy-headers
 Restart=always
 RestartSec=5
 KillSignal=SIGTERM
@@ -245,7 +251,7 @@ services:
 ## 6. Known Production Boundaries & Limitations
 
 1. **Rate Limiting Across Workers and Instances**:
-   Without `SECURITY_RATE_LIMIT_STORAGE_URL`, each Uvicorn worker process counts requests on its own, so `--workers 4` allows four times the configured limit. Set `SECURITY_RATE_LIMIT_STORAGE_URL=redis://...` to share one count across all workers and instances. If Redis is unavailable, each instance counts on its own until Redis recovers, and a warning is logged.
+   Counters are local to the single process without shared rate-limit storage. Redis-backed counters do not authorize a multi-worker tenant-serving topology. Redis outage behavior is qualified separately in later runtime gates.
 2. **FAISS Concurrency Model**:
    `FAISSVectorStore` handles thread-safe and async-safe concurrent access via an in-process class-level `async_lock`. It is ideal for single-node deployments. If horizontal multi-server autoscaling is needed, use a dedicated vector database server such as **Qdrant**.
 3. **Hardware Isolation in CI/CD**:

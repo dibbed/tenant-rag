@@ -1,0 +1,35 @@
+{
+  "status": "pass",
+  "gate": "G02",
+  "version": "2.0.0b2",
+  "source_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+  "verified_at_utc": "2026-12-11T21:25:03.126550+00:00",
+  "pr": 22,
+  "ci_runs": {
+    "pr": 48871586713,
+    "pr_package": 48871586664,
+    "main": 48872845285,
+    "dry_run": 48876189730,
+    "publish": 48876784423
+  },
+  "registry": "https://pypi.org/project/tenant-rag/2.0.0b2/",
+  "release": "https://github.com/dibbed/tenant-rag/releases/tag/v2.0.0b2",
+  "tag": "v2.0.0b2",
+  "proofs": {
+    "main_ci": "main-verification.json",
+    "dry_run": "dry-run-verification.json",
+    "public_registry": "public-registry-verification.json",
+    "fresh_install": "registry-install-verification.json",
+    "github_assets": "github-verification.json",
+    "service_provenance": "service-provenance.json",
+    "skips": "skip-qualification.json"
+  },
+  "scope": "Security/compatibility beta only; no stable, production, real-model, recovery, capacity or independent human research certification.",
+  "remaining": [
+    "Qdrant real server qualification remains conditional; no safe stable claim",
+    "OCR and other non-reference providers remain experimental/conditional",
+    "Stage 03 recovery, Stage 04 concurrency, Stage 05 API, Stage 06 real-model, Stage 07 soak and all subsequent gates",
+    "CI service tag references remain mutable at release SHA; exact tested image pull digests recorded for later disposable qualification",
+    "No independent PyPI attestation/signature verification claimed; bytes/hash/source parity verified."
+  ]
+}

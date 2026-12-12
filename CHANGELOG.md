@@ -4,12 +4,12 @@ All notable changes to the RAGBot project are documented in this file.
 
 ## Unreleased
 
-## 2.0.0b2 (security and compatibility beta; release candidate)
+## 2.0.0b2 - 2026-12-11 (security and compatibility beta)
 
 - Exclude Chroma/orjson from declared install paths; fail closed on excluded and unknown configured backends. Preserve historical tests and legacy data, with no silent fallback. Qdrant remains conditional.
 - Remediate dependency advisories in the supported install sets, including protobuf, Google SDK, pytest, virtualenv, PyASN1 and telemetry constraints. Upgrade uv to 0.13.14 after the blocking critical toolchain finding.
 - Require fresh blocking audit evidence for Core, all shipped extras and build tooling; reject missing, stale or duplicate reports and verify actual installed wheel/sdist dependency inventories. Separate runtime and build SBOMs.
-- Qualified prior candidate on Linux Python 3.11/3.12 and native Windows core with real-service CI, package checks and clean audits. Version-specific PR/main verification and authorized publication are still required; no stable, distributed or independent research certification.
+- Qualified prior candidate on Linux Python 3.11/3.12 and native Windows core with real-service CI, package checks and clean audits. Version-specific PR/main verification and authorized publication completed; public registry installs and prerelease assets verified. No stable, distributed or independent research certification.
 
 ## 2.0.0b1 - 2026-12-11 (beta candidate)
 

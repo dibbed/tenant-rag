@@ -1,0 +1,12 @@
+{
+  "status": "pass",
+  "checkout_sha": "88a70e94397b6cc03c118bf8ccda5686d7f3d4e1",
+  "pr_head": "73407ea0f81553599bc89b0bb465851b508c9181",
+  "ci_run": 48871586713,
+  "package_run": 48871586664,
+  "reports": 23,
+  "artifacts": {
+    "tenant_rag-2.0.0b2-py3-none-any.whl": "5066014cd0235d21e721841610fb356991fe55b54c499ab56c52d99825149423",
+    "tenant_rag-2.0.0b2.tar.gz": "55bd5a571f18e8ae68361e1861de4b0b892b5bd8077c57d912891b39206dfad2"
+  }
+}

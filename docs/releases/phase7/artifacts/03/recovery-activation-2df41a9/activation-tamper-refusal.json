@@ -1,0 +1,1 @@
+{"status": "failed", "error_type": "SnapshotError", "reason": "Recovered destination differs from sealed snapshot"}

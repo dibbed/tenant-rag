@@ -1,0 +1,13 @@
+{
+  "status": "pass",
+  "source_sha": "aa378c6957c20e69357ffd3da3d7da262de1b231",
+  "drill_seconds_including_offline_auth_retrieval_mutation": 45.11115272699999,
+  "ready_seconds_including_fresh_activation_and_asgi_canaries": 88.54508578000002,
+  "limit_seconds": 900,
+  "scope": "10 synthetic tenants, 1000 source IDs, 2000 chunks; offline clone plus fresh activated ASGI lifecycle and HTTP canaries, deterministic models",
+  "postgres": "17",
+  "actual_pg_dump_restore": true,
+  "near_cap": false,
+  "encrypted_bytes": 1191496,
+  "source_padding": null
+}

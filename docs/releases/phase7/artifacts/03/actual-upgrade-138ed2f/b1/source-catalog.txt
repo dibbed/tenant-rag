@@ -1,0 +1,48 @@
+constraint|tenant_api_keys|fk_tenant_api_keys_tenant_id_tenants|f|t|FOREIGN KEY (tenant_id) REFERENCES tenants(tenant_id) ON DELETE CASCADE
+constraint|tenant_api_keys|fk_tenant_api_keys_user_id_tenant_users|f|t|FOREIGN KEY (user_id) REFERENCES tenant_users(user_id) ON DELETE CASCADE
+constraint|tenant_api_keys|pk_tenant_api_keys|p|t|PRIMARY KEY (key_id)
+constraint|tenant_audit_logs|fk_tenant_audit_logs_tenant_id_tenants|f|t|FOREIGN KEY (tenant_id) REFERENCES tenants(tenant_id) ON DELETE CASCADE
+constraint|tenant_audit_logs|pk_tenant_audit_logs|p|t|PRIMARY KEY (id)
+constraint|tenant_quotas|ck_tenant_quotas_ck_tenant_quotas_api_rate_limit_nonnegative|c|t|CHECK ((api_rate_limit >= 0))
+constraint|tenant_quotas|ck_tenant_quotas_ck_tenant_quotas_max_concurrent_nonnegative|c|t|CHECK ((max_concurrent_queries >= 0))
+constraint|tenant_quotas|ck_tenant_quotas_ck_tenant_quotas_max_documents_nonnegative|c|t|CHECK ((max_documents >= 0))
+constraint|tenant_quotas|ck_tenant_quotas_ck_tenant_quotas_max_queries_nonnegative|c|t|CHECK ((max_queries_per_day >= 0))
+constraint|tenant_quotas|ck_tenant_quotas_ck_tenant_quotas_max_storage_nonnegative|c|t|CHECK ((max_storage_gb >= (0)::double precision))
+constraint|tenant_quotas|ck_tenant_quotas_ck_tenant_quotas_max_users_nonnegative|c|t|CHECK ((max_users >= 0))
+constraint|tenant_quotas|ck_tenant_quotas_ck_tenant_quotas_retention_days_nonnegative|c|t|CHECK ((retention_days >= 0))
+constraint|tenant_quotas|fk_tenant_quotas_tenant_id_tenants|f|t|FOREIGN KEY (tenant_id) REFERENCES tenants(tenant_id) ON DELETE CASCADE
+constraint|tenant_quotas|pk_tenant_quotas|p|t|PRIMARY KEY (tenant_id)
+constraint|tenant_sessions|fk_tenant_sessions_tenant_id_tenants|f|t|FOREIGN KEY (tenant_id) REFERENCES tenants(tenant_id) ON DELETE CASCADE
+constraint|tenant_sessions|fk_tenant_sessions_user_id_tenant_users|f|t|FOREIGN KEY (user_id) REFERENCES tenant_users(user_id) ON DELETE CASCADE
+constraint|tenant_sessions|pk_tenant_sessions|p|t|PRIMARY KEY (session_id)
+constraint|tenant_sessions|uq_tenant_sessions_token_hash|u|t|UNIQUE (token_hash)
+constraint|tenant_usage|ck_tenant_usage_ck_tenant_usage_api_calls_nonnegative|c|t|CHECK ((api_calls >= 0))
+constraint|tenant_usage|ck_tenant_usage_ck_tenant_usage_documents_count_nonnegative|c|t|CHECK ((documents_count >= 0))
+constraint|tenant_usage|ck_tenant_usage_ck_tenant_usage_queries_count_nonnegative|c|t|CHECK ((queries_count >= 0))
+constraint|tenant_usage|ck_tenant_usage_ck_tenant_usage_storage_used_nonnegative|c|t|CHECK ((storage_used_gb >= (0)::double precision))
+constraint|tenant_usage|fk_tenant_usage_tenant_id_tenants|f|t|FOREIGN KEY (tenant_id) REFERENCES tenants(tenant_id) ON DELETE CASCADE
+constraint|tenant_usage|pk_tenant_usage|p|t|PRIMARY KEY (tenant_id, usage_date)
+constraint|tenant_users|fk_tenant_users_tenant_id_tenants|f|t|FOREIGN KEY (tenant_id) REFERENCES tenants(tenant_id) ON DELETE CASCADE
+constraint|tenant_users|pk_tenant_users|p|t|PRIMARY KEY (user_id)
+constraint|tenant_users|uq_tenant_users_tenant_email|u|t|UNIQUE (tenant_id, email)
+constraint|tenant_users|uq_tenant_users_tenant_username|u|t|UNIQUE (tenant_id, username)
+constraint|tenants|ck_tenants_ck_tenants_plan_valid|c|t|CHECK ((plan = ANY (ARRAY['trial'::text, 'monthly'::text, 'yearly'::text, 'custom'::text])))
+constraint|tenants|ck_tenants_ck_tenants_status_valid|c|t|CHECK ((status = ANY (ARRAY['active'::text, 'suspended'::text, 'inactive'::text, 'pending'::text])))
+constraint|tenants|ck_tenants_ck_tenants_tier_valid|c|t|CHECK ((tier = ANY (ARRAY['free'::text, 'basic'::text, 'premium'::text, 'enterprise'::text])))
+constraint|tenants|pk_tenants|p|t|PRIMARY KEY (tenant_id)
+index|tenant_api_keys|ix_tenant_api_keys_key_hash|t|t|CREATE INDEX ix_tenant_api_keys_key_hash ON public.tenant_api_keys USING btree (key_hash)
+index|tenant_api_keys|ix_tenant_api_keys_tenant_id|t|t|CREATE INDEX ix_tenant_api_keys_tenant_id ON public.tenant_api_keys USING btree (tenant_id)
+index|tenant_api_keys|pk_tenant_api_keys|t|t|CREATE UNIQUE INDEX pk_tenant_api_keys ON public.tenant_api_keys USING btree (key_id)
+index|tenant_audit_logs|ix_tenant_audit_logs_tenant_created|t|t|CREATE INDEX ix_tenant_audit_logs_tenant_created ON public.tenant_audit_logs USING btree (tenant_id, created_at)
+index|tenant_audit_logs|pk_tenant_audit_logs|t|t|CREATE UNIQUE INDEX pk_tenant_audit_logs ON public.tenant_audit_logs USING btree (id)
+index|tenant_quotas|pk_tenant_quotas|t|t|CREATE UNIQUE INDEX pk_tenant_quotas ON public.tenant_quotas USING btree (tenant_id)
+index|tenant_sessions|ix_tenant_sessions_expires_at|t|t|CREATE INDEX ix_tenant_sessions_expires_at ON public.tenant_sessions USING btree (expires_at)
+index|tenant_sessions|ix_tenant_sessions_tenant_user|t|t|CREATE INDEX ix_tenant_sessions_tenant_user ON public.tenant_sessions USING btree (tenant_id, user_id)
+index|tenant_sessions|pk_tenant_sessions|t|t|CREATE UNIQUE INDEX pk_tenant_sessions ON public.tenant_sessions USING btree (session_id)
+index|tenant_sessions|uq_tenant_sessions_token_hash|t|t|CREATE UNIQUE INDEX uq_tenant_sessions_token_hash ON public.tenant_sessions USING btree (token_hash)
+index|tenant_usage|pk_tenant_usage|t|t|CREATE UNIQUE INDEX pk_tenant_usage ON public.tenant_usage USING btree (tenant_id, usage_date)
+index|tenant_users|ix_tenant_users_tenant_id|t|t|CREATE INDEX ix_tenant_users_tenant_id ON public.tenant_users USING btree (tenant_id)
+index|tenant_users|pk_tenant_users|t|t|CREATE UNIQUE INDEX pk_tenant_users ON public.tenant_users USING btree (user_id)
+index|tenant_users|uq_tenant_users_tenant_email|t|t|CREATE UNIQUE INDEX uq_tenant_users_tenant_email ON public.tenant_users USING btree (tenant_id, email)
+index|tenant_users|uq_tenant_users_tenant_username|t|t|CREATE UNIQUE INDEX uq_tenant_users_tenant_username ON public.tenant_users USING btree (tenant_id, username)
+index|tenants|pk_tenants|t|t|CREATE UNIQUE INDEX pk_tenants ON public.tenants USING btree (tenant_id)

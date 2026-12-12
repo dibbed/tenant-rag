@@ -1,0 +1,993 @@
+{
+  "status": "pass",
+  "source_sha": "5c6b72b4e330da8116de3a3db9714db134608e91",
+  "base_archive": "2df41a9",
+  "changed_product_blobs_verified": [
+    "ragbot/api/serving_topology.py",
+    "ragbot/multi_tenant/tenant_manager.py",
+    "ragbot/rag/store/faiss_persistence.py",
+    "ragbot/security/maintenance_snapshot.py",
+    "ragbot/services/mutation_fence.py",
+    "ragbot/services/rag_service.py"
+  ],
+  "final_test_blobs_verified": true,
+  "reports": {
+    "partial-red": {
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_partial_chunk_acknowledgment_is_not_success",
+          "result": "failure"
+        }
+      ]
+    },
+    "faiss-crash-green": {
+      "counts": {
+        "tests": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_partial_chunk_acknowledgment_is_not_success",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-before-expected0]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-temp-None]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-rename-None]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-commit-expected3]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-ack-expected4]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[delete-ack-expected5]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[reset-temp-None]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[reset-ack-expected7]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_committed_file_refuses_open[faiss.index]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_committed_file_refuses_open[documents.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_committed_file_refuses_open[metadata.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_committed_file_refuses_open[faiss-manifest.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_missing_committed_file_refuses_open[faiss.index]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_missing_committed_file_refuses_open[documents.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_missing_committed_file_refuses_open[metadata.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_missing_committed_file_refuses_open[faiss-manifest.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_interrupted_write_fences_live_and_reopen",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_duplicate_batch_refuses_without_mutating",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_legacy_clear_is_durable",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_read_refuses_uncommitted_memory",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_sibling_alias_refuses",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_valid_legacy_json_triple_upgrades_on_write",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_store_never_triggers_factory_fallback",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_b_query_never_returns_tenant_a_documents",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_foreign_backend_candidate_never_reaches_generation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_hybrid_rejects_foreign_before_fusion_and_keyword_index",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_advanced_basic_candidates_never_reach_reranker_if_foreign",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_metadata_cannot_override_storage_owner",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_fails_closed_when_tenant_storage_cannot_be_loaded",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_ingest_with_broken_tenant_storage_never_writes_to_shared_store",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_reset_with_broken_tenant_storage_does_not_wipe_shared_store",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_retriever_failure_never_returns_shared_retriever",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[../tenant_b]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant_a/../../etc]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant a]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[.hidden]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[-dash-first]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[tenant_a]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[Acme01]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[550e8400-e29b-41d4-a716-446655440000]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_dependencies_are_missing",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_import_fails",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_store_construction_fails",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_default_mode_keeps_legacy_fallback",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_api_returns_503_when_tenant_storage_is_unavailable",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_redis_configured_tenant_query_never_uses_local_semantic_answer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_cache_hit_invalidated_while_lookup_awaits_is_not_returned",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_completed_tenant_reset_during_generation_discards_old_answer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_other_tenant_reset_during_generation_does_not_invalidate_answer",
+          "result": "pass"
+        }
+      ]
+    },
+    "fence-red": {
+      "counts": {
+        "tests": 5,
+        "failures": 3,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_pending_marker_is_exclusive_and_survives_abandoned_writer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_linked_marker_directory_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_finalize_failure_fences_committed_vector_and_restart",
+          "result": "failure"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_success_and_safe_prewrite_failure_clear_marker",
+          "result": "failure"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_reset_and_delete_failure_remain_fenced",
+          "result": "failure"
+        }
+      ]
+    },
+    "fence-green": {
+      "counts": {
+        "tests": 51,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_pending_marker_is_exclusive_and_survives_abandoned_writer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_linked_marker_directory_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_finalize_failure_fences_committed_vector_and_restart",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_success_and_safe_prewrite_failure_clear_marker",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_reset_and_delete_failure_remain_fenced",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_constructor_does_not_initialize_sqlite_or_authority_dicts",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_create_tenant_stages_tenant_quota_and_audit_in_one_transaction",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_create_tenant_flushes_parent_before_quota",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_get_tenant_reads_postgres_records_under_tenant_context",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_track_usage_uses_postgres_upsert_not_process_memory",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_aclose_disposes_owned_runtime",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_query_quota_reservation_is_atomic_and_short_lived",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_query_quota_reservation_rejects_at_limit_with_audit",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_release_usage_compensates_failed_query",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_lists_users_without_process_local_dicts",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_lists_usage_for_date_range",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_rejects_sqlite_database_url",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_tenant_cli_rejects_multiple_workers",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_single_owner_excludes_independent_process_and_releases",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_distinct_index_roots_do_not_conflict",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_real_lifespan_rejects_second_owner_before_service_initialization",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_real_generations_preserved_and_foreign_partition_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_same_owner_lock_and_pending_marker_exclude_serving",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_activation_fence_requires_both_pending_markers",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_b_query_never_returns_tenant_a_documents",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_foreign_backend_candidate_never_reaches_generation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_hybrid_rejects_foreign_before_fusion_and_keyword_index",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_advanced_basic_candidates_never_reach_reranker_if_foreign",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_metadata_cannot_override_storage_owner",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_fails_closed_when_tenant_storage_cannot_be_loaded",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_ingest_with_broken_tenant_storage_never_writes_to_shared_store",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_reset_with_broken_tenant_storage_does_not_wipe_shared_store",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_retriever_failure_never_returns_shared_retriever",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[../tenant_b]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant_a/../../etc]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant a]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[.hidden]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[-dash-first]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[tenant_a]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[Acme01]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[550e8400-e29b-41d4-a716-446655440000]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_dependencies_are_missing",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_import_fails",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_store_construction_fails",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_default_mode_keeps_legacy_fallback",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_api_returns_503_when_tenant_storage_is_unavailable",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_redis_configured_tenant_query_never_uses_local_semantic_answer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_cache_hit_invalidated_while_lookup_awaits_is_not_returned",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_completed_tenant_reset_during_generation_discards_old_answer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_other_tenant_reset_during_generation_does_not_invalidate_answer",
+          "result": "pass"
+        }
+      ]
+    },
+    "fence-green-v2": {
+      "counts": {
+        "tests": 52,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_pending_marker_is_exclusive_and_survives_abandoned_writer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_linked_marker_directory_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_finalize_failure_fences_committed_vector_and_restart",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_success_and_safe_prewrite_failure_clear_marker",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_reset_and_delete_failure_remain_fenced",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_quota_denial_is_not_a_dirty_mutation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_constructor_does_not_initialize_sqlite_or_authority_dicts",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_create_tenant_stages_tenant_quota_and_audit_in_one_transaction",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_create_tenant_flushes_parent_before_quota",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_get_tenant_reads_postgres_records_under_tenant_context",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_track_usage_uses_postgres_upsert_not_process_memory",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_aclose_disposes_owned_runtime",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_query_quota_reservation_is_atomic_and_short_lived",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_query_quota_reservation_rejects_at_limit_with_audit",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_release_usage_compensates_failed_query",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_lists_users_without_process_local_dicts",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_lists_usage_for_date_range",
+          "result": "pass"
+        },
+        {
+          "node": "tests.unit.test_postgres_tenant_manager::test_postgres_manager_rejects_sqlite_database_url",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_tenant_cli_rejects_multiple_workers",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_single_owner_excludes_independent_process_and_releases",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_distinct_index_roots_do_not_conflict",
+          "result": "pass"
+        },
+        {
+          "node": "tests.evaluation.test_serving_topology::test_real_lifespan_rejects_second_owner_before_service_initialization",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_real_generations_preserved_and_foreign_partition_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_same_owner_lock_and_pending_marker_exclude_serving",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_activation_fence_requires_both_pending_markers",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_b_query_never_returns_tenant_a_documents",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_foreign_backend_candidate_never_reaches_generation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_hybrid_rejects_foreign_before_fusion_and_keyword_index",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_advanced_basic_candidates_never_reach_reranker_if_foreign",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_metadata_cannot_override_storage_owner",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_fails_closed_when_tenant_storage_cannot_be_loaded",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_ingest_with_broken_tenant_storage_never_writes_to_shared_store",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_reset_with_broken_tenant_storage_does_not_wipe_shared_store",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_retriever_failure_never_returns_shared_retriever",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[../tenant_b]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant_a/../../etc]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant a]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[.hidden]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[-dash-first]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[tenant_a]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[Acme01]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[550e8400-e29b-41d4-a716-446655440000]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_dependencies_are_missing",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_import_fails",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_store_construction_fails",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_default_mode_keeps_legacy_fallback",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_api_returns_503_when_tenant_storage_is_unavailable",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_redis_configured_tenant_query_never_uses_local_semantic_answer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_cache_hit_invalidated_while_lookup_awaits_is_not_returned",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_completed_tenant_reset_during_generation_discards_old_answer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_other_tenant_reset_during_generation_does_not_invalidate_answer",
+          "result": "pass"
+        }
+      ]
+    },
+    "before-image-red": {
+      "counts": {
+        "tests": 1,
+        "failures": 1,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[reset-rename-None]",
+          "result": "failure"
+        }
+      ]
+    },
+    "before-image-green": {
+      "counts": {
+        "tests": 63,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nodes": [
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_partial_chunk_acknowledgment_is_not_success",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-before-expected0]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-temp-None]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-rename-None]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-cleanup-None]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-commit-expected4]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[add-ack-expected5]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[delete-ack-expected6]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[reset-temp-None]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[reset-rename-None]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[delete-rename-None]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_crash_recovery::test_actual_process_kill_at_vector_boundary[reset-ack-expected10]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_committed_file_refuses_open[faiss.index]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_committed_file_refuses_open[documents.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_committed_file_refuses_open[metadata.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_committed_file_refuses_open[faiss-manifest.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_missing_committed_file_refuses_open[faiss.index]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_missing_committed_file_refuses_open[documents.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_missing_committed_file_refuses_open[metadata.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_missing_committed_file_refuses_open[faiss-manifest.json]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_interrupted_write_fences_live_and_reopen",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_duplicate_batch_refuses_without_mutating",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_legacy_clear_is_durable",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_read_refuses_uncommitted_memory",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_sibling_alias_refuses",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_valid_legacy_json_triple_upgrades_on_write",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_persistence_boundaries::test_corrupt_store_never_triggers_factory_fallback",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_pending_marker_is_exclusive_and_survives_abandoned_writer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_linked_marker_directory_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_finalize_failure_fences_committed_vector_and_restart",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_success_and_safe_prewrite_failure_clear_marker",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_reset_and_delete_failure_remain_fenced",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_quota_denial_is_not_a_dirty_mutation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_real_generations_preserved_and_foreign_partition_refused",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_same_owner_lock_and_pending_marker_exclude_serving",
+          "result": "pass"
+        },
+        {
+          "node": "tests.integration.test_phase7_backup_restore::test_activation_fence_requires_both_pending_markers",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_b_query_never_returns_tenant_a_documents",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_foreign_backend_candidate_never_reaches_generation",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_hybrid_rejects_foreign_before_fusion_and_keyword_index",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_advanced_basic_candidates_never_reach_reranker_if_foreign",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_metadata_cannot_override_storage_owner",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_fails_closed_when_tenant_storage_cannot_be_loaded",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_ingest_with_broken_tenant_storage_never_writes_to_shared_store",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_reset_with_broken_tenant_storage_does_not_wipe_shared_store",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_retriever_failure_never_returns_shared_retriever",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[../tenant_b]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant_a/../../etc]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[tenant a]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[.hidden]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[-dash-first]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_tenant_id_path_traversal_is_rejected[aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[tenant_a]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[Acme01]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_valid_tenant_ids_get_their_own_store[550e8400-e29b-41d4-a716-446655440000]",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_dependencies_are_missing",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_import_fails",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_strict_mode_raises_when_store_construction_fails",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_factory_default_mode_keeps_legacy_fallback",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_query_api_returns_503_when_tenant_storage_is_unavailable",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_redis_configured_tenant_query_never_uses_local_semantic_answer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_cache_hit_invalidated_while_lookup_awaits_is_not_returned",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_completed_tenant_reset_during_generation_discards_old_answer",
+          "result": "pass"
+        },
+        {
+          "node": "tests.security.test_phase2_tenant_storage_isolation::test_other_tenant_reset_during_generation_does_not_invalidate_answer",
+          "result": "pass"
+        }
+      ]
+    }
+  },
+  "jobs": {
+    "vector": "d5d64ad09c7340ad86438bda8f779f05",
+    "fence": "5edd7a6d1b24451fbc49d2e9a714b0c5",
+    "fence_recheck": "2a1bf60adf914b43aed167aeb7c700b8",
+    "before_image": "e180569ddde84f2fb05c94c23e8af05b"
+  },
+  "static": {
+    "ruff": "pass",
+    "mypy_source_files": 186
+  },
+  "initial_lint_failure": "Before-image test import ordering corrected; no test execution in failed lint job 40ebd4b107014d01a193f77b91f6ea8a."
+}

@@ -1,0 +1,61 @@
+{
+  "task": "P7-03-01",
+  "status": "FIXED_VERIFIED",
+  "source_sha": "b873e66114c66d48a6fc9f486ba75f42e451d898",
+  "baseline_public_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+  "created_at_utc": "2026-12-11T22:08:27.669101+00:00",
+  "source_hashes": {
+    "ragbot/multi_tenant/isolation.py": "ee410d88055370f373be8a5f476dc5ca98d287772150f15689b820bec38ab619",
+    "ragbot/rag/store/factory.py": "c886ab0f9eb4dd22547cfe01f2049ee8d6d52c1419c417b50e939cc035749f9c",
+    "ragbot/rag/store/faiss_persistence.py": "411dcb782ad9c67626eeef4079743c8cd7a7acd1cdd1bc9dd2a2c641ec1e5c93",
+    "ragbot/rag/store/faiss_store.py": "816f7d0a059bf6ead94f89146e5beb21051525533c409ed5f357215fbcbac983",
+    "scripts/verification/phase7/audit_persistence_boundaries.py": "9ab066f729698c3dd0bb18145fe059eac9c4fcead73f2a4a9cfe7c8838213e90",
+    "tests/integration/test_phase7_persistence_boundaries.py": "025c8a17537450ea4db6b56f1e042b40a90695c3ea85ab284620959122a15f00"
+  },
+  "baseline_runner_sha256": "0d01cdcd27325f5f221337803f1b7297cdfade372e90107dd8ceaf6ecb8cb60b",
+  "baseline_contract_failures": 6,
+  "initial_candidate_contract_failures": 0,
+  "factory_red_operation": "op-e7f264d9321444115f10049731e4224d",
+  "factory_green": {
+    "tests": 1,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 1
+  },
+  "focused": {
+    "tests": 132,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "passed": 132
+  },
+  "full": {
+    "tests": 1397,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 49,
+    "passed": 1348
+  },
+  "jobs": {
+    "final_static_and_first_full": "7e4296aee919461c951e8e5ba8559459",
+    "final_full": "e1ed99ec354c48beadebacc0e4bb9844",
+    "raw_mypy": "2e1bc98548b04ae5afe94ac47c880bc2",
+    "windows_timeout": "op-61a2ce6ffc2dc004cd7b584eba908117"
+  },
+  "static": {
+    "ruff": "pass",
+    "mypy": "pass configured; raw import errors retained",
+    "bandit": "pass policy; 89 LOW",
+    "secret_scan": "pass"
+  },
+  "limitations": [
+    "No G03 certification: actual published-package migration, verified snapshot/restore, real process-kill tests and PostgreSQL reconciliation remain pending.",
+    "Fail-closed protocol deliberately sacrifices availability; no automatic recovery or atomic cross-store rollback. Hash integrity is not authentication.",
+    "Local full run 49 skips with no external live services; see local-tests.json. Prior public b2 CI is not evidence for this commit.",
+    "Native Windows candidate smoke timed out at 35 seconds during import; no native candidate pass claimed. Windows alias and directory durability remain unqualified.",
+    "Raw strict MyPy run without existing project flags failed with 34 import/stub errors; official configured MyPy passed. Bandit 89 LOW findings remain visible.",
+    "Initial full run had one API failure due to missing offline embedding cache; same pinned MiniLM revision 1110a243fdf4706b3f48f1d95db1a4f5529b4d41 restored, unchanged focused API retry and full suite passed."
+  ],
+  "gate": "G03 remains ACTIVE, not certified"
+}

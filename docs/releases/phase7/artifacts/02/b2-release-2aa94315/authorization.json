@@ -1,0 +1,8 @@
+{
+  "version": "2.0.0b2",
+  "owner_authorization": "Current project user explicitly grants all permissions and delegates decisions, testing, writing and completion, in direct response to the pending b2 publication authorization",
+  "scope": "Current beta 2 checkpoint; no bypass of required gates or environment approvals; stable requires its own exact-candidate GO record",
+  "authorized_at_utc": "2026-12-11T20:48:19.9051436Z",
+  "pr_head": "73407ea0f81553599bc89b0bb465851b508c9181",
+  "pr": 22
+}

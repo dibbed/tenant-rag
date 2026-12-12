@@ -1,0 +1,9 @@
+{
+  "status": "pass",
+  "source_sha": "9f6ff14e98d0d90059a2b0436997bec1199bfd26",
+  "drill_seconds_including_offline_auth_retrieval_mutation": 26.95002648900001,
+  "limit_seconds": 900,
+  "scope": "10 synthetic tenants, 1000 source IDs, 2000 chunks; staged offline candidate, not live service readiness",
+  "postgres": "17",
+  "actual_pg_dump_restore": true
+}

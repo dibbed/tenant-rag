@@ -1,0 +1,207 @@
+{
+  "check": "tests",
+  "collection_problems": [],
+  "counts": {
+    "collected": 1438,
+    "error": 0,
+    "failed": 0,
+    "passed": 1402,
+    "skipped": 36,
+    "xfailed": 0,
+    "xpassed": 0
+  },
+  "duration_seconds": 393.66,
+  "failed_tests": [],
+  "mode": "blocking",
+  "not_run": [],
+  "problems": [],
+  "python": "3.12.16",
+  "schema": 1,
+  "skipped_tests": [
+    {
+      "nodeid": "tests/e2e/test_vector_store_e2e_comprehensive.py::TestCompleteWorkflowE2E::test_chroma_complete_workflow",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/e2e/test_vector_store_e2e_comprehensive.py::TestErrorHandlingE2E::test_search_failure_recovery",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/e2e/test_vector_store_e2e_comprehensive.py::TestPerformanceE2E::test_concurrent_operations_performance",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_QDRANT_URL required for disposable server test"
+    },
+    {
+      "nodeid": "tests/integration/test_migrate_faiss_to_chroma.py::test_migrate_faiss_to_chroma",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/integration/test_phase4_quality_integration.py::TestPhase4QualityIntegration::test_qa_chain_quality_metrics_integration",
+      "outcome": "skipped",
+      "reason": "Skipped: Requires OpenAI API key"
+    },
+    {
+      "nodeid": "tests/integration/test_vector_store_integrations.py::test_chroma_store_ingest_and_search",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreEmbeddingIntegration::test_chroma_with_embeddings",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreLoaderIntegration::test_store_with_url_loader",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStorePerformanceIntegration::test_concurrent_operations",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/integration/test_vector_store_rag_integration.py::TestVectorStoreQAIntegration::test_store_with_qa_generator",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_alembic_database_is_at_repository_head",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_all_tenant_tables_have_rls_enabled",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_api_key_multi_worker_revocation",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_auth_bootstrap_functions_work_for_runtime_role_without_tenant_context",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_concurrent_duplicate_user",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_cross_tenant_rls_delete",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_cross_tenant_rls_update",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_pg_connection_pool_reuse_and_rollback_context_isolation",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_pg_create_api_key_without_user_flushes_auto_owner",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_pg_deactivated_user_api_key_and_role_downgrade",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_quota_concurrent_limit",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_rls_blocks_unscoped_repository_query",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_runtime_cannot_forge_system_admin_context",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_runtime_role_is_default_deny_without_tenant_context",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_runtime_role_is_not_privileged_to_bypass_rls",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_runtime_uses_narrow_system_function_for_cross_tenant_listing",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_session_logout_cross_worker",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_session_validate_cross_worker",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_sqlite_migration_failure_rollback",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_sqlite_migration_refuses_nonempty_target",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_tenant_context_limits_select_and_with_check_blocks_cross_tenant_insert",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_tenant_create_rollback",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/postgres/test_phase5_postgres.py::test_usage_atomic_increment",
+      "outcome": "skipped",
+      "reason": "Skipped: TEST_DATABASE_URL is required for real PostgreSQL verification"
+    },
+    {
+      "nodeid": "tests/unit/test_chroma_hybrid.py::test_chroma_hybrid_search_returns_results",
+      "outcome": "skipped",
+      "reason": "Skipped: Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+    }
+  ],
+  "source_sha": "3a4e1445a10bf506f8f0095621ddbb6dfcaf99f8",
+  "status": "pass",
+  "summary": "1402 passed, 0 failed, 0 errors, 36 skipped",
+  "title": "Tests",
+  "workflow_run_id": "48957997049"
+}

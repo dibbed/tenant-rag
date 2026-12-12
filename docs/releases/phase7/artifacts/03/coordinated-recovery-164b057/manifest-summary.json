@@ -1,0 +1,78 @@
+{
+  "format": 1,
+  "generation": "efb5dcdb867d4aecb4b0da44737d0c21",
+  "schema_revision": "phase5_0005",
+  "source_revision": "164b0572ff1f35ce15d963e8abe6daf8e00d0d9c",
+  "scope": "whole-deployment",
+  "tenant_count": 3,
+  "file_count": 15,
+  "vector_counts": {
+    "shared": 0,
+    "tenants/phase7-alpha": 2,
+    "tenants/phase7-beta": 1,
+    "tenants/phase7-empty": 0
+  },
+  "files": {
+    "database.dump": {
+      "sha256": "6b62201752800bb701d9ccf4ad9a3371ebcf867013d89bb48215ffaf3ff7b7cf",
+      "size": 40859
+    },
+    "sources/alpha.txt": {
+      "sha256": "22eca5936ff0cfd05461eb1dd82989797d16a153ac71931bfcfcf450865157c7",
+      "size": 32
+    },
+    "sources/beta.txt": {
+      "sha256": "4147d76821ebadcd526be0a03422bf8b14d8158941284a5b015cf784afde7320",
+      "size": 13
+    },
+    "vectors/tenants/phase7-alpha/documents.json": {
+      "sha256": "016888dc55853c6b676abd83dee19d6bd7a24a9017292fa29331dc33b33fa217",
+      "size": 396
+    },
+    "vectors/tenants/phase7-alpha/faiss-manifest.json": {
+      "sha256": "742192e27689cbc4a62f99395f890ef7383d0c3b49b4a5303fa8516c8993698b",
+      "size": 355
+    },
+    "vectors/tenants/phase7-alpha/faiss.index": {
+      "sha256": "2ab1d575b698335bec7db0c9bc3835c2fab21cad446a6fabf70935cad21167c2",
+      "size": 138
+    },
+    "vectors/tenants/phase7-alpha/metadata.json": {
+      "sha256": "cf991355ac460dd2b234e3ce28d5593e1a6cb66b8c2b220dc6e0af276733c636",
+      "size": 379
+    },
+    "vectors/tenants/phase7-beta/documents.json": {
+      "sha256": "bacb5b7bfd22e9e4b169e6d77ca50431508c61013f23ef7214d0dc3b10b744e4",
+      "size": 214
+    },
+    "vectors/tenants/phase7-beta/faiss-manifest.json": {
+      "sha256": "b13ba391c24e08dbf42640def5ab43e292aa80a87aeeb349b273a3360f6b0772",
+      "size": 355
+    },
+    "vectors/tenants/phase7-beta/faiss.index": {
+      "sha256": "59145aede07bd8d311721bec46a2d7f179a9e0a24eaad8cd6b2e2cbe018d0224",
+      "size": 114
+    },
+    "vectors/tenants/phase7-beta/metadata.json": {
+      "sha256": "7df1596f5f9d44b90a73502393b656d5f5008889f46292d9493a9db7b23ba9b5",
+      "size": 339
+    },
+    "vectors/tenants/phase7-empty/documents.json": {
+      "sha256": "669971c807cb14718f0ca457c804aedb2b23dfcf24d89ea8d2ff6d2aec1fbb9e",
+      "size": 28
+    },
+    "vectors/tenants/phase7-empty/faiss-manifest.json": {
+      "sha256": "a6a2f616a25e119d9e5e89573c1656c4649f178fbe4511cf75e53ef7298b1fec",
+      "size": 353
+    },
+    "vectors/tenants/phase7-empty/faiss.index": {
+      "sha256": "dbfe43cef029dcd4178b97f80ae221cd3f1c3d35c3a5b8caf22d716e111b5701",
+      "size": 90
+    },
+    "vectors/tenants/phase7-empty/metadata.json": {
+      "sha256": "1a060b9f3c61a32de59317ae726865cb6fc35a44029582b2172f63ff5250854b",
+      "size": 303
+    }
+  },
+  "snapshot_point_utc": "2026-12-12T07:29:45.157438+00:00"
+}

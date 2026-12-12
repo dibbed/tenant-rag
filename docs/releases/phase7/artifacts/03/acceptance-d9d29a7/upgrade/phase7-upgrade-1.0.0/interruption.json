@@ -1,0 +1,8 @@
+{
+  "status": "pass",
+  "process_exit": -9,
+  "interrupted_target": "refused",
+  "fresh_copy_retry": "pass",
+  "source_unchanged": true,
+  "scope": "actual migration FAISS process termination; cross-store acknowledgment crash matrix separate"
+}

@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "source_sha": "d9d29a77e24869e9fe81e7ecf1b61fcc3570a64d",
+  "legacy_source_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+  "legacy_version": "2.0.0b1",
+  "candidate_version": "2.0.0b2",
+  "schema_head": "phase5_0005",
+  "original_vector_hashes_unchanged": true,
+  "original_db_rows_unchanged": true,
+  "restored_db_rows_equal_before_candidate": true,
+  "repeat_upgrade": "pass",
+  "catalog_constraints": 32,
+  "catalog_indexes": 16,
+  "catalog_exact_match": true,
+  "interruption_and_fresh_copy_retry": "pass",
+  "unknown_future_revision": "refused",
+  "runtime_role": "non-owner NOBYPASSRLS",
+  "scope": "isolated public-wheel upgrade and PostgreSQL clone, synthetic application tenant/auth and FAISS library data; crash/restore acceptance separate"
+}

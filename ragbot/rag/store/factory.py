@@ -282,6 +282,10 @@ class VectorStoreFactory:
                 store_type=store_type,
                 error=str(e),
             )
+            # Dependency/import fallback is not a recovery procedure. Never
+            # replace an existing damaged store with a different backend/root.
+            if isinstance(e, VectorStoreError) and e.operation == "load":
+                raise
             if not allow_fallback:
                 raise VectorStoreError(
                     f"Failed to create vector store '{store_type}'",

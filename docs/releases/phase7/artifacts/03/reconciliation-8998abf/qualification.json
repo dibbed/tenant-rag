@@ -1,0 +1,37 @@
+{
+  "status": "task_verified",
+  "task": "P7-03-04",
+  "source_sha": "8998abf56ab9c0622d988de4125b8fa30f1ba177",
+  "citation_fix_sha": "47787463e7750b1e924af3b7cb7bb94ad2175f2e",
+  "actual_crash_run": 48956094121,
+  "actual_crash_job": 150574331370,
+  "actual_pg_kill_cases": 9,
+  "actual_reconciliation_cases": 7,
+  "prior_recovered": 6,
+  "current_recovered": 1,
+  "corrected_usage_rows": 3,
+  "prior_candidate_5c6b72b_runs": {
+    "crash": 48953433898,
+    "recovery": 48953433819,
+    "upgrade": 48953433824,
+    "status": "success"
+  },
+  "recovery_run": 48956094138,
+  "upgrade_run": 48956094087,
+  "local_initial_full": {
+    "passed": 1387,
+    "failed": 2,
+    "skipped": 49
+  },
+  "local_citation_fix": {
+    "passed": 36,
+    "failed": 0,
+    "skipped": 0
+  },
+  "limitations": [
+    "Reference managed Linux PostgreSQL 17 + FAISS; historical usage is not live physical-storage or current-document quota. No unsupported Qdrant/tenant-only, remote or power-loss claim.",
+    "Privileged operator source capture uses read/lock/dump; writes only to distinct fresh fenced scratch; actual source DB/files unchanged in seven cases. Legacy or incomplete journal refused; verified prior snapshot or operator recovery required.",
+    "Source files supplied from authorized operator root; temporary upload retention is not implied. No automatic exactly-once retry; unknown committed outcome requires verification.",
+    "Actual reconciliation CI verifies offline query/usage and separate activation, not network/real-model readiness. Initial full local candidate had two citation regressions, fixed and targeted 36/36; final cumulative pipeline and exact regression rerun are P7-03-05 acceptance."
+  ]
+}

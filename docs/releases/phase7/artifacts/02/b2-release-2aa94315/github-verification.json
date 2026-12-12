@@ -1,0 +1,19 @@
+{
+  "status": "pass",
+  "source_sha": "2aa94315e259be708c853b9f8a0fb309c65462de",
+  "tag": "v2.0.0b2",
+  "prerelease": true,
+  "latest_stable": "v1.0.0",
+  "url": "https://github.com/dibbed/tenant-rag/releases/tag/v2.0.0b2",
+  "published_at": "2026-12-11T21:23:38Z",
+  "asset_hashes": {
+    "tenant_rag-2.0.0b2-py3-none-any.whl": "92a99a12dcf9f5d1829c8323d9a5ade09c7cd26d2cc65b9fa56009e4f96bcad5",
+    "tenant_rag-2.0.0b2.tar.gz": "a21b52aa2d46619711a1a1fb0f70ccf4c795091f8b2999274d9760308f181ab4",
+    "SHA256SUMS.txt": "71dee2a5362fd3b485f93e92c9ac91a744e87cf97644587b4930a250cef185d7",
+    "sbom.cdx.json": "f3385fdc55bba15d384eb162037f515ab2a54feec5bd911337d5494e3b8a6ffe",
+    "registry-linux-sbom.cdx.json": "01475b54577a8bc9df093b6490da08a2bcb0ffa09cc03ba440627dc94c6b1af8",
+    "registry-windows-sbom.cdx.json": "5ffce792d283c32f9c18c1fea0c54b5215c0598919a553b90c31fd7717cf0c88"
+  },
+  "asset_count": 6,
+  "release_id": 478852548
+}

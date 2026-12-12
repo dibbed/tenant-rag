@@ -1,0 +1,48 @@
+{
+  "status": "partial_verified",
+  "task": "P7-03-03",
+  "source_sha": "164b0572ff1f35ce15d963e8abe6daf8e00d0d9c",
+  "ci_run": 48947067302,
+  "ci_job": 150545302039,
+  "ci_conclusion": "success",
+  "upgrade_regression": {
+    "run_id": 48947067237,
+    "conclusion": "success",
+    "jobs": 3
+  },
+  "capture": {
+    "bytes": 49771,
+    "files": 15,
+    "generation": "efb5dcdb867d4aecb4b0da44737d0c21",
+    "snapshot_point_utc": "2026-12-12T07:29:45.157438+00:00",
+    "status": "sealed",
+    "tenants": 3
+  },
+  "restore": {
+    "generation": "efb5dcdb867d4aecb4b0da44737d0c21",
+    "rows_and_catalog": "equal",
+    "snapshot_age_seconds": 26.68828,
+    "snapshot_point_utc": "2026-12-12T07:29:45.157438+00:00",
+    "stage_seconds": 0.1685569770000086,
+    "status": "staged-not-ready",
+    "tenants": 3,
+    "vector_reopen": "pass"
+  },
+  "drill": {
+    "status": "pass",
+    "source_sha": "164b0572ff1f35ce15d963e8abe6daf8e00d0d9c",
+    "drill_seconds_including_offline_auth_retrieval_mutation": 20.951604019,
+    "limit_seconds": 900,
+    "scope": "3 synthetic tenants, 3 chunks; staged offline candidate, not live service readiness",
+    "postgres": "17",
+    "actual_pg_dump_restore": true
+  },
+  "limitations": [
+    "Three tenants and three chunks only; target 10-tenant/1000-source/2000-chunk scope remains unqualified",
+    "No production activation: pending markers intentionally retained; model doubles and offline canary",
+    "No actual live HTTP readiness, cross-store acknowledgment or RPO disaster guarantee",
+    "Whole-deployment only; isolated per-tenant DB restore not certified; Qdrant recovery not certified",
+    "Encrypted host staging and external writer shutdown are explicit operator prerequisites; no actual power loss guarantee",
+    "ComputerPilot supervisor restart briefly prevented workflow creation; verified files and retried without duplicate changes"
+  ]
+}

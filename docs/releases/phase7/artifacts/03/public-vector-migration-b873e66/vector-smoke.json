@@ -1,0 +1,121 @@
+{
+  "status": "pass",
+  "scope": "public wheel source execution with shared dependency runtime; vector roots only",
+  "observations": [
+    {
+      "version": "1.0.0",
+      "mode": "legacy",
+      "wheel_sha256": "540adf22f008c81d32fb031de8a0b8ae5084dc99f918fc171ef81eaa2a45ac8f",
+      "tenants": {
+        "tenant-a": {
+          "documents": 2,
+          "reopens": 2,
+          "query_identity_pass": true,
+          "empty_store_pass": false
+        },
+        "tenant-b": {
+          "documents": 1,
+          "reopens": 2,
+          "query_identity_pass": true,
+          "empty_store_pass": false
+        },
+        "tenant-empty": {
+          "documents": 0,
+          "reopens": 2,
+          "query_identity_pass": false,
+          "empty_store_pass": true
+        }
+      }
+    },
+    {
+      "version": "1.0.0",
+      "mode": "candidate",
+      "wheel_sha256": "540adf22f008c81d32fb031de8a0b8ae5084dc99f918fc171ef81eaa2a45ac8f",
+      "tenants": {
+        "tenant-a": {
+          "documents": 2,
+          "reopens": 2,
+          "query_identity_pass": true,
+          "empty_store_pass": false
+        },
+        "tenant-b": {
+          "documents": 1,
+          "reopens": 2,
+          "query_identity_pass": true,
+          "empty_store_pass": false
+        },
+        "tenant-empty": {
+          "documents": 0,
+          "reopens": 2,
+          "query_identity_pass": false,
+          "empty_store_pass": true
+        }
+      },
+      "original_unchanged": true
+    },
+    {
+      "version": "2.0.0b1",
+      "mode": "legacy",
+      "wheel_sha256": "301dcdd6db11b6bf2f7b7031ea938a3aa8b8c71bae9ffc753101ee3bd8caa7b9",
+      "tenants": {
+        "tenant-a": {
+          "documents": 2,
+          "reopens": 2,
+          "query_identity_pass": true,
+          "empty_store_pass": false
+        },
+        "tenant-b": {
+          "documents": 1,
+          "reopens": 2,
+          "query_identity_pass": true,
+          "empty_store_pass": false
+        },
+        "tenant-empty": {
+          "documents": 0,
+          "reopens": 2,
+          "query_identity_pass": false,
+          "empty_store_pass": true
+        }
+      }
+    },
+    {
+      "version": "2.0.0b1",
+      "mode": "candidate",
+      "wheel_sha256": "301dcdd6db11b6bf2f7b7031ea938a3aa8b8c71bae9ffc753101ee3bd8caa7b9",
+      "tenants": {
+        "tenant-a": {
+          "documents": 2,
+          "reopens": 2,
+          "query_identity_pass": true,
+          "empty_store_pass": false
+        },
+        "tenant-b": {
+          "documents": 1,
+          "reopens": 2,
+          "query_identity_pass": true,
+          "empty_store_pass": false
+        },
+        "tenant-empty": {
+          "documents": 0,
+          "reopens": 2,
+          "query_identity_pass": false,
+          "empty_store_pass": true
+        }
+      },
+      "original_unchanged": true
+    }
+  ],
+  "candidate_code_sha": "b873e66114c66d48a6fc9f486ba75f42e451d898",
+  "runner_sha256": "fa5e8ac72c9653e63074f99c874949c013ccb72119770b31d4d409977a220a18",
+  "runtime": "Python 3.11.5 from previously verified b2 Linux dependency environment",
+  "jobs": [
+    "568b554427c345718744c63f9752252d",
+    "666d9a48d8c84dffba17c0ff9ee94973"
+  ],
+  "timestamp_utc": "2026-12-11T22:13:05.809440+00:00",
+  "limitations": [
+    "Wheel code extracted to disposable paths and metadata version checked; shared dependency runtime, not independent historical dependency resolution or install qualification.",
+    "Direct FAISS vector fixtures, not API/auth/roles/key/DB migration, process-kill, backup/restore or RPO/RTO evidence.",
+    "Initial Ruff import ordering finding fixed, final Ruff pass and smoke rerun identical observations."
+  ]
+}
