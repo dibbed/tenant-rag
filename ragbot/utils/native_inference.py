@@ -14,6 +14,8 @@ import threading
 from typing import TYPE_CHECKING, TypeVar
 from weakref import WeakValueDictionary
 
+from ragbot.utils.runtime_admission import RuntimeCapacityError
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
@@ -21,7 +23,7 @@ _T = TypeVar("_T")
 NATIVE_MAX_WAITERS = 8
 
 
-class NativeInferenceBusy(RuntimeError):
+class NativeInferenceBusy(RuntimeCapacityError):
     """The local native inference admission window is full."""
 
 
@@ -34,6 +36,26 @@ class NativeInferenceGate:
         self._capacity = 1 + max_waiters
         self._admitted = 0
         self._lock = asyncio.Lock()
+        self._closing = False
+        self._idle = asyncio.Event()
+        self._idle.set()
+
+    async def drain(self) -> None:
+        await self._idle.wait()
+
+    async def close(self) -> None:
+        self._closing = True
+        await self.drain()
+
+    def reopen(self) -> None:
+        if self._admitted:
+            raise RuntimeError("Cannot reopen an active native gate")
+        self._closing = False
+
+    def _release_admission(self) -> None:
+        self._admitted -= 1
+        if not self._admitted:
+            self._idle.set()
 
     @property
     def admitted(self) -> int:
@@ -44,15 +66,20 @@ class NativeInferenceGate:
         """Apply one elapsed deadline to both admission wait and execution."""
         if timeout is not None and (not math.isfinite(timeout) or timeout <= 0):
             raise ValueError("Native inference timeout must be finite and positive")
+        if self._closing:
+            raise NativeInferenceBusy("Native inference is shutting down")
         if self._admitted >= self._capacity:
             raise NativeInferenceBusy("Native inference capacity is busy")
         self._admitted += 1
+        self._idle.clear()
         acquired = False
         dispatched = False
         try:
             async with asyncio.timeout(timeout):
                 await self._lock.acquire()
                 acquired = True
+                if self._closing:
+                    raise NativeInferenceBusy("Native inference is shutting down")
                 # Do not wrap the executor future in a cancellable Task. Its
                 # completion, not the lifetime of the awaiting caller, releases
                 # the permit. Preserve request context as asyncio.to_thread does.
@@ -62,7 +89,7 @@ class NativeInferenceGate:
                 )
 
                 def completed(done: asyncio.Future[_T]) -> None:
-                    self._admitted -= 1
+                    self._release_admission()
                     self._lock.release()
                     if not done.cancelled():
                         done.exception()  # Observe late native failures.
@@ -72,7 +99,7 @@ class NativeInferenceGate:
                 return await asyncio.shield(future)
         finally:
             if not dispatched:
-                self._admitted -= 1
+                self._release_admission()
                 if acquired:
                     self._lock.release()
 

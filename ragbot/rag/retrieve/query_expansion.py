@@ -35,6 +35,7 @@ class QueryExpander:
         synonym_model: str | None = None,
         max_expanded_queries: int | None = None,
         enable_ai_expansion: bool | None = None,
+        lazy_model_load: bool = False,
         **kwargs: Any,
     ) -> None:
         """
@@ -74,24 +75,11 @@ class QueryExpander:
 
         # Initialize AI model if available and enabled
         self.ai_model: Any | None = None
-        if self.enable_ai_expansion and SENTENCE_TRANSFORMERS_AVAILABLE:
-            try:
-                cache_dir = getattr(
-                    getattr(settings, "embedding", object()),
-                    "cache_folder",
-                    "./cache/sentence_transformers",
-                )
-                self.ai_model = SentenceTransformer(
-                    self.synonym_model_name, cache_folder=cache_dir
-                )
-                logger.info(f"AI expansion model loaded: {self.synonym_model_name}")
-            except Exception as e:
-                logger.warning(
-                    "Failed to load AI expansion model; using rules",
-                    error_type=type(e).__name__,
-                )
-                self.ai_model = None
-                self.enable_ai_expansion = False
+        self._model_load_pending = bool(
+            self.enable_ai_expansion and SENTENCE_TRANSFORMERS_AVAILABLE
+        )
+        if self._model_load_pending and not lazy_model_load:
+            self._load_model_once()
 
         # Cache برای expanded queries
         self._expansion_cache: dict[str, list[str]] = {}
@@ -107,6 +95,24 @@ class QueryExpander:
             enable_ai_expansion=self.enable_ai_expansion,
             ai_model_available=self.ai_model is not None,
         )
+
+    def _load_model_once(self) -> None:
+        if not self._model_load_pending:
+            return
+        try:
+            cache_dir = getattr(settings.embedding, "cache_folder", "./cache/sentence_transformers")
+            self.ai_model = SentenceTransformer(
+                self.synonym_model_name, cache_folder=cache_dir
+            )
+            logger.info("AI expansion model loaded")
+        except Exception as error:
+            logger.warning("AI expansion model unavailable; using rules",
+                           error_type=type(error).__name__)
+            self.ai_model = None
+            self.enable_ai_expansion = False
+        finally:
+            self._model_load_pending = False
+
 
     def cache_identity(self, query: str, expansion_type: str) -> str:
         """Hash a local, corpus-independent query transformation profile."""
@@ -233,7 +239,7 @@ class QueryExpander:
         """گسترش با مترادف - بهبود یافته"""
         try:
             # تولید مترادف با AI اگر فعال باشد
-            if self.enable_ai_expansion and self.ai_model:
+            if self.enable_ai_expansion and (self.ai_model is not None or self._model_load_pending):
                 synonyms = await self._generate_synonyms_ai(query)
             else:
                 synonyms = self._generate_synonyms_rule_based(query)
@@ -372,6 +378,7 @@ class QueryExpander:
             # این یک پیاده‌سازی ساده است - می‌تواند بهبود یابد
             import numpy as np
 
+            self._load_model_once()
             model = self.ai_model
             if model is None:
                 return self._generate_synonyms_rule_based(query)

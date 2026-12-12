@@ -50,10 +50,11 @@ except ImportError:
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager, quality_evaluator
-from ragbot.rag.exceptions import LLMError
+from ragbot.rag.exceptions import LLMError, ModelTimeoutError
 from ragbot.rag.qa.prompting import PromptBuilder
 from ragbot.rag.store.base import VectorDocument
 from ragbot.utils.native_inference import run_native
+from ragbot.utils.runtime_admission import RuntimeCapacityError, provider_slot
 
 
 class _HFPipeline(Protocol):
@@ -158,31 +159,20 @@ class QAChain:
         return self._hf_pipeline
 
     async def cleanup(self) -> None:
-        """Cleanup resources."""
-        try:
-            # Cleanup HuggingFace pipeline
-            if self._hf_pipeline is not None:
-                del self._hf_pipeline
-                self._hf_pipeline = None
-                logger.info("HuggingFace pipeline cleaned up")
-
-            # Cleanup OpenAI clients
-            if hasattr(self, "async_client") and self.async_client:
-                try:
-                    await self.async_client.close()
-                    logger.info("OpenAI async client closed")
-                except Exception as e:
-                    logger.warning(f"Error closing async client: {e}")
-
-            if hasattr(self, "sync_client") and self.sync_client:
-                try:
-                    self.sync_client.close()
-                    logger.info("OpenAI sync client closed")
-                except Exception as e:
-                    logger.warning(f"Error closing sync client: {e}")
-
-        except Exception as e:
-            logger.warning(f"Error during cleanup: {e}")
+        """Close each owned client once; concurrent closers wait for completion."""
+        lock = getattr(self, "_cleanup_lock", None)
+        if lock is None:
+            lock = self._cleanup_lock = asyncio.Lock()
+        async with lock:
+            async_client, self.async_client = self.async_client, None
+            sync_client, self.sync_client = self.sync_client, None
+            self._hf_pipeline = None
+            try:
+                if async_client is not None:
+                    await async_client.close()
+            finally:
+                if sync_client is not None:
+                    sync_client.close()
 
     async def __aenter__(self) -> QAChain:
         """Async context manager entry."""
@@ -484,9 +474,11 @@ class QAChain:
 
             return response
 
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
             metrics_manager.record_error("qa_generation", self.llm_provider)
-            logger.error(f"Error generating answer: {e}")
+            logger.error("Error generating answer", error_type=type(e).__name__)
 
             # Return error response
             error_message = self._get_error_message(language)
@@ -494,7 +486,7 @@ class QAChain:
                 "answer": error_message,
                 "question": question,
                 "language": language,
-                "error": str(e),
+                "error": type(e).__name__,
                 "context_documents": context_docs or [],
                 "sources": [],
                 "processing_time": time.time() - start_time,
@@ -522,6 +514,10 @@ class QAChain:
                         f"Unsupported LLM provider: {self.llm_provider}",
                         provider=self.llm_provider,
                     )
+        except TimeoutError:
+            raise ModelTimeoutError("Model generation deadline exceeded") from None
+        except RuntimeCapacityError:
+            raise
         except Exception as e:
             logger.error(
                 "LLM generation failed", provider=self.llm_provider,
@@ -572,13 +568,14 @@ class QAChain:
 
             # Generation is potentially billable and has ambiguous remote
             # outcomes after transport failure. Do not retry it automatically.
-            async with asyncio.timeout(float(settings.llm.timeout)):
-                response = await client.chat.completions.create(**request_params)
+            with provider_slot():
+                async with asyncio.timeout(float(settings.llm.timeout)):
+                    response = await client.chat.completions.create(**request_params)
 
             # Extract answer with safety check
             if not response.choices:
                 logger.error(f"Empty choices in {provider} response")
-                return "No answer generated."
+                raise LLMError("Provider returned no answer")
 
             answer = response.choices[0].message.content
             if isinstance(answer, str) and answer:
@@ -599,8 +596,10 @@ class QAChain:
                     model=request_params["model"],
                     prompt_length=len(prompt),
                 )
-                return "No answer generated."
+                raise LLMError("Provider returned no answer")
 
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
             logger.error("LLM provider request failed", provider=provider,
                          error_type=type(e).__name__)
@@ -654,6 +653,8 @@ class QAChain:
             answer = await run_native(_run, timeout=float(settings.llm.timeout))
             return answer
 
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
             raise LLMError(
                 f"Ollama answer generation failed: {e!s}",
@@ -697,6 +698,8 @@ class QAChain:
                     raise
 
             return await run_native(_run, timeout=float(settings.llm.timeout))
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
             logger.error(f"HF local generation error: {e}")
             raise LLMError(
@@ -750,12 +753,15 @@ class QAChain:
             if system_text:
                 create_kwargs["system"] = system_text
 
-            async with asyncio.timeout(float(settings.llm.timeout)):
-                response = await client.messages.create(**create_kwargs)
+            with provider_slot():
+                async with asyncio.timeout(float(settings.llm.timeout)):
+                    response = await client.messages.create(**create_kwargs)
             if response.content and len(response.content) > 0:
                 first_block = response.content[0]
                 return str(getattr(first_block, "text", ""))
             return ""
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
             logger.error("Anthropic API call failed", error_type=type(e).__name__)
             raise LLMError(
@@ -859,7 +865,7 @@ class QAChain:
             )
 
             return {
-                "status": "healthy",
+                "status": "unhealthy" if test_response.get("error") else "healthy",
                 "chain_type": "QAChain",
                 "llm_provider": self.llm_provider,
                 "model_name": self.model_name,
@@ -873,7 +879,7 @@ class QAChain:
                 "status": "unhealthy",
                 "chain_type": "QAChain",
                 "llm_provider": self.llm_provider,
-                "error": str(e),
+                "error": type(e).__name__,
                 "test_successful": False,
             }
 
@@ -1293,15 +1299,16 @@ class QAChain:
                         model=self.model_name,
                     )
                 client = instructor.from_openai(openai_client)
-                async with asyncio.timeout(float(settings.llm.timeout)):
-                    structured_response = await client.chat.completions.create(
-                        model=self.model_name,
-                        messages=[{"role": "user", "content": prompt}],
-                        response_model=response_model,
-                        max_tokens=self.max_tokens,
-                        temperature=self.temperature,
-                        max_retries=1,
-                    )
+                with provider_slot():
+                    async with asyncio.timeout(float(settings.llm.timeout)):
+                        structured_response = await client.chat.completions.create(
+                            model=self.model_name,
+                            messages=[{"role": "user", "content": prompt}],
+                            response_model=response_model,
+                            max_tokens=self.max_tokens,
+                            temperature=self.temperature,
+                            max_retries=1,
+                        )
             else:
                 # For other providers, fall back to regular generation
                 answer_text = await self._generate_answer(prompt, **kwargs)

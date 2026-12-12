@@ -16,12 +16,13 @@ from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.base import BaseEmbedder
-from ragbot.rag.exceptions import RetrievalError, TenantStorageError
+from ragbot.rag.exceptions import EmbeddingError, RetrievalError, TenantStorageError
 from ragbot.rag.store.base import (
     BaseVectorStore,
     VectorDocument,
     filter_tenant_candidates,
 )
+from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 from .hybrid_search import HybridRetriever
 from .query_expansion import QueryExpander
@@ -134,6 +135,7 @@ class AdvancedRetriever:
             CrossEncoderReranker(
                 model_name=self.reranker_model,
                 threshold=self.reranker_threshold,
+                lazy_model_load=True,
                 enable_metadata_scoring=getattr(
                     adv_settings, "enable_metadata_scoring", True
                 ),
@@ -153,7 +155,7 @@ class AdvancedRetriever:
             else None
         )
         self.query_expander = (
-            QueryExpander(max_expanded_queries=self.max_expanded_queries)
+            QueryExpander(max_expanded_queries=self.max_expanded_queries, lazy_model_load=True)
             if self.enable_expansion
             else None
         )
@@ -293,6 +295,7 @@ class AdvancedRetriever:
                 set() if self.enable_content_dedup else None
             )
 
+            successful_searches = 0
             for q in expanded_queries:
                 if revision_guard is not None:
                     revision_guard()
@@ -308,6 +311,7 @@ class AdvancedRetriever:
                             q, top_k * self.initial_search_multiplier
                         )
 
+                    successful_searches += 1
                     for doc in filter_tenant_candidates(results or [], self.tenant_id):
                         doc_id = getattr(doc, "id", None)
 
@@ -325,7 +329,7 @@ class AdvancedRetriever:
                             seen_ids.add(doc_id)
                         merged.append(doc)
 
-                except TenantStorageError:
+                except (TenantStorageError, RuntimeCapacityError, EmbeddingError, TimeoutError):
                     raise
                 except Exception as e:
                     logger.warning("Search failed", error_type=type(e).__name__, query_length=len(q))
@@ -333,8 +337,12 @@ class AdvancedRetriever:
 
             if revision_guard is not None:
                 revision_guard()
+            if successful_searches == 0:
+                raise RetrievalError("All retrieval attempts failed")
             initial_results = merged
-            retrieval_metadata["stages"]["search"] = "success"
+            retrieval_metadata["stages"]["search"] = (
+                "success" if successful_searches == len(expanded_queries) else "partial"
+            )
             retrieval_metadata["performance"]["search_duration"] = (
                 time.time() - search_start
             )
@@ -379,7 +387,7 @@ class AdvancedRetriever:
                         raise
                     except Exception as e2:
                         logger.warning("Basic rerank also failed", error_type=type(e2).__name__)
-                        retrieval_metadata["errors"].append(f"rerank_error: {e2!s}")
+                        retrieval_metadata["errors"].append(f"rerank_error: {type(e2).__name__}")
                         retrieval_metadata["stages"]["reranking"] = "failed"
                         final_results = initial_results[:top_k]
 
@@ -452,7 +460,7 @@ class AdvancedRetriever:
 
             return final_results
 
-        except TenantStorageError:
+        except (TenantStorageError, RuntimeCapacityError, EmbeddingError, RetrievalError, TimeoutError):
             raise
         except Exception as e:
             metrics_manager.record_error("advanced_retrieval", "retriever")

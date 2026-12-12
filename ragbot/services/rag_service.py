@@ -55,6 +55,7 @@ from ragbot.rag.exceptions import (
     DocumentProcessingError,
     EmbeddingError,
     LLMError,
+    RetrievalError,
     TenantStorageError,
 )
 from ragbot.rag.store.base import filter_tenant_candidates
@@ -63,6 +64,13 @@ from ragbot.services.document_service import DocumentService
 from ragbot.services.mutation_fence import PendingMutation, assert_tenant_clear
 from ragbot.utils.batch_processor import bounded_map, bounded_worker_count
 from ragbot.utils.debug_helpers import log_pydantic_error
+from ragbot.utils.native_inference import current_native_gate
+from ragbot.utils.runtime_admission import (
+    SERVICE_CAPACITY,
+    SERVICE_TENANT_CAPACITY,
+    RuntimeAdmission,
+    RuntimeCapacityError,
+)
 
 _CacheValueT = TypeVar("_CacheValueT")
 
@@ -1138,6 +1146,16 @@ class RAGService:
         )
 
     async def ingest_document(
+        self, source: str, source_type: str | None = None,
+        metadata: dict[str, Any] | None = None, tenant_id: str | None = None,
+    ) -> IngestResult:
+        """Admit bounded managed work before opening tenant resources."""
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
+        with self._admission().admit(tenant_id):
+            return await self._ingest_document_admitted(source, source_type, metadata, tenant_id)
+
+    async def _ingest_document_admitted(
         self,
         source: str,
         source_type: str | None = None,
@@ -1536,6 +1554,17 @@ class RAGService:
             raise DocumentProcessingError(f"Failed to store chunks: {e!s}") from e
 
     async def query_documents(
+        self, question: str, lang: str = "en", top_k: int | None = None,
+        similarity_threshold: float | None = None, tenant_id: str | None = None,
+        conversation_history: list[dict[str, str]] | None = None,
+    ) -> QueryResult:
+        """Admit bounded managed work before opening tenant resources."""
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
+        with self._admission().admit(tenant_id):
+            return await self._query_documents_admitted(question, lang, top_k, similarity_threshold, tenant_id, conversation_history)
+
+    async def _query_documents_admitted(
         self,
         question: str,
         lang: str = "en",
@@ -2099,7 +2128,8 @@ class RAGService:
             result._index_revision = index_revision
             return result
 
-        except TenantStorageError:
+        except (TenantStorageError, EmbeddingError, LLMError, RetrievalError, RuntimeCapacityError, TimeoutError):
+            # Dependency failures and overload must not become successful answers.
             # Security (C1): a tenant storage failure must fail closed. Do not turn it
             # into a degraded answer that could come from another store; let the API
             # layer return an explicit error.
@@ -2190,7 +2220,7 @@ class RAGService:
                 details={"error": "Embedder not initialized"},
             )
 
-        logger.info(f"Embedding question: {question[:100]}...")
+        logger.info("Embedding question", question_length=len(question))
         embeddings = await self.embedder.embed_texts([question])
         logger.info(f"Generated embedding with dimension: {len(embeddings[0])}")
         return embeddings[0]
@@ -2401,45 +2431,9 @@ class RAGService:
         """Generate answer using the QA chain."""
         logger.info(
             "Generating answer using QA chain",
-            question_length=len(question),
-            context_count=len(context),
-            context_total_length=sum(len(c) for c in context),
-            language=lang,
-            question_preview=question[:100] + "..."
-            if len(question) > 100
-            else question,
+            question_length=len(question), context_count=len(context),
+            context_total_length=sum(len(c) for c in context), language=lang,
         )
-
-        # Log context details
-        if context:
-            logger.info("🤖 Context sent to AI:")
-            for i, ctx in enumerate(context):
-                logger.info(f"  📝 Context {i + 1}:")
-                logger.info(f"    Length: {len(ctx)} chars")
-                logger.info(
-                    f"    Content: {ctx[:500]}{'...' if len(ctx) > 500 else ''}"
-                )
-                logger.info("")
-
-            context_summaries = []
-            for i, ctx in enumerate(context):
-                context_info = {
-                    "index": i + 1,
-                    "length": len(ctx),
-                    "preview": ctx[:100] + "..." if len(ctx) > 100 else ctx,
-                }
-                context_summaries.append(context_info)
-
-            logger.info(
-                "Context details for answer generation:",
-                contexts=context_summaries,
-            )
-        else:
-            logger.warning(
-                "No context provided for answer generation",
-                question=question[:100],
-                language=lang,
-            )
 
         qa_start_time = time.time()
 
@@ -2471,6 +2465,8 @@ class RAGService:
             question, language=lang, context_docs=context_docs
         )
         if isinstance(answer, dict):
+            if answer.get("error"):
+                raise LLMError("Model provider generation failed")
             raw_answer = answer.get("answer", "")
             answer_text = raw_answer if isinstance(raw_answer, str) else str(raw_answer)
         else:
@@ -2494,9 +2490,6 @@ class RAGService:
         logger.info(
             "Answer generated successfully",
             answer_length=len(answer_text),
-            answer_preview=answer_text[:200] + "..."
-            if len(answer_text) > 200
-            else answer_text,
             language=lang,
         )
 
@@ -2543,6 +2536,13 @@ class RAGService:
         )
 
     async def reset_store(self, tenant_id: str | None = None) -> bool:
+        """Admit bounded managed work before opening tenant resources."""
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
+        with self._admission().admit(tenant_id):
+            return await self._reset_store_admitted(tenant_id)
+
+    async def _reset_store_admitted(self, tenant_id: str | None = None) -> bool:
         """
         Reset the vector store and clear associated caches (global or tenant-specific).
 
@@ -2715,11 +2715,27 @@ class RAGService:
             last_query_time=self.last_query_time,
         )
 
+    def _admission(self) -> RuntimeAdmission:
+        gate = getattr(self, "_runtime_admission", None)
+        if gate is None:
+            gate = RuntimeAdmission(SERVICE_CAPACITY, SERVICE_TENANT_CAPACITY)
+            self._runtime_admission = gate
+        return gate
+
     async def shutdown(self) -> None:
-        """Release resources owned by the RAG service."""
-        tenant_manager = getattr(self, "tenant_manager", None)
-        if tenant_manager is not None and hasattr(tenant_manager, "aclose"):
-            await tenant_manager.aclose()
+        """Reject new work, drain active operations and native futures."""
+        await self._admission().close()
+        await current_native_gate().drain()
+        lock = getattr(self, "_shutdown_lock", None)
+        if lock is None:
+            lock = self._shutdown_lock = asyncio.Lock()
+        async with lock:
+            if getattr(self, "_shutdown_complete", False):
+                return
+            tenant_manager = getattr(self, "tenant_manager", None)
+            if tenant_manager is not None and hasattr(tenant_manager, "aclose"):
+                await tenant_manager.aclose()
+            self._shutdown_complete = True
 
     async def health_check(self) -> dict[str, Any]:
         """
@@ -2907,6 +2923,15 @@ class RAGService:
         return summary
 
     async def delete_documents(
+        self, document_ids: list[str], tenant_id: str | None = None,
+    ) -> list[str]:
+        """Admit bounded managed work before opening tenant resources."""
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
+        with self._admission().admit(tenant_id):
+            return await self._delete_documents_admitted(document_ids, tenant_id)
+
+    async def _delete_documents_admitted(
         self, document_ids: list[str], tenant_id: str | None = None
     ) -> list[str]:
         """Delete documents from tenant-scoped or default vector store and invalidate caches."""

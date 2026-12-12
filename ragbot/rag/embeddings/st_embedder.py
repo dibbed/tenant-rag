@@ -34,6 +34,7 @@ class STEmbedder(BaseEmbedder):
         self.device = device or "auto"
         self._model: SentenceTransformer | None = None
         self._cache: dict[str, list[float]] = {}
+        self._cache_max_size = 1024
 
         logger.info(
             "STEmbedder initialized",
@@ -88,7 +89,7 @@ class STEmbedder(BaseEmbedder):
             uncached_indices = []
 
             for i, text in enumerate(texts):
-                text_hash = hashlib.md5(text.encode(), usedforsecurity=False).hexdigest()
+                text_hash = hashlib.sha256(text.encode()).hexdigest()
                 if text_hash in self._cache:
                     cached_results.append((i, self._cache[text_hash]))
                 else:
@@ -110,20 +111,24 @@ class STEmbedder(BaseEmbedder):
                 for i, (text, embedding) in enumerate(
                     zip(uncached_texts, new_embeddings, strict=False)
                 ):
-                    text_hash = hashlib.md5(text.encode(), usedforsecurity=False).hexdigest()
-                    self._cache[text_hash] = embedding
+                    text_hash = hashlib.sha256(text.encode()).hexdigest()
+                    if self._cache_max_size > 0:
+                        while len(self._cache) >= self._cache_max_size:
+                            self._cache.pop(next(iter(self._cache)))
+                        self._cache[text_hash] = list(embedding)
                     cached_results.append((uncached_indices[i], embedding))
 
             # Sort results by original order
             cached_results.sort(key=lambda x: x[0])
-            return [result[1] for result in cached_results]
+            return [list(result[1]) for result in cached_results]
 
         except Exception as e:
             raise EmbeddingError(
-                f"Failed to generate embeddings: {e}",
+                "Failed to generate embeddings",
                 provider="sentence_transformers",
                 model=self.model_name,
-            ) from e
+                details=type(e).__name__,
+            ) from None
 
     def get_embedding_dimension(self) -> int:
         """Get embedding dimension for the model."""

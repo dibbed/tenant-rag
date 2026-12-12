@@ -40,6 +40,7 @@ class CrossEncoderReranker:
         threshold: float | None = None,
         enable_metadata_scoring: bool | None = None,
         enable_model_load: bool = True,
+        lazy_model_load: bool = False,
         **kwargs: Any,
     ) -> None:
         """
@@ -82,25 +83,9 @@ class CrossEncoderReranker:
         self.model: Any | None = None
         self.model_available = False
 
-        if enable_model_load and CROSS_ENCODER_AVAILABLE:
-            try:
-                loading_start = time.time()
-                self.model = CrossEncoder(self.model_name)
-                loading_time = time.time() - loading_start
-                self.model_available = True
-
-                # Record model loading time
-                reranker_evaluator.record_model_loading_time(
-                    self.model_name, loading_time
-                )
-
-                logger.info(f"CrossEncoder model loaded: {self.model_name}")
-            except Exception as e:
-                logger.warning(f"Failed to load CrossEncoder model: {e}")
-                self.model = None
-                self.model_available = False
-        else:
-            logger.warning("CrossEncoder not available, falling back to simple scoring")
+        self._model_load_pending = bool(enable_model_load and CROSS_ENCODER_AVAILABLE)
+        if self._model_load_pending and not lazy_model_load:
+            self._load_model_once()
 
         # Cache برای reranking results
         self._rerank_cache: dict[str, list[VectorDocument]] = {}
@@ -114,6 +99,31 @@ class CrossEncoderReranker:
             model_available=self.model_available,
             enable_metadata_scoring=self.enable_metadata_scoring,
         )
+
+    def _load_model_once(self) -> None:
+        """Load at most once; managed async callers use the native gate."""
+        if not self._model_load_pending:
+            return
+        try:
+            loading_start = time.monotonic()
+            self.model = CrossEncoder(self.model_name)
+            self.model_available = True
+            reranker_evaluator.record_model_loading_time(
+                self.model_name, time.monotonic() - loading_start
+            )
+            logger.info("CrossEncoder model loaded")
+        except Exception as error:
+            logger.warning("CrossEncoder unavailable; using fallback",
+                           error_type=type(error).__name__)
+            self.model = None
+            self.model_available = False
+        finally:
+            self._model_load_pending = False
+
+
+    async def _ensure_model(self) -> None:
+        if self._model_load_pending:
+            await run_native(self._load_model_once, timeout=self.rerank_timeout)
 
     def invalidate_cache(self) -> None:
         """Invalidate cached document snapshots, including in-flight cache writes."""
@@ -176,6 +186,7 @@ class CrossEncoderReranker:
                 )
                 documents = documents[: self.max_documents]
 
+            await self._ensure_model()
             cache_key = self._candidate_cache_key(query, documents, top_k)
             if cache_key is not None and cache_key in self._rerank_cache:
                 logger.debug("Using cached reranking for identical candidate inputs")
@@ -558,6 +569,7 @@ class CrossEncoderReranker:
         self, query: str, documents: list[VectorDocument]
     ) -> list[float]:
         """محاسبه امتیازات شباهت معنایی - بهبود یافته"""
+        await self._ensure_model()
         if not self.model_available:
             logger.debug("CrossEncoder not available, using fallback semantic scoring")
             return await self._fallback_semantic_scores(query, documents)

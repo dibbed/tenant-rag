@@ -34,6 +34,8 @@ from ragbot.rag.store import VectorStoreFactory
 from ragbot.services.document_service import DocumentService
 from ragbot.services.graceful_degradation import graceful_degradation
 from ragbot.services.rag_service import RAGService
+from ragbot.utils.native_inference import current_native_gate, run_native
+from ragbot.utils.runtime_admission import current_provider_gate
 
 if TYPE_CHECKING:
     from collections.abc import Awaitable
@@ -155,6 +157,13 @@ class IntegrationService:
 
     async def initialize(self) -> None:
         """Initialize all system components"""
+        self._native_gate = current_native_gate()
+        self._native_gate.reopen()
+        self._provider_gate = current_provider_gate()
+        if self._provider_gate.active:
+            raise RuntimeError("Cannot initialize while providers are active")
+        self._provider_gate.closing = False
+        self._shutdown_complete = False
         try:
             trace_id = f"init-{id(self)}"
             logger.info("Initializing RAG system components...", trace_id=trace_id)
@@ -192,6 +201,10 @@ class IntegrationService:
 
             # Verify all components
             await _timed("verify_components", self._verify_components())
+            if self.settings.multi_tenant.enabled:
+                required = ("rag_service", "vector_store", "embedder", "qa_chain")
+                if any(self.components.get(name) is None for name in required):
+                    raise RuntimeError("Required managed component missing")
 
             # Health check optional loaders
             await _timed("health_check_loaders", self._health_check_optional_loaders())
@@ -248,8 +261,9 @@ class IntegrationService:
                     **self.settings.embedding.__dict__,
                 )
             elif provider == "huggingface":
-                self.components["embedder"] = HuggingFaceEmbedder(
-                    **self.settings.embedding.__dict__
+                self.components["embedder"] = await run_native(
+                    lambda: HuggingFaceEmbedder(**self.settings.embedding.__dict__),
+                    timeout=float(self.settings.embedding.timeout),
                 )
             elif provider == "sentence_transformers":
                 self.components["embedder"] = STEmbedder(
@@ -504,114 +518,104 @@ class IntegrationService:
             )
 
     async def shutdown(self) -> None:
-        """Safely shutdown all components"""
-        logger.info("Shutting down integration service...")
-
-        try:
-            # Quick shutdown for critical components first
-            if self.optimization_engine:
+        """Drain managed operations before releasing their owned dependencies."""
+        lock = getattr(self, "_shutdown_lock", None)
+        if lock is None:
+            lock = self._shutdown_lock = asyncio.Lock()
+        async with lock:
+            if getattr(self, "_shutdown_complete", False):
+                return
+            logger.info("Shutting down integration service")
+            # Stop producers first. Critical operation and native drains must
+            # never be abandoned merely because a two-second timer elapsed.
+            for component in (self.optimization_engine, self.performance_dashboard,
+                              self.analytics_dashboard):
+                if component is not None and hasattr(component, "shutdown"):
+                    try:
+                        await component.shutdown()
+                    except Exception as error:
+                        logger.warning("Background component shutdown failed",
+                                       error_type=type(error).__name__)
+            rag = self.components.get("rag_service")
+            if rag is not None:
+                await rag.shutdown()
+            native_gate = getattr(self, "_native_gate", None) or current_native_gate()
+            provider_gate = getattr(self, "_provider_gate", None) or current_provider_gate()
+            await native_gate.close()
+            await provider_gate.close()
+            closed = {id(rag)}
+            errors = []
+            for name, owned_component in reversed(list(self.components.items())):
+                if id(owned_component) in closed:
+                    continue
+                closed.add(id(owned_component))
                 try:
-                    await asyncio.wait_for(
-                        self.optimization_engine.shutdown(), timeout=3.0
-                    )
-                except TimeoutError:
-                    logger.warning("Optimization engine shutdown timeout")
-
-            if hasattr(self.performance_dashboard, "shutdown"):
-                try:
-                    await asyncio.wait_for(
-                        self.performance_dashboard.shutdown(), timeout=3.0
-                    )
-                except TimeoutError:
-                    logger.warning("Performance dashboard shutdown timeout")
-
-            if hasattr(self.analytics_dashboard, "shutdown"):
-                try:
-                    await asyncio.wait_for(
-                        self.analytics_dashboard.shutdown(), timeout=3.0
-                    )
-                except TimeoutError:
-                    logger.warning("Analytics dashboard shutdown timeout")
-
-            # Shutdown components in reverse order with timeout
-            for component_name, component in reversed(list(self.components.items())):
-                try:
-                    if hasattr(component, "shutdown"):
-                        await asyncio.wait_for(component.shutdown(), timeout=2.0)
-                    elif hasattr(component, "close"):
-                        await asyncio.wait_for(component.close(), timeout=2.0)
-                except TimeoutError:
-                    logger.warning(f"Component {component_name} shutdown timeout")
-                except Exception as e:
-                    logger.warning(f"Error shutting down {component_name}: {e}")
-
-            logger.success("Integration service shutdown completed")
-        except Exception as e:
-            logger.error(f"Error during shutdown: {e}")
-        finally:
+                    if hasattr(owned_component, "shutdown"):
+                        await owned_component.shutdown()
+                    elif hasattr(owned_component, "cleanup"):
+                        await owned_component.cleanup()
+                    elif hasattr(owned_component, "close"):
+                        await owned_component.close()
+                except Exception as error:
+                    errors.append(name)
+                    logger.warning("Component shutdown failed", component=name,
+                                   error_type=type(error).__name__)
             self._initialized = False
+            self._shutdown_complete = True
+            if errors:
+                raise RuntimeError("Integration shutdown incomplete")
+            logger.info("Integration service shutdown completed")
 
     async def health_check(self) -> dict[str, Any]:
-        """Perform comprehensive health check"""
-        health_status: dict[str, Any] = {
-            "status": "healthy",
+        """Readiness is not liveness: required probe failure prevents readiness."""
+        result: dict[str, Any] = {
+            "status": "unhealthy",
             "timestamp": time.time(),
             "components": {},
             "issues": [],
         }
-
-        # Check core components with more lenient approach
-        required_components = ["rag_service", "vector_store", "embedder", "qa_chain"]
-        healthy_count = 0
-
-        # Debug: Log available components
-        logger.debug(f"Available components: {list(self.components.keys())}")
-
-        for component_name in required_components:
-            component = self.components.get(component_name)
-            if component:
-                try:
-                    if hasattr(component, "health_check"):
-                        try:
-                            component_health = await component.health_check()
-                            health_status["components"][component_name] = component_health
-                            # Consider component healthy if it exists and responds
-                            if component_health.get("status") in ["healthy", "unknown"]:
-                                healthy_count += 1
-                        except Exception as health_error:
-                            # Health check failed but component exists - consider it degraded
-                            health_status["components"][component_name] = {
-                                "status": "degraded",
-                                "error": str(health_error),
-                                "note": "Health check failed but component exists"
-                            }
-                            healthy_count += 1  # Still count as healthy since component exists
-                    else:
-                        # Component exists but no health check - consider it healthy
-                        health_status["components"][component_name] = {
-                            "status": "healthy",
-                            "note": "No health check method available"
-                        }
-                        healthy_count += 1
-                except Exception as e:
-                    health_status["components"][component_name] = {
-                        "status": "unhealthy",
-                        "error": str(e),
-                    }
-                    health_status["issues"].append(f"{component_name}: {e}")
-            else:
-                health_status["components"][component_name] = {"status": "missing"}
-                health_status["issues"].append(f"{component_name}: Component missing")
-
-        # More lenient health determination - consider system healthy if rag_service is healthy
-        if health_status["components"].get("rag_service", {}).get("status") == "healthy" or healthy_count >= len(required_components) * 0.75:
-            health_status["status"] = "healthy"
-        elif healthy_count >= len(required_components) * 0.5:  # 50% of components healthy
-            health_status["status"] = "degraded"
-        else:
-            health_status["status"] = "unhealthy"
-
-        return health_status
+        if not self._initialized or getattr(self, "_shutdown_complete", False):
+            result["issues"].append("Service not initialized")
+            return result
+        if getattr(self, "_health_probe_running", False):
+            result["issues"].append("Readiness probe busy")
+            return result
+        self._health_probe_running = True
+        try:
+            required = ("rag_service", "vector_store", "embedder", "qa_chain")
+            async with asyncio.timeout(10.0):
+                for name in required:
+                    component = self.components.get(name)
+                    observed = "missing"
+                    if component is not None:
+                        if not hasattr(component, "health_check"):
+                            observed = "unknown"
+                        else:
+                            try:
+                                health = await component.health_check()
+                                value = health.get("status", "unknown")
+                                if isinstance(value, str) and value in {
+                                    "healthy", "degraded", "unhealthy", "unknown",
+                                }:
+                                    observed = value
+                                else:
+                                    observed = "unknown"
+                                if health.get("test_successful") is False:
+                                    observed = "unhealthy"
+                            except Exception:
+                                observed = "unhealthy"
+                    # Only publish fixed categories; never nested probe payloads.
+                    result["components"][name] = {"status": observed}
+                    if observed != "healthy":
+                        result["issues"].append(f"{name}: {observed}")
+            if not result["issues"]:
+                result["status"] = "healthy"
+            return result
+        except TimeoutError:
+            result["issues"].append("Readiness probe deadline exceeded")
+            return result
+        finally:
+            self._health_probe_running = False
 
     def get_component(self, name: str) -> Any | None:
         """Get a component by name"""

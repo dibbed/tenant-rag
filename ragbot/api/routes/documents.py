@@ -30,6 +30,7 @@ from ragbot.rag.exceptions import (
     VectorStoreError,
 )
 from ragbot.rag.loaders.url_guard import UnsafeURLError, validate_url_target
+from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 if TYPE_CHECKING:
     from ragbot.services.integration_service import IntegrationService
@@ -160,6 +161,9 @@ async def upload_document(
             metadata=resp_metadata,
         )
 
+    except RuntimeCapacityError:
+        raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
+                            headers={"Retry-After": "1"}) from None
     except TenantStorageError:
         logger.error("Tenant storage unavailable during document upload", exc_info=True)
         raise HTTPException(
@@ -281,6 +285,9 @@ async def ingest_text(
             metadata=resp_metadata,
         )
 
+    except RuntimeCapacityError:
+        raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
+                            headers={"Retry-After": "1"}) from None
     except TenantStorageError:
         logger.error("Tenant storage unavailable during text ingestion", exc_info=True)
         raise HTTPException(
@@ -380,6 +387,9 @@ async def ingest_url(
             metadata=result.metadata,
         )
 
+    except RuntimeCapacityError:
+        raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
+                            headers={"Retry-After": "1"}) from None
     except TenantStorageError:
         logger.error("Tenant storage unavailable during URL ingestion", exc_info=True)
         raise HTTPException(
@@ -457,6 +467,9 @@ async def reset_store(
 
     except HTTPException:
         raise
+    except RuntimeCapacityError:
+        raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
+                            headers={"Retry-After": "1"}) from None
     except Exception as exc:
         logger.error(f"Unexpected error resetting store: {exc}")
         raise HTTPException(

@@ -31,7 +31,7 @@ async def get_health(
     try:
         health_data = await integration_service.health_check()
     except Exception as exc:
-        logger.error(f"Health check execution failed: {exc}")
+        logger.error("Health check execution failed", error_type=type(exc).__name__)
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
         import time
 
@@ -39,11 +39,11 @@ async def get_health(
             status="unhealthy",
             timestamp=time.time(),
             components={},
-            issues=[f"Health check exception: {exc!s}"],
+            issues=["Health check failed"],
         )
 
     system_status = health_data.get("status", "unknown")
-    if system_status == "unhealthy":
+    if system_status not in {"healthy", "degraded"}:
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
 
     return HealthResponse(
@@ -52,3 +52,9 @@ async def get_health(
         components=health_data.get("components", {}),
         issues=health_data.get("issues", []),
     )
+
+
+@router.get("/health/live")
+async def get_liveness() -> dict[str, str]:
+    """Cheap process liveness, independent of provider readiness."""
+    return {"status": "alive"}

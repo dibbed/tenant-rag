@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from contextlib import asynccontextmanager
 from typing import TYPE_CHECKING, Any
 
@@ -87,26 +88,38 @@ async def _service_lifespan(app: FastAPI) -> AsyncIterator[None]:
             rate_limiter.start_background_sweep()
         yield
     finally:
-        # Keep the outer owner context held during cleanup, even when startup,
-        # the ASGI lifespan body, or the rate limiter fails.
-        try:
-            if rate_limiter is not None:
-                await rate_limiter.aclose()
-        finally:
+        # Keep ownership held throughout every cleanup step, including when
+        # cancellation arrives before or during rate limiter/plugin shutdown.
+        async def cleanup_services() -> None:
             try:
-                rag = getattr(app.state, "rag_service", None)
-                if rag and getattr(rag, "plugin_manager", None):
-                    try:
-                        for pid in list(rag.plugin_manager.active_plugins):
-                            await rag.plugin_manager.stop_plugin(pid)
-                    except Exception as exc:
-                        logger.warning("Plugin shutdown failed", error_type=type(exc).__name__)
-                if service is not None:
-                    await shutdown_integration_service(service)
-                logger.info("RAGBot API application shutdown complete")
+                if rate_limiter is not None:
+                    await rate_limiter.aclose()
             finally:
-                app.state.integration_service = None
-                app.state.rag_service = None
+                try:
+                    rag = getattr(app.state, "rag_service", None)
+                    if rag and getattr(rag, "plugin_manager", None):
+                        try:
+                            for pid in list(rag.plugin_manager.active_plugins):
+                                await rag.plugin_manager.stop_plugin(pid)
+                        except Exception as exc:
+                            logger.warning("Plugin shutdown failed", error_type=type(exc).__name__)
+                    if service is not None:
+                        await shutdown_integration_service(service)
+                    logger.info("RAGBot API application shutdown complete")
+                finally:
+                    app.state.integration_service = None
+                    app.state.rag_service = None
+
+        cleanup = asyncio.create_task(cleanup_services())
+        cancelled = False
+        while not cleanup.done():
+            try:
+                await asyncio.shield(cleanup)
+            except asyncio.CancelledError:
+                cancelled = True
+        cleanup.result()
+        if cancelled:
+            raise asyncio.CancelledError
 
 
 def create_app(lifespan_context: Any = lifespan) -> FastAPI:

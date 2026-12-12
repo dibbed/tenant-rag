@@ -368,10 +368,20 @@ class TestApiRealIntegration:
         real_app = create_app()
         with TestClient(real_app) as client:
             resp = client.get("/health")
-            assert resp.status_code == status.HTTP_200_OK
             data = resp.json()
-            assert data["status"] in ["healthy", "degraded"]
             assert "components" in data
+            # This real lifecycle uses the configured model; offline or
+            # unavailable dependencies must not falsely report readiness.
+            required = {"rag_service", "vector_store", "embedder", "qa_chain"}
+            ready = (
+                required <= set(data["components"])
+                and all(data["components"][name]["status"] == "healthy" for name in required)
+                and not data["issues"]
+            )
+            assert resp.status_code == (200 if ready else 503)
+            assert data["status"] == ("healthy" if ready else "unhealthy")
+            live = client.get("/health/live")
+            assert live.status_code == 200 and live.json() == {"status": "alive"}
 
     def test_real_text_ingest_and_query_flow(self, tmp_path):
         """Real text ingestion and query flow through RAG pipeline."""

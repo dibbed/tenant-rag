@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, Mock
 import numpy as np
 import pytest
 
+from ragbot.rag.exceptions import RetrievalError
 from ragbot.rag.retrieve import advanced_retriever as advanced_module
 from ragbot.rag.retrieve import reranker as reranker_module
 from ragbot.rag.retrieve.advanced_retriever import AdvancedRetriever
@@ -88,7 +89,9 @@ async def test_advanced_search_failure_redacts_query_and_provider_message(monkey
     monkeypatch.setattr(advanced_module, "logger", logger)
     marker = "PRIVATE_SYNTHETIC_QUERY_MARKER"
     r._basic_search = AsyncMock(side_effect=RuntimeError(marker))
-    assert await r.retrieve(marker) == []
+    with pytest.raises(RetrievalError) as error:
+        await r.retrieve(marker)
+    assert marker not in str(error.value)
     assert marker not in str(logger.mock_calls)
 
 

@@ -46,7 +46,8 @@ from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.base import BaseEmbedder
-from ragbot.rag.exceptions import EmbeddingError
+from ragbot.rag.exceptions import EmbeddingError, EmbeddingTimeoutError
+from ragbot.utils.runtime_admission import RuntimeCapacityError, provider_slot
 
 
 class OpenAIEmbedder(BaseEmbedder):
@@ -109,6 +110,20 @@ class OpenAIEmbedder(BaseEmbedder):
             dimension=self.get_embedding_dimension(),
         )
 
+    async def close(self) -> None:
+        """Close both SDK clients once after admitted operations drain."""
+        lock = getattr(self, "_cleanup_lock", None)
+        if lock is None:
+            lock = self._cleanup_lock = asyncio.Lock()
+        async with lock:
+            if getattr(self, "_clients_closed", False):
+                return
+            self._clients_closed = True
+            try:
+                await self.async_client.close()
+            finally:
+                self.client.close()
+
     def get_embedding_dimension(self) -> int:
         """Get the dimension of embeddings for the current model."""
         return self.model_configs.get(self.model_name, {}).get("dimension", 1536)
@@ -123,7 +138,7 @@ class OpenAIEmbedder(BaseEmbedder):
             async with asyncio.timeout(float(self.timeout)):
                 return await self._embed_texts(texts, **kwargs)
         except TimeoutError:
-            raise EmbeddingError(
+            raise EmbeddingTimeoutError(
                 "OpenAI embedding generation timed out", provider="openai",
                 model=self.model_name, details="TimeoutError",
             ) from None
@@ -252,6 +267,8 @@ class OpenAIEmbedder(BaseEmbedder):
 
             return completed_embeddings
 
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
             metrics_manager.record_error("embedding_generation", "openai")
             logger.error("Error generating OpenAI embeddings", error_type=type(e).__name__)
@@ -397,17 +414,18 @@ class OpenAIEmbedder(BaseEmbedder):
     ) -> CreateEmbeddingResponse:
         """At most three safe embedding attempts within one elapsed deadline."""
         attempts = max(1, min(3, int(self.max_retries)))
-        async with asyncio.timeout(float(self.timeout)):
-            for attempt in range(attempts):
-                try:
-                    return await self.async_client.embeddings.create(**request_params)
-                except Exception as error:
-                    if attempt + 1 == attempts or not self._retryable_embedding_error(error):
-                        raise
-                    delay = .25 * (2**attempt) + secrets.randbelow(101) / 1000
-                    logger.warning("Retrying transient embedding failure",
-                                   attempt=attempt + 1, error_type=type(error).__name__)
-                    await asyncio.sleep(delay)
+        with provider_slot():
+            async with asyncio.timeout(float(self.timeout)):
+                for attempt in range(attempts):
+                    try:
+                        return await self.async_client.embeddings.create(**request_params)
+                    except Exception as error:
+                        if attempt + 1 == attempts or not self._retryable_embedding_error(error):
+                            raise
+                        delay = .25 * (2**attempt) + secrets.randbelow(101) / 1000
+                        logger.warning("Retrying transient embedding failure",
+                                       attempt=attempt + 1, error_type=type(error).__name__)
+                        await asyncio.sleep(delay)
         raise AssertionError("unreachable embedding retry loop")
 
     def _make_request_with_retries_sync(
