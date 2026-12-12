@@ -1,5 +1,7 @@
 # Phase 7 stable progress
 
+**Current: G00-G03 PASSED. Stage 04 ACTIVE; P7-04-01 reopened (IN_PROGRESS) pending exact-head cumulative CI, 20/58 terminal tasks, 4/12 gates.** Prior recovery/upgrade/crash jobs passed; full CI 48962078670 failed both Python lanes. Test-only candidate 7e125a6 passes 3/3 focused with branch coverage. [Regression evidence](docs/releases/phase7/artifacts/04/owner-ci-regression-7e125a6/qualification.json). G04 open, no version change.
+
 **Current: G00-G03 PASSED and merged PR23 at fef5c958; Stage 04 ACTIVE, P7-04-01 locally FIXED_VERIFIED, next P7-04-02. 21/58 tasks, 4/12 gates.** [Owner lifecycle audit](docs/releases/phase7/OWNER_LIFECYCLE_AUDIT.md) and [proof](docs/releases/phase7/artifacts/04/owner-lifecycle-65db6a5/qualification.json). Final 41/41, 14 real owner probes; actual recovery/cumulative CI pending, no G04. Public package versions unchanged.
 
 **Current: G00-G03 PASSED. Stage 03 complete within the managed reference scope; 20/58 tasks, 4/12 gates. Stage 04 unlocked, not started.** [Migration and recovery acceptance](docs/releases/phase7/MIGRATION_AND_RECOVERY.md) on exact product d9d29a7. Public beta 2.0.0b2 and stable 1.0.0 unchanged; PR 23 integration requires current protected checks. No stable certification.
