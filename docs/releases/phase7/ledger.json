@@ -2689,6 +2689,7 @@
             "ragbot/rag/embeddings/huggingface_embedder.py",
             "ragbot/rag/embeddings/openai_embedder.py",
             "ragbot/rag/embeddings/st_embedder.py",
+            "ragbot/rag/embeddings/validation.py",
             "ragbot/rag/exceptions.py",
             "ragbot/rag/qa/chain.py",
             "ragbot/rag/retrieve/advanced_retriever.py",
@@ -2709,6 +2710,7 @@
             "tests/evaluation/test_cross_tenant_rerank_runtime.py",
             "tests/integration/test_phase7_mutation_fence.py",
             "tests/security/suite_manifest.json",
+            "tests/security/test_remaining_runtime_bounds.py",
             "tests/security/test_runtime_admission_shutdown.py",
             "tests/unit/test_embeddings_openai.py",
             "tests/unit/test_performance_integration.py",
@@ -2724,9 +2726,11 @@
             "ragbot/rag/embeddings/huggingface_embedder.py",
             "ragbot/rag/embeddings/openai_embedder.py",
             "ragbot/rag/embeddings/st_embedder.py",
+            "ragbot/rag/embeddings/validation.py",
             "ragbot/rag/exceptions.py",
             "ragbot/rag/qa/chain.py",
             "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/rag/retrieve/hybrid_search.py",
             "ragbot/rag/retrieve/query_expansion.py",
             "ragbot/rag/retrieve/reranker.py",
             "ragbot/services/integration_service.py",
@@ -2744,11 +2748,12 @@
             "tests/security/test_health_probe_bounds.py",
             "tests/security/test_native_inference_bounds.py",
             "tests/security/test_provider_budget.py",
+            "tests/security/test_remaining_runtime_bounds.py",
             "tests/security/test_runtime_admission_shutdown.py",
             "tests/verification/test_container_check.py"
           ],
-          "red_evidence": "artifacts/04/readiness-runtime-2f0890c/qualification.json",
-          "green_evidence": "artifacts/04/readiness-runtime-2f0890c/qualification.json",
+          "red_evidence": "artifacts/04/remaining-runtime-0ccb430/qualification.json",
+          "green_evidence": "artifacts/04/remaining-runtime-0ccb430/qualification.json",
           "commands": [
             "pytest tests/security/test_health_probe_bounds.py (red then green)",
             "pytest tests/unit tests/integration -k health",
@@ -2758,7 +2763,8 @@
             "isolated native thread barrier red/green; focused reranker, query expansion, mutation and lifecycle pytest 92 pass/1 skip; security manifest update/check; Ruff; full blocking MyPy/Bandit; secret scan and staged digest verification",
             "isolated actual SDK MockTransport provider deadline/retry regressions and lazy batch worker red/green; 181 pass/1 skip; official security manifest update/check; Ruff, blocking MyPy/Bandit, secret scan and staged digest verification",
             "Admission/shutdown red/green, focused 218 pass/1 skip/1 offline deselection, final 18 security and 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes.",
-            "Readiness and remaining runtime red/green: 4 + 8 + 1 red; 167 focused pass/1 skip/1 offline deselection; final 16 container checks + actual ASGI liveness/readiness/auth and 2 recovery fixture probes, 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes."
+            "Readiness and remaining runtime red/green: 4 + 8 + 1 red; 167 focused pass/1 skip/1 offline deselection; final 16 container checks + actual ASGI liveness/readiness/auth and 2 recovery fixture probes, 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes.",
+            "7 red regressions, 168 focused passes/1 skip/1 offline deselection, 40 WSL passes, blocking static checks and manifest 554; staged hashes and secret scan."
           ],
           "assertions": [
             "The reachable Telegram probe no longer owns a thread pool per call: three probes construct at most one pool.",
@@ -2777,7 +2783,11 @@
             "Shutdown rejects new readiness/admission and waits admitted readiness probe before closing dependencies.",
             "Service embedding failures preserve overload/timeout/provider classification; reject malformed/nonfinite/misaligned/nonzero-invalid vectors; ingest propagates typed failure after previous compensation and HTTP maps 503/504.",
             "Local vector-store search bounded to one attempt; storage fence errors not blindly retried.",
-            "AsyncProcessor executor submission bounded by max_workers active and max_workers waiting; native permit survives caller cancellation; pool drained before close."
+            "AsyncProcessor executor submission bounded by max_workers active and max_workers waiting; native permit survives caller cancellation; pool drained before close.",
+            "Ollama uses configured URL and nonstreaming HTTP request, transport and elapsed deadlines, provider admission and owned connection close; no generation retry.",
+            "Common vector validator used before service, advanced basic and hybrid semantic search; confidence helper rejects missing/invalid vectors and does not invent fallback scores.",
+            "Aggregate bounded_map reserves at most 32 worker slots per loop, max 16 per invocation and 10000 items, drains workers before returning capacity; oversized sequences rejected before processing; streaming iterables may have processed earlier items when limit reached.",
+            "Configured chunk count enforced before provider embedding."
           ],
           "limitations": [
             "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
@@ -2803,9 +2813,13 @@
             "Credential-free Docker healthcheck intentionally changed from readiness to liveness; default smoke now proves alive + explicit unready models with healthy store/orchestrator, not serving model readiness. Actual Docker and PostgreSQL recovery not executed locally.",
             "Local real model ingest/query test remains excluded from focused offline test only, retained in CI. Prior baseline reproduced missing HF model; local provider probe fixture checks are synthetic.",
             "Remaining P7-04-04: Ollama transport uses unbounded SDK default and ignores configured base URL; advanced/hybrid embedding validation and total retrieval/deadline audit; synchronous model/dimension paths, input chunk and aggregate batch-memory bounds; startup/shutdown edge review. Native cancellation does not stop noncooperative work.",
-            "P7-04-05 observability and failure classification remain pending; no G04 promotion, merge, release or version change."
+            "P7-04-05 observability and failure classification remain pending; no G04 promotion, merge, release or version change.",
+            "Conservative limits not load measured; caller-owned input/result byte sizes and upstream chunk creation not fully bounded by count limits.",
+            "Ollama test uses real HTTPX MockTransport; no real Ollama model/server qualified. Async cancellation does not stop remote provider compute.",
+            "Remaining review of managed request total deadline, hybrid failure fallback, optional model lifecycle and repeated cancellation; P7-04-05 not yet accepted. Exact new head CI required.",
+            "No G04 promotion, merge, version change or release."
           ],
-          "commit_sha": "2f0890c74a267f9ab359c4aa5c5925af90219b80",
+          "commit_sha": "0ccb430b1922fc31c1affabce319455c10466391",
           "ci_run_ids": [
             48976724218,
             49000798982,
@@ -2822,7 +2836,12 @@
             49006129378,
             49006133802,
             49006129345,
-            49006129437
+            49006129437,
+            49009592912,
+            49009592996,
+            49009586700,
+            49009586702,
+            49009586706
           ],
           "artifacts": [
             "artifacts/04/health-probe-bounds/qualification.json",
@@ -2830,9 +2849,10 @@
             "artifacts/04/provider-batch-29ed067/qualification.json",
             "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
             "artifacts/04/readiness-runtime-2f0890c/qualification.json",
-            "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md"
+            "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md",
+            "artifacts/04/remaining-runtime-0ccb430/qualification.json"
           ],
-          "next_action": "Qualify actual container and coordinated PostgreSQL recovery on exact new head; complete remaining P7-04-04 before P7-04-05. G04 ACTIVE.",
+          "next_action": "Qualify cumulative CI; finish remaining runtime acceptance checks, then P7-04-05 and G04.",
           "depends_on": "P7-04-03"
         },
         {
@@ -2869,7 +2889,8 @@
         "artifacts/04/provider-batch-29ed067/qualification.json",
         "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
         "artifacts/04/readiness-runtime-2f0890c/qualification.json",
-        "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md"
+        "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md",
+        "artifacts/04/remaining-runtime-0ccb430/qualification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -2926,6 +2947,10 @@
         {
           "date": "2026-12-12T18:22:55.609989+00:00",
           "decision": "Prior head 123268b failed actual container and coordinated recovery readiness; 2f0890c74a267f9ab359c4aa5c5925af90219b80 local readiness/runtime qualification partial. G04 ACTIVE; P7-04-04 IN_PROGRESS; 23/58 terminal; exact-head CI and remaining audits required."
+        },
+        {
+          "date": "2026-12-12T19:08:37.364973+00:00",
+          "decision": "Prior ecfb46e all five workflows passed including actual Docker and both coordinated recovery jobs; 0ccb430b1922fc31c1affabce319455c10466391 local runtime checkpoint verified, G04 ACTIVE, 23/58 terminal."
         }
       ]
     },

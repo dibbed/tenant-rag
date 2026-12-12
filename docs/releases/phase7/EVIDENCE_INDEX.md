@@ -880,3 +880,5 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [qualification.json](artifacts/04/readiness-runtime-2f0890c/qualification.json) SHA-256 `f09863b114db92c4c38dbdf813a1fa065998e547762dce60e78c5a64622ccdf8`
 
 - [READINESS_CONTRACT.md](artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md) SHA-256 `fa5df3dfd504ddea0665a44a3e7be244e78b4cf620a601cba050b61e9e5122d5`
+
+- [qualification.json](artifacts/04/remaining-runtime-0ccb430/qualification.json) SHA-256 `bf78faf64303f5db563bedc317bf75839861d1ee570c4de8ed20f1c41d9ab19b`
