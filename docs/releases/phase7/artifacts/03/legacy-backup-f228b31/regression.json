@@ -1,0 +1,323 @@
+{
+  "status": "partial_verified",
+  "task": "P7-03-03",
+  "source_sha": "f228b31c19b5041d8d0841317afd1ea88d203142",
+  "baseline_sha": "28ac9f9",
+  "red": {
+    "tests": 3,
+    "failures": 3,
+    "errors": 0,
+    "skipped": 0,
+    "nodes": [
+      {
+        "test": "tests.integration.test_phase7_backup_legacy_safety::test_duplicate_backend_archive_refused",
+        "result": "failure"
+      },
+      {
+        "test": "tests.integration.test_phase7_backup_legacy_safety::test_restore_without_destination_refused",
+        "result": "failure"
+      },
+      {
+        "test": "tests.integration.test_phase7_backup_legacy_safety::test_restore_duplicate_destination_backend_refused",
+        "result": "failure"
+      }
+    ]
+  },
+  "green": {
+    "tests": 9,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "nodes": [
+      {
+        "test": "tests.integration.test_phase7_backup_legacy_safety::test_duplicate_backend_archive_refused",
+        "result": "pass"
+      },
+      {
+        "test": "tests.integration.test_phase7_backup_legacy_safety::test_restore_without_destination_refused",
+        "result": "pass"
+      },
+      {
+        "test": "tests.integration.test_phase7_backup_legacy_safety::test_restore_duplicate_destination_backend_refused",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_create_encrypted_backup",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_verify_backup_integrity",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_list_backups",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_delete_backup",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_restore_from_backup",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_secure_backup_tenant_isolation_manifest_and_hmac",
+        "result": "pass"
+      }
+    ]
+  },
+  "broad": {
+    "tests": 55,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "nodes": [
+      {
+        "test": "tests.integration.test_phase7_backup_legacy_safety::test_duplicate_backend_archive_refused",
+        "result": "pass"
+      },
+      {
+        "test": "tests.integration.test_phase7_backup_legacy_safety::test_restore_without_destination_refused",
+        "result": "pass"
+      },
+      {
+        "test": "tests.integration.test_phase7_backup_legacy_safety::test_restore_duplicate_destination_backend_refused",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestEncryptionManager::test_encrypt_decrypt_document",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestEncryptionManager::test_encrypt_decrypt_embeddings",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestEncryptionManager::test_key_rotation",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestEncryptionManager::test_get_key_info",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestEncryptionManager::test_list_keys",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestEncryptionManager::test_get_encryption_stats",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestEncryptionManager::test_set_active_key",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestKeyManager::test_generate_key",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestKeyManager::test_store_retrieve_key",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestKeyManager::test_revoke_key",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestKeyManager::test_rotate_key",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestKeyManager::test_list_keys",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestKeyManager::test_get_key_statistics",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_create_encrypted_backup",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_verify_backup_integrity",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_list_backups",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_delete_backup",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestSecureBackupManager::test_restore_from_backup",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestIntegration::test_encryption_with_key_management",
+        "result": "pass"
+      },
+      {
+        "test": "tests.unit.test_security.TestIntegration::test_backup_with_encryption",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_deactivated_user_api_key_rejected_even_with_warm_cache",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_role_downgrade_revokes_sessions_and_prunes_api_key_permissions",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_expired_api_key_boundary_and_rotated_hash_cache_miss",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_cli_security_and_tenant_reset_parser_and_execution",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_cache_manager_tenant_isolation_and_scoped_reset",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_redis_cache_clear_preserves_rate_limit_keys_and_masks_url",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_qdrant_and_faiss_stores_partition_per_tenant",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_documents_endpoints_return_503_on_tenant_storage_error",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_document_service_blocks_ssrf_and_traversal_paths",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[CON]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[con]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[PrN]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[aux]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[NUL]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[COM1]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[com9]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[LPT1]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[\\uff54\\uff45\\uff4e\\uff41\\uff4e\\uff54]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[a/b]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[..]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_tenant_id_rejects_windows_reserved_and_non_ascii[]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_property_tenant_id_and_filename_sanitization_invariants",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_url_guard_blocks_ipv6_zone_ids[http://[::1%25eth0]/]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_url_guard_blocks_ipv6_zone_ids[http://[fe80::1%eth0]/]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_url_guard_blocks_ipv6_zone_ids[https://[::ffff:127.0.0.1%25lo0]/]",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_fetch_text_enforces_size_limit_content_type_and_redirect_header_strip",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_secure_backup_tenant_isolation_manifest_and_hmac",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_logger_redacts_secrets_and_disables_diagnose",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_prompt_trust_boundary_separates_roles_and_fences_documents",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_rag_service_drops_cross_tenant_citations",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_key_manager_uses_authenticated_aes_gcm_and_blocks_traversal",
+        "result": "pass"
+      },
+      {
+        "test": "tests.security.test_phase4_1_security_hardening::test_settings_production_validation_rejects_test_creds_and_sqlite",
+        "result": "pass"
+      }
+    ]
+  },
+  "shell_red": {
+    "original_count": 12,
+    "preserved": 8,
+    "deleted": 4,
+    "exit": 0
+  },
+  "shell_green": {
+    "original_count": 12,
+    "preserved": 12,
+    "duplicate_name_refused": true,
+    "traversal_name_refused": true
+  },
+  "static": {
+    "ruff": "pass",
+    "bash_syntax": "pass",
+    "git_diff_check": "pass",
+    "secret_scan": "pass"
+  },
+  "limitations": [
+    "Legacy vector archives only, not a consistent PostgreSQL+FAISS deployment snapshot",
+    "No restore atomicity or actual inserted-count acknowledgment certification; existing CLI restore with no explicit destination now refuses instead of false success",
+    "Shell archives unencrypted; requires protected host storage, no production recommendation",
+    "No RPO/RTO, key custody, full snapshot scope, concurrent writer or actual PostgreSQL restore certification",
+    "No full cumulative CI or native Windows run for this checkpoint"
+  ]
+}

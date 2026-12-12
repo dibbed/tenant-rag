@@ -1,3 +1,5 @@
 # Phase 7 stable progress
 
 G00, G01 and G02 PASSED. Stage 03 ACTIVE, P7-03-01 and P7-03-02 FIXED_VERIFIED, P7-03-03 IN_PROGRESS; 17/58 tasks terminal, 3/12 gates passed. Public beta 2.0.0b2 remains immutable; stable 1.0.0 remains latest stable. Actual migration from both published packages passes at 138ed2f (CI 3/3, PostgreSQL 23/23, local focused 76/76; 32 constraints and 16 indexes identical per lane). Operational encrypted backup/restore, crash acknowledgment and cross-store reconciliation remain pending. No G03 certification. [Ledger](docs/releases/phase7/ledger.json) | [Migration](docs/releases/phase7/MIGRATION_QUALIFICATION.md) | [Verification](docs/releases/phase7/artifacts/03/actual-upgrade-138ed2f/qualification.json).
+
+P7-03-03 partial: legacy backup safety audit and regressions at f228b31 (55/55 local; 12/12 prior synthetic archives preserved). Complete coordinated PostgreSQL+FAISS snapshot/restore remains pending. [Audit](docs/releases/phase7/BACKUP_RECOVERY_AUDIT.md).

@@ -420,3 +420,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [verification.json](artifacts/03/actual-upgrade-138ed2f/stable/verification.json) SHA-256 `e525d584683ffadac7fae11fd9733fbcc5db480e066991b81f6226ffbc65cd15`
 
 - [MIGRATION_QUALIFICATION.md](MIGRATION_QUALIFICATION.md) SHA-256 `7c7c55d6b76ed9f89b046f8c94307011d290aaf0366e593244399bedc847f308`
+
+- [regression.json](artifacts/03/legacy-backup-f228b31/regression.json) SHA-256 `f7e7eeae8630c237dfc9bc96c0224e8aa2e7b6e3c2950b0d06607b901b9ee9f9`
+
+- [BACKUP_RECOVERY_AUDIT.md](BACKUP_RECOVERY_AUDIT.md) SHA-256 `b407c53138820c4441f0effbb3d353a2bdfe8e1058a5e47a9b12a4f96c14e83a`
