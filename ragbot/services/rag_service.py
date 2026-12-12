@@ -48,6 +48,7 @@ from ragbot.rag import (
     SearchResult,
     VectorDocument,
 )
+from ragbot.rag.embeddings.validation import validate_embedding_batch
 from ragbot.rag.error_handling import (
     ErrorContext,
 )
@@ -1263,6 +1264,8 @@ class RAGService:
             logger.debug(f"Document chunked into {len(chunks)} chunks")
 
             # Step 3: Generate embeddings
+            if len(chunks) > settings.rag.max_chunks_per_document:
+                raise DocumentProcessingError("Document chunk limit exceeded")
             chunk_texts = [chunk.text for chunk in chunks]
             embeddings = await self._generate_embeddings(chunk_texts)
             logger.debug(f"Generated embeddings for {len(embeddings)} chunks")
@@ -1476,25 +1479,6 @@ class RAGService:
         except Exception as e:
             raise DocumentProcessingError(f"Failed to chunk document: {e!s}") from e
 
-    @staticmethod
-    def _validate_embedding_batch(vectors: list[list[float]], expected: int) -> None:
-        """Reject missing, misaligned, nonfinite or unusable provider vectors."""
-        if not isinstance(vectors, list) or len(vectors) != expected or not vectors:
-            raise EmbeddingError("Embedding response count mismatch")
-        dimension = len(vectors[0]) if isinstance(vectors[0], list) else 0
-        if not dimension:
-            raise EmbeddingError("Embedding response dimension invalid")
-        for vector in vectors:
-            if not isinstance(vector, list) or len(vector) != dimension:
-                raise EmbeddingError("Embedding response dimension mismatch")
-            try:
-                valid = all(type(x) in (float, int) and math.isfinite(x) for x in vector)
-                nonzero = any(x != 0 for x in vector)
-            except (TypeError, OverflowError):
-                valid = nonzero = False
-            if not valid or not nonzero:
-                raise EmbeddingError("Embedding response contains invalid values")
-
     async def _generate_embeddings(self, texts: list[str]) -> list[list[float]]:
         """Generate embeddings for text chunks."""
         if not self.embedder:
@@ -1512,7 +1496,7 @@ class RAGService:
             res = await asyncio.wait_for(
                 self.embedder.embed_texts(texts), timeout=timeout
             )
-            self._validate_embedding_batch(res, len(texts))
+            validate_embedding_batch(res, len(texts))
             with contextlib.suppress(Exception):
                 logger.info(
                     "Embeddings generated",

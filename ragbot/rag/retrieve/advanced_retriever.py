@@ -3,7 +3,6 @@
 """
 
 import asyncio
-import contextlib
 import hashlib
 import json
 import time
@@ -16,6 +15,7 @@ from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.base import BaseEmbedder
+from ragbot.rag.embeddings.validation import validate_embedding_batch
 from ragbot.rag.exceptions import EmbeddingError, RetrievalError, TenantStorageError
 from ragbot.rag.store.base import (
     BaseVectorStore,
@@ -472,10 +472,12 @@ class AdvancedRetriever:
     async def _basic_search(self, query: str, top_k: int) -> list[VectorDocument]:
         """جستجوی پایه"""
         if not self.embedder:
-            return []
+            raise EmbeddingError("Retrieval embedder unavailable")
 
         # تولید جاسازی پرسش
-        query_embedding = await self.embedder.embed_texts([query])
+        async with asyncio.timeout(60.0):
+            query_embedding = await self.embedder.embed_texts([query])
+        validate_embedding_batch(query_embedding, 1)
 
         # جستجو در ذخیره‌گاه برداری
         search_result = await self.vector_store.search(query_embedding[0], top_k=top_k)
@@ -556,55 +558,30 @@ class AdvancedRetriever:
     async def _calculate_confidence_scores_batch(
         self, query: str, results: list[VectorDocument]
     ) -> list[float]:
-        """محاسبه امتیازات اطمینان با batch processing برای کارایی بهتر"""
-        if not self.embedder or not results:
-            return [0.5] * len(results)
-
+        """Return observed cosine scores, never fabricated fallback values."""
+        if not results:
+            return []
+        if not self.embedder:
+            raise EmbeddingError("Confidence embedder unavailable")
         try:
-            # تولید جاسازی پرسش
-            query_embedding = await self.embedder.embed_texts([query])
-
-            # Batch embedding برای همه اسناد
-            doc_contents = [doc.content for doc in results]
-            doc_embeddings = await self.embedder.embed_texts(doc_contents)
-
-            # محاسبه شباهت کسینوسی برای همه اسناد
-            confidence_scores = []
-            for doc_embedding in doc_embeddings:
-                similarity = self._cosine_similarity(query_embedding[0], doc_embedding)
-                confidence_scores.append(similarity)
-
-            return confidence_scores
-
-        except Exception as e:
-            logger.warning(f"Batch confidence calculation failed, using fallback: {e}")
-            # Fallback: محاسبه تکی
-            return await self._calculate_confidence_scores_fallback(query, results)
+            async with asyncio.timeout(60.0):
+                query_embedding = await self.embedder.embed_texts([query])
+                validate_embedding_batch(query_embedding, 1)
+                doc_embeddings = await self.embedder.embed_texts([doc.content for doc in results])
+                validate_embedding_batch(doc_embeddings, len(results))
+            if len(doc_embeddings[0]) != len(query_embedding[0]):
+                raise EmbeddingError("Confidence embedding dimension mismatch")
+            return [self._cosine_similarity(query_embedding[0], vector) for vector in doc_embeddings]
+        except (EmbeddingError, RuntimeCapacityError, TimeoutError):
+            raise
+        except Exception as error:
+            raise EmbeddingError("Confidence embedding failed", details=type(error).__name__) from None
 
     async def _calculate_confidence_scores_fallback(
         self, query: str, results: list[VectorDocument]
     ) -> list[float]:
-        """Fallback برای محاسبه confidence scores"""
-        if not self.embedder:
-            return [0.5] * len(results)
-
-        try:
-            query_embedding = await self.embedder.embed_texts([query])
-            confidence_scores = []
-
-            for result in results:
-                similarity = 0.5  # Fallback score
-                with contextlib.suppress(Exception):
-                    doc_embedding = await self.embedder.embed_texts([result.content])
-                    similarity = self._cosine_similarity(
-                        query_embedding[0], doc_embedding[0]
-                    )
-                confidence_scores.append(similarity)
-
-            return confidence_scores
-
-        except Exception:
-            return [0.5] * len(results)
+        """Compatibility entry point; no fabricated scores or blind retries."""
+        return await self._calculate_confidence_scores_batch(query, results)
 
     def _cosine_similarity(self, vec1: list[float], vec2: list[float]) -> float:
         """محاسبه شباهت کسینوسی با numpy"""

@@ -4,6 +4,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import contextlib
 import math
 from collections import Counter
@@ -13,6 +14,8 @@ from typing import TYPE_CHECKING, TypedDict
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
+from ragbot.rag.embeddings.validation import validate_embedding_batch
+from ragbot.rag.exceptions import EmbeddingError
 from ragbot.rag.store.base import filter_tenant_candidates
 from ragbot.rag.text_normalization import tokenize_for_search
 
@@ -225,11 +228,12 @@ class HybridRetriever:
     async def _semantic_search(self, query: str, top_k: int) -> list[VectorDocument]:
         """جستجوی معنایی"""
         if not self.embedder:
-            logger.warning("Semantic search skipped: embedder is not initialized")
-            return []
+            raise EmbeddingError("Semantic search embedder unavailable")
 
         # تولید جاسازی پرسش
-        query_embedding = await self.embedder.embed_texts([query])
+        async with asyncio.timeout(60.0):
+            query_embedding = await self.embedder.embed_texts([query])
+        validate_embedding_batch(query_embedding, 1)
 
         # جستجو در ذخیره‌گاه برداری (duck-typing امن)
         result = await self.vector_store.search(query_embedding[0], top_k=top_k)
@@ -276,7 +280,9 @@ class HybridRetriever:
                     self._indexed_doc_count = len(self.keyword_store.documents)
             elif self.embedder:
                 general_query = "document text content"
-                query_embedding = await self.embedder.embed_texts([general_query])
+                async with asyncio.timeout(60.0):
+                    query_embedding = await self.embedder.embed_texts([general_query])
+                validate_embedding_batch(query_embedding, 1)
                 search_result = await self.vector_store.search(
                     query_embedding[0], top_k=min(1000, limit)
                 )

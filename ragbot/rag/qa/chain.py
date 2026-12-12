@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
     from ragbot.rag.retrieve.retriever import DocumentRetriever
 
+import httpx
 import numpy as np
 
 try:
@@ -36,7 +37,7 @@ except ImportError:
 try:
     import ollama
 
-    OLLAMA_AVAILABLE = True
+    OLLAMA_AVAILABLE = ollama is not None
 except ImportError:
     OLLAMA_AVAILABLE = False
 
@@ -617,50 +618,37 @@ class QAChain:
         return await self._make_api_request(prompt, "OpenRouter", **kwargs)
 
     async def _generate_ollama_answer(self, prompt: str, **kwargs: Any) -> str:
-        """Generate answer using Ollama local LLM."""
+        """Bound the actual HTTP request, without retrying ambiguous generation."""
+        timeout = float(settings.llm.timeout)
         try:
-            max_tokens = kwargs.get("max_tokens", self.max_tokens)
-            temperature = kwargs.get("temperature", self.temperature)
-
-            def _run() -> str:
-                try:
-                    response = ollama.generate(
-                        model=self.model_name,
-                        prompt=prompt,
-                        options={
-                            "temperature": temperature,
-                            "num_predict": max_tokens if max_tokens else 512,
-                        },
-                    )
-                    if isinstance(response, Mapping):
-                        return str(response.get("response", ""))
-
-                    parts: list[str] = []
-                    for chunk in response:
-                        if isinstance(chunk, Mapping):
-                            part = chunk.get("response")
-                            if part:
-                                parts.append(str(part))
-                    return "".join(parts)
-                except Exception as e:
-                    raise LLMError(
-                        f"Ollama generation failed: {e!s}",
-                        provider="ollama",
-                        model=self.model_name,
-                    ) from e
-
-            # Run in thread pool to avoid blocking
-            answer = await run_native(_run, timeout=float(settings.llm.timeout))
-            return answer
-
+            with provider_slot():
+                async with httpx.AsyncClient(
+                    timeout=timeout, follow_redirects=False, trust_env=False,
+                ) as client:
+                    async with asyncio.timeout(timeout):
+                        response = await client.post(
+                            self.ollama_base_url.rstrip("/") + "/api/generate",
+                            json={
+                                "model": self.model_name, "prompt": prompt, "stream": False,
+                                "options": {
+                                    "temperature": kwargs.get("temperature", self.temperature),
+                                    "num_predict": kwargs.get("max_tokens", self.max_tokens) or 512,
+                                },
+                            },
+                        )
+                        response.raise_for_status()
+                        body = response.json()
+                        answer = body.get("response") if isinstance(body, dict) else None
+                        if not isinstance(answer, str) or not answer.strip() or body.get("done") is not True:
+                            raise LLMError("Ollama returned an invalid answer", provider="ollama")
+                        return answer
         except (RuntimeCapacityError, TimeoutError):
             raise
-        except Exception as e:
-            raise LLMError(
-                f"Ollama answer generation failed: {e!s}",
-                provider="ollama",
-                model=self.model_name,
-            ) from e
+        except httpx.TimeoutException:
+            raise ModelTimeoutError("Ollama deadline exceeded", provider="ollama") from None
+        except Exception as error:
+            raise LLMError("Ollama generation failed", provider="ollama",
+                           details=type(error).__name__) from None
 
     async def _generate_hf_local_answer(self, prompt: str, **kwargs: Any) -> str:
         """Generate answer locally with transformers pipeline (HF)."""
