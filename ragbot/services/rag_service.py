@@ -74,6 +74,7 @@ from ragbot.utils.runtime_admission import (
     RuntimeCapacityError,
 )
 
+QUERY_DEADLINE_SECONDS = 90.0
 _CacheValueT = TypeVar("_CacheValueT")
 
 
@@ -1571,7 +1572,11 @@ class RAGService:
         if tenant_id is not None:
             validate_tenant_id(tenant_id)
         with self._admission().admit(tenant_id):
-            return await self._query_documents_admitted(question, lang, top_k, similarity_threshold, tenant_id, conversation_history)
+            async with asyncio.timeout(QUERY_DEADLINE_SECONDS):
+                return await self._query_documents_admitted(
+                    question, lang, top_k, similarity_threshold, tenant_id,
+                    conversation_history,
+                )
 
     async def _query_documents_admitted(
         self,

@@ -7,6 +7,7 @@ from __future__ import annotations
 import asyncio
 import contextlib
 import math
+import time
 from collections import Counter
 from dataclasses import replace
 from typing import TYPE_CHECKING, TypedDict
@@ -15,9 +16,10 @@ from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.validation import validate_embedding_batch
-from ragbot.rag.exceptions import EmbeddingError
+from ragbot.rag.exceptions import EmbeddingError, RetrievalError, VectorStoreError
 from ragbot.rag.store.base import filter_tenant_candidates
 from ragbot.rag.text_normalization import tokenize_for_search
+from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 from .fusion import Candidate, fuse
 
@@ -46,6 +48,10 @@ def _resolve_doc_id(doc: VectorDocument) -> str:
         return str(explicit_id)
     meta = getattr(doc, "metadata", {}) or {}
     return f"{meta.get('source', '')}_{meta.get('chunk_id', '')}"
+
+
+class KeywordIndexUnavailable(RetrievalError):
+    """Only local optional lexical indexing failed; store reads succeeded."""
 
 
 class HybridRetriever:
@@ -99,6 +105,7 @@ class HybridRetriever:
         Returns:
             لیست اسناد مرتبط
         """
+        started = time.monotonic()
         cfg = settings.advanced_retrieval
         if cfg.experimental_fusion != "legacy":
             if min_hybrid_score != 0:
@@ -136,9 +143,27 @@ class HybridRetriever:
 
         # جستجوی کلیدواژه‌ای (اگر فعال باشد)
         if self.keyword_search_enabled:
-            keyword_results = filter_tenant_candidates(
-                await self._keyword_search(query, top_k), self.tenant_id
-            )
+            try:
+                keyword_results = filter_tenant_candidates(
+                    await self._keyword_search(query, top_k), self.tenant_id
+                )
+            except KeywordIndexUnavailable:
+                # A local optional index failure may degrade to actual dense
+                # results. Never reinterpret a storage/authority failure as this.
+                logger.warning("Keyword index unavailable; using dense results")
+                metrics_manager.record_query_processing(
+                    "hybrid_search", "partial_success",
+                    retrieval_duration=time.monotonic() - started,
+                )
+                degraded = []
+                for doc in semantic_results[:top_k]:
+                    metadata = dict(doc.metadata or {})
+                    metadata["hybrid_breakdown"] = {
+                        "degraded_reason": "keyword_index_unavailable",
+                        "final_hybrid_score": doc.score,
+                    }
+                    degraded.append(replace(doc, metadata=metadata))
+                return degraded
         else:
             keyword_results = []
 
@@ -178,7 +203,7 @@ class HybridRetriever:
             metrics_manager.record_query_processing(
                 "hybrid_search",
                 "success",
-                retrieval_duration=0.0,
+                retrieval_duration=time.monotonic() - started,
             )
         return final
 
@@ -249,51 +274,68 @@ class HybridRetriever:
         current_count: int | None = None
         count_fn = getattr(self.vector_store, "count", None)
         if callable(count_fn):
-            with contextlib.suppress(Exception):
+            try:
                 raw_count = count_fn()
                 if hasattr(raw_count, "__await__"):
                     raw_count = await raw_count
                 current_count = int(raw_count)
+            except NotImplementedError:
+                # Count is an optional freshness optimization.
+                pass
+            except (VectorStoreError, RuntimeCapacityError, TimeoutError):
+                raise
+            except Exception as error:
+                raise RetrievalError("Keyword corpus count failed",
+                                     details=type(error).__name__) from None
 
-        # Refresh keyword index if empty or out of sync with vector store size
         if not self.keyword_store.documents or (
             current_count is not None
             and self._indexed_doc_count is not None
             and current_count != self._indexed_doc_count
         ):
-            self.keyword_store.clear()
-            with contextlib.suppress(Exception):
-                await self._populate_keyword_store(limit=5000)
-
-        results = await self.keyword_store.search(keywords, k=top_k)
-        return results
+            self.invalidate_keyword_store()
+            await self._populate_keyword_store(limit=5000)
+        try:
+            return await self.keyword_store.search(keywords, k=top_k)
+        except (VectorStoreError, RuntimeCapacityError, TimeoutError):
+            raise
+        except Exception as error:
+            self.invalidate_keyword_store()
+            raise KeywordIndexUnavailable("Local keyword search failed",
+                                          details=type(error).__name__) from None
 
     async def _populate_keyword_store(self, limit: int = 5000) -> None:
-        """پر کردن keyword store با اسناد موجود در vector store"""
+        """Read the scoped corpus before touching the optional local index."""
         try:
             if hasattr(self.vector_store, "get_all_documents"):
                 documents = await self.vector_store.get_all_documents()
-                if documents:
-                    await self.keyword_store.add_documents(
-                        self._scope_candidates(list(documents))[:limit]
-                    )
-                    self._indexed_doc_count = len(self.keyword_store.documents)
             elif self.embedder:
-                general_query = "document text content"
                 async with asyncio.timeout(60.0):
-                    query_embedding = await self.embedder.embed_texts([general_query])
+                    query_embedding = await self.embedder.embed_texts(["document text content"])
                 validate_embedding_batch(query_embedding, 1)
                 search_result = await self.vector_store.search(
                     query_embedding[0], top_k=min(1000, limit)
                 )
-                docs = search_result.documents
-                if docs:
-                    await self.keyword_store.add_documents(
-                        self._scope_candidates(docs)[:limit]
-                    )
-                    self._indexed_doc_count = len(self.keyword_store.documents)
-        except Exception:
-            self.keyword_search_enabled = False
+                documents = search_result.documents
+            else:
+                raise EmbeddingError("Keyword corpus embedder unavailable")
+        except (VectorStoreError, RuntimeCapacityError, TimeoutError, EmbeddingError):
+            raise
+        except Exception as error:
+            raise RetrievalError("Keyword corpus read failed",
+                                 details=type(error).__name__) from None
+        try:
+            await self.keyword_store.add_documents(
+                self._scope_candidates(list(documents))[:limit]
+            )
+            self._indexed_doc_count = len(self.keyword_store.documents)
+        except (VectorStoreError, RuntimeCapacityError, TimeoutError):
+            self.invalidate_keyword_store()
+            raise
+        except Exception as error:
+            self.invalidate_keyword_store()
+            raise KeywordIndexUnavailable("Local keyword index build failed",
+                                          details=type(error).__name__) from None
 
     async def _combine_results(
         self,

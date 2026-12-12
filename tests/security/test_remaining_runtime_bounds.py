@@ -158,3 +158,71 @@ async def test_ingest_chunk_limit_is_enforced_before_embedding(monkeypatch):
     result = await service.ingest_document("synthetic", "text")
     assert not result.success
     service._generate_embeddings.assert_not_awaited()
+
+async def test_whole_query_deadline_releases_admission(monkeypatch):
+    from ragbot.services import rag_service
+    monkeypatch.setattr(rag_service, "QUERY_DEADLINE_SECONDS", .05, raising=False)
+    service = object.__new__(RAGService)
+    entered, cancelled = asyncio.Event(), asyncio.Event()
+
+    async def slow(*_args):
+        entered.set()
+        try:
+            await asyncio.sleep(10)
+        finally:
+            cancelled.set()
+
+    service._query_documents_admitted = slow
+    task = asyncio.create_task(service.query_documents("synthetic"))
+    try:
+        await asyncio.wait_for(entered.wait(), 1)
+        done, _ = await asyncio.wait([task], timeout=.5)
+        assert task in done
+        with pytest.raises(TimeoutError):
+            await task
+        assert cancelled.is_set()
+        assert service._admission().active == 0
+    finally:
+        if not task.done():
+            task.cancel()
+            await asyncio.gather(task, return_exceptions=True)
+
+
+@pytest.mark.parametrize("stage", ["count", "populate"])
+async def test_keyword_store_storage_fence_is_not_swallowed(stage):
+    from ragbot.rag.exceptions import TenantStorageError
+
+    store = Mock()
+    store.count = Mock(return_value=1)
+    store.get_all_documents = AsyncMock(return_value=[])
+    if stage == "count":
+        store.count.side_effect = TenantStorageError("PRIVATE-CANARY")
+    else:
+        store.get_all_documents.side_effect = TenantStorageError("PRIVATE-CANARY")
+    embedder = SimpleNamespace(embed_texts=AsyncMock(return_value=[[1.0]]))
+    retriever = HybridRetriever(vector_store=store, embedder=embedder)
+    with pytest.raises(TenantStorageError):
+        await retriever._keyword_search("synthetic", 1)
+    assert retriever.keyword_search_enabled is True
+
+
+async def test_keyword_index_failure_is_explicit_dense_only_and_recovers(monkeypatch):
+    monkeypatch.setattr(settings.advanced_retrieval, "experimental_fusion", "legacy")
+    doc = VectorDocument(id="d", content="synthetic", embedding=[1.0], metadata={}, score=.8)
+    store = Mock()
+    store.count = Mock(return_value=1)
+    store.get_all_documents = AsyncMock(return_value=[doc])
+    embedder = SimpleNamespace(embed_texts=AsyncMock(return_value=[[1.0]]))
+    retriever = HybridRetriever(vector_store=store, embedder=embedder)
+    retriever._semantic_search = AsyncMock(return_value=[doc])
+    original_add = retriever.keyword_store.add_documents
+    retriever.keyword_store.add_documents = AsyncMock(side_effect=RuntimeError("PRIVATE-CANARY"))
+    result = await retriever.search("synthetic", top_k=1)
+    assert result[0].id == "d"
+    assert result[0].metadata["hybrid_breakdown"]["degraded_reason"] == "keyword_index_unavailable"
+    assert "PRIVATE-CANARY" not in repr(result)
+    assert retriever.keyword_search_enabled
+    assert doc.metadata == {}
+    retriever.keyword_store.add_documents = original_add
+    result = await retriever.search("synthetic", top_k=1)
+    assert "degraded_reason" not in result[0].metadata["hybrid_breakdown"]

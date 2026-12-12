@@ -16,7 +16,12 @@ from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.base import BaseEmbedder
 from ragbot.rag.embeddings.validation import validate_embedding_batch
-from ragbot.rag.exceptions import EmbeddingError, RetrievalError, TenantStorageError
+from ragbot.rag.exceptions import (
+    EmbeddingError,
+    RetrievalError,
+    TenantStorageError,
+    VectorStoreError,
+)
 from ragbot.rag.store.base import (
     BaseVectorStore,
     VectorDocument,
@@ -313,6 +318,11 @@ class AdvancedRetriever:
 
                     successful_searches += 1
                     for doc in filter_tenant_candidates(results or [], self.tenant_id):
+                        if (
+                            ((doc.metadata or {}).get("hybrid_breakdown") or {}).get("degraded_reason")
+                            and "keyword_index_unavailable" not in retrieval_metadata["errors"]
+                        ):
+                            retrieval_metadata["errors"].append("keyword_index_unavailable")
                         doc_id = getattr(doc, "id", None)
 
                         # Deduplication بر اساس ID
@@ -329,7 +339,7 @@ class AdvancedRetriever:
                             seen_ids.add(doc_id)
                         merged.append(doc)
 
-                except (TenantStorageError, RuntimeCapacityError, EmbeddingError, TimeoutError):
+                except (VectorStoreError, RuntimeCapacityError, EmbeddingError, TimeoutError):
                     raise
                 except Exception as e:
                     logger.warning("Search failed", error_type=type(e).__name__, query_length=len(q))
@@ -460,7 +470,7 @@ class AdvancedRetriever:
 
             return final_results
 
-        except (TenantStorageError, RuntimeCapacityError, EmbeddingError, RetrievalError, TimeoutError):
+        except (VectorStoreError, RuntimeCapacityError, EmbeddingError, RetrievalError, TimeoutError):
             raise
         except Exception as e:
             metrics_manager.record_error("advanced_retrieval", "retriever")
