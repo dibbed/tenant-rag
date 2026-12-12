@@ -1,9 +1,9 @@
 {
   "task": "P7-04-03",
-  "status": "IN_PROGRESS",
+  "status": "FIXED_VERIFIED",
   "checkpoint": "cache bounds, raw-query hygiene, snapshot validation, owned-prefix clear",
   "base_sha": "d97b10829bc56d7117f900a6ae21459579524091",
-  "product_sha": null,
+  "product_sha": "c014854fbc96707e723152958ba80fb9e45f52fe",
   "environment": {
     "os": "Windows 11 (Git Bash)",
     "python": "3.12.8",
@@ -100,5 +100,5 @@
     "Query expansion and reranker caches keep raw query text in bounded in-process keys (item 8 of the inventory); documented, not changed.",
     "No paid provider call and no benchmark number is claimed in this checkpoint."
   ],
-  "next_action": "Push the checkpoint, verify the exact-head Verification Pipeline including both real Redis lanes, then mark P7-04-03 FIXED_VERIFIED and start P7-04-04."
+  "next_action": "Closed after exact-head CI 48974660391 (21/21, both real Redis lanes) and tree-identical PR merge 99a8a16f; P7-04-04 bound inference, timeouts, admission and shutdown is next."
 }

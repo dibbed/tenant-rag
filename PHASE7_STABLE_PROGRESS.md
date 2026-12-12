@@ -1,6 +1,8 @@
 # Phase 7 stable progress
 
-**Current: G00-G03 PASSED. P7-04-03 IN_PROGRESS; 22/58 terminal tasks (37.93%), 4/12 gates.** Local cache checkpoint `d618e32`: 22 new regression tests, final 128/128, manifest 452/452 collection, Ruff/MyPy/Bandit blocking pass. Actual new-code Redis failure matrix and cumulative CI pending; [audit](docs/releases/phase7/CACHE_CONTRACT_AUDIT.md) | [evidence](docs/releases/phase7/artifacts/04/cache-contract-d618e32/qualification.json). G04 ACTIVE, no version change.
+**Current: G00-G03 PASSED. P7-04-03 FIXED_VERIFIED, P7-04-04 next; 23/58 terminal tasks (39.66%), 4/12 gates.** Exact-head CI 21/21 at `c014854` with real Redis and PostgreSQL services; 1465 pass/36 registered skip/0 fail on Python 3.12; security manifest 462 with 10 added and 0 removed. [Cache inventory and audit](docs/releases/phase7/CACHE_CONTRACT_AUDIT.md) | [Evidence](docs/releases/phase7/artifacts/04/cache-bounds-d97b108/qualification.json). G04 ACTIVE; no version change.
+
+**Prior: P7-04-03 IN_PROGRESS; 22/58 terminal tasks (37.93%), 4/12 gates.** Local cache checkpoint `d618e32`: 22 new regression tests, final 128/128, manifest 452/452 collection, Ruff/MyPy/Bandit blocking pass. Actual new-code Redis failure matrix and cumulative CI pending; [audit](docs/releases/phase7/CACHE_CONTRACT_AUDIT.md) | [evidence](docs/releases/phase7/artifacts/04/cache-contract-d618e32/qualification.json). G04 ACTIVE, no version change.
 
 **Current: G00-G03 PASSED. P7-04-02 FIXED_VERIFIED; P7-04-03 IN_PROGRESS; 22/58 terminal tasks (37.93%), 4/12 gates.** Exact-head CI 21/21, 1432 passed/36 skipped per Python, security 430/430 each, actual PG 23/23, real Redis 9/9 each; package, crash/recovery and upgrades green. [Mutation acceptance](docs/releases/phase7/artifacts/04/mutation-acceptance-cf6cf68/qualification.json). G04 ACTIVE; no version change.
 

@@ -2569,7 +2569,7 @@
         },
         {
           "id": "P7-04-03",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Cache key identity and invalidation under failures",
           "scope": "Cache key identity and invalidation under failures",
           "files_read": [
@@ -2590,14 +2590,20 @@
             "ragbot/caching/memory_cache.py",
             "ragbot/caching/redis_cache.py",
             "ragbot/caching/semantic_cache.py",
+            "ragbot/caching/README.md",
+            "ragbot/outputs/metrics.py",
             "ragbot/services/rag_service.py",
+            "docs/redis_keys.md",
             "tests/evaluation/test_experimental_production_fusion.py",
+            "tests/integration/test_live_redis_research.py",
             "tests/integration/test_phase7_mutation_fence.py",
+            "tests/security/test_cache_bounds_and_import.py",
             "tests/security/suite_manifest.json",
+            "tests/unit/test_monitoring_metrics.py",
             "tests/unit/test_performance_benchmarks.py"
           ],
-          "red_evidence": "artifacts/04/cache-contract-d618e32/qualification.json",
-          "green_evidence": "artifacts/04/cache-contract-d618e32/qualification.json",
+          "red_evidence": "artifacts/04/cache-bounds-d97b108/qualification.json",
+          "green_evidence": "artifacts/04/cache-bounds-d97b108/qualification.json",
           "commands": [
             "isolated WSL pytest focused 128 nodes",
             "Ruff changed files",
@@ -2607,23 +2613,33 @@
             "secret_scan.py"
           ],
           "assertions": [
-            "22 baseline red cases; final 128/128 pass, 0 skipped; 452 manifest nodes, all previous 430 preserved; exact 10 source hashes; 1100 files zero secret findings."
+            "22 baseline red cases; final 128/128 pass, 0 skipped; 452 manifest nodes, all previous 430 preserved; exact 10 source hashes; 1100 files zero secret findings.",
+            "Nine-row source-verified cache inventory distinguishes live, helper-only and unused caches with identity, scope, TTL, bound, invalidation, failure and cancellation behaviour.",
+            "Cache analytics bounded to 1000 events, 1000 query digests and 1000 scores; raw query text is replaced by a SHA-256 digest and length in records and debug logs. Red: 16000 history records after 4000 queries; 8/10 new regressions failed on the base product.",
+            "Snapshot import validates every field, rebuilds identity from content and refuses a snapshot over capacity; a full clear drops the embedding and chunk namespaces plus the exact-query index.",
+            "Exact-head CI 21/21 success at c014854 with real redis:7-alpine and postgres:17 services; 1465 passed, 36 registered skips, 0 failed on Python 3.12; security suite manifest 462 nodes with 10 added and 0 removed."
           ],
           "limitations": [
-            "P7-04-03 remains IN_PROGRESS; exact-head cumulative CI, actual Redis failure matrix, and remaining cache audit work are not certified.",
-            "No redis-server or Docker executable found on the isolated WSL path; owner service was not used. Prior nine real Redis tests passed on cf6cf68, not this new code.",
-            "Shared exact-query helpers are not the live API answer path; local failed-invalidation set is not distributed fencing. No distributed stale-writer guarantee.",
-            "Remaining audit: full live/helper cache inventory including reranker, bounded telemetry and import paths, cache invalidation observability, actual timeout/disconnect/reconnect/cross-process late-write tests.",
-            "128 focused tests used Python 3.12.14, SQLite, real isolated FAISS and synthetic model/accounting; no paid provider calls. Seven deprecation warnings. Manifest collection is not execution of all 452 tests.",
-            "Bandit passes its blocking threshold, with 94 low-severity findings; not a claim of zero findings. G04 remains open; no merge or release."
+            "Local real Redis and Docker remain unavailable; the new clear() regression and the Redis failure matrix ran only in the CI service container with UUID-scoped synthetic keys.",
+            "Shared exact-query helpers are not the live API answer path; local failed-invalidation set and semantic epochs are per-process. No distributed stale-writer guarantee is claimed.",
+            "The reranker and query expansion caches keep raw query text in bounded in-process keys; accepted and documented, not changed in this task.",
+            "Local focused tests used Python 3.12.8 on Windows with SQLite and synthetic model doubles; no paid provider call and no performance number claimed.",
+            "Bandit passes its blocking threshold with 94 low-severity findings; not a claim of zero findings. G04 remains ACTIVE; no merge or release."
           ],
-          "commit_sha": "d618e32091e706eb169ebb221a2ef0a2b6d845c5",
-          "ci_run_ids": [],
+          "commit_sha": "c014854fbc96707e723152958ba80fb9e45f52fe",
+          "ci_run_ids": [
+            48974660391,
+            48974656312,
+            48974656339,
+            48974656342,
+            48974660365
+          ],
           "artifacts": [
             "artifacts/04/cache-contract-d618e32/qualification.json",
+            "artifacts/04/cache-bounds-d97b108/qualification.json",
             "CACHE_CONTRACT_AUDIT.md"
           ],
-          "next_action": "Finish live/helper cache inventory, bounded telemetry/import and invalidation reporting; qualify disposable real Redis failure matrix and exact-head cumulative CI; do not start P7-04-04 before P7-04-03 acceptance.",
+          "next_action": "Closed at the cache contract boundary; P7-04-04 bound inference, timeouts, admission and shutdown is next. G04 stays ACTIVE.",
           "depends_on": "P7-04-02"
         },
         {
@@ -2694,6 +2710,10 @@
         {
           "date": "2026-12-12T11:38:31.466911+00:00",
           "decision": "P7-04-02 FIXED_VERIFIED at qualified head cf6cf68; exact tree cumulative CI success, P7-04-03 IN_PROGRESS. G04 remains ACTIVE."
+        },
+        {
+          "date": "2026-12-12T16:30:00.000000+00:00",
+          "decision": "P7-04-03 FIXED_VERIFIED at c014854fbc96707e723152958ba80fb9e45f52fe; PR #24 merge tree identical at 99a8a16f. Exact-head CI 21/21 including both real Redis lanes; cache inventory complete; bounded telemetry, validated snapshot import and owned-prefix clear fixed with 10 new manifest regressions. G04 remains ACTIVE; P7-04-04 next."
         }
       ]
     },
