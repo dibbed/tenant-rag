@@ -1,5 +1,7 @@
 # Phase 7 stable progress
 
+**Current: G00-G03 PASSED. P7-04-03 FIXED_VERIFIED; P7-04-04 IN_PROGRESS; 23/58 terminal tasks (39.66%), 4/12 gates.** Native checkpoint `2db6ae7` all five workflows passed. Provider/batch checkpoint `29ed067`: 9 reproduced defects, 181 focused pass/1 skip, manifest 518, blocking static checks pass. Generation one attempt, typed transient embedding retry budget, max 16 workers per batch. Admission/fairness, provider error propagation, client close-once and shutdown drain remain. [Evidence](docs/releases/phase7/artifacts/04/provider-batch-29ed067/qualification.json). New-head cumulative CI pending; no G04 or release.
+
 **Current: G00-G03 PASSED. P7-04-03 FIXED_VERIFIED; P7-04-04 IN_PROGRESS; 23/58 terminal tasks (39.66%), 4/12 gates.** Native worker checkpoint `5a3ad2f`: 4 reproduced defects, 92 focused pass/1 skip, manifest 506, blocking static checks pass. Shared native admission 1 worker + 8 waiters per loop. Provider deadline/retries, fair admission, batch task limits and shutdown drain remain. [Evidence](docs/releases/phase7/artifacts/04/native-bounds-5a3ad2f/qualification.json). New-head cumulative CI pending; no G04 or release.
 
 **Current: G00-G03 PASSED. P7-04-03 FIXED_VERIFIED, P7-04-04 IN_PROGRESS, 23/58 terminal tasks (39.66%), 4/12 gates.** Exact head `244c170` all five workflows passed; full 1492 pass/36 skip each, security 499/499 each, Redis 15/15 each, PG 23/23. [Acceptance](docs/releases/phase7/artifacts/04/cache-acceptance-244c170/qualification.json). G04 remains ACTIVE.

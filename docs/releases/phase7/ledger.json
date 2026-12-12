@@ -2677,6 +2677,7 @@
           "description": "Bound inference, timeouts, admission and shutdown",
           "scope": "Bound inference, timeouts, admission and shutdown",
           "files_read": [
+            "ragbot/api/routes/query.py",
             "ragbot/configs/settings.py",
             "ragbot/outputs/health.py",
             "ragbot/outputs/health_endpoints.py",
@@ -2693,34 +2694,46 @@
             "ragbot/services/integration_service.py",
             "ragbot/services/rag_service.py",
             "ragbot/utils/async_processor.py",
-            "ragbot/utils/batch_processor.py"
+            "ragbot/utils/batch_processor.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "tests/unit/test_embeddings_openai.py",
+            "tests/unit/test_performance_integration.py"
           ],
           "files_changed": [
             "ragbot/outputs/health.py",
             "ragbot/rag/embeddings/huggingface_embedder.py",
+            "ragbot/rag/embeddings/openai_embedder.py",
             "ragbot/rag/embeddings/st_embedder.py",
             "ragbot/rag/qa/chain.py",
             "ragbot/rag/retrieve/query_expansion.py",
             "ragbot/rag/retrieve/reranker.py",
+            "ragbot/services/rag_service.py",
+            "ragbot/utils/async_processor.py",
+            "ragbot/utils/batch_processor.py",
             "ragbot/utils/native_inference.py",
             "tests/security/suite_manifest.json",
+            "tests/security/test_batch_task_bounds.py",
             "tests/security/test_health_probe_bounds.py",
-            "tests/security/test_native_inference_bounds.py"
+            "tests/security/test_native_inference_bounds.py",
+            "tests/security/test_provider_budget.py"
           ],
-          "red_evidence": "artifacts/04/native-bounds-5a3ad2f/qualification.json",
-          "green_evidence": "artifacts/04/native-bounds-5a3ad2f/qualification.json",
+          "red_evidence": "artifacts/04/provider-batch-29ed067/qualification.json",
+          "green_evidence": "artifacts/04/provider-batch-29ed067/qualification.json",
           "commands": [
             "pytest tests/security/test_health_probe_bounds.py (red then green)",
             "pytest tests/unit tests/integration -k health",
             "ruff check changed files",
             "mypy ragbot/outputs/health.py",
             "security --update-manifest",
-            "isolated native thread barrier red/green; focused reranker, query expansion, mutation and lifecycle pytest 92 pass/1 skip; security manifest update/check; Ruff; full blocking MyPy/Bandit; secret scan and staged digest verification"
+            "isolated native thread barrier red/green; focused reranker, query expansion, mutation and lifecycle pytest 92 pass/1 skip; security manifest update/check; Ruff; full blocking MyPy/Bandit; secret scan and staged digest verification",
+            "isolated actual SDK MockTransport provider deadline/retry regressions and lazy batch worker red/green; 181 pass/1 skip; official security manifest update/check; Ruff, blocking MyPy/Bandit, secret scan and staged digest verification"
           ],
           "assertions": [
             "The reachable Telegram probe no longer owns a thread pool per call: three probes construct at most one pool.",
             "Health records and the error log never contain the bot token on a request failure, and an upstream body is not echoed; 3/3 new regressions green from 3/3 red.",
-            "Native partial checkpoint: 4 reproduced defects; 92 pass, 1 skip, 7 new tests, 506 manifest nodes all 499 retained. One active native worker + eight waiting callers per serving loop, executor future retains permit across caller cancel/timeout; cross-instance and cross-component capacity shared."
+            "Native partial checkpoint: 4 reproduced defects; 92 pass, 1 skip, 7 new tests, 506 manifest nodes all 499 retained. One active native worker + eight waiting callers per serving loop, executor future retains permit across caller cancel/timeout; cross-instance and cross-component capacity shared.",
+            "Prior native checkpoint exact-head 2db6ae7 all five workflows success, 21/21 verification; full 1499 pass/36 skip and security 506/506 each, native 7/7 and real Redis 15/15 each, PG 23/23; identical merge tree.",
+            "Provider/batch checkpoint: 9 reproduced defects, final 181 pass/1 skip, 12 new nodes (518 manifest; all prior 506 retained); one generation attempt, <=3 typed transient embedding attempts within elapsed budget, max 16 workers per batch; local cancellation drain tested."
           ],
           "limitations": [
             "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
@@ -2730,17 +2743,28 @@
             "Per-tenant admission/fairness, HTTP overload mapping, batch task bounds, provider retry/deadline policy and remote client close-once still pending. Native worker retention does not cancel remote compute.",
             "Lazy HF pipeline load and generation are separate gate invocations; total request deadline not implemented. Eager model constructors, synchronous dimension lookup and tenant retriever construction still need audit.",
             "Shutdown admission freeze/drain before owner release, ST cache capacity, direct sync model ownership and complete logging sanitation not yet qualified.",
-            "Real native inference is bounded by call count, not internal model threads, batch memory or total request work. CI on exact new head pending. No G04 promotion, version bump, merge or release."
+            "Real native inference is bounded by call count, not internal model threads, batch memory or total request work. CI on exact new head pending. No G04 promotion, version bump, merge or release.",
+            "Partial checkpoint only; no real provider or load benchmark. Async elapsed deadlines depend on cooperative cancellation; remote provider computation may continue after caller timeout. Direct sync embedding uses SDK timeout, not a hard wall-clock deadline.",
+            "Retryable embedding work can incur repeated provider charges. Generation is not retried automatically by the changed SDK/request paths; instructor path not separately exercised with a real structured provider.",
+            "Per-invocation batch cap does not bound caller-owned input/result storage, concurrent batches, or all executor submissions. Sixteen workers is a conservative policy, not measured capacity.",
+            "Global and per-tenant admission/fairness, provider in-flight bounds, overload classification, service propagation of QA error dictionaries (currently risks treating an error answer as success), client close-once and native drain before owner release remain open.",
+            "No claim that all provider/logging paths are sanitized. Earlier native scope limitations retained. Exact-head new CI required; no G04 promotion, version bump, merge or release."
           ],
-          "commit_sha": "5a3ad2f5ca8a4b241721c8d127a70b633af4a9f8",
+          "commit_sha": "29ed067560293ef937782e7ea741713db89e8ff2",
           "ci_run_ids": [
-            48976724218
+            48976724218,
+            49000798982,
+            49000798992,
+            49000794429,
+            49000794412,
+            49000794457
           ],
           "artifacts": [
             "artifacts/04/health-probe-bounds/qualification.json",
-            "artifacts/04/native-bounds-5a3ad2f/qualification.json"
+            "artifacts/04/native-bounds-5a3ad2f/qualification.json",
+            "artifacts/04/provider-batch-29ed067/qualification.json"
           ],
-          "next_action": "Qualify exact-head CI; continue P7-04-04 provider elapsed budget/retry policy, bounded batch/task admission, tenant fairness, native lifecycle drain, cleanup and HTTP failure mapping. Do not mark complete or begin P7-04-05 until all acceptance conditions pass.",
+          "next_action": "Qualify exact-head CI and continue P7-04-04: bounded query/provider admission with tenant isolation and fairness, error propagation, shutdown drain/close-once, remaining eager native paths and executor bounds. Do not start P7-04-05 until all acceptance conditions pass.",
           "depends_on": "P7-04-03"
         },
         {
@@ -2773,7 +2797,8 @@
         "artifacts/04/cache-expansion-d287fa2/qualification.json",
         "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md",
         "artifacts/04/cache-acceptance-244c170/qualification.json",
-        "artifacts/04/native-bounds-5a3ad2f/qualification.json"
+        "artifacts/04/native-bounds-5a3ad2f/qualification.json",
+        "artifacts/04/provider-batch-29ed067/qualification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -2818,6 +2843,10 @@
         {
           "date": "2026-12-12T16:58:05.953953+00:00",
           "decision": "P7-04-04 native worker admission checkpoint 5a3ad2f5ca8a4b241721c8d127a70b633af4a9f8 locally verified. Remains IN_PROGRESS; 23/58 terminal; G04 ACTIVE; full CI pending."
+        },
+        {
+          "date": "2026-12-12T17:12:52.962537+00:00",
+          "decision": "Prior native checkpoint 2db6ae7 cumulative CI passed. Provider and batch checkpoint 29ed067560293ef937782e7ea741713db89e8ff2 locally verified; P7-04-04 remains IN_PROGRESS, G04 ACTIVE, 23/58 terminal; exact new head CI pending."
         }
       ]
     },

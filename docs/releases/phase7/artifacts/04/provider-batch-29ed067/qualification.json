@@ -1,0 +1,143 @@
+{
+  "task": "P7-04-04",
+  "status": "IN_PROGRESS",
+  "date": "2026-12-12T17:12:52.962537+00:00",
+  "base_sha": "2db6ae73198493c63c9a13820c3f5c027a390caa",
+  "product_sha": "29ed067560293ef937782e7ea741713db89e8ff2",
+  "prior_head_ci": {
+    "head_sha": "2db6ae73198493c63c9a13820c3f5c027a390caa",
+    "pr_merge_sha": "1dd9645ab1205bea051fbf6a0c95fc7d16e25f5c",
+    "identical_tree": "6729b13928b54c89a13a7c47b086fb5053fe69cb",
+    "verification_run": 49000798982,
+    "jobs_passed": 21,
+    "conclusion": "success",
+    "full": {
+      "3.11": {
+        "job": 150716835803,
+        "passed": 1499,
+        "skipped": 36,
+        "failed": 0,
+        "warnings": 10
+      },
+      "3.12": {
+        "job": 150716835489,
+        "passed": 1499,
+        "skipped": 36,
+        "failed": 0,
+        "warnings": 12
+      }
+    },
+    "security": {
+      "3.11": {
+        "job": 150716835707,
+        "passed": 506,
+        "skipped": 0,
+        "failed": 0
+      },
+      "3.12": {
+        "job": 150716835749,
+        "passed": 506,
+        "skipped": 0,
+        "failed": 0
+      }
+    },
+    "native_nodes_passed_per_full_and_security_lane": 7,
+    "redis_nodes_passed_per_full_and_security_lane": 15,
+    "postgres": {
+      "job": 150716835771,
+      "passed": 23
+    },
+    "other_workflows": {
+      "package": 49000798992,
+      "upgrade": 49000794429,
+      "coordinated_recovery": 49000794412,
+      "mutation_crash": 49000794457
+    },
+    "all_five_success": true
+  },
+  "contract": {
+    "generation": "one attempt, SDK retries disabled, configured elapsed async deadline; instructor helper limits retries to one attempt",
+    "embedding": "up to three attempts, typed APIConnectionError or 429/5xx only; jittered backoff and one elapsed deadline including cache and rate limiter; sync helper one attempt with SDK timeout",
+    "batch": "maximum 16 workers per invocation; lazy task dispatch; preserve document/parallel result order; map/ingest completion-order results; cancellation drains owned workers; reject already running futures in parallel_execute; close unscheduled coroutine inputs"
+  },
+  "red_evidence": [
+    {
+      "job_id": "83f80cb3e81c415a83e6cf6e7d4b864b",
+      "exit_code": 1,
+      "failed": 6,
+      "passed": 0,
+      "scope": "SDK retry ownership, ambiguous generation retry, elapsed generation and embedding deadlines, permanent HTTP 400, provider payload redaction"
+    },
+    {
+      "job_id": "1b1356d831e74a11883d62c391599565",
+      "exit_code": 1,
+      "failed": 3,
+      "passed": 1,
+      "scope": "lazy bounded task allocation, document worker count, parallel task count; cancellation-drain map baseline already passed"
+    }
+  ],
+  "green_evidence": [
+    {
+      "job_id": "237c96a51e6e4418855f157647f014d4",
+      "passed": 71,
+      "failed": 0,
+      "warnings": 6,
+      "note": "Behavioral subcommand passed; parent failed on test import ordering (Ruff), corrected."
+    },
+    {
+      "job_id": "38503743e72d49bfb7557fa7412147a3",
+      "exit_code": 0,
+      "passed": 181,
+      "failed": 0,
+      "skipped": 1,
+      "warnings": 6,
+      "elapsed_seconds": 43.69,
+      "manifest_before": 506,
+      "manifest_after": 518,
+      "added": 12,
+      "removed": 0,
+      "manifest_status": "pass"
+    }
+  ],
+  "static_analysis": {
+    "job_id": "80211ef00aed44438e5a4a091e1c58fc",
+    "exit_code": 0,
+    "ruff": "all seven changed Python files pass",
+    "mypy": "blocking full project pass, zero errors",
+    "bandit": {
+      "status": "pass",
+      "high": 0,
+      "medium": 0,
+      "low": 94
+    },
+    "secret_scan": {
+      "status": "pass",
+      "files_scanned": 1117,
+      "findings": 0
+    }
+  },
+  "environment": {
+    "behavior": "Windows Python 3.12.8 isolated archive; real SDK with in-memory HTTPX MockTransport; deterministic async barriers",
+    "static": "WSL Python 3.12.14 isolated archive",
+    "paid_api_calls": 0,
+    "owner_redis": "not used"
+  },
+  "source_hashes": {
+    "ragbot/rag/embeddings/openai_embedder.py": "15be09845ed10d2f36458fb4a1af7e57d1209b714f1c82f599b7f2460108bef9",
+    "ragbot/rag/qa/chain.py": "1700b9104b37fabba816948d5924c2a548b24312f99d9ce145ea454e0549ec65",
+    "ragbot/services/rag_service.py": "15261fc4e8902366845f2564a65e79ab7e450021118a31beb2dfaf2dc88b3b11",
+    "ragbot/utils/async_processor.py": "3219b0afd84a181f585adf935895460a271ab030c973d9a7198f262fbbcc89b3",
+    "ragbot/utils/batch_processor.py": "e43210dd574a547de5f020fbedd94f753cd89349164228a8f0ea65846e1a971e",
+    "tests/security/suite_manifest.json": "4fa5dd3a84581028bdcee1c5cdf89a11cde880a4e3b3dcbf84930b12e744f6fa",
+    "tests/security/test_batch_task_bounds.py": "f115d0e5f1788bf8a7bffc804c8f8a29dad4d80ed92c34561b83660bd0167c10",
+    "tests/security/test_provider_budget.py": "964dd1f17f5db1e69981bc9421343beb90345fc92d6a07a5528ad16f7c8fbc18"
+  },
+  "limitations": [
+    "Partial checkpoint only; no real provider or load benchmark. Async elapsed deadlines depend on cooperative cancellation; remote provider computation may continue after caller timeout. Direct sync embedding uses SDK timeout, not a hard wall-clock deadline.",
+    "Retryable embedding work can incur repeated provider charges. Generation is not retried automatically by the changed SDK/request paths; instructor path not separately exercised with a real structured provider.",
+    "Per-invocation batch cap does not bound caller-owned input/result storage, concurrent batches, or all executor submissions. Sixteen workers is a conservative policy, not measured capacity.",
+    "Global and per-tenant admission/fairness, provider in-flight bounds, overload classification, service propagation of QA error dictionaries (currently risks treating an error answer as success), client close-once and native drain before owner release remain open.",
+    "No claim that all provider/logging paths are sanitized. Earlier native scope limitations retained. Exact-head new CI required; no G04 promotion, version bump, merge or release."
+  ],
+  "next_action": "Qualify exact-head CI and continue P7-04-04: bounded query/provider admission with tenant isolation and fairness, error propagation, shutdown drain/close-once, remaining eager native paths and executor bounds. Do not start P7-04-05 until all acceptance conditions pass."
+}
