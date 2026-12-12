@@ -888,3 +888,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [qualification.json](artifacts/04/runtime-acceptance-8d72cb1/qualification.json) SHA-256 `2540188725e9206b73a3c60c74e2cc6dc996aeccaa281827a97a64497fb608fe`
 
 - [verify_repeated_cancel.py](artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py) SHA-256 `eb6d68a804c7cf8e32d73f4150566dd598f1bf4c2851f126bf0d401f194e15f3`
+
+- [qualification.json](artifacts/04/observability-4e49fe9/qualification.json) SHA-256 `56c9666cd0b972ce3a2dd2e6938caabdcbf150e4eb661237882bec4431e0648d`
+
+- [CONCURRENCY_AND_FAILURES.md](CONCURRENCY_AND_FAILURES.md) SHA-256 `fffce68d8427b1f539c4d3bcfa68538ffdb5401ab75937c1623649296bc56069`

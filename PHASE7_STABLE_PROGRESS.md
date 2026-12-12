@@ -1,5 +1,7 @@
 # Phase 7 stable progress
 
+**Current: G00-G03 PASSED. P7-04-04 FIXED_VERIFIED; P7-04-05 IN_PROGRESS, 24/58 terminal tasks (41.38%), 4/12 gates.** Candidate `4e49fe9`: 427 focused, 39 final targeted, 53 Linux passes, manifest 570, blocking static checks pass. [Evidence](docs/releases/phase7/artifacts/04/observability-4e49fe9/qualification.json) | [Concurrency/failure contract](docs/releases/phase7/CONCURRENCY_AND_FAILURES.md) | [ADR-0008](docs/adr/0008-bounded-runtime-and-observability.md). G04 ACTIVE; final cumulative CI required before promotion or merge.
+
 **Current: G00-G03 PASSED. P7-04-04 FIXED_VERIFIED, 24/58 terminal tasks (41.38%), 4/12 gates.** Exact `8d72cb1` all five workflows passed; 1555 full and 558 security per Python, real Redis/PG and container/recovery passed. Repeat cancellation bounded. P7-04-05 next. [Evidence](docs/releases/phase7/artifacts/04/runtime-acceptance-8d72cb1/qualification.json). G04 ACTIVE; no merge or release.
 
 **Current: G00-G03 PASSED. P7-04-04 IN_PROGRESS, 23/58 terminal tasks (39.66%), 4/12 gates.** Prior `03eac89` all five workflows passed. Candidate `d483920`: 182 focused passes, 11 WSL passes, 558 manifest nodes, static checks pass. Managed query deadline and explicit lexical degradation. [Evidence](docs/releases/phase7/artifacts/04/query-budget-d483920/qualification.json). G04 ACTIVE; exact-head CI and P7-04-05 pending.

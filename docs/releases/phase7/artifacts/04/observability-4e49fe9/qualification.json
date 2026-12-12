@@ -1,0 +1,120 @@
+{
+  "task": "P7-04-05",
+  "status": "IN_PROGRESS",
+  "product_sha": "4e49fe9f553338b527711884b308174c75273e15",
+  "date": "2026-12-12T20:42:06.093659+00:00",
+  "predecessor_qualified_head": "8d72cb19698b949c84206d4434095d208b62aa1a",
+  "local": {
+    "red1": {
+      "job": "6505563352a34f01b94477023616d0a0",
+      "failed": 5
+    },
+    "initial_green": {
+      "job": "17fd17e63e8c460b83739b1b7084df06",
+      "passed": 202,
+      "deselected": 1,
+      "exit": 0
+    },
+    "red2_initial": {
+      "job": "4a8439f8965c4a2eac6a394a693df8da",
+      "failed": 4,
+      "note": "Rate-limit test missing Mock import; corrected and reran before accepting regression."
+    },
+    "red2_valid": {
+      "job": "d6cabf2f940b435eb74b89bc732e1117",
+      "failed": 4
+    },
+    "broad_first": {
+      "job": "41d3d999616340ebbf534407ab4b4234",
+      "passed": 426,
+      "failed": 1,
+      "skipped": 1,
+      "deselected": 1,
+      "failure": "Old middleware list expected exactly four entries. Updated same test to assert new outer correlation layer followed by identical security ordering."
+    },
+    "broad_final": {
+      "job": "eb062185e9d348db98bdcf073b144040",
+      "passed": 427,
+      "failed": 0,
+      "skipped": 1,
+      "deselected": 1,
+      "warnings": 8,
+      "seconds": 58.86,
+      "note": "Behavioral suite passed; command exit1 at Ruff due to three test style findings, fixed and retested."
+    },
+    "final_targeted": {
+      "job": "7f88ed5eaf7645dabc7f9ba9e68f266f",
+      "passed": 39,
+      "warnings": 5,
+      "exit": 0,
+      "ruff": "pass",
+      "manifest": {
+        "before": 558,
+        "after": 570,
+        "removed": 0,
+        "status": "pass"
+      }
+    },
+    "wsl": {
+      "job": "d6f9c843badc4a4984031fc3b6ff83c4",
+      "passed": 53,
+      "warnings": 7,
+      "seconds": 55.33,
+      "exit": 0,
+      "mypy": "pass",
+      "bandit": {
+        "high": 0,
+        "medium": 0,
+        "low": 94
+      }
+    },
+    "secret_scan": {
+      "files": 1130,
+      "findings": 0
+    },
+    "source_hashes": {
+      "ragbot/api/app.py": "61c3d0bcbbfdcf24749f3bb9ea2590393995d427e181fe533f0d4dc2c3414bff",
+      "ragbot/api/dependencies.py": "fb9f7e1cf5bc4560e8a0cbfd2495bab8ee79a574ad2d26e2b5313072847e1759",
+      "ragbot/api/edge/rate_limit_store.py": "3ed05ec539095a0d635e5aaed7fb58b4da09d8fa3a01f188b1224a35daa0e590",
+      "ragbot/api/edge/rate_limiter.py": "59ea8a04cc6e98b5bd97c2563f61d33eb06ad7d55571c9cf9aac92cbab4dd96a",
+      "ragbot/api/routes/documents.py": "e2c289e5071e327dfe4f26b5ec4c550e46384dc0a2809c81c029330fd63835bb",
+      "ragbot/multi_tenant/tenant_manager.py": "a6cc63bfba7fd7b25c01ab84ad55f8bb21561eeefb8adb45d063f5f7e339aacf",
+      "ragbot/outputs/health.py": "91f6eef3fa7d92de047f59b920cd4e7e7a2a4adf0b6a6fb1a1911848b86f136b",
+      "ragbot/outputs/health_endpoints.py": "5907b8d99d61bd1c8ab35b35df0af247a91079c7f1c92ce2c1a697c5401e248f",
+      "ragbot/outputs/logger.py": "baa5a3a447c3fb32673a09624e33fad16dedd8f82768212b4e6b49d1a057d4d0",
+      "ragbot/outputs/metrics.py": "489bd026b42eaec959e3ddb9bc3e515b6ff68db67715970ee11f2424075fe7fb",
+      "ragbot/outputs/resource_monitor.py": "d1c17ec806972967c47dab2bf5244ce5f3b7eab9381c2cdea3e388a1c1be0e62",
+      "ragbot/rag/embeddings/huggingface_embedder.py": "f1b2b5118daed734e56177ba31a9658036be3300c9dc1447aacbaf4472e35674",
+      "ragbot/rag/embeddings/openai_embedder.py": "4286f7d7d0b10c7e693a76b1b2fe52a0df2bfe942e18630c6d34b01e6ae2b5cb",
+      "ragbot/rag/error_handling.py": "0b3e0a61b4e112b28bd5bbb0650dd82d9ed5b462c03b506eab9ab64e93628755",
+      "ragbot/rag/qa/chain.py": "e1a0bd8de27c6ad1a85210fcd45d3dfbf98126bfdb8f608c512cdefaf2bdf0b8",
+      "ragbot/rag/retrieve/advanced_retriever.py": "9ef668adf61cbaea4fd2310eba3d737f5e92fc5505fcfe015dcfed9892980133",
+      "ragbot/rag/retrieve/hybrid_search.py": "0cf001dc0ca22688bed68124dc3e37dc2e32b30736197398e0065dabe1c1d205",
+      "ragbot/rag/retrieve/query_expansion.py": "8fe5338f9e85f88bd4d5692be619e3e527602b2f3aef412d12b15cf7d2d9fbbd",
+      "ragbot/rag/retrieve/reranker.py": "e281b4ece27773246faa9b76c59379cee3b21e0266650076e66a072f56356862",
+      "ragbot/rag/retrieve/retriever.py": "2e7add7fcf4611266eb596f983b9090d861bf6c62bc96513ce7465c9b1c01f14",
+      "ragbot/rag/store/faiss_store.py": "08466a6d344c729989b6e91c1681d4ba214777c91d2a2d6afbdef90d150e8281",
+      "ragbot/services/graceful_degradation.py": "9905baa3746b0c80ea98cbb54a7514feeab4fbb58de747abf37be21150f430fd",
+      "ragbot/services/integration_service.py": "7297d9b3d5f28c8c6a083058cf4f0bd5daac0688902c4e5a47077df7cdb1339d",
+      "ragbot/services/rag_service.py": "28c9d48c80c90becba18d0df68f968d7641032e98e62241c72c83020bd3b495b",
+      "tests/security/suite_manifest.json": "f4d696bcd5cf31accccfac48101bfef5cb4709442d3d921c0b2793154facdcc9",
+      "tests/security/test_edge_cors.py": "6304171adb1a0c3971b576f3ff5692769efd7759878cd61a4b7109605668b9f3",
+      "tests/security/test_observability_contract.py": "34ef4d4f8dcf0e0787c5811618e755c46690298ed772b6ebb6adce68f35a2581"
+    }
+  },
+  "assertions": [
+    "Sink redaction protects private structured fields and nested payloads, suppresses exception value/traceback; selected managed-path logging no longer emits raw source previews, tenant identity or exception strings. Canary tests verify actual text/JSON files and health response.",
+    "Prometheus rate-limit count no longer uses user_id label; finite status, language, document, error, component, store and operation vocabularies; runtime stage events separate from HTTP responses, no fabricated quality samples.",
+    "Pure ASGI correlation generates server IDs, records HTTP status class and fixed route group, preserves security middleware order, generic internal errors carry no private payload.",
+    "Legacy health output suppresses provider error strings and arbitrary component metadata; unknown required status fails readiness.",
+    "Circuit admission max 4 closed and one half-open probe; storage/permission/overload faults do not count as provider outages; synchronous callable offloaded to bounded native gate. Required dependency failures are explicit, not empty successful fallbacks.",
+    "Redis rate limiter outage fallback still counts locally; one recovery probe at a time; no bypass of local decision."
+  ],
+  "limitations": [
+    "Only scoped managed runtime and tested legacy helpers qualified locally; arbitrary third-party/direct-library messages and externally configured logging sinks not covered by a blanket privacy guarantee. Evaluation-specific telemetry remains separate, configured models and offline labels not a multi-tenant identity surface.",
+    "Rate limit fallback is per-instance and is not an exact shared-window guarantee across outage/recovery; Redis remote calls can complete ambiguously.",
+    "No real-model quality, provider capacity or distributed consistency claim. No paid calls, no owner data/Redis/PG used. One existing offline real-model test deselected locally, still included in cumulative CI.",
+    "Exact-head cumulative CI required before promoting P7-04-05 or G04. No merge or release."
+  ],
+  "next_action": "Qualify exact cumulative CI, verify evidence hashes and stage exit, then mark P7-04-05 and G04 passed before merge."
+}
