@@ -10,10 +10,11 @@ Steps:
   build   docker build (only with --build)
   start   docker run without any setting, so the image defaults apply: production
           mode, no credentials, no LLM key
-  ready   GET /health answers HTTP 200 before the startup timeout; the check stops
-          at once when the container exits
-  health  GET /health and GET /api/v1/health answer HTTP 200 with a "status" field,
-          and the image HEALTHCHECK reports "healthy" before the health timeout
+  ready   GET /health/live answers HTTP 200 ("alive") before the startup timeout;
+          stop at once when the container exits
+  health  both readiness aliases answer HTTP 503 with missing/unavailable model
+          components (no keys configured); Docker liveness HEALTHCHECK is healthy.
+          This credential-free image check does not qualify provider readiness.
   auth    requests without credentials to protected routes are refused with HTTP 401
   user    the effective UID of process 1 and of every other process in the
           container is not 0 (root)
@@ -249,8 +250,8 @@ class ContainerCheck:
         built = f"built in {details['build_seconds']:.0f} s" if "build_seconds" in details else "image present"
         probes = ", ".join(str(probe["status"]) for probe in details.get("auth_probes", []))
         return (
-            f"{built}; ready after {details.get('ready_seconds', 0):.0f} s; health HTTP 200 "
-            f"({details.get('health_status', {}).get('/api/v1/health')}); HEALTHCHECK healthy; "
+            f"{built}; alive after {details.get('ready_seconds', 0):.0f} s; readiness HTTP 503 "
+            f"({details.get('health_status', {}).get('/api/v1/health')}); Docker liveness healthy; "
             f"requests without credentials: HTTP {probes}; runtime UID {details.get('uid')}"
         )
 
@@ -312,29 +313,49 @@ class ContainerCheck:
             state, exit_code = self._state()
             if state != "running":
                 self.fail("ready", f"the container stopped before it was ready (state {state}, exit code {exit_code})")
-            response = self.http("GET", self.url("/health"), timeout=30)
-            if response.status == 200:
+            response = self.http("GET", self.url("/health/live"), timeout=30)
+            body = response.json()
+            if response.status == 200 and isinstance(body, dict) and body.get("status") == "alive":
                 break
             last = f"HTTP {response.status}" if response.status else (response.error or "no answer")
             if self.clock() >= deadline:
                 self.fail(
                     "ready",
-                    f"GET /health did not answer HTTP 200 within {self.startup_timeout:.0f} s (last result: {last})",
+                    f"GET /health/live did not answer HTTP 200 alive within {self.startup_timeout:.0f} s (last result: {last})",
                 )
             self.sleep(2)
         seconds = self.clock() - started
         self.details["ready_seconds"] = round(seconds, 1)
-        self.record("ready", "pass", f"GET /health answered HTTP 200 after {seconds:.0f} s")
+        self.record("ready", "pass", f"GET /health/live answered HTTP 200 alive after {seconds:.0f} s")
 
     def _check_health(self) -> None:
         statuses: dict[str, Any] = {}
         for path in ("/health", "/api/v1/health"):
             response = self.http("GET", self.url(path), timeout=60)
             body = response.json()
-            if response.status != 200 or not isinstance(body, dict) or "status" not in body:
-                self.fail("health", f"GET {path} answered HTTP {response.status} with body {response.body[:200]!r}")
+            components = body.get("components", {}) if isinstance(body, dict) else {}
+            # No credentials are passed to this image. A healthy response would
+            # conceal absent model dependencies, not prove serving readiness.
+            if (
+                response.status != 503
+                or not isinstance(body, dict)
+                or body.get("status") != "unhealthy"
+                or not isinstance(components, dict)
+                or not all(
+                    isinstance(components.get(name), dict)
+                    and components[name].get("status") in {"missing", "unhealthy"}
+                    for name in ("embedder", "qa_chain")
+                )
+                or not all(
+                    isinstance(components.get(name), dict)
+                    and components[name].get("status") == "healthy"
+                    for name in ("rag_service", "vector_store")
+                )
+            ):
+                self.fail("health", f"GET {path} did not explicitly report unavailable model readiness (HTTP {response.status})")
             statuses[path] = body["status"]
         self.details["health_status"] = statuses
+        self.details["provider_readiness_verified"] = False
         deadline = self.clock() + self.health_timeout
         while True:
             result = self.docker("inspect", "--format", "{{json .State.Health}}", self.name, timeout=30)
@@ -359,7 +380,7 @@ class ContainerCheck:
             self.sleep(3)
         self.details["docker_health"] = "healthy"
         described = ", ".join(f"{path}: {value}" for path, value in statuses.items())
-        self.record("health", "pass", f"HTTP 200 ({described}); Docker HEALTHCHECK healthy")
+        self.record("health", "pass", f"HTTP 503 ({described}); Docker liveness HEALTHCHECK healthy; providers unqualified")
 
     def _check_auth(self) -> None:
         probes = []

@@ -419,3 +419,124 @@ async def test_st_embedding_cache_capacity_and_defensive_copy(monkeypatch):
     assert await embedder.embed_texts(["a"]) == [[1.0,1.0]]
     await embedder.embed_texts(["b","c","d"])
     assert len(embedder._cache) == 2
+
+async def test_readiness_does_not_run_on_closing_service():
+    from ragbot.services.integration_service import IntegrationService
+    service = object.__new__(IntegrationService)
+    service._initialized = True
+    service._closing = True
+    probe = AsyncMock(return_value={"status":"healthy"})
+    service.components = {name:SimpleNamespace(health_check=probe)
+        for name in ("rag_service","vector_store","embedder","qa_chain")}
+    report = await service.health_check()
+    assert report["status"] == "unhealthy"
+    probe.assert_not_awaited()
+
+
+async def test_shutdown_drains_existing_health_probe_before_dependencies():
+    from ragbot.services.integration_service import IntegrationService
+    service = object.__new__(IntegrationService)
+    service._initialized = True
+    service.optimization_engine = None
+    service.analytics_dashboard = None
+    service.performance_dashboard = None
+    entered, release = asyncio.Event(), asyncio.Event()
+
+    async def probe():
+        entered.set()
+        await release.wait()
+        return {"status":"healthy"}
+
+    close = AsyncMock()
+    service.components = {
+        "vector_store":SimpleNamespace(health_check=probe, close=close),
+        "embedder":SimpleNamespace(health_check=AsyncMock(return_value={"status":"healthy"})),
+        "qa_chain":SimpleNamespace(health_check=AsyncMock(return_value={"status":"healthy"})),
+    }
+    active = asyncio.create_task(service.health_check())
+    stopping = None
+    try:
+        await asyncio.wait_for(entered.wait(), 2)
+        stopping = asyncio.create_task(service.shutdown())
+        await asyncio.sleep(0)
+        assert not stopping.done()
+        close.assert_not_awaited()
+    finally:
+        release.set()
+        await active
+        if stopping is not None:
+            await stopping
+    close.assert_awaited_once()
+
+
+async def test_embedding_capacity_error_survives_service_boundary():
+    from ragbot.utils.runtime_admission import RuntimeCapacityError
+    service = bare_service()
+    service.embedder = SimpleNamespace(embed_texts=AsyncMock(side_effect=RuntimeCapacityError("busy")))
+    with pytest.raises(RuntimeCapacityError):
+        await service._generate_embeddings(["text"])
+
+async def test_ingest_provider_failure_is_not_validation_failure():
+    from ragbot.rag.exceptions import EmbeddingError
+    service = bare_service()
+    service.document_service = SimpleNamespace(
+        validate_document=AsyncMock(return_value=SimpleNamespace(is_valid=True)))
+    service._begin_tenant_mutation = Mock(return_value=None)
+    service._leave_tenant_mutation = Mock()
+    service._load_document = AsyncMock(return_value=SimpleNamespace(text="synthetic"))
+    service._chunk_document = AsyncMock(return_value=[SimpleNamespace(text="synthetic")])
+    service._generate_embeddings = AsyncMock(side_effect=EmbeddingError("PRIVATE-CANARY"))
+    service.component_error_counts = {"loader":0,"chunker":0,"embedder":0,"vector_store":0}
+    with pytest.raises(EmbeddingError):
+        await service.ingest_document("synthetic", "text")
+    assert service._active_mutations == 0
+
+
+async def test_local_store_error_is_not_blindly_retried(monkeypatch):
+    from ragbot.rag.exceptions import TenantStorageError
+    service = bare_service()
+    store = SimpleNamespace(search=AsyncMock(side_effect=TenantStorageError("PRIVATE-CANARY")))
+    service.get_vector_store = Mock(return_value=store)
+    monkeypatch.setattr("ragbot.services.rag_service.asyncio.sleep", AsyncMock())
+    with pytest.raises(TenantStorageError):
+        await service._retrieve_context([1.0], 1, tenant_id="alpha")
+    store.search.assert_awaited_once()
+
+
+@pytest.mark.parametrize("vectors", [[], [[float("nan")]], [[1.0],[1.0]], [[0.0]], [[True]]])
+async def test_invalid_embedding_output_rejected_before_use(vectors):
+    from ragbot.rag.exceptions import EmbeddingError
+    service = bare_service()
+    service.embedder = SimpleNamespace(embed_texts=AsyncMock(return_value=vectors))
+    with pytest.raises(EmbeddingError):
+        await service._generate_embeddings(["text"])
+
+
+async def test_executor_queue_is_bounded_after_caller_cancel():
+    from ragbot.utils.async_processor import AsyncProcessor
+    from ragbot.utils.runtime_admission import RuntimeCapacityError
+    processor = AsyncProcessor(max_workers=1)
+    loop = asyncio.get_running_loop()
+    started = asyncio.Event()
+    release = threading.Event()
+
+    def blocked():
+        loop.call_soon_threadsafe(started.set)
+        release.wait(5)
+
+    active = asyncio.ensure_future(processor.run_in_thread(blocked))
+    queued = None
+    try:
+        await asyncio.wait_for(started.wait(), 2)
+        active.cancel()
+        with pytest.raises(asyncio.CancelledError):
+            await active
+        queued = asyncio.ensure_future(processor.run_in_thread(lambda: 1))
+        await asyncio.sleep(0)
+        with pytest.raises(RuntimeCapacityError):
+            await asyncio.wait_for(processor.run_in_thread(lambda: 2), 0.1)
+    finally:
+        release.set()
+        if queued is not None:
+            await asyncio.gather(queued, return_exceptions=True)
+        await processor.shutdown()

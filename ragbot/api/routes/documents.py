@@ -26,6 +26,7 @@ from ragbot.multi_tenant.isolation import sanitize_upload_filename
 from ragbot.outputs.logger import logger
 from ragbot.rag.exceptions import (
     DocumentProcessingError,
+    EmbeddingError,
     TenantStorageError,
     VectorStoreError,
 )
@@ -164,6 +165,10 @@ async def upload_document(
     except RuntimeCapacityError:
         raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
                             headers={"Retry-After": "1"}) from None
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Document processing deadline exceeded") from None
+    except EmbeddingError:
+        raise HTTPException(status_code=503, detail="Embedding provider unavailable") from None
     except TenantStorageError:
         logger.error("Tenant storage unavailable during document upload", exc_info=True)
         raise HTTPException(
@@ -288,6 +293,10 @@ async def ingest_text(
     except RuntimeCapacityError:
         raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
                             headers={"Retry-After": "1"}) from None
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Document processing deadline exceeded") from None
+    except EmbeddingError:
+        raise HTTPException(status_code=503, detail="Embedding provider unavailable") from None
     except TenantStorageError:
         logger.error("Tenant storage unavailable during text ingestion", exc_info=True)
         raise HTTPException(
@@ -390,6 +399,10 @@ async def ingest_url(
     except RuntimeCapacityError:
         raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
                             headers={"Retry-After": "1"}) from None
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Document processing deadline exceeded") from None
+    except EmbeddingError:
+        raise HTTPException(status_code=503, detail="Embedding provider unavailable") from None
     except TenantStorageError:
         logger.error("Tenant storage unavailable during URL ingestion", exc_info=True)
         raise HTTPException(

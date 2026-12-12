@@ -164,6 +164,7 @@ class IntegrationService:
             raise RuntimeError("Cannot initialize while providers are active")
         self._provider_gate.closing = False
         self._shutdown_complete = False
+        self._closing = False
         try:
             trace_id = f"init-{id(self)}"
             logger.info("Initializing RAG system components...", trace_id=trace_id)
@@ -525,6 +526,15 @@ class IntegrationService:
         async with lock:
             if getattr(self, "_shutdown_complete", False):
                 return
+            self._closing = True
+            rag = self.components.get("rag_service")
+            if isinstance(rag, RAGService):
+                rag._admission().closing = True
+            # A probe may be using the same store or providers. Reject new
+            # probes and wait for the already admitted one before closing them.
+            probe_idle = getattr(self, "_health_probe_idle", None)
+            if probe_idle is not None:
+                await probe_idle.wait()
             logger.info("Shutting down integration service")
             # Stop producers first. Critical operation and native drains must
             # never be abandoned merely because a two-second timer elapsed.
@@ -536,7 +546,6 @@ class IntegrationService:
                     except Exception as error:
                         logger.warning("Background component shutdown failed",
                                        error_type=type(error).__name__)
-            rag = self.components.get("rag_service")
             if rag is not None:
                 await rag.shutdown()
             native_gate = getattr(self, "_native_gate", None) or current_native_gate()
@@ -574,13 +583,18 @@ class IntegrationService:
             "components": {},
             "issues": [],
         }
-        if not self._initialized or getattr(self, "_shutdown_complete", False):
+        if (not self._initialized or getattr(self, "_shutdown_complete", False)
+                or getattr(self, "_closing", False)):
             result["issues"].append("Service not initialized")
             return result
         if getattr(self, "_health_probe_running", False):
             result["issues"].append("Readiness probe busy")
             return result
         self._health_probe_running = True
+        probe_idle = getattr(self, "_health_probe_idle", None)
+        if probe_idle is None:
+            probe_idle = self._health_probe_idle = asyncio.Event()
+        probe_idle.clear()
         try:
             required = ("rag_service", "vector_store", "embedder", "qa_chain")
             async with asyncio.timeout(10.0):
@@ -608,6 +622,8 @@ class IntegrationService:
                     result["components"][name] = {"status": observed}
                     if observed != "healthy":
                         result["issues"].append(f"{name}: {observed}")
+            if getattr(self, "_closing", False):
+                result["issues"].append("Service shutting down")
             if not result["issues"]:
                 result["status"] = "healthy"
             return result
@@ -616,6 +632,7 @@ class IntegrationService:
             return result
         finally:
             self._health_probe_running = False
+            probe_idle.set()
 
     def get_component(self, name: str) -> Any | None:
         """Get a component by name"""

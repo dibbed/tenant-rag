@@ -37,11 +37,27 @@ class FixtureEmbedder:
     async def embed_texts(self, texts: list[str]) -> list[list[float]]:
         return [[0., 1., 0., 0.] if "Persian" in t else [1., 0., 0., 0.] for t in texts]
 
+    async def health_check(self) -> dict[str, Any]:
+        vectors = await self.embed_texts(["English", "Persian"])
+        successful = vectors == [[1., 0., 0., 0.], [0., 1., 0., 0.]]
+        return {"status": "healthy" if successful else "unhealthy",
+                "test_successful": successful}
+
 
 class FixtureQA:
     async def answer(self, _question: str, *, language: str, context_docs: list[Any]) -> dict[str, str]:
         require(language in {"en", "fa"}, "unexpected language")
         return {"answer": " | ".join(d.content for d in context_docs) or "NO_CONTEXT"}
+
+    async def health_check(self) -> dict[str, Any]:
+        from types import SimpleNamespace
+        results = [
+            await self.answer("fixture", language="en", context_docs=[SimpleNamespace(content="fixture")]),
+            await self.answer("fixture", language="fa", context_docs=[]),
+        ]
+        successful = results == [{"answer": "fixture"}, {"answer": "NO_CONTEXT"}]
+        return {"status": "healthy" if successful else "unhealthy",
+                "test_successful": successful}
 
 
 async def run(root: Path, private: Path, scale_private: Path, report: Path) -> None:
@@ -84,9 +100,16 @@ async def run(root: Path, private: Path, scale_private: Path, report: Path) -> N
             async with application.router.lifespan_context(application):
                 async with httpx.AsyncClient(transport=httpx.ASGITransport(app=application),
                                              base_url="http://testserver") as client:
+                    live = await client.get("/health/live")
+                    require(live.status_code == 200 and live.json()["status"] == "alive",
+                            "Actual liveness route did not report alive")
                     health = await client.get("/health")
                     require(health.status_code == 200 and health.json()["status"] == "healthy",
                             "Actual health route did not report healthy")
+                    components = health.json()["components"]
+                    require(all(components.get(name, {}).get("status") == "healthy"
+                                for name in ("rag_service", "vector_store", "embedder", "qa_chain")),
+                            "Actual required readiness probes did not pass")
                     for tenant, entry in state.items():
                         expected = ("alpha English" if tenant == "phase7-alpha" else
                                     "beta English" if tenant == "phase7-beta" else

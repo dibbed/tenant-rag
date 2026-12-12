@@ -57,6 +57,7 @@ from ragbot.rag.exceptions import (
     LLMError,
     RetrievalError,
     TenantStorageError,
+    VectorStoreError,
 )
 from ragbot.rag.store.base import filter_tenant_candidates
 from ragbot.security import EncryptionManager, KeyManager, SecureBackupManager
@@ -1382,8 +1383,8 @@ class RAGService:
 
         except Exception as e:
             processing_time = time.time() - start_time
-            error_msg = f"Error during document ingestion: {e!s}"
-            logger.error(error_msg, exc_info=True)
+            error_msg = "Document ingestion failed"
+            logger.error(error_msg, error_type=type(e).__name__)
 
             # Increment error count for appropriate component
             if "load" in str(e).lower():
@@ -1423,6 +1424,8 @@ class RAGService:
             # Record failed ingest metrics
             self._record_metric("ingest_duration", processing_time)
             self._increment_counter("failed_ingests")
+            if isinstance(e, EmbeddingError | RuntimeCapacityError | TimeoutError):
+                raise
 
             return IngestResult(
                 success=False,
@@ -1473,6 +1476,25 @@ class RAGService:
         except Exception as e:
             raise DocumentProcessingError(f"Failed to chunk document: {e!s}") from e
 
+    @staticmethod
+    def _validate_embedding_batch(vectors: list[list[float]], expected: int) -> None:
+        """Reject missing, misaligned, nonfinite or unusable provider vectors."""
+        if not isinstance(vectors, list) or len(vectors) != expected or not vectors:
+            raise EmbeddingError("Embedding response count mismatch")
+        dimension = len(vectors[0]) if isinstance(vectors[0], list) else 0
+        if not dimension:
+            raise EmbeddingError("Embedding response dimension invalid")
+        for vector in vectors:
+            if not isinstance(vector, list) or len(vector) != dimension:
+                raise EmbeddingError("Embedding response dimension mismatch")
+            try:
+                valid = all(type(x) in (float, int) and math.isfinite(x) for x in vector)
+                nonzero = any(x != 0 for x in vector)
+            except (TypeError, OverflowError):
+                valid = nonzero = False
+            if not valid or not nonzero:
+                raise EmbeddingError("Embedding response contains invalid values")
+
     async def _generate_embeddings(self, texts: list[str]) -> list[list[float]]:
         """Generate embeddings for text chunks."""
         if not self.embedder:
@@ -1490,6 +1512,7 @@ class RAGService:
             res = await asyncio.wait_for(
                 self.embedder.embed_texts(texts), timeout=timeout
             )
+            self._validate_embedding_batch(res, len(texts))
             with contextlib.suppress(Exception):
                 logger.info(
                     "Embeddings generated",
@@ -1503,8 +1526,10 @@ class RAGService:
             self._record_metric("embedding_duration", duration)
 
             return res
+        except (RuntimeCapacityError, TimeoutError, EmbeddingError):
+            raise
         except Exception as e:
-            raise EmbeddingError(f"Failed to generate embeddings: {e!s}") from e
+            raise EmbeddingError("Failed to generate embeddings", details=type(e).__name__) from None
 
     async def _store_chunks(
         self,
@@ -2128,7 +2153,7 @@ class RAGService:
             result._index_revision = index_revision
             return result
 
-        except (TenantStorageError, EmbeddingError, LLMError, RetrievalError, RuntimeCapacityError, TimeoutError):
+        except (TenantStorageError, EmbeddingError, LLMError, RetrievalError, VectorStoreError, RuntimeCapacityError, TimeoutError):
             # Dependency failures and overload must not become successful answers.
             # Security (C1): a tenant storage failure must fail closed. Do not turn it
             # into a degraded answer that could come from another store; let the API
@@ -2221,7 +2246,7 @@ class RAGService:
             )
 
         logger.info("Embedding question", question_length=len(question))
-        embeddings = await self.embedder.embed_texts([question])
+        embeddings = await self._generate_embeddings([question])
         logger.info(f"Generated embedding with dimension: {len(embeddings[0])}")
         return embeddings[0]
 
@@ -2248,44 +2273,17 @@ class RAGService:
 
         timeout = 30.0  # Default timeout
         started = time.time()
-        # Retry with backoff on transient errors
-        max_retries = int(
-            getattr(getattr(settings, "rag", object()), "vector_search_retries", 2)
-        )
-        backoff_base = float(
-            getattr(
-                getattr(settings, "rag", object()), "vector_search_backoff_base", 0.5
-            )
-        )
-        attempt = 0
-        last_err: Exception | None = None
-        results: SearchResult | None = None
-        while attempt <= max_retries:
-            try:
-                results = await asyncio.wait_for(
-                    target_store.search(qvec, top_k=top_k), timeout=timeout
-                )
-                break
-            except Exception as e:
-                last_err = e
-                if attempt == max_retries:
-                    raise
-                # exponential backoff
-                delay = backoff_base * (2**attempt)
-                with contextlib.suppress(Exception):
-                    logger.warning(
-                        "Vector search failed, retrying",
-                        attempt=attempt + 1,
-                        retries=max_retries + 1,
-                        delay_s=round(delay, 2),
-                        error=str(e),
-                    )
-                await asyncio.sleep(delay)
-                attempt += 1
+        # Supported local FAISS reads do not need network retries. In particular,
+        # never retry authorization/storage fences or reset a timeout per attempt.
+        try:
+            async with asyncio.timeout(timeout):
+                results = await target_store.search(qvec, top_k=top_k)
+        except (TenantStorageError, RuntimeCapacityError, TimeoutError, VectorStoreError):
+            raise
+        except Exception as error:
+            raise RetrievalError("Vector search failed", details=type(error).__name__) from None
         if results is None:
-            if last_err is not None:
-                raise last_err
-            raise DocumentProcessingError("Vector search returned no result object")
+            raise RetrievalError("Vector search returned no result object")
         with contextlib.suppress(Exception):
             logger.info(
                 "Vector search completed",

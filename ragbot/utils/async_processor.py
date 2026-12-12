@@ -6,11 +6,13 @@ import asyncio
 import inspect
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from typing import Any
 
 from loguru import logger
 
 from ragbot.utils.batch_processor import bounded_map, bounded_worker_count
+from ragbot.utils.native_inference import NativeInferenceGate
 
 
 class AsyncProcessor:
@@ -20,6 +22,11 @@ class AsyncProcessor:
         """Initialize async processor"""
         self.max_workers = bounded_worker_count(max_workers)
         self.executor = ThreadPoolExecutor(max_workers=self.max_workers)
+        self._thread_gate = NativeInferenceGate(
+            max_waiters=self.max_workers, max_workers=self.max_workers, executor=self.executor,
+        )
+        self._shutdown_lock = asyncio.Lock()
+        self._closed = False
 
     async def process_documents_async(
         self, documents: list[Any], process_func: Callable[[Any], Awaitable[Any]]
@@ -78,17 +85,15 @@ class AsyncProcessor:
     def run_in_thread(
         self, func: Callable[..., Any], *args: Any, **kwargs: Any
     ) -> Awaitable[Any]:
-        """اجرای تابع در thread جداگانه"""
-        try:
-            loop = asyncio.get_event_loop()
-            return loop.run_in_executor(self.executor, func, *args, **kwargs)
-        except Exception as e:
-            logger.error(f"Error running function in thread: {e}")
-            raise
+        """Return unscheduled bounded work; admission happens when awaited."""
+        return self._thread_gate.run(partial(func, *args, **kwargs))
 
     async def shutdown(self) -> None:
-        """خاموش کردن executor"""
-        try:
-            await asyncio.to_thread(self.executor.shutdown, wait=True)
-        except Exception as e:
-            logger.error(f"Error shutting down async processor: {e}")
+        """Reject queued work, drain actual workers, then close the pool once."""
+        async with self._shutdown_lock:
+            if self._closed:
+                return
+            await self._thread_gate.close()
+            # No submitted worker remains, so shutdown does not wait on user work.
+            self.executor.shutdown(wait=True)
+            self._closed = True

@@ -18,6 +18,7 @@ from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from concurrent.futures import Executor
 
 _T = TypeVar("_T")
 NATIVE_MAX_WAITERS = 8
@@ -30,12 +31,14 @@ class NativeInferenceBusy(RuntimeCapacityError):
 class NativeInferenceGate:
     """One native worker and a bounded number of FIFO waiters per loop."""
 
-    def __init__(self, max_waiters: int = NATIVE_MAX_WAITERS) -> None:
-        if max_waiters < 0:
-            raise ValueError("max_waiters must be nonnegative")
-        self._capacity = 1 + max_waiters
+    def __init__(self, max_waiters: int = NATIVE_MAX_WAITERS, *,
+                 max_workers: int = 1, executor: Executor | None = None) -> None:
+        if max_waiters < 0 or not 1 <= max_workers <= 16:
+            raise ValueError("Invalid native admission limits")
+        self._capacity = max_workers + max_waiters
+        self._executor = executor
         self._admitted = 0
-        self._lock = asyncio.Lock()
+        self._lock = asyncio.Semaphore(max_workers)
         self._closing = False
         self._idle = asyncio.Event()
         self._idle.set()
@@ -85,7 +88,7 @@ class NativeInferenceGate:
                 # the permit. Preserve request context as asyncio.to_thread does.
                 context = contextvars.copy_context()
                 future = asyncio.get_running_loop().run_in_executor(
-                    None, context.run, operation
+                    self._executor, context.run, operation
                 )
 
                 def completed(done: asyncio.Future[_T]) -> None:
