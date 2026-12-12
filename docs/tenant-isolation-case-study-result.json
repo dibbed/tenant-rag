@@ -1,0 +1,35 @@
+{
+  "observed_date": "2026-12-09",
+  "version": "1.0.0",
+  "platform": "Windows",
+  "python": "3.12.8",
+  "demo_sha256": "62e9e820b7b4f00e67a426cfc85afd3a1c3ae8e71f71bb1878c8af94b833363f",
+  "mode": "offline",
+  "persistence_backend": "offline_ephemeral",
+  "steps": {
+    "health_status": 200,
+    "unauthenticated_status": 401,
+    "alpha_ingest_chunks": 1,
+    "beta_ingest_chunks": 1,
+    "alpha_sources": [
+      "alpha_sla_policy"
+    ],
+    "alpha_second_query_cached": true,
+    "beta_sources": [
+      "beta_sla_policy"
+    ],
+    "cross_tenant_query_status": 403,
+    "cross_tenant_reset_status": 403,
+    "revoked_key_status": 401,
+    "reset_response": {
+      "success": true,
+      "message": "Vector store and cache successfully reset",
+      "cache_cleared": true
+    },
+    "alpha_sources_after_reset": [],
+    "beta_cache_intact_after_reset": true,
+    "beta_sources_after_reset": [
+      "beta_sla_policy"
+    ]
+  }
+}
