@@ -10,6 +10,7 @@ import hashlib
 import json
 import time
 from collections import defaultdict
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
 from typing import Any
 
@@ -253,6 +254,7 @@ class SemanticCache:
         embedding_model: str | None = None,
         prompt_version: str | None = None,
         retrieval_strategy: str | None = None,
+        publication_guard: Callable[[], None] | None = None,
     ) -> None:
         """ذخیره پاسخ در کش با تفکیک tenant و برچسب نسخه و حقایق."""
         from ragbot.rag.text_normalization import extract_fact_signature
@@ -300,9 +302,15 @@ class SemanticCache:
             retrieval_strategy=retrieval_strategy,
         )
 
+        if publication_guard is not None:
+            publication_guard()
         if len(self.cache) >= self.max_size:
             await self._evict_least_used()
 
+        # The guard is synchronous and runs after all awaited work, directly
+        # before the entry becomes visible to another query.
+        if publication_guard is not None:
+            publication_guard()
         if cache_key in self.cache:
             self._remove_entry(cache_key)
         self.cache[cache_key] = cache_entry

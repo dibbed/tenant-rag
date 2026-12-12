@@ -73,6 +73,12 @@ async def query_documents(
                 },
             )
 
+        # No await is allowed between this validation and response construction.
+        # The service result may have become obsolete during best-effort analytics.
+        revision = getattr(result, "_index_revision", None)
+        if revision is not None:
+            rag_service._assert_index_revision(tenant_id, revision)
+
         return QueryResponse(
             answer=result.answer,
             sources=result.sources or [],

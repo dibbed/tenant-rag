@@ -87,6 +87,10 @@ class QueryResult:
     retrieved_chunks: list[str] | None = None
     metadata: dict[str, Any] | None = None
 
+    def __post_init__(self) -> None:
+        # Private runtime state; keep the public dataclass and wire schema unchanged.
+        self._index_revision: tuple[int, int] | None = None
+
 
 @dataclass
 class ComponentHealth:
@@ -322,34 +326,41 @@ class RAGService:
             cache_map.move_to_end(key)
         return item
 
-    def _lru_set_store(self, tenant_id: str, store: BaseVectorStore) -> None:
+    def _tenant_cache_victim(
+        self, cache_map: dict[str, _CacheValueT], tenant_id: str
+    ) -> str | None:
+        """Bound the cache without evicting an in-flight reader or writer."""
         limit = max(1, int(getattr(self, "_max_cached_tenant_stores", 64)))
+        if tenant_id in cache_map or len(cache_map) < limit:
+            return None
+        active_queries = getattr(self, "_active_tenant_queries", {})
+        active_writers = getattr(self, "_mutation_owners", {})
+        for candidate in cache_map:
+            if not active_queries.get(candidate, 0) and candidate not in active_writers:
+                return candidate
+        raise TenantStorageError(
+            "Tenant store capacity is busy; retry when an active operation completes",
+            tenant_id=tenant_id, operation="open",
+        )
+
+    def _lru_set_store(self, tenant_id: str, store: BaseVectorStore) -> None:
         cache_map = self._tenant_vector_stores
+        victim = self._tenant_cache_victim(cache_map, tenant_id)
+        if victim is not None:
+            cache_map.pop(victim)
+            self._tenant_retrievers.pop(victim, None)
+        cache_map[tenant_id] = store
         if isinstance(cache_map, OrderedDict):
-            cache_map[tenant_id] = store
             cache_map.move_to_end(tenant_id)
-            while len(cache_map) > limit:
-                evicted_tid, _ = cache_map.popitem(last=False)
-                self._tenant_retrievers.pop(evicted_tid, None)
-        else:
-            cache_map[tenant_id] = store
-            while len(cache_map) > limit:
-                evicted_tid = next(iter(cache_map))
-                cache_map.pop(evicted_tid, None)
-                self._tenant_retrievers.pop(evicted_tid, None)
 
     def _lru_set_retriever(self, tenant_id: str, retriever: AdvancedRetriever) -> None:
-        limit = max(1, int(getattr(self, "_max_cached_tenant_stores", 64)))
         cache_map = self._tenant_retrievers
+        victim = self._tenant_cache_victim(cache_map, tenant_id)
+        if victim is not None:
+            cache_map.pop(victim)
+        cache_map[tenant_id] = retriever
         if isinstance(cache_map, OrderedDict):
-            cache_map[tenant_id] = retriever
             cache_map.move_to_end(tenant_id)
-            while len(cache_map) > limit:
-                cache_map.popitem(last=False)
-        else:
-            cache_map[tenant_id] = retriever
-            while len(cache_map) > limit:
-                cache_map.pop(next(iter(cache_map)), None)
 
     def _mutation_journal_enabled(self, tenant_id: str | None) -> bool:
         return bool(
@@ -362,6 +373,9 @@ class RAGService:
     def _assert_mutation_access(
         self, tenant_id: str | None, *, allow_writer: bool = False
     ) -> None:
+        if getattr(self, "_global_reset_in_progress", False):
+            raise TenantStorageError("Global reset in progress; retry", tenant_id=tenant_id,
+                                     operation="open")
         if tenant_id is None or not self._mutation_journal_enabled(tenant_id):
             return
         if allow_writer:
@@ -376,6 +390,7 @@ class RAGService:
     def _begin_tenant_mutation(
         self, tenant_id: str | None, operation: str
     ) -> PendingMutation | None:
+        self._assert_mutation_access(tenant_id)
         if tenant_id is None or not self._mutation_journal_enabled(tenant_id):
             return None
         task = asyncio.current_task()
@@ -398,6 +413,13 @@ class RAGService:
         if marker is not None:
             self._mutation_owners.pop(marker.tenant, None)
 
+    def _register_active_mutation(self) -> None:
+        # Called synchronously immediately after mutation admission, before any await.
+        self._active_mutations = getattr(self, "_active_mutations", 0) + 1
+
+    def _unregister_active_mutation(self) -> None:
+        self._active_mutations -= 1
+
     def get_vector_store(
         self, tenant_id: str | None = None
     ) -> BaseVectorStore | None:
@@ -411,6 +433,7 @@ class RAGService:
         """
         provider = require_supported_store(str(getattr(settings, "vector_db", "faiss")))
         if not tenant_id:
+            self._assert_mutation_access(None)
             return self.vector_store
 
         # Security (C12): the tenant id becomes a path segment and a collection
@@ -428,6 +451,9 @@ class RAGService:
         ):
             return self.vector_store
 
+        # Check admission before constructing a new store. There is no await
+        # between this check and the synchronous LRU publication.
+        self._tenant_cache_victim(self._tenant_vector_stores, tenant_id)
         from ragbot.rag.store.factory import VectorStoreFactory
 
         cfg = getattr(settings, "store", object())
@@ -515,6 +541,7 @@ class RAGService:
         if not tenant_id or not getattr(
             getattr(settings, "multi_tenant", object()), "enabled", False
         ):
+            self._assert_mutation_access(tenant_id)
             return self.advanced_retriever
 
         self._assert_mutation_access(tenant_id)
@@ -1163,6 +1190,7 @@ class RAGService:
         document_id = f"{source_type}_{uuid.uuid4().hex}"
         marker: PendingMutation | None = None
         reserved = False
+        mutation_registered = False
         vector_started = False
         reservation_kwargs: dict[str, Any] = {}
 
@@ -1170,6 +1198,8 @@ class RAGService:
             # Marker must precede the quota transaction: a lost response from
             # reserve is ambiguous too. Never compensate an unknown outcome.
             marker = self._begin_tenant_mutation(tenant_id, "ingest")
+            self._register_active_mutation()
+            mutation_registered = True
             if tenant_id and self.tenant_manager:
                 if marker is not None:
                     reservation_kwargs["usage_date"] = datetime.now(UTC).date()
@@ -1381,6 +1411,8 @@ class RAGService:
             )
         finally:
             self._leave_tenant_mutation(marker)
+            if mutation_registered:
+                self._unregister_active_mutation()
 
     def _detect_source_type(self, source: str) -> str:
         """Auto-detect source type from content."""
@@ -1539,6 +1571,7 @@ class RAGService:
         )
 
         # Multi-tenant status and limits check
+        reserved_manager = None
         if tenant_id and self.tenant_manager:
             tenant = await self.tenant_manager.get_tenant(tenant_id)
             if not tenant or (
@@ -1566,6 +1599,43 @@ class RAGService:
                     metadata={"error": "tenant_limit_exceeded", "tenant_id": tenant_id},
                 )
 
+            reserved_manager = self.tenant_manager
+
+        # A known reservation must be compensated on any unsuccessful exit,
+        # including cancellation and failures before retrieval/cache lookup.
+        completed = False
+        if not hasattr(self, "_active_tenant_queries"):
+            self._active_tenant_queries: dict[str | None, int] = {}
+        self._active_tenant_queries[tenant_id] = self._active_tenant_queries.get(tenant_id, 0) + 1
+        try:
+            result = await self._execute_query(
+                question, lang, top_k, similarity_threshold, tenant_id,
+                conversation_history, start_time,
+            )
+            completed = result._index_revision is not None
+            return result
+        finally:
+            try:
+                if reserved_manager is not None and tenant_id is not None and not completed:
+                    await reserved_manager.release_tenant_usage(tenant_id, "query")
+            finally:
+                remaining = self._active_tenant_queries[tenant_id] - 1
+                if remaining:
+                    self._active_tenant_queries[tenant_id] = remaining
+                else:
+                    self._active_tenant_queries.pop(tenant_id)
+
+    async def _execute_query(
+        self,
+        question: str,
+        lang: str,
+        top_k: int | None,
+        similarity_threshold: float | None,
+        tenant_id: str | None,
+        conversation_history: list[dict[str, str]] | None,
+        start_time: float,
+    ) -> QueryResult:
+        self._assert_mutation_access(tenant_id)
         # trace id for this request
         trace_id = f"q-{int(time.time() * 1000)}"
         # enforce question length limit
@@ -1648,22 +1718,26 @@ class RAGService:
                             metadata={"cached": True},
                         )
                     self._assert_index_revision(tenant_id, index_revision)
+                    cached_qr._index_revision = index_revision
                     return cached_qr
             except TenantStorageError:
-                if tenant_id and self.tenant_manager:
-                    await self.tenant_manager.release_tenant_usage(tenant_id, "query")
                 raise
             except Exception as e:
                 logger.warning("Error checking semantic cache", error_type=type(e).__name__)
                 self.component_error_counts["semantic_cache"] += 1
 
         try:
+            self._assert_index_revision(tenant_id, index_revision)
             # Step 1: Use Advanced Retriever if available
             if retriever:
                 logger.debug("Using retriever for search")
-                retrieved_chunks = await retriever.retrieve(
-                    retrieval_query, top_k=top_k
-                )
+                if isinstance(retriever, AdvancedRetriever):
+                    retrieved_chunks = await retriever.retrieve(
+                        retrieval_query, top_k=top_k,
+                        revision_guard=lambda: self._assert_index_revision(tenant_id, index_revision),
+                    )
+                else:
+                    retrieved_chunks = await retriever.retrieve(retrieval_query, top_k=top_k)
                 logger.debug(
                     f"Retriever found {len(retrieved_chunks)} relevant chunks"
                 )
@@ -1671,6 +1745,7 @@ class RAGService:
                 # Fallback to basic retrieval
                 logger.debug("Using basic retriever")
                 question_embedding = await self._embed_question(retrieval_query)
+                self._assert_index_revision(tenant_id, index_revision)
                 search_result = await self._retrieve_context(
                     question_embedding, top_k, similarity_threshold, tenant_id=tenant_id
                 )
@@ -1978,9 +2053,12 @@ class RAGService:
                         },
                         confidence_score=confidence_score,
                         tenant_id=tenant_id,
+                        publication_guard=lambda: self._assert_index_revision(tenant_id, index_revision),
                         **cache_ctx,
                     )
                     logger.debug("Answer cached in semantic cache")
+                except TenantStorageError:
+                    raise
                 except Exception as e:
                     logger.warning("Failed to cache answer", error_type=type(e).__name__)
                     self.component_error_counts["semantic_cache"] += 1
@@ -2015,14 +2093,13 @@ class RAGService:
             self._increment_counter("successful_queries")
 
             self._assert_index_revision(tenant_id, index_revision)
+            result._index_revision = index_revision
             return result
 
         except TenantStorageError:
             # Security (C1): a tenant storage failure must fail closed. Do not turn it
             # into a degraded answer that could come from another store; let the API
             # layer return an explicit error.
-            if tenant_id and self.tenant_manager:
-                await self.tenant_manager.release_tenant_usage(tenant_id, "query")
             self._increment_counter("failed_queries")
             raise
         except Exception as e:
@@ -2065,9 +2142,6 @@ class RAGService:
                 self.component_error_counts["vector_store"] += 1
             elif "answer" in str(e).lower() or "generate" in str(e).lower():
                 self.component_error_counts["qa_chain"] += 1
-
-            if tenant_id and self.tenant_manager:
-                await self.tenant_manager.release_tenant_usage(tenant_id, "query")
 
             # Record failed query metrics
             self._record_metric("query_duration", processing_time)
@@ -2476,6 +2550,8 @@ class RAGService:
             bool: True if reset was successful, False otherwise
         """
         marker: PendingMutation | None = None
+        mutation_registered = False
+        global_registered = False
         try:
             if tenant_id:
                 self._assert_mutation_access(tenant_id)
@@ -2488,6 +2564,8 @@ class RAGService:
                         operation="reset",
                     )
                 marker = self._begin_tenant_mutation(tenant_id, "reset")
+                self._register_active_mutation()
+                mutation_registered = True
                 if hasattr(store, "clear"):
                     maybe = store.clear()
                     if hasattr(maybe, "__await__"):
@@ -2509,6 +2587,16 @@ class RAGService:
                     marker.complete()
                 return True
 
+            if (getattr(self, "_global_reset_in_progress", False)
+                or getattr(self, "_active_tenant_queries", {})
+                or getattr(self, "_active_mutations", 0)
+                or getattr(self, "_mutation_owners", {})):
+                raise TenantStorageError("Global reset requires quiesced local operations",
+                                         operation="reset")
+            # No await between the admission check and publication of this fence.
+            self._global_reset_in_progress = True
+            global_registered = True
+            self._global_index_revision = getattr(self, "_global_index_revision", 0) + 1
             logger.info("Resetting default vector store and associated caches")
 
             # 1. Reset vector store
@@ -2544,6 +2632,10 @@ class RAGService:
             return False
         finally:
             self._leave_tenant_mutation(marker)
+            if mutation_registered:
+                self._unregister_active_mutation()
+            if global_registered:
+                self._global_reset_in_progress = False
 
     async def get_health_status(self) -> HealthStatus:
         """
@@ -2829,6 +2921,7 @@ class RAGService:
         if store is None:
             return []
         marker = self._begin_tenant_mutation(tenant_id, "delete")
+        self._register_active_mutation()
         try:
             deleted = await store.delete_documents(document_ids)
             await self.invalidate_tenant_caches(tenant_id)
@@ -2844,6 +2937,7 @@ class RAGService:
             raise
         finally:
             self._leave_tenant_mutation(marker)
+            self._unregister_active_mutation()
 
     def _cache_version_context(
         self,
@@ -2876,8 +2970,12 @@ class RAGService:
                 f"{cfg.enable_hybrid}:{cfg.keyword_search_enabled}:{cfg.enable_expansion}:"
                 f"{cfg.enable_reranking}:{cfg.reranker_model}:{cfg.reranker_threshold}"
             )
+        # Cache deletion/epoch bump can fail independently of the durable
+        # mutation. Namespace every service answer by its local revision too;
+        # an old generation can never match a newly admitted query.
+        global_revision, tenant_revision = self._index_revision_context(tenant_id)
         return {
-            "index_version": index_version,
+            "index_version": f"{index_version}:g{global_revision}:t{tenant_revision}",
             "embedding_model": emb_model,
             # Entries produced before pre-generation ownership filtering are stale.
             "prompt_version": "v3_tenant_context_boundary",
@@ -2983,7 +3081,14 @@ class RAGService:
                     ):
                         self.semantic_cache.cache.clear()
             except Exception as cache_err:
-                logger.warning(f"Failed to clear semantic cache: {cache_err}")
+                logger.warning("Failed to clear semantic cache", error_type=type(cache_err).__name__)
+                # A managed tenant mutation cannot acknowledge a new generation
+                # with an uncertain local answer cache. Preserve its durable marker.
+                if self._mutation_journal_enabled(tenant_id):
+                    raise TenantStorageError(
+                        "Local cache invalidation requires recovery",
+                        tenant_id=tenant_id, operation="invalidate",
+                    ) from cache_err
 
         # Invalidate cached hybrid keyword indexes for affected retriever(s)
         retrievers = (

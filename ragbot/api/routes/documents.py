@@ -422,6 +422,12 @@ async def reset_store(
     try:
         success = await rag_service.reset_store(tenant_id=tenant_id)
 
+        if not success:
+            raise HTTPException(
+                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                detail="Failed to reset vector store",
+            )
+
         cache_cleared = True
         int_cache = getattr(integration_service, "components", {}).get("cache")
         if tenant_id:
@@ -448,12 +454,6 @@ async def reset_store(
             except Exception as cache_err:
                 logger.warning(f"Cache clear during reset partially failed: {cache_err}")
                 cache_cleared = False
-
-        if not success:
-            raise HTTPException(
-                status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-                detail="Failed to reset vector store",
-            )
 
         return ResetResponse(
             success=True,
