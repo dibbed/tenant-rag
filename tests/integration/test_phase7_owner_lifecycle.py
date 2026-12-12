@@ -144,8 +144,7 @@ def test_owner_process_death_alias_and_maintenance(owner_settings, tmp_path):
     alias = tmp_path / "alias"
     alias.symlink_to(data, target_is_directory=True)
     ready = tmp_path / "ready"
-    env = dict(os.environ)
-    env["PYTHONPATH"] = str(Path(__file__).resolve().parents[2])
+    env = _probe_environment()
     with subprocess.Popen(
         [sys.executable, "-c", OWNER_CHILD, str(data), str(index), str(ready)],
         cwd=tmp_path, env=env, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -219,11 +218,23 @@ app.state.integration_service=Service()
 """
 
 
+def _probe_environment():
+    """Keep the parent's coverage configuration when the probe changes cwd."""
+    root = Path(__file__).resolve().parents[2]
+    env = dict(os.environ)
+    env["PYTHONPATH"] = str(root)
+    # pytest-cov uses os.pathsep for implicit config discovery. The disposable
+    # probe cwd has no pyproject.toml, so that would collect statement instead
+    # of branch coverage and corrupt the parent's parallel coverage combine.
+    if env.get("COV_CORE_CONFIG") == os.pathsep:
+        env["COV_CORE_CONFIG"] = str(root / "pyproject.toml")
+    return env
+
+
 def uvicorn_fixture(tmp_path, owner_settings):
     (tmp_path / "owner_probe.py").write_text(UVICORN_APP, encoding="utf-8")
-    env = dict(os.environ)
-    env.update(PYTHONPATH=str(Path(__file__).resolve().parents[2]),
-               OWNER_PROBE_DATA=str(owner_settings.data_dir),
+    env = _probe_environment()
+    env.update(OWNER_PROBE_DATA=str(owner_settings.data_dir),
                OWNER_PROBE_INDEX=owner_settings.store.store_path,
                OWNER_PROBE_EVENTS=str(tmp_path / "events.txt"))
     return [sys.executable, "-m", "uvicorn", "owner_probe:app", "--host",
