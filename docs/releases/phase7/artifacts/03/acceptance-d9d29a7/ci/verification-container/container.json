@@ -1,0 +1,108 @@
+{
+  "check": "container",
+  "details": {
+    "auth_probes": [
+      {
+        "detail": "Authentication required. Set MULTI_TENANT_ENABLED=true and send an API key. Anonymous access is only available when ENVIRONMENT=development and ALLOW_ANONYMOUS=true.",
+        "request": "POST /api/v1/query",
+        "status": 401
+      },
+      {
+        "detail": "Authentication required. Set MULTI_TENANT_ENABLED=true and send an API key. Anonymous access is only available when ENVIRONMENT=development and ALLOW_ANONYMOUS=true.",
+        "request": "POST /api/v1/documents/reset",
+        "status": 401
+      }
+    ],
+    "build_seconds": 132.0,
+    "docker_health": "healthy",
+    "docker_version": "28.0.4",
+    "health_status": {
+      "/api/v1/health": "healthy",
+      "/health": "healthy"
+    },
+    "image_user": "appuser",
+    "process_uids": [
+      10001
+    ],
+    "ready_seconds": 16.2,
+    "removed": true,
+    "runtime_user": "appuser",
+    "uid": 10001
+  },
+  "image": "tenant-rag:verification",
+  "log_tail": [
+    "\u001b[32m2026-12-12 09:33:29\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m454\u001b[0m | \u001b[1mVerifying component health...\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:29\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m465\u001b[0m | \u001b[1m\u2705 loaders - No health check available\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:29\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m461\u001b[0m | \u001b[1m\u2705 pdf_loader - Healthy\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:29\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m461\u001b[0m | \u001b[1m\u2705 text_loader - Healthy\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:29\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m461\u001b[0m | \u001b[1m\u2705 html_loader - Healthy\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:29\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.rag.chunkers.adaptive_chunker\u001b[0m:\u001b[36mchunk\u001b[0m:\u001b[36m69\u001b[0m | \u001b[1mAdaptiveChunker strategy selected: adaptive (analysis={'length': 37, 'word_count': 8, 'sentence_count': 2, 'paragraph_count': 1, 'structure_score': 0.0, 'semantic_score': 0.0})\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m461\u001b[0m | \u001b[1m\u2705 chunker - Healthy\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m461\u001b[0m | \u001b[1m\u2705 vector_store - Healthy\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m461\u001b[0m | \u001b[1m\u2705 cache - Healthy\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m461\u001b[0m | \u001b[1m\u2705 document_service - Healthy\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_verify_components\u001b[0m:\u001b[36m461\u001b[0m | \u001b[1m\u2705 rag_service - Healthy\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_timed\u001b[0m:\u001b[36m169\u001b[0m | \u001b[1mComponent initialized\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_health_check_optional_loaders\u001b[0m:\u001b[36m479\u001b[0m | \u001b[1m\u2705 pdf_loader health check passed\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_health_check_optional_loaders\u001b[0m:\u001b[36m479\u001b[0m | \u001b[1m\u2705 html_loader health check passed\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_timed\u001b[0m:\u001b[36m169\u001b[0m | \u001b[1mComponent initialized\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36minitialize\u001b[0m:\u001b[36m200\u001b[0m | \u001b[1m\u2705 All system components initialized successfully\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.services.integration_service\u001b[0m:\u001b[36m_log_graceful_degradation_summary\u001b[0m:\u001b[36m493\u001b[0m | \u001b[1mAll components initialized successfully\u001b[0m",
+    "\u001b[32m2026-12-12 09:33:30\u001b[0m | \u001b[1mINFO    \u001b[0m | \u001b[36mragbot.api.app\u001b[0m:\u001b[36m_service_lifespan\u001b[0m:\u001b[36m77\u001b[0m | \u001b[1mRAGBot application services initialized successfully\u001b[0m",
+    "INFO:     Application startup complete.",
+    "INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)"
+  ],
+  "mode": "blocking",
+  "problems": [],
+  "python": "3.12.16",
+  "schema": 1,
+  "source_sha": "3a4e1445a10bf506f8f0095621ddbb6dfcaf99f8",
+  "status": "pass",
+  "steps": [
+    {
+      "detail": "the image tenant-rag:verification was built in 132 s",
+      "status": "pass",
+      "step": "build"
+    },
+    {
+      "detail": "the container tenant-rag-verification-2430 started with the default settings of the image",
+      "status": "pass",
+      "step": "start"
+    },
+    {
+      "detail": "GET /health answered HTTP 200 after 16 s",
+      "status": "pass",
+      "step": "ready"
+    },
+    {
+      "detail": "HTTP 200 (/health: healthy, /api/v1/health: healthy); Docker HEALTHCHECK healthy",
+      "status": "pass",
+      "step": "health"
+    },
+    {
+      "detail": "requests without credentials refused (POST /api/v1/query: HTTP 401; POST /api/v1/documents/reset: HTTP 401)",
+      "probes": [
+        {
+          "detail": "Authentication required. Set MULTI_TENANT_ENABLED=true and send an API key. Anonymous access is only available when ENVIRONMENT=development and ALLOW_ANONYMOUS=true.",
+          "request": "POST /api/v1/query",
+          "status": 401
+        },
+        {
+          "detail": "Authentication required. Set MULTI_TENANT_ENABLED=true and send an API key. Anonymous access is only available when ENVIRONMENT=development and ALLOW_ANONYMOUS=true.",
+          "request": "POST /api/v1/documents/reset",
+          "status": 401
+        }
+      ],
+      "status": "pass",
+      "step": "auth"
+    },
+    {
+      "detail": "process 1 runs as UID 10001 (USER appuser); no process runs as root",
+      "status": "pass",
+      "step": "user"
+    }
+  ],
+  "summary": "built in 132 s; ready after 16 s; health HTTP 200 (healthy); HEALTHCHECK healthy; requests without credentials: HTTP 401, 401; runtime UID 10001",
+  "title": "Container Build Check",
+  "workflow_run_id": "48957997049"
+}

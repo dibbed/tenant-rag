@@ -1,0 +1,59 @@
+{
+ "annotations": [
+  {
+   "file": "ragbot/security/maintenance_snapshot.py",
+   "line": 370,
+   "message": "Possible SQL injection vector through string-based query construction.",
+   "title": "Bandit B608 hardcoded_sql_expressions (MEDIUM)"
+  }
+ ],
+ "check": "static-bandit",
+ "command": "bandit -c pyproject.toml -r ragbot -f json -q",
+ "details": {
+  "blocking_findings": 1,
+  "blocking_policy": "HIGH and MEDIUM severities block; LOW remains visible",
+  "by_severity": {
+   "HIGH": 0,
+   "LOW": 94,
+   "MEDIUM": 1
+  },
+  "by_test": {
+   "B110 try_except_pass": 67,
+   "B112 try_except_continue": 8,
+   "B311 blacklist": 4,
+   "B404 blacklist": 4,
+   "B603 subprocess_without_shell_equals_true": 6,
+   "B607 start_process_with_partial_path": 5,
+   "B608 hardcoded_sql_expressions": 1
+  },
+  "errors": [],
+  "high_and_medium": [
+   {
+    "file": "ragbot/security/maintenance_snapshot.py",
+    "issue": "Possible SQL injection vector through string-based query construction.",
+    "line": 370,
+    "severity": "MEDIUM",
+    "test": "B608 hardcoded_sql_expressions"
+   }
+  ]
+ },
+ "findings": 95,
+ "mode": "blocking",
+ "problems": [],
+ "python": "3.12.14",
+ "schema": 1,
+ "status": "fail",
+ "summary": "95 findings: 0 high, 1 medium, 94 low severity",
+ "title": "Insecure-pattern check (Bandit)",
+ "tool": "bandit",
+ "tool_exit_code": 1,
+ "tool_version": "bandit 1.7.9",
+ "warnings": [
+  "[manager]\tWARNING\tTest in comment: intentional is not a test name or id, ignoring",
+  "[manager]\tWARNING\tTest in comment: public is not a test name or id, ignoring",
+  "[manager]\tWARNING\tTest in comment: API is not a test name or id, ignoring",
+  "[manager]\tWARNING\tTest in comment: bind is not a test name or id, ignoring",
+  "[tester]\tWARNING\tnosec encountered (B104), but no failed test on line 29",
+  "[tester]\tWARNING\tnosec encountered (B104), but no failed test on line 31"
+ ]
+}

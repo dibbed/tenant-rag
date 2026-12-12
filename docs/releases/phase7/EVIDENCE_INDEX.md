@@ -634,3 +634,205 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [reconciliation-report.json](artifacts/03/reconciliation-8998abf/reconciliation-report.json) SHA-256 `9c0692906a926df898e89df4124dc3c01e78070e465f616b5e9f62ca30d7678d`
 
 - [PENDING_MUTATION_RECOVERY.md](PENDING_MUTATION_RECOVERY.md) SHA-256 `95a3e8c5a2b9df2a067380eedbc89d60874012019cb29679dec7b4b537772563`
+
+- [RECOVERY_ACCEPTANCE.md](RECOVERY_ACCEPTANCE.md) SHA-256 `247610f021b71cf364214a5ed077dfbe2a9ad6fd55efeb79420435e82326f4d5`
+
+- [4778746-bandit.json](artifacts/03/acceptance-d9d29a7/4778746-bandit.json) SHA-256 `a6d0e968d2a385b68cec16c59812da783c74b62f4f17a222110a646470263b44`
+
+- [G03-verification.json](artifacts/03/acceptance-d9d29a7/G03-verification.json) SHA-256 `0018ff24540707b2b216e704fbdb09033491b9a793433cb251f359ce557ed489`
+
+- [container.json](artifacts/03/acceptance-d9d29a7/ci/verification-container/container.json) SHA-256 `2689d56b7a67f44c9ecdedfa8f9ddd6d968ff3d996cf9149de8bc69d83363c2a`
+
+- [dependency-audit.json](artifacts/03/acceptance-d9d29a7/ci/verification-dependency-audit/dependency-audit.json) SHA-256 `0724c1d9ccc761476e50699703af54c5a034265189f2676424f994fde18579f4`
+
+- [sbom.cdx.json](artifacts/03/acceptance-d9d29a7/ci/verification-dependency-audit/sbom.cdx.json) SHA-256 `ce514ba2f689d13823485f406545064366d0240804bd7d91541c14054b875387`
+
+- [secret-scan.json](artifacts/03/acceptance-d9d29a7/ci/verification-dependency-audit/secret-scan.json) SHA-256 `2507766efc9449a87950384ee853f17ef27c4f8321455fe8a048dbb500d37cc7`
+
+- [optional-extra-dev.json](artifacts/03/acceptance-d9d29a7/ci/verification-optional-extra-dev/optional-extra-dev.json) SHA-256 `b68198e2d414cd17b671282f6ba2921dd4e84be5f487bb0093b00425f8e2de7f`
+
+- [optional-extra-docs.json](artifacts/03/acceptance-d9d29a7/ci/verification-optional-extra-docs/optional-extra-docs.json) SHA-256 `4d0b5936406fa805ab8141ac12854d4acf9196e12d3bf4735e4a29896b43478e`
+
+- [optional-extra-full.json](artifacts/03/acceptance-d9d29a7/ci/verification-optional-extra-full/optional-extra-full.json) SHA-256 `3776435bd6f2583436d75ac100e2e70e62f1f855ad66e6cf309b8be2f452da03`
+
+- [optional-extra-hf.json](artifacts/03/acceptance-d9d29a7/ci/verification-optional-extra-hf/optional-extra-hf.json) SHA-256 `d2aaa99a406559558c6589479279d0be07bd426da1202aab1ec326418e55686f`
+
+- [optional-extra-ml.json](artifacts/03/acceptance-d9d29a7/ci/verification-optional-extra-ml/optional-extra-ml.json) SHA-256 `238467363e9dff5254ffc52139e991db2f47b2d5cdfe943984f15e3110d35f83`
+
+- [optional-extra-ocr.json](artifacts/03/acceptance-d9d29a7/ci/verification-optional-extra-ocr/optional-extra-ocr.json) SHA-256 `cbd9105dedb990c330ad026e5a662c73cc2202ba028828e5773ab10e5ec73a28`
+
+- [optional-extra-offline.json](artifacts/03/acceptance-d9d29a7/ci/verification-optional-extra-offline/optional-extra-offline.json) SHA-256 `1f2ed5b526a339343d5536221c75f1003a8bd814ce91b224b89b03042dbad83d`
+
+- [optional-extra-test.json](artifacts/03/acceptance-d9d29a7/ci/verification-optional-extra-test/optional-extra-test.json) SHA-256 `358f03f32237ba76ee2b507b53ea38642cf87cc0846ee2856a36220349f4bc57`
+
+- [optional-extra-vectorstores.json](artifacts/03/acceptance-d9d29a7/ci/verification-optional-extra-vectorstores/optional-extra-vectorstores.json) SHA-256 `0d9658dc6081be5a9902b4de3f6e634a2afcd1076aa25e4e3f8b1fb364d684cd`
+
+- [postgresql.json](artifacts/03/acceptance-d9d29a7/ci/verification-postgresql/postgresql.json) SHA-256 `452c17818d115e76811a3206d0624ea82b98a710acfd2c7e6ba49d26bf9e5ff9`
+
+- [release-toolchain-audit.json](artifacts/03/acceptance-d9d29a7/ci/verification-release-toolchain-audit/release-toolchain-audit.json) SHA-256 `f11e20fb766cebdce31ffea2d71e2641125c4b6ea8f8cb4d78cda3a6daf5a677`
+
+- [security-py3.11.json](artifacts/03/acceptance-d9d29a7/ci/verification-security-py3.11/security-py3.11.json) SHA-256 `0243d3e993e6127c50934eb4430fbcbcdb59ab2431481d4c0d3894aa0a6c3c16`
+
+- [security-py3.12.json](artifacts/03/acceptance-d9d29a7/ci/verification-security-py3.12/security-py3.12.json) SHA-256 `58e1becfc5219db6c9e4ac243f4d5dd4d1adac5678fa6f0a4bf9c45216417a53`
+
+- [static-bandit.json](artifacts/03/acceptance-d9d29a7/ci/verification-static-bandit/static-bandit.json) SHA-256 `df1b5a628180d2c9581f0bb252e848c033909b399400ec952492a1e3cb0f2035`
+
+- [static-mypy.json](artifacts/03/acceptance-d9d29a7/ci/verification-static-mypy/static-mypy.json) SHA-256 `ae4bccf778627cbf4eadac63ae975acde68fa6d11e38f6cf223a8a9a330ce88a`
+
+- [static-ruff.json](artifacts/03/acceptance-d9d29a7/ci/verification-static-ruff/static-ruff.json) SHA-256 `43081bd13bad3cd3216123d63a5617c1d28fde02cc7df6aba939b8fe8725499a`
+
+- [rag-eval-py3.11.json](artifacts/03/acceptance-d9d29a7/ci/verification-tests-py3.11/rag-eval-py3.11.json) SHA-256 `c6f9c00e05ad588b78343bc45ead9aec4c9a6fcb8b444d25ffa132105d42faba`
+
+- [tests-py3.11.json](artifacts/03/acceptance-d9d29a7/ci/verification-tests-py3.11/tests-py3.11.json) SHA-256 `44513ba1167ba22f1ae471414e78e1f20d2dd71258d89f054ca96e0fd2309cc3`
+
+- [rag-eval-py3.12.json](artifacts/03/acceptance-d9d29a7/ci/verification-tests-py3.12/rag-eval-py3.12.json) SHA-256 `d07250afa7aee12bbcb4b40dcc0d9cd6095a1d7fd6f0bf2cd493d46835f91384`
+
+- [tests-py3.12.json](artifacts/03/acceptance-d9d29a7/ci/verification-tests-py3.12/tests-py3.12.json) SHA-256 `31ea6487c3e884def0c390642c95afa79cd368972f70f4f9375c9f8cf5f649ab`
+
+- [crash-report.json](artifacts/03/acceptance-d9d29a7/crash/phase7-crash-evidence/crash-report.json) SHA-256 `623be2cbe9d53b6ff502303d354f73df8a618b44b774896a7275f75c15b48c2d`
+
+- [durability.tsv](artifacts/03/acceptance-d9d29a7/crash/phase7-crash-evidence/durability.tsv) SHA-256 `323b87f40df2ef574f20a275fba01f9b02fcbcf0d9d522649eacd9aad5dd80c1`
+
+- [reconciliation-report.json](artifacts/03/acceptance-d9d29a7/crash/phase7-crash-evidence/reconciliation-report.json) SHA-256 `1768cbfc9fc6ed168e8640c9ca0afbc27ad2a8b62642cbeefcdd74ce276d03bf`
+
+- [d9d29a7-bandit.json](artifacts/03/acceptance-d9d29a7/d9d29a7-bandit.json) SHA-256 `8fd73a789552f2167b55d5bd858ee130085970ce5e48dd3cba74fcb091584210`
+
+- [local-verification.json](artifacts/03/acceptance-d9d29a7/local-verification.json) SHA-256 `9f41d5a633706d1261d90fc791b35cad02922a124ad95d10ee13aa5b708e927d`
+
+- [build-audit.json](artifacts/03/acceptance-d9d29a7/package/release-sbom/build-audit.json) SHA-256 `9d6047f6c60d034693f4b543ec7af026df5613ed782c5519231f10acfc4582e9`
+
+- [sbom.cdx.json](artifacts/03/acceptance-d9d29a7/package/release-sbom/sbom.cdx.json) SHA-256 `9f19b021803612ceebd37558dd37cea0cec8553d74fee84871056b7b3f39dea7`
+
+- [runtime-audit.json](artifacts/03/acceptance-d9d29a7/package/runtime-evidence-3.11-sdist/runtime-audit.json) SHA-256 `001fb309fac5e24c1636177d23375afa22e3e91912824c9e2e9e29824d4f3257`
+
+- [runtime-sbom.cdx.json](artifacts/03/acceptance-d9d29a7/package/runtime-evidence-3.11-sdist/runtime-sbom.cdx.json) SHA-256 `3f750fc7a11ab2aca540034e484c29ba2ba8e90def5028fbb266faff973b7f2a`
+
+- [runtime-audit.json](artifacts/03/acceptance-d9d29a7/package/runtime-evidence-3.11-wheel/runtime-audit.json) SHA-256 `001fb309fac5e24c1636177d23375afa22e3e91912824c9e2e9e29824d4f3257`
+
+- [runtime-sbom.cdx.json](artifacts/03/acceptance-d9d29a7/package/runtime-evidence-3.11-wheel/runtime-sbom.cdx.json) SHA-256 `72c6be108796f0703ba7628e8eb6bcb5fd6a52f568760012ae7599f7b3b6333d`
+
+- [runtime-audit.json](artifacts/03/acceptance-d9d29a7/package/runtime-evidence-3.12-sdist/runtime-audit.json) SHA-256 `d98fc05b90f559d920f558f6d3808319672e8df6abe192df349668a4d8b50757`
+
+- [runtime-sbom.cdx.json](artifacts/03/acceptance-d9d29a7/package/runtime-evidence-3.12-sdist/runtime-sbom.cdx.json) SHA-256 `ccf8bfe5ce3dc5989dc0bd5e21fd8838625d0d59c648331f2f7e2b78486d0d9c`
+
+- [runtime-audit.json](artifacts/03/acceptance-d9d29a7/package/runtime-evidence-3.12-wheel/runtime-audit.json) SHA-256 `d98fc05b90f559d920f558f6d3808319672e8df6abe192df349668a4d8b50757`
+
+- [runtime-sbom.cdx.json](artifacts/03/acceptance-d9d29a7/package/runtime-evidence-3.12-wheel/runtime-sbom.cdx.json) SHA-256 `7b828abc78060e853e4111b672ced585dda2e6ef9d9f7ff128ea49748bcdf19e`
+
+- [activation.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/activation.json) SHA-256 `a512398b7170bb1d5693512122e4ce6ebbbb708b5ae4955979c9233a2d8343cb`
+
+- [baseline.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/baseline.json) SHA-256 `bc2d4793ac65d18e3cf131baea1d181a400b2b7bfc427c8adde99d7cfab0367c`
+
+- [canary.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/canary.json) SHA-256 `7d8a52d79451ed9c46fef239c690cf38ccda886d55abfb5affd41c0b95e6d1e5`
+
+- [capture.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/capture.json) SHA-256 `5416b5833160556c183d0374498a5a9ab4dfaf313347210e541205d27f8d418f`
+
+- [envelope.sha256](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/envelope.sha256) SHA-256 `12464ce7a8a7d29a14f364bb362e1a21fb8aa3231efe2ba1395e59180ce8fce5`
+
+- [http-readiness.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/http-readiness.json) SHA-256 `da02883ba4027447720a58b4c279ce56319807a06e7ce1f688553ce2b447e3f3`
+
+- [manifest-summary.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/manifest-summary.json) SHA-256 `c5f393c4b32549558300f9719f6b9c1b8975b839e6b6135c3032b6c93d6d20b8`
+
+- [owner-refusal.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/owner-refusal.json) SHA-256 `12a7297b53120525922874d44a6284e1a31743a512cd227fff3d884ca99dd555`
+
+- [ready-stage.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/ready-stage.json) SHA-256 `bb28dea323572bddbf564b4402c4791f9d086c6702e3f6cd50f7e9ad006cae61`
+
+- [recovery-drill.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/recovery-drill.json) SHA-256 `e861328d51e1c4690c07ef0940e6695351bb47b4fb46a4e7e4125ab90bbcd6dd`
+
+- [restore.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/restore.json) SHA-256 `b7fcef1100f332812897dbbb59633558aff67e52e4f95ee8993172ab29f68c15`
+
+- [scale-baseline.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/scale-baseline.json) SHA-256 `ba2e15c9b79e1c8aa4f24419038e17d98212325e98a5517f2c6351f4e00f8e64`
+
+- [scale-canary.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/scale-canary.json) SHA-256 `ba2e15c9b79e1c8aa4f24419038e17d98212325e98a5517f2c6351f4e00f8e64`
+
+- [source-preservation.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery-near-cap/source-preservation.json) SHA-256 `938c5bc3870d1637fd25d2d41fd8dc7ca075d11388ade592b02f71cc0e32cb29`
+
+- [activation-attestation-refusal.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/activation-attestation-refusal.json) SHA-256 `ad575fdf383cd96f461d837abe63a6de3710ebd6cc8fa878202b07c350be803c`
+
+- [activation-tamper-refusal.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/activation-tamper-refusal.json) SHA-256 `09fc90d6f4d951a7c05ef97e13b1889dd25ca9f030c607b4e663c9a986a8d5cd`
+
+- [activation.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/activation.json) SHA-256 `d9203c03bbdb16f300a9787332745d1299a86fd15b516a1f557a23952d944615`
+
+- [baseline.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/baseline.json) SHA-256 `bc2d4793ac65d18e3cf131baea1d181a400b2b7bfc427c8adde99d7cfab0367c`
+
+- [canary.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/canary.json) SHA-256 `7d8a52d79451ed9c46fef239c690cf38ccda886d55abfb5affd41c0b95e6d1e5`
+
+- [capture.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/capture.json) SHA-256 `27605c84181a47346ec740ec241c01aa0c09626707ca2d2a7fd5f8ae0a3ecaed`
+
+- [corrupt-refusal.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/corrupt-refusal.json) SHA-256 `63521dada55972510445dc587bf438313a0f3014c52937aa31c79b3d3c54f4c8`
+
+- [envelope.sha256](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/envelope.sha256) SHA-256 `c0a3f41e0482fef06b0fcced174d80d57b6d52dae3f49e5ca997412f79fce138`
+
+- [existing-target-refusal.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/existing-target-refusal.json) SHA-256 `90e86bc2816a7a6a4ca079bd0eede0ea502fb70eeb331bf4fc1469fe31ec09af`
+
+- [http-readiness.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/http-readiness.json) SHA-256 `da02883ba4027447720a58b4c279ce56319807a06e7ce1f688553ce2b447e3f3`
+
+- [manifest-summary.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/manifest-summary.json) SHA-256 `0c7b95a5f5908e7400ad8d2c46eccdf8c65ad37cbbe1eed92bca90d8c7f2818f`
+
+- [negative-drill.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/negative-drill.json) SHA-256 `3adb7fb619a0bccede7af558311bd767f9ccea81571ff159a485310201966598`
+
+- [owner-refusal.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/owner-refusal.json) SHA-256 `12a7297b53120525922874d44a6284e1a31743a512cd227fff3d884ca99dd555`
+
+- [ready-stage.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/ready-stage.json) SHA-256 `c3e5332d5ee4e09a73d4f9e43dea6926746f0bb717626590395f53d81af9f08c`
+
+- [recovery-drill.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/recovery-drill.json) SHA-256 `40058bc652a50672e18677f52c5995b82dad0772be9f724f05e1b276fa68e826`
+
+- [restore.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/restore.json) SHA-256 `b9b05df7844864a99a7fe3da442808325f7ad142aae473ce036b12e63d814a54`
+
+- [same-db-refusal.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/same-db-refusal.json) SHA-256 `626e20d724e1387eca4aa7020b2e1036bae6bad5ef0c216c8c8d6bde09d80833`
+
+- [scale-baseline.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/scale-baseline.json) SHA-256 `ba2e15c9b79e1c8aa4f24419038e17d98212325e98a5517f2c6351f4e00f8e64`
+
+- [scale-canary.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/scale-canary.json) SHA-256 `ba2e15c9b79e1c8aa4f24419038e17d98212325e98a5517f2c6351f4e00f8e64`
+
+- [source-preservation.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/source-preservation.json) SHA-256 `938c5bc3870d1637fd25d2d41fd8dc7ca075d11388ade592b02f71cc0e32cb29`
+
+- [tamper-stage.json](artifacts/03/acceptance-d9d29a7/recovery/phase7-coordinated-recovery/tamper-stage.json) SHA-256 `97ff2b4d78eeafc38e7f28feb32a3e09c0009576e08879ef7f5e6502cb14a813`
+
+- [skip-qualification.json](artifacts/03/acceptance-d9d29a7/skip-qualification.json) SHA-256 `221134798ae0de998d3d134e0af347c11c7d8d15305ef11d4534879922be6c4a`
+
+- [report.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-postgres-regression/report.json) SHA-256 `40ede654fff12a8c89f2ee9146ceea98b5df466c1402d74e5c86bf208ec2864d`
+
+- [baseline.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/baseline.json) SHA-256 `d863e5155cdfb85f225a78bb0361edf71bcf20c27ae392815176e75c0b157cb1`
+
+- [database-dump.sha256](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/database-dump.sha256) SHA-256 `f24945d8a314f78c8781c6f962ffdd3d9130d3447d14e82f999a67182f01915b`
+
+- [distribution.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/distribution.json) SHA-256 `7c3d032be756ab8fb0aebce0d0752f8e58897322b6998fae967a95d853ee7867`
+
+- [fresh-catalog.txt](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/fresh-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [fresh.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/fresh.json) SHA-256 `4e1918b3d6343b82421faa74aca3209931cc9cf3416e7b24f228c8612203a51f`
+
+- [interruption.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/interruption.json) SHA-256 `110a2a3bbb4774aaeb1b98c7e4c6e33b4224d8f0ecd83d57ac40c57d42fa688f`
+
+- [source-catalog.txt](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/source-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [source-row-digest.sha256](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/source-row-digest.sha256) SHA-256 `e8aa62397f495bfa2d3f9d77a6933a82a9671e44d5eb7b829bd2c88164f6e13a`
+
+- [target-catalog.txt](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/target-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [target.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/target.json) SHA-256 `7d8a52d79451ed9c46fef239c690cf38ccda886d55abfb5affd41c0b95e6d1e5`
+
+- [verification.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-1.0.0/verification.json) SHA-256 `4a97018aa0c8c790c41381a03c773cab909dedf80cbed980c003668be5794c5e`
+
+- [baseline.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/baseline.json) SHA-256 `c836f9607944c45b12414cb56912acc8029b68f14d98354bf653c45895e5303c`
+
+- [database-dump.sha256](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/database-dump.sha256) SHA-256 `6351d2f001665f9fcaa318e8f8f857db657494cb4df09a5e4c24ec6f209064d4`
+
+- [distribution.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/distribution.json) SHA-256 `efcc2b109e4fcbc11fffb96a380e6628ea7cf8462135a13f7b5bd40dab7c78f7`
+
+- [fresh-catalog.txt](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/fresh-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [fresh.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/fresh.json) SHA-256 `4e1918b3d6343b82421faa74aca3209931cc9cf3416e7b24f228c8612203a51f`
+
+- [interruption.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/interruption.json) SHA-256 `110a2a3bbb4774aaeb1b98c7e4c6e33b4224d8f0ecd83d57ac40c57d42fa688f`
+
+- [source-catalog.txt](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/source-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [source-row-digest.sha256](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/source-row-digest.sha256) SHA-256 `df16ab889e0d3863b19134b8cefcb2aa34061fd246bbabf936b89691aa93a859`
+
+- [target-catalog.txt](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/target-catalog.txt) SHA-256 `5bc4e49b2041fbce9047550713cea352a30fcd209ed69a76a3627393589529c8`
+
+- [target.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/target.json) SHA-256 `7d8a52d79451ed9c46fef239c690cf38ccda886d55abfb5affd41c0b95e6d1e5`
+
+- [verification.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/verification.json) SHA-256 `e5522bcd82e4d0c1a70f6d247be0ced3512936d78ae1972d1c36fc6224ccb0bd`

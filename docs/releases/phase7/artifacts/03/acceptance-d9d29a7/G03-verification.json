@@ -1,0 +1,268 @@
+{
+  "status": "pass",
+  "gate": "G03",
+  "version": "2.0.0b2",
+  "source_sha": "d9d29a77e24869e9fe81e7ecf1b61fcc3570a64d",
+  "source_tree": "a078e7760efdc8a0d6963b9369bb522d87e62348",
+  "pr_test_merge_sha": "3a4e1445a10bf506f8f0095621ddbb6dfcaf99f8",
+  "verified_at_utc": "2026-12-12T09:44:19.400316+00:00",
+  "pr": 23,
+  "ci_runs": {
+    "cumulative": {
+      "id": 48957997049,
+      "conclusion": "success",
+      "headSha": "d9d29a77e24869e9fe81e7ecf1b61fcc3570a64d",
+      "status": "completed",
+      "url": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049"
+    },
+    "package": {
+      "id": 48957997023,
+      "conclusion": "success",
+      "headSha": "d9d29a77e24869e9fe81e7ecf1b61fcc3570a64d",
+      "status": "completed",
+      "url": "https://github.com/dibbed/tenant-rag/actions/runs/48957997023"
+    },
+    "upgrade": {
+      "id": 48957990595,
+      "conclusion": "success",
+      "headSha": "d9d29a77e24869e9fe81e7ecf1b61fcc3570a64d",
+      "status": "completed",
+      "url": "https://github.com/dibbed/tenant-rag/actions/runs/48957990595"
+    },
+    "crash": {
+      "id": 48957990581,
+      "conclusion": "success",
+      "headSha": "d9d29a77e24869e9fe81e7ecf1b61fcc3570a64d",
+      "status": "completed",
+      "url": "https://github.com/dibbed/tenant-rag/actions/runs/48957990581"
+    },
+    "recovery": {
+      "id": 48957990584,
+      "conclusion": "success",
+      "headSha": "d9d29a77e24869e9fe81e7ecf1b61fcc3570a64d",
+      "status": "completed",
+      "url": "https://github.com/dibbed/tenant-rag/actions/runs/48957990584"
+    }
+  },
+  "checks": [
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150583894364",
+      "name": "Verification Summary",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997023/job/150582528885",
+      "name": "publish",
+      "state": "SKIPPED"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997023/job/150582529138",
+      "name": "release-gate",
+      "state": "SKIPPED"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997023/job/150580699555",
+      "name": "smoke (3.11, wheel)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997023/job/150580699568",
+      "name": "smoke (3.11, sdist)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575206",
+      "name": "Tests (Python 3.11)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575118",
+      "name": "Optional Extra Audit (vectorstores)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575100",
+      "name": "Security Regression Suite (Python 3.12)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575145",
+      "name": "Security Regression Suite (Python 3.11)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575252",
+      "name": "Optional Extra Audit (docs)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575094",
+      "name": "Optional Extra Audit (dev)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575150",
+      "name": "Optional Extra Audit (hf)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575012",
+      "name": "Dependency Vulnerability Check",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575120",
+      "name": "Optional Extra Audit (full)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575110",
+      "name": "Static Analysis (ruff, blocking)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997023/job/150580699523",
+      "name": "smoke (3.12, wheel)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575066",
+      "name": "Optional Extra Audit (test)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575048",
+      "name": "Static Analysis (mypy, blocking)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575056",
+      "name": "Optional Extra Audit (ml)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575011",
+      "name": "Optional Extra Audit (offline)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580575020",
+      "name": "Release Toolchain Audit",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997023/job/150580699544",
+      "name": "smoke (3.12, sdist)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580574934",
+      "name": "PostgreSQL Verification",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580574969",
+      "name": "Container Build Check",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580574984",
+      "name": "Static Analysis (bandit, blocking)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580574918",
+      "name": "Optional Extra Audit (ocr)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997049/job/150580574666",
+      "name": "Tests (Python 3.12)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957990584/job/150580393682",
+      "name": "Actual coordinated PostgreSQL and FAISS recovery (count)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957997023/job/150580410910",
+      "name": "build",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957990584/job/150580393463",
+      "name": "Actual coordinated PostgreSQL and FAISS recovery (near-cap)",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957990595/job/150580393655",
+      "name": "Actual 2.0.0b1 upgrade",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957990581/job/150580393235",
+      "name": "crash",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957990595/job/150580393353",
+      "name": "PostgreSQL migration regression",
+      "state": "SUCCESS"
+    },
+    {
+      "link": "https://github.com/dibbed/tenant-rag/actions/runs/48957990595/job/150580393516",
+      "name": "Actual 1.0.0 upgrade",
+      "state": "SUCCESS"
+    }
+  ],
+  "proofs": {
+    "published_upgrades": [
+      "1.0.0",
+      "2.0.0b1"
+    ],
+    "postgres_real_passed": 23,
+    "actual_sigkill_cases": 9,
+    "acknowledged_reopen_cases": 3,
+    "uncertain_fenced_cases": 6,
+    "reconciliation_cases": 7,
+    "prior_selected": 6,
+    "current_selected": 1,
+    "usage_rows_corrected": 3,
+    "source_and_foreign_state_unchanged": true,
+    "count_and_near_cap_restore_pass": true,
+    "tenant_count": 10,
+    "source_ids": 1000,
+    "chunks": 2000,
+    "near_cap_encrypted_bytes": 1069690409,
+    "ready_seconds": 78.53218736199997,
+    "rto_limit_seconds": 900,
+    "near_cap_snapshot_age_at_stage_seconds": 95.278419,
+    "local_full": {
+      "source_sha": "eceeb44ee7e03841ba862adc9bbed6ec4197da03",
+      "passed": 1389,
+      "failed": 0,
+      "skipped": 49
+    },
+    "final_focused": 24,
+    "ci_full_per_python": {
+      "passed": 1402,
+      "failed": 0,
+      "skipped": 36
+    },
+    "ci_security_per_python": {
+      "passed": 404,
+      "failed": 0,
+      "skipped": 0
+    },
+    "bandit": {
+      "high": 0,
+      "medium": 0,
+      "low": 94
+    },
+    "package_smoke": 4,
+    "blocking_dependency_advisories": 0
+  },
+  "scope": "Managed authenticated single-owner local Linux PostgreSQL 17 + FAISS. Whole-deployment restore, operator-provided source archive, separate protected key and storage, deterministic provider doubles, actual ASGI in-process. Historical daily document/logical bytes usage, not live physical quota. No power-loss, distributed, tenant-only or native Windows recovery claims. Legacy/incomplete receipts refused; unknown outcome requires verified reconciliation, not automatic retry.",
+  "remaining": "Stage 04 concurrency/cache linearization and runtime lifecycle; G05 optional Qdrant server; G06 real model/provider evaluation; later gates and exact stable GO. No release authorization. PR merge requires current branch checks; evidence-only follow-up will not change product code."
+}
