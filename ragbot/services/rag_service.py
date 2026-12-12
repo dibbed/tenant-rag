@@ -1384,10 +1384,14 @@ class RAGService:
             if not target_store:
                 raise DocumentProcessingError("Target vector store is not available")
 
-            await asyncio.wait_for(
+            added_ids = await asyncio.wait_for(
                 target_store.add_texts(texts, embeddings, metadata),
                 timeout=timeout,
             )
+            if len(added_ids) != len(texts) or len(set(added_ids)) != len(texts):
+                raise DocumentProcessingError(
+                    "Vector store did not acknowledge the complete chunk batch"
+                )
             with contextlib.suppress(Exception):
                 logger.info(
                     "Vector add completed",
