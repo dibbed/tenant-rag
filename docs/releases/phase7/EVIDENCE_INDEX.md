@@ -864,3 +864,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [qualification.json](artifacts/04/health-probe-bounds/qualification.json) SHA-256 `7bdf8fdbbe9803817d9635ab0f14bc9ab68d64741806ee1d47a6d244af408642`
 
 - [qualification.json](artifacts/04/cache-requalification-531f84c/qualification.json) SHA-256 `e2672c8c93837816cb0382747496b2d5e4e71865221c23e4e16fae04cf01f95a`
+
+- [qualification.json](artifacts/04/cache-expansion-d287fa2/qualification.json) SHA-256 `27dbe0e7ebff00de6b0d3ec9ba5d55d87b15c2c8a14ee8be366a0baee02235c2`
+
+- [CACHE_EXPANSION_ADDENDUM.md](artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md) SHA-256 `f54e034a2a4cf00e4a752843dfc56c2b3ad8d2de5c610d4e2c82dca4681f2152`
