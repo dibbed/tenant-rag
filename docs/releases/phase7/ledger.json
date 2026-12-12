@@ -3130,28 +3130,70 @@
       "depends_on": [
         "04"
       ],
-      "status": "NOT_STARTED",
-      "entry_sha": null,
+      "status": "ACTIVE",
+      "entry_sha": "8611a5f4228d911603e296240dd7238192e322f1",
       "exit_sha": null,
-      "entry_version": null,
+      "entry_version": "2.0.0b2",
       "exit_version": null,
       "tasks": [
         {
           "id": "P7-05-01",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Freeze and compare API/CLI contracts",
           "scope": "Freeze and compare API/CLI contracts",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
+          "files_read": [
+            "ragbot/api/app.py",
+            "ragbot/api/routes/health.py",
+            "ragbot/api/routes/query.py",
+            "ragbot/api/routes/documents.py",
+            "ragbot/api/schemas/query.py",
+            "ragbot/api/edge/rate_limiter.py",
+            "ragbot/cli.py",
+            "pyproject.toml",
+            "docs/API.md",
+            "tests/api/test_openapi_doc_contract.py"
+          ],
+          "files_changed": [
+            "docs/API.md",
+            "tests/api/test_openapi_doc_contract.py",
+            "scripts/verification/phase7/capture_api_cli_contract.py",
+            "scripts/verification/phase7/compare_api_cli_contract.py",
+            "scripts/verification/phase7/phase7_contract.sh",
+            ".github/workflows/phase7-contract.yml",
+            "docs/releases/phase7/API_COMPATIBILITY_CHECKPOINT.md"
+          ],
+          "red_evidence": "artifacts/05/contract-preflight-8611a5f/qualification.json#red",
+          "green_evidence": "artifacts/05/contract-preflight-8611a5f/qualification.json#green",
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "G04 exact-main CI 21/21 successful.",
+            "Verified historical wheel sizes and SHA-256 digests; three actual factories produced OpenAPI, no shared path/schema changes, additive GET /health/live.",
+            "Six CLI aliases retained; common parser commands and options unchanged in shared dependency preflight.",
+            "Two intended red failures, six focused tests green, Ruff green."
+          ],
+          "limitations": [
+            "Historical wheel bytes verified against pinned PyPI SHA-256; source extracted in separate temporary directories but shared dependency interpreter; independent install and actual alias help pending.",
+            "Initial PyPI downloads truncated twice; bounded curl retry and exact digest/size checks succeeded.",
+            "Synthetic cache metadata/response serialization checks do not prove actual cache behavior or model quality.",
+            "OpenAPI omits some runtime status/auth alternatives. /health/live is currently rate limited; defer policy review to P7-05-04.",
+            "No full new-head CI, no task completion, no production changes."
+          ],
           "commit_sha": null,
-          "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Freeze and compare API/CLI contracts",
+          "ci_run_ids": [
+            49030622659
+          ],
+          "artifacts": [
+            "artifacts/05/contract-preflight-8611a5f/cli-1.0.0.json",
+            "artifacts/05/contract-preflight-8611a5f/cli-2.0.0b1.json",
+            "artifacts/05/contract-preflight-8611a5f/cli-candidate.json",
+            "artifacts/05/contract-preflight-8611a5f/openapi-1.0.0.json",
+            "artifacts/05/contract-preflight-8611a5f/openapi-2.0.0b1.json",
+            "artifacts/05/contract-preflight-8611a5f/openapi-candidate.json",
+            "artifacts/05/contract-preflight-8611a5f/openapi-diff.json",
+            "artifacts/05/contract-preflight-8611a5f/qualification.json",
+            "API_COMPATIBILITY_CHECKPOINT.md"
+          ],
+          "next_action": "Review dedicated exact-head independent installed contract CI artifact, resolve any real differences, verify remaining runtime/CLI contract and cumulative checks before P7-05-01 closure.",
           "depends_on": "G04"
         },
         {
@@ -3230,11 +3272,15 @@
       "required_gates": [
         "G05"
       ],
-      "evidence_refs": [],
-      "started_at_utc": null,
+      "evidence_refs": [
+        "artifacts/05/contract-preflight-8611a5f/qualification.json"
+      ],
+      "started_at_utc": "2026-12-12T22:16:34.550958+00:00",
       "finished_at_utc": null,
       "blockers": [],
-      "decision_record": []
+      "decision_record": [
+        "Open G05 after exact-main run 49030622659 success (21/21); only P7-05-01 active. Preserve prior schema and document runtime changes, no feature expansion."
+      ]
     },
     {
       "id": "06",

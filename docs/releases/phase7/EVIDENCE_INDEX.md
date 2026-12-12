@@ -902,3 +902,21 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [CONCURRENCY_AND_FAILURES.md](CONCURRENCY_AND_FAILURES.md) SHA-256 `8da2c6db3884a7968ebeb151dd1ecc806a4a194911b3487df19b24ffb1d47d9e`
 
 - [qualification.json](artifacts/04/acceptance-1693552/qualification.json) SHA-256 `8c733afa255fbf32e2982d67794b418fa4bfddb0c2358d34eeb06728e4eeedbf`
+
+## Stage 05 contract preflight
+
+- [cli-1.0.0.json](artifacts/05/contract-preflight-8611a5f/cli-1.0.0.json) SHA-256 `9e00e2cf80b002ada735bf10b48dcf5428dfa8d172ba29ffccc0f7cec7edabb9`
+
+- [cli-2.0.0b1.json](artifacts/05/contract-preflight-8611a5f/cli-2.0.0b1.json) SHA-256 `4c8b6f882b29fa92b07221335c6caa5bd55c5c7a8250479037416dfa4c38173d`
+
+- [cli-candidate.json](artifacts/05/contract-preflight-8611a5f/cli-candidate.json) SHA-256 `c10ca79d6c8858ee969afeb94171bfe59e7cb6a25cca8ad8400b54682bdd3085`
+
+- [openapi-1.0.0.json](artifacts/05/contract-preflight-8611a5f/openapi-1.0.0.json) SHA-256 `bf0e778ee228b55c056bd1cc22b6c44f67867360de808ec6f8ee17a227b1f9ff`
+
+- [openapi-2.0.0b1.json](artifacts/05/contract-preflight-8611a5f/openapi-2.0.0b1.json) SHA-256 `b71fa5fb253730aa9e34f4640552d7a5b32122e28f7aa991b31789f9d7cdc1e7`
+
+- [openapi-candidate.json](artifacts/05/contract-preflight-8611a5f/openapi-candidate.json) SHA-256 `2650e944dacc043aef394090bdc956ea82597d9ec433a423686a28ea902b8874`
+
+- [openapi-diff.json](artifacts/05/contract-preflight-8611a5f/openapi-diff.json) SHA-256 `73756eb05b39ad85a0b3e0761987f4c20ade113d02bd1591a19c42e59dc85239`
+
+- [qualification.json](artifacts/05/contract-preflight-8611a5f/qualification.json) SHA-256 `6e7811d4974455363e8b7725e46025fcd3086bcd253ea9b4f93596dc975387ae`

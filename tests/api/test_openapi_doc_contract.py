@@ -151,3 +151,99 @@ def test_reset_endpoint_enforces_exact_role_matrix_at_runtime() -> None:
     finally:
         settings.multi_tenant.enabled = orig_mt
         app.dependency_overrides.clear()
+
+
+def test_documented_query_example_matches_response_schema() -> None:
+    """The public JSON example is a valid response, not a chunk count."""
+    import json
+    import re
+
+    from ragbot.api.schemas.query import QueryResponse
+
+    doc = (ROOT / "docs" / "API.md").read_text(encoding="utf-8")
+    match = re.search(r"\*\*Response Schema \(`QueryResponse`\):\*\*\s*```json\s*(.*?)\s*```", doc, re.S)
+    assert match is not None
+    response = QueryResponse.model_validate(json.loads(match.group(1)))
+    assert response.retrieved_chunks is None or all(
+        isinstance(chunk, str) for chunk in response.retrieved_chunks
+    )
+
+
+def test_documented_health_liveness_and_runtime_status_contract() -> None:
+    doc = (ROOT / "docs" / "API.md").read_text(encoding="utf-8")
+    assert set(_openapi_schema()["paths"]) == {
+        "/health", "/health/live", "/api/v1/health", "/api/v1/query",
+        "/api/v1/documents/upload", "/api/v1/documents/text",
+        "/api/v1/documents/url", "/api/v1/documents/reset",
+    }
+    assert "`GET /health/live`" in doc
+    assert "`504 Gateway Timeout`" in doc
+    assert "`X-Request-ID`" in doc
+    assert "`Retry-After: 1`" in doc
+    assert "RFC 7807" not in doc
+
+def test_query_response_contract_with_unicode_and_missing_context() -> None:
+    """Exercise HTTP serialization, with synthetic dependencies and no service startup."""
+    from ragbot.api.dependencies import get_tenant_context
+    from ragbot.api.schemas.query import QueryResponse
+
+    app = create_app(lifespan_context=None)
+    query = AsyncMock(side_effect=[
+        SimpleNamespace(
+            answer="Synthetic answer", sources=["source-a"], confidence_score=0.8,
+            processing_time=0.1, language="en", retrieved_chunks=["Synthetic excerpt"],
+            metadata={"cache_hit": False},
+        ),
+        SimpleNamespace(
+            answer="Synthetic answer", sources=["source-a"], confidence_score=0.8,
+            processing_time=0.1, language="en", retrieved_chunks=["Synthetic excerpt"],
+            metadata={"cache_hit": True},
+        ),
+        SimpleNamespace(
+            answer="Insufficient context", sources=[], confidence_score=0.0,
+            processing_time=0.1, language="fa", retrieved_chunks=None, metadata={},
+        ),
+    ])
+    app.dependency_overrides[get_rag_service_dep] = lambda: SimpleNamespace(query_documents=query)
+    app.dependency_overrides[get_integration_service_dep] = lambda: SimpleNamespace(
+        track_user_action=AsyncMock()
+    )
+    app.dependency_overrides[get_tenant_context] = lambda: "synthetic-tenant"
+    with TestClient(app) as client:
+        for index in range(2):
+            response = client.post("/api/v1/query", json={"question": "Synthetic question", "language": "en"})
+            assert response.status_code == 200
+            parsed = QueryResponse.model_validate(response.json())
+            assert parsed.sources == ["source-a"]
+            assert parsed.retrieved_chunks == ["Synthetic excerpt"]
+            assert parsed.metadata == {"cache_hit": bool(index)}
+        response = client.post("/api/v1/query", json={"question": "سوال آزمایشی", "language": "fa"})
+        assert response.status_code == 200
+        parsed = QueryResponse.model_validate(response.json())
+        assert parsed.sources == []
+        assert parsed.retrieved_chunks is None
+        assert parsed.language == "fa"
+        assert query.call_args.kwargs["question"] == "سوال آزمایشی"
+        assert query.call_args.kwargs["tenant_id"] == "synthetic-tenant"
+        assert client.post("/api/v1/query", json={"question": ""}).status_code == 422
+        assert client.post("/api/v1/query", json={"question": "x", "top_k": 21}).status_code == 422
+        assert query.await_count == 3
+
+
+def test_liveness_and_readiness_are_distinct_http_contracts() -> None:
+    app = create_app(lifespan_context=None)
+    health = AsyncMock(return_value={"status": "unknown", "timestamp": 1.0})
+    app.dependency_overrides[get_integration_service_dep] = lambda: SimpleNamespace(
+        health_check=health
+    )
+    with TestClient(app) as client:
+        live = client.get("/health/live", headers={"X-Request-ID": "untrusted"})
+        assert live.status_code == 200
+        assert live.json() == {"status": "alive"}
+        assert live.headers["X-Request-ID"] != "untrusted"
+        health.assert_not_awaited()
+        for path in ("/health", "/api/v1/health"):
+            response = client.get(path)
+            assert response.status_code == 503
+            assert response.json()["status"] == "unknown"
+        assert health.await_count == 2

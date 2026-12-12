@@ -1,5 +1,7 @@
 # Phase 7 stable progress
 
+**Current: G00-G04 PASSED; Stage 05 ACTIVE, P7-05-01 IN_PROGRESS (25/58 terminal, 43.10%).** Exact-main CI 49030622659 21/21. Verified public v1/b1 wheel preflight; three factory schemas, six CLI aliases, two red documentation regressions and six green focused tests. Independent locked package comparison pending. [Checkpoint](docs/releases/phase7/API_COMPATIBILITY_CHECKPOINT.md) | [Evidence](docs/releases/phase7/artifacts/05/contract-preflight-8611a5f/qualification.json). No version bump.
+
 **Current: G00-G04 PASSED. Stage 04 complete, 5/5 tasks FIXED_VERIFIED; 25/58 terminal (43.10%), 5/12 gates.** Exact `1693552`: all five workflows, 21/21 verification jobs, 1569 full and 572 security per Python; Redis 15 per lane, PG 23, Docker, package, upgrades and recovery passed. [G04 evidence](docs/releases/phase7/artifacts/04/acceptance-1693552/qualification.json) | [Concurrency and failures](docs/releases/phase7/CONCURRENCY_AND_FAILURES.md). Stage 05 eligible, NOT_STARTED. Version unchanged (2.0.0b2); no release.
 
 **Current: G00-G03 PASSED. P7-04-04 FIXED_VERIFIED; P7-04-05 IN_PROGRESS, 24/58 (41.38%).** Prior d7c2f2f CI exposed two full-suite regressions; candidate `d6fe984` corrects both, 134 local passes, full Ruff clean and manifest 572. [Evidence](docs/releases/phase7/artifacts/04/observability-regression-d6fe984/qualification.json). G04 ACTIVE pending corrected candidate cumulative CI.
