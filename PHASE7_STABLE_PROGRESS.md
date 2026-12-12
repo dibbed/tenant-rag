@@ -1,5 +1,7 @@
 # Phase 7 stable progress
 
+**Current: G00-G03 PASSED. P7-04-04 FIXED_VERIFIED; P7-04-05 IN_PROGRESS, 24/58 (41.38%).** Prior d7c2f2f CI exposed two full-suite regressions; candidate `d6fe984` corrects both, 134 local passes, full Ruff clean and manifest 572. [Evidence](docs/releases/phase7/artifacts/04/observability-regression-d6fe984/qualification.json). G04 ACTIVE pending corrected candidate cumulative CI.
+
 **Current: G00-G03 PASSED. P7-04-04 FIXED_VERIFIED; P7-04-05 IN_PROGRESS, 24/58 (41.38%).** CI `d936da5` failed repository-wide Ruff on the archived probe only. Original probe bytes preserved; lint-clean replay passed and whole-repository Ruff 0 findings. [Correction evidence](docs/releases/phase7/artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json). G04 ACTIVE pending corrected head cumulative CI.
 
 **Current: G00-G03 PASSED. P7-04-04 FIXED_VERIFIED; P7-04-05 IN_PROGRESS, 24/58 terminal tasks (41.38%), 4/12 gates.** Candidate `4e49fe9`: 427 focused, 39 final targeted, 53 Linux passes, manifest 570, blocking static checks pass. [Evidence](docs/releases/phase7/artifacts/04/observability-4e49fe9/qualification.json) | [Concurrency/failure contract](docs/releases/phase7/CONCURRENCY_AND_FAILURES.md) | [ADR-0008](docs/adr/0008-bounded-runtime-and-observability.md). G04 ACTIVE; final cumulative CI required before promotion or merge.

@@ -2893,6 +2893,7 @@
             "ragbot/api/edge/rate_limiter.py",
             "ragbot/api/routes/documents.py",
             "ragbot/api/routes/query.py",
+            "ragbot/configs/store_policy.py",
             "ragbot/monitoring/alert_manager.py",
             "ragbot/monitoring/health_checker.py",
             "ragbot/monitoring/real_time_monitor.py",
@@ -2918,7 +2919,9 @@
             "ragbot/services/rag_service.py",
             "tests/security/suite_manifest.json",
             "tests/security/test_edge_cors.py",
-            "tests/security/test_observability_contract.py"
+            "tests/security/test_observability_contract.py",
+            "tests/unit/test_base_vector_store.py",
+            "tests/verification/test_phase7_backend_exclusion.py"
           ],
           "files_changed": [
             "docs/adr/0008-bounded-runtime-and-observability.md",
@@ -2952,10 +2955,11 @@
             "tests/security/test_edge_cors.py",
             "tests/security/test_observability_contract.py"
           ],
-          "red_evidence": "artifacts/04/observability-4e49fe9/qualification.json",
-          "green_evidence": "artifacts/04/observability-4e49fe9/qualification.json",
+          "red_evidence": "artifacts/04/observability-regression-d6fe984/qualification.json",
+          "green_evidence": "artifacts/04/observability-regression-d6fe984/qualification.json",
           "commands": [
-            "Five baseline failures; four additional verified baseline failures; 427 broad pass/1 skip/1 offline deselection; final 39 targeted and 53 WSL pass, Ruff/MyPy/Bandit, manifest 570, secret scan and staged source hashes."
+            "Five baseline failures; four additional verified baseline failures; 427 broad pass/1 skip/1 offline deselection; final 39 targeted and 53 WSL pass, Ruff/MyPy/Bandit, manifest 570, secret scan and staged source hashes.",
+            "Exact-head full CI reproduced two regressions per Python. 134 focused passes, whole-repository Ruff 0 findings and manifest 572, 1135-file secret scan clean; staged source matches isolated test snapshot."
           ],
           "assertions": [
             "Sink redaction protects private structured fields and nested payloads, suppresses exception value/traceback; selected managed-path logging no longer emits raw source previews, tenant identity or exception strings. Canary tests verify actual text/JSON files and health response.",
@@ -2963,28 +2967,37 @@
             "Pure ASGI correlation generates server IDs, records HTTP status class and fixed route group, preserves security middleware order, generic internal errors carry no private payload.",
             "Legacy health output suppresses provider error strings and arbitrary component metadata; unknown required status fails readiness.",
             "Circuit admission max 4 closed and one half-open probe; storage/permission/overload faults do not count as provider outages; synchronous callable offloaded to bounded native gate. Required dependency failures are explicit, not empty successful fallbacks.",
-            "Redis rate limiter outage fallback still counts locally; one recovery probe at a time; no bypass of local decision."
+            "Redis rate limiter outage fallback still counts locally; one recovery probe at a time; no bypass of local decision.",
+            "Normalize metric reads to same finite vocabulary as writes; unknown store names share explicit other bucket, never become retained identifiers.",
+            "Preserve only the exact fixed Chroma policy message when matching ValueError; retain type-only text for other errors.",
+            "Two new regression tests assert bounded read/write behavior and safe known policy vs private backend exception. Existing tests unchanged."
           ],
           "limitations": [
             "Only scoped managed runtime and tested legacy helpers qualified locally; arbitrary third-party/direct-library messages and externally configured logging sinks not covered by a blanket privacy guarantee. Evaluation-specific telemetry remains separate, configured models and offline labels not a multi-tenant identity surface.",
             "Rate limit fallback is per-instance and is not an exact shared-window guarantee across outage/recovery; Redis remote calls can complete ambiguously.",
             "No real-model quality, provider capacity or distributed consistency claim. No paid calls, no owner data/Redis/PG used. One existing offline real-model test deselected locally, still included in cumulative CI.",
             "Exact-head cumulative CI required before promoting P7-04-05 or G04. No merge or release.",
-            "CI 49023859873 failed full-repository Ruff on archived cancellation evidence script (7 findings); corrected without product changes, old bytes retained and probe rerun. New-head CI required."
+            "CI 49023859873 failed full-repository Ruff on archived cancellation evidence script (7 findings); corrected without product changes, old bytes retained and probe rerun. New-head CI required.",
+            "Other is an aggregate category, not per-custom-store isolation or attribution. The legacy store analytics compatibility label is not a new identity-bearing metric.",
+            "No product changes beyond the two observed regressions. All tests retained, actual CI required; prior failed full suites not counted as green.",
+            "No paid providers or owner services used. No merge, release or gate promotion yet."
           ],
-          "commit_sha": "4e49fe9f553338b527711884b308174c75273e15",
+          "commit_sha": "d6fe9841cfef61856ee452c762e5b1796a474b95",
           "ci_run_ids": [
             49023859873,
             49023859894,
             49023854965,
             49023854973,
-            49023854997
+            49023854997,
+            49024485108,
+            49024485097
           ],
           "artifacts": [
             "artifacts/04/observability-4e49fe9/qualification.json",
-            "CONCURRENCY_AND_FAILURES.md"
+            "CONCURRENCY_AND_FAILURES.md",
+            "artifacts/04/observability-regression-d6fe984/qualification.json"
           ],
-          "next_action": "Qualify exact cumulative CI, verify evidence hashes and stage exit, then mark P7-04-05 and G04 passed before merge.",
+          "next_action": "Qualify exact cumulative CI on corrected candidate; record G04 acceptance only on verified success.",
           "depends_on": "P7-04-04"
         }
       ],
@@ -3011,7 +3024,8 @@
         "artifacts/04/observability-4e49fe9/qualification.json",
         "CONCURRENCY_AND_FAILURES.md",
         "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py",
-        "artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json"
+        "artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json",
+        "artifacts/04/observability-regression-d6fe984/qualification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -3088,6 +3102,10 @@
         {
           "date": "2026-12-12T20:47:57.482897+00:00",
           "decision": "G04 remains ACTIVE: full-repo Ruff exposed 7 archived probe findings, fixed and original evidence retained; actual replay passed and full repo Ruff clean. No product change, no gate promotion."
+        },
+        {
+          "date": "2026-12-12T21:22:04.963653+00:00",
+          "decision": "G04 remains ACTIVE: full CI d7c2f2f had two identical failures per Python (bounded analytics lookup and safe backend policy message). Corrected d6fe9841cfef61856ee452c762e5b1796a474b95 passes 134 local tests and manifest 572; exact cumulative CI required."
         }
       ]
     },

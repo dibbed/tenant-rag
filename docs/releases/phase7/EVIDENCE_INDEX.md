@@ -896,3 +896,5 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [verify_repeated_cancel.py](artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py) SHA-256 `06edce3d12d6ee69f43819216b88bd300f1b1693fc9873ad1169ed2bbdd90148`
 
 - [script-lint-requalification.json](artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json) SHA-256 `47c8d6e9e69879a2b46b122df20e57b27f8c787c14bf0c9f9238f59dd5437176`
+
+- [qualification.json](artifacts/04/observability-regression-d6fe984/qualification.json) SHA-256 `76cf4ff9bdb7a8e62bc4cbb806087590e0fd8db9db3364501dc6d76e98844e2e`
