@@ -2680,11 +2680,12 @@
           ],
           "limitations": [
             "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
-            "Probe evidence uses deterministic doubles and a recorder logger; no real Telegram or provider call was made.",
-            "Exact-head CI for this checkpoint is pending."
+            "Probe evidence uses deterministic doubles and a recorder logger; no real Telegram or provider call was made."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
+          "commit_sha": "fa36a50da4b84934cee593ca9273b1630a683b65",
+          "ci_run_ids": [
+            48976724218
+          ],
           "artifacts": [
             "artifacts/04/health-probe-bounds/qualification.json"
           ],
