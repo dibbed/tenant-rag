@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import json
 import time
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any, ClassVar
@@ -96,17 +97,19 @@ class CacheManager:
 
             # Initialize L2 cache (Redis)
             if self.config.l2_enabled and settings.enable_redis:
+                candidate = None
                 try:
-                    self._l2_cache = RedisCache(default_ttl=self.config.l2_ttl)
-                    # Test Redis connection
-                    if await self._l2_cache.ping():
+                    candidate = RedisCache(default_ttl=self.config.l2_ttl)
+                    if await candidate.ping():
+                        self._l2_cache = candidate
                         logger.info("L2 cache (Redis) initialized")
                     else:
                         logger.warning("Redis connection failed, disabling L2 cache")
-                        self._l2_cache = None
                 except Exception as e:
-                    logger.warning(f"Failed to initialize Redis cache: {e!s}")
-                    self._l2_cache = None
+                    logger.warning("Failed to initialize Redis cache", error_type=type(e).__name__)
+                finally:
+                    if candidate is not None and candidate is not self._l2_cache:
+                        await candidate.close()
 
             # Initialize L3 cache (Semantic)
             if (
@@ -135,8 +138,10 @@ class CacheManager:
             self._initialized = True
             logger.info("CacheManager initialization completed")
 
-        except Exception as e:
-            logger.error(f"Failed to initialize CacheManager: {e!s}")
+        except BaseException as e:
+            # Cancelled startup must not orphan the L1 task or an owned pool.
+            await self._close_backends()
+            logger.warning("CacheManager startup interrupted", error_type=type(e).__name__)
             raise
 
     async def get(self, key: str) -> Any | None:
@@ -255,15 +260,10 @@ class CacheManager:
         else:
             scope = "global"
 
-        normalized_question = question.strip().lower()
-        hasher = hashlib.sha256()
-        hasher.update(normalized_question.encode("utf-8"))
-        hasher.update(f"|scope={scope}|lang={language}|provider={provider}".encode())
-        if top_k is not None:
-            hasher.update(f"|top_k={top_k}".encode())
-        if store_type:
-            hasher.update(f"|store={store_type}".encode())
-        digest = hasher.hexdigest()
+        identity = ["exact-helper-v2", scope, question, language, provider, top_k, store_type]
+        digest = hashlib.sha256(
+            json.dumps(identity, ensure_ascii=False, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        ).hexdigest()
         return f"{self._query_cache_prefix}{scope}:{digest}"
 
     async def get_cached_query_result(
@@ -289,8 +289,10 @@ class CacheManager:
         if tenant_id is not None and (self._l2_cache is not None or (self.config.l2_enabled and settings.enable_redis)):
             if not self._initialized:
                 await self.initialize()
-            return await self._l2_cache.get(cache_key) if self._l2_cache is not None else None
-        return await self.get(cache_key)
+            value = await self._l2_cache.get(cache_key) if self._l2_cache is not None else None
+        else:
+            value = await self.get(cache_key)
+        return value if isinstance(value, dict) else None
 
     async def cache_query_result(
         self,
@@ -818,28 +820,24 @@ class CacheManager:
         return health
 
     async def close(self) -> None:
-        """Close all cache connections and cleanup resources."""
-        try:
-            if self._l1_cache:
-                await self._l1_cache.close()
-                self._l1_cache = None
+        """Close all owned backends after startup has released its lock."""
+        async with self._initialize_lock:
+            await self._close_backends()
 
-            if self._l2_cache:
-                await self._l2_cache.close()
-                self._l2_cache = None
-
-            if self._semantic_cache:
-                # Semantic cache doesn't need explicit closing
-                self._semantic_cache = None
-
-            if self._cache_metrics:
-                self._cache_metrics = None
-
-            self._initialized = False
-            logger.info("CacheManager closed")
-
-        except Exception as e:
-            logger.error(f"Error closing CacheManager: {e!s}")
+    async def _close_backends(self) -> None:
+        self._initialized = False
+        for attribute in ("_l1_cache", "_l2_cache", "_semantic_cache"):
+            backend = getattr(self, attribute)
+            setattr(self, attribute, None)
+            if backend is not None:
+                try:
+                    await backend.close()
+                except Exception as e:
+                    logger.warning("Cache backend close failed", backend=attribute,
+                                   error_type=type(e).__name__)
+        self._cache_metrics = None
+        self._query_cache_index.clear()
+        logger.info("CacheManager closed")
 
 
 # Global cache manager instance

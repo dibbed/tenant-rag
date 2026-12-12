@@ -3,7 +3,7 @@ name: Phase 7 actual package upgrade
 # Isolated qualification; no PyPI publishing and no production services.
 on:
   push:
-    branches: [phase7/03-data-integrity]
+    branches: [phase7/03-data-integrity, phase7/04-runtime-concurrency]
     paths:
       - '.github/workflows/phase7-upgrade.yml'
       - 'scripts/verification/phase7/**'

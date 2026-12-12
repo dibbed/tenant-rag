@@ -69,9 +69,7 @@ class AdaptiveCache(SemanticCache):
             metadata: متادیتای اضافی
             confidence_score: امتیاز اطمینان پاسخ
         """
-        # تحلیل الگوی دسترسی
-        await self._analyze_access_pattern(query)
-
+        # Store first: a rejected publication must not grow auxiliary state.
         # ذخیره پاسخ
         await super().cache_answer(
             query,
@@ -83,8 +81,9 @@ class AdaptiveCache(SemanticCache):
             **kwargs,
         )
 
-        # به‌روزرسانی کیفیت
+        await self._analyze_access_pattern(query)
         self.quality_scores[query] = confidence_score
+        self._prune_bookkeeping()
 
     async def _evict_least_used(self) -> None:
         """حذف تطبیقی بر اساس استراتژی انتخاب شده."""
@@ -107,7 +106,7 @@ class AdaptiveCache(SemanticCache):
             self.cache.keys(), key=lambda k: self.cache[k].last_access
         )
 
-        del self.cache[least_recent_key]
+        self._remove_entry(least_recent_key)
         self.eviction_count += 1
 
     async def _evict_lfu(self) -> None:
@@ -120,7 +119,7 @@ class AdaptiveCache(SemanticCache):
             self.cache.keys(), key=lambda k: self.cache[k].access_count
         )
 
-        del self.cache[least_frequent_key]
+        self._remove_entry(least_frequent_key)
         self.eviction_count += 1
 
     async def _evict_adaptive(self) -> None:
@@ -159,7 +158,7 @@ class AdaptiveCache(SemanticCache):
         least_adaptive_key = min(
             adaptive_scores.keys(), key=lambda k: adaptive_scores[k]
         )
-        del self.cache[least_adaptive_key]
+        self._remove_entry(least_adaptive_key)
         self.eviction_count += 1
 
         # ثبت تاریخچه حذف
@@ -188,7 +187,28 @@ class AdaptiveCache(SemanticCache):
         cutoff_time = current_time - 3600  # آخرین ساعت
         self.temporal_patterns[query] = [
             t for t in self.temporal_patterns[query] if t > cutoff_time
-        ]
+        ][-max(1, min(self.max_size, 64)):]
+
+    def _prune_bookkeeping(self) -> None:
+        active = {entry.query for entry in self.cache.values()}
+        inactive = (set(self.access_patterns) | set(self.temporal_patterns) | set(self.quality_scores)) - active
+        for query in inactive:
+            self.access_patterns.pop(query, None)
+            self.temporal_patterns.pop(query, None)
+            self.quality_scores.pop(query, None)
+        del self.eviction_history[:-max(1, self.max_size)]
+
+    async def clear_cache(self, tenant_id: str | None = None) -> None:
+        await super().clear_cache(tenant_id)
+        self._prune_bookkeeping()
+        if tenant_id is None:
+            self.eviction_history.clear()
+
+    clear = clear_cache
+
+    async def _cleanup_expired(self) -> None:
+        await super()._cleanup_expired()
+        self._prune_bookkeeping()
 
     async def optimize_cache_size(self) -> None:
         """بهینه‌سازی اندازه کش بر اساس عملکرد."""

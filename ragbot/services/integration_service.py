@@ -272,10 +272,16 @@ class IntegrationService:
         """Initialize vector store"""
         try:
             vector_store_config = dict(self.settings.store.__dict__)
-            # Ensure vector store path is aligned with configured store_path
-            if self.settings.store_path:
-                vector_store_config["store_path"] = str(self.settings.store_path)
-                vector_store_config["index_path"] = str(self.settings.store_path)
+            # Managed shared and tenant FAISS stores must use the same root
+            # that the ASGI owner and maintenance protocol lock.
+            store_path = str(self.settings.store_path)
+            if self.settings.multi_tenant.enabled and self.settings.vector_db == "faiss":
+                store_path = self.settings.store.store_path or store_path
+            if store_path:
+                vector_store_config["store_path"] = str(store_path)
+                vector_store_config["index_path"] = str(store_path)
+            if self.settings.multi_tenant.enabled:
+                vector_store_config["allow_fallback"] = False
 
             # Align vector store embedding dimension with configured embedder
             provider = getattr(self.settings.embedding, "provider", "sentence_transformers")
@@ -298,6 +304,8 @@ class IntegrationService:
             )
             logger.success("Vector store initialized")
         except Exception as e:
+            if self.settings.multi_tenant.enabled:
+                raise RuntimeError("Required managed vector store initialization failed") from e
             await graceful_degradation.handle_component_failure(
                 "vector_store", e, "Vector store initialization failed"
             )
@@ -687,18 +695,29 @@ class IntegrationService:
         return self.analytics_dashboard
 
 
-async def get_integration_service() -> IntegrationService:
-    """Get global integration service instance"""
+async def get_integration_service(*, fresh_owner: bool = False) -> IntegrationService:
+    """Get singleton; a managed ASGI owner must not adopt a preopened instance."""
     global _integration_service
+    if fresh_owner and _integration_service is not None:
+        raise RuntimeError("Managed API requires a freshly initialized service")
     if _integration_service is None:
-        _integration_service = IntegrationService()
-        await _integration_service.initialize()
+        candidate = IntegrationService()
+        try:
+            await candidate.initialize()
+        except BaseException:
+            await candidate.shutdown()
+            raise
+        _integration_service = candidate
     return _integration_service
 
 
-async def shutdown_integration_service() -> None:
-    """Shutdown global integration service"""
+async def shutdown_integration_service(service: IntegrationService | None = None) -> None:
+    """Close the specified lifespan-owned service once, or the legacy singleton."""
     global _integration_service
-    if _integration_service:
-        await _integration_service.shutdown()
-        _integration_service = None
+    target = service if service is not None else _integration_service
+    if target is not None:
+        try:
+            await target.shutdown()
+        finally:
+            if target is _integration_service:
+                _integration_service = None

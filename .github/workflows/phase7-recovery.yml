@@ -2,7 +2,7 @@ name: Phase 7 coordinated recovery
 
 on:
   push:
-    branches: [phase7/03-data-integrity]
+    branches: [phase7/03-data-integrity, phase7/04-runtime-concurrency]
     paths:
       - '.github/workflows/phase7-recovery.yml'
       - 'scripts/verification/phase7/phase7_recovery.sh'

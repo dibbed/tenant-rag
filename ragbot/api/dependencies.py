@@ -30,6 +30,11 @@ async def get_integration_service_dep(request: Request) -> IntegrationService:
     ):
         service: IntegrationService = request.app.state.integration_service
         return service
+    if settings.multi_tenant.enabled:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Managed serving owner is not initialized",
+        )
     return await get_integration_service()
 
 

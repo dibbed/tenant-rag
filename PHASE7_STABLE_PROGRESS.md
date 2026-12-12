@@ -1,5 +1,17 @@
 # Phase 7 stable progress
 
+**Current: G00-G03 PASSED. P7-04-03 IN_PROGRESS; 22/58 terminal tasks (37.93%), 4/12 gates.** Local cache checkpoint `d618e32`: 22 new regression tests, final 128/128, manifest 452/452 collection, Ruff/MyPy/Bandit blocking pass. Actual new-code Redis failure matrix and cumulative CI pending; [audit](docs/releases/phase7/CACHE_CONTRACT_AUDIT.md) | [evidence](docs/releases/phase7/artifacts/04/cache-contract-d618e32/qualification.json). G04 ACTIVE, no version change.
+
+**Current: G00-G03 PASSED. P7-04-02 FIXED_VERIFIED; P7-04-03 IN_PROGRESS; 22/58 terminal tasks (37.93%), 4/12 gates.** Exact-head CI 21/21, 1432 passed/36 skipped per Python, security 430/430 each, actual PG 23/23, real Redis 9/9 each; package, crash/recovery and upgrades green. [Mutation acceptance](docs/releases/phase7/artifacts/04/mutation-acceptance-cf6cf68/qualification.json). G04 ACTIVE; no version change.
+
+**Current: G00-G03 PASSED. P7-04-02 IN_PROGRESS, local mutation ordering candidate 3f18656 green; 21/58 terminal tasks (36.21%), 4/12 gates.** 114 focused tests, security manifest 430/430 collection, all prior 404 retained, Ruff/MyPy/Bandit pass; actual cumulative CI, crash/recovery/upgrade pending. [Audit](docs/releases/phase7/MUTATION_ORDERING_AUDIT.md) | [Evidence](docs/releases/phase7/artifacts/04/mutation-ordering-3f18656/qualification.json). G04 ACTIVE; no version change.
+
+**Current: G00-G03 PASSED. P7-04-01 FIXED_VERIFIED; P7-04-02 IN_PROGRESS, Stage 04 ACTIVE; 21/58 terminal tasks (36.21%), 4/12 gates.** Exact-head CI 21/21, 1416 passed/36 skipped per Python; security 404/404 each, actual PG 23/23, package and crash/recovery green. [Owner acceptance](docs/releases/phase7/artifacts/04/owner-acceptance-41ccb60/qualification.json). No G04 promotion or version change.
+
+**Current: G00-G03 PASSED. Stage 04 ACTIVE; P7-04-01 reopened (IN_PROGRESS) pending exact-head cumulative CI, 20/58 terminal tasks, 4/12 gates.** Prior recovery/upgrade/crash jobs passed; full CI 48962078670 failed both Python lanes. Test-only candidate 7e125a6 passes 3/3 focused with branch coverage. [Regression evidence](docs/releases/phase7/artifacts/04/owner-ci-regression-7e125a6/qualification.json). G04 open, no version change.
+
+**Current: G00-G03 PASSED and merged PR23 at fef5c958; Stage 04 ACTIVE, P7-04-01 locally FIXED_VERIFIED, next P7-04-02. 21/58 tasks, 4/12 gates.** [Owner lifecycle audit](docs/releases/phase7/OWNER_LIFECYCLE_AUDIT.md) and [proof](docs/releases/phase7/artifacts/04/owner-lifecycle-65db6a5/qualification.json). Final 41/41, 14 real owner probes; actual recovery/cumulative CI pending, no G04. Public package versions unchanged.
+
 **Current: G00-G03 PASSED. Stage 03 complete within the managed reference scope; 20/58 tasks, 4/12 gates. Stage 04 unlocked, not started.** [Migration and recovery acceptance](docs/releases/phase7/MIGRATION_AND_RECOVERY.md) on exact product d9d29a7. Public beta 2.0.0b2 and stable 1.0.0 unchanged; PR 23 integration requires current protected checks. No stable certification.
 
 ## Historical execution checkpoints
@@ -21,3 +33,5 @@ P7-03-04 IN_PROGRESS: [Crash checkpoint](docs/releases/phase7/CRASH_RECOVERY_CHE
 P7-03-04 FIXED_VERIFIED; P7-03-05 IN_PROGRESS. 19/58 tasks, 3/12 gates. [Reconciliation runbook](docs/releases/phase7/PENDING_MUTATION_RECOVERY.md) and [actual seven-case proof](docs/releases/phase7/artifacts/03/reconciliation-8998abf/qualification.json). 8998abf actual crash/recovery/upgrade all pass; full 2 citation regressions fixed 4778746 with 36/36 targeted. Exact integrated and cumulative G03 acceptance pending.
 
 P7-03-05 FIXED_VERIFIED; G03 PASSED on exact d9d29a7 product candidate. 20/58 tasks terminal, 4/12 gates. [Recovery acceptance](docs/releases/phase7/RECOVERY_ACCEPTANCE.md). 32 CI checks successful, two publication skips; both Python lanes 1402 pass, 36 skip, 0 fail; security 404/404 each; actual 23 PG; 9 kills/7 reconciliations; near-cap restore 78.53s. Stage 04 eligible, not started. Branch integration subject to current PR checks. No stable publication.
+
+P7-04-01 locally FIXED_VERIFIED at 65db6a5, final 41/41 with 14 new tests, actual Uvicorn and process-death probes, no skips. G03 merge and main CI success. Next P7-04-02, G04 open.

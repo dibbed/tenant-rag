@@ -8,6 +8,7 @@ and document storage with proper persistence and atomic operations.
 import asyncio
 import base64
 import contextlib
+import contextvars
 import json
 import threading
 import time
@@ -912,7 +913,27 @@ class FAISSVectorStore(BaseVectorStore):
         self._write_in_progress = True
         try:
             save_path = Path(path) if path else self.index_path
-            await asyncio.to_thread(self._save_sync, save_path)
+            # Shield the executor future itself, not a separately cancellable
+            # Task. Cancellation cannot stop a native filesystem write.
+            worker = asyncio.get_running_loop().run_in_executor(
+                None, contextvars.copy_context().run, self._save_sync, save_path
+            )
+            try:
+                await asyncio.shield(worker)
+            except asyncio.CancelledError:
+                self._persistence_failed = True
+                # Retain async_lock and write-in-progress through repeated
+                # cancellation until the actual native worker has returned.
+                while not worker.done():
+                    try:
+                        await asyncio.shield(worker)
+                    except asyncio.CancelledError:
+                        continue
+                    except Exception:
+                        break
+                with contextlib.suppress(Exception, asyncio.CancelledError):
+                    worker.result()
+                raise
             logger.debug(f"Saved FAISS store to {save_path}")
 
         except asyncio.CancelledError:

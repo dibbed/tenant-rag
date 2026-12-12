@@ -5,6 +5,7 @@
 import asyncio
 import contextlib
 import time
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -13,7 +14,7 @@ from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.base import BaseEmbedder
-from ragbot.rag.exceptions import RetrievalError
+from ragbot.rag.exceptions import RetrievalError, TenantStorageError
 from ragbot.rag.store.base import (
     BaseVectorStore,
     VectorDocument,
@@ -175,6 +176,8 @@ class AdvancedRetriever:
         use_reranking: bool | None = None,
         use_hybrid: bool | None = None,
         use_expansion: bool | None = None,
+        *,
+        revision_guard: Callable[[], None] | None = None,
         **kwargs: Any,
     ) -> list[VectorDocument]:
         """
@@ -274,6 +277,8 @@ class AdvancedRetriever:
             )
 
             for q in expanded_queries:
+                if revision_guard is not None:
+                    revision_guard()
                 try:
                     if use_hybrid and self.hybrid_retriever:
                         results = await self.hybrid_retriever.search(
@@ -303,10 +308,14 @@ class AdvancedRetriever:
                             seen_ids.add(doc_id)
                         merged.append(doc)
 
+                except TenantStorageError:
+                    raise
                 except Exception as e:
                     logger.warning("Search failed", error_type=type(e).__name__, query_length=len(q))
                     retrieval_metadata["errors"].append(f"search_error: {type(e).__name__}")
 
+            if revision_guard is not None:
+                revision_guard()
             initial_results = merged
             retrieval_metadata["stages"]["search"] = "success"
             retrieval_metadata["performance"]["search_duration"] = (
@@ -321,12 +330,12 @@ class AdvancedRetriever:
                 rerank_start = time.time()
                 try:
                     # Timeout برای reranking
-                    final_results = await asyncio.wait_for(
-                        self.reranker.rerank_with_metadata(
+                    async with asyncio.timeout(self.rerank_timeout):
+                        if revision_guard is not None:
+                            revision_guard()
+                        final_results = await self.reranker.rerank_with_metadata(
                             query, initial_results, metadata_weight=0.25
-                        ),
-                        timeout=self.rerank_timeout,
-                    )
+                        )
                     if top_k:
                         final_results = final_results[:top_k]
                     retrieval_metadata["stages"]["reranking"] = "success_with_metadata"
@@ -337,16 +346,20 @@ class AdvancedRetriever:
                     retrieval_metadata["stages"]["reranking"] = "timeout"
                     final_results = initial_results[:top_k]
 
+                except TenantStorageError:
+                    raise
                 except Exception as e:
                     logger.warning(
                         "Rerank with metadata failed, trying basic rerank", error_type=type(e).__name__
                     )
                     try:
-                        final_results = await asyncio.wait_for(
-                            self.reranker.rerank(query, initial_results, top_k),
-                            timeout=self.rerank_timeout,
-                        )
+                        async with asyncio.timeout(self.rerank_timeout):
+                            if revision_guard is not None:
+                                revision_guard()
+                            final_results = await self.reranker.rerank(query, initial_results, top_k)
                         retrieval_metadata["stages"]["reranking"] = "success_basic"
+                    except TenantStorageError:
+                        raise
                     except Exception as e2:
                         logger.warning("Basic rerank also failed", error_type=type(e2).__name__)
                         retrieval_metadata["errors"].append(f"rerank_error: {e2!s}")
@@ -422,6 +435,8 @@ class AdvancedRetriever:
 
             return final_results
 
+        except TenantStorageError:
+            raise
         except Exception as e:
             metrics_manager.record_error("advanced_retrieval", "retriever")
             logger.error("Advanced retrieval failed", error_type=type(e).__name__, query_length=len(query))

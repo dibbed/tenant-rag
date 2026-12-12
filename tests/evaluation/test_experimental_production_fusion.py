@@ -57,7 +57,7 @@ def test_strategy_change_invalidates_semantic_cache_identity(monkeypatch):
     legacy = AdvancedRetrievalSettings()
     monkeypatch.setattr(settings, "advanced_retrieval", legacy)
     before = s._cache_version_context(tenant_id="alpha", has_retriever=True)
-    assert before["retrieval_strategy"] == "advanced"
+    assert before["retrieval_strategy"].startswith("advanced:")
     monkeypatch.setattr(settings, "advanced_retrieval", AdvancedRetrievalSettings(experimental_fusion="rrf"))
     after = s._cache_version_context(tenant_id="alpha", has_retriever=True)
     assert after["retrieval_strategy"] != before["retrieval_strategy"]

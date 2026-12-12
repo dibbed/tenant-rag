@@ -2,6 +2,7 @@
 
 import asyncio
 import contextlib
+import copy
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -115,7 +116,7 @@ class MemoryCache(BaseCache):
                 return None
 
             self._record_hit()
-            return entry.value
+            return copy.deepcopy(entry.value)
 
         except Exception as e:
             logger.error(f"Error getting cache key {key}: {e!s}")
@@ -144,7 +145,7 @@ class MemoryCache(BaseCache):
             self._evict_if_needed()
 
             self._cache[key] = CacheEntry(
-                value=value,
+                value=copy.deepcopy(value),
                 expires_at=expires_at,
                 created_at=current_time
             )

@@ -28,6 +28,8 @@ services:
     environment:
       - HOST=0.0.0.0
       - PORT=8000
+      - WORKERS=1
+      - RELOAD=false
       - DATABASE_URL=postgresql+asyncpg://tenantrag_dev:tenantrag_dev_insecure@postgres:5432/tenantrag
     volumes:
       - ./data:/app/data

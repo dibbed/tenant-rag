@@ -2412,64 +2412,218 @@
       "depends_on": [
         "03"
       ],
-      "status": "NOT_STARTED",
-      "entry_sha": null,
+      "status": "ACTIVE",
+      "entry_sha": "fef5c95831cf4cb4fc62551e259b785e5311fbdc",
       "exit_sha": null,
-      "entry_version": null,
+      "entry_version": "2.0.0b2",
       "exit_version": null,
       "tasks": [
         {
           "id": "P7-04-01",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Audit local owner enforcement and lifecycle",
           "scope": "Audit local owner enforcement and lifecycle",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
-          "commit_sha": null,
-          "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Audit local owner enforcement and lifecycle",
+          "files_read": [
+            "ragbot/api/serving_topology.py",
+            "ragbot/main.py",
+            "main.py",
+            "ragbot/api/app.py",
+            "ragbot/api/dependencies.py",
+            "ragbot/services/integration_service.py",
+            "ragbot/services/rag_service.py",
+            "ragbot/configs/settings.py",
+            "ragbot/security/maintenance_snapshot.py",
+            "docs/adr/0006-single-owner-tenant-serving.md",
+            "Dockerfile",
+            "docker-compose.yml",
+            "tests/evaluation/test_serving_topology.py",
+            "tests/unit/test_entrypoints.py",
+            "tests/unit/test_rag_service_lifecycle.py"
+          ],
+          "files_changed": [
+            "ragbot/api/app.py",
+            "ragbot/api/dependencies.py",
+            "ragbot/api/serving_topology.py",
+            "ragbot/security/maintenance_snapshot.py",
+            "ragbot/services/integration_service.py",
+            "tests/integration/test_phase7_owner_lifecycle.py",
+            "Dockerfile",
+            "docker-compose.yml",
+            "docs/adr/0006-single-owner-tenant-serving.md",
+            "docs/releases/phase7/OWNER_LIFECYCLE_AUDIT.md",
+            ".github/workflows/phase7-crash.yml",
+            ".github/workflows/phase7-recovery.yml",
+            ".github/workflows/phase7-upgrade.yml",
+            "tests/api/test_openapi_doc_contract.py"
+          ],
+          "red_evidence": "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
+          "green_evidence": "artifacts/04/owner-acceptance-41ccb60/qualification.json",
+          "commands": [
+            "Exact-base WSL native isolated pytest red/green, actual direct Uvicorn subprocess/supervisor/reload and real OS owner SIGKILL, prior topology/lifecycle/recovery regressions; Ruff, MyPy 187 files, Bandit."
+          ],
+          "assertions": [
+            "Seven reproduced defects corrected; managed startup fail-closed and root ownership aligned, dependency cannot open unowned service, singleton not adopted, cleanup once under lock, linked locks refused.",
+            "Final 41/41, 14 new tests; actual direct Uvicorn normal/reload and competing two-worker/reload/direct refusal; canonical alias, nested/identical roots, maintenance and process death tested.",
+            "Prior actual crash, upgrade and coordinated recovery succeeded. Cumulative full CI failed on synthetic role matrix startup and mixed coverage; focused candidate 7e125a6 passes 3/3 with branch coverage retained.",
+            "Exact-head cumulative PR CI 21/21, 1416 passed/36 skipped per Python, security 404/404 per Python, actual PG 23/23, package 5/5 applicable, crash and both recovery lanes green; merge checkout tree equals candidate. Local archive 30/30 with branch coverage."
+          ],
+          "limitations": [
+            "Local Linux reference only, actual OS lock and direct Uvicorn processes with deterministic service fixture; no real-model or production readiness claim.",
+            "Exact canonical roots/aliases fenced; unrelated deployments must have disjoint directory trees. Arbitrary nested overlap between separately configured deployments, hostile filesystem replacement, remote Qdrant, custom lifespan and direct library external writers require operator responsibility or are unsupported.",
+            "Normal/exception lifecycle cleanup verified; native thread/task drain, shutdown failures and admission bounds remain P7-04-04. Mutation/query revision and cache/LRU semantics are separate tasks.",
+            "Final local 41/41, 14 new owner tests, Ruff/MyPy and Bandit pass; exact product actual G03 regression workflows and cumulative CI pending. No G04 certification or stable release.",
+            "Reopened pending exact-head cumulative CI. Earlier local owner lifecycle qualification preserved; no G04 certification.",
+            "Prior pending CI resolved by owner-acceptance-41ccb60 evidence; G04 remains open."
+          ],
+          "commit_sha": "65db6a5ebafe348a7ec1cbf74e87bf4c0c546226",
+          "ci_run_ids": [
+            48961883300,
+            48961883294,
+            48961883299,
+            48962078670,
+            48962078657,
+            48964466261,
+            48964466322,
+            48964462387,
+            48964462393
+          ],
+          "artifacts": [
+            "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
+            "OWNER_LIFECYCLE_AUDIT.md",
+            "artifacts/04/owner-ci-regression-7e125a6/qualification.json",
+            "artifacts/04/owner-acceptance-41ccb60/qualification.json"
+          ],
+          "next_action": "Completed within owner/lifecycle scope; P7-04-02 active.",
           "depends_on": "G03"
         },
         {
           "id": "P7-04-02",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Mutation/query ordering and revision semantics",
           "scope": "Mutation/query ordering and revision semantics",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
-          "commit_sha": null,
-          "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Mutation/query ordering and revision semantics",
+          "files_read": [
+            "ragbot/services/rag_service.py",
+            "ragbot/services/mutation_fence.py",
+            "ragbot/rag/store/faiss_store.py",
+            "ragbot/caching/semantic_cache.py",
+            "ragbot/caching/adaptive_cache.py",
+            "ragbot/caching/cache_manager.py",
+            "ragbot/rag/retrieve/hybrid_search.py",
+            "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/rag/retrieve/reranker.py",
+            "ragbot/api/routes/query.py",
+            "ragbot/api/routes/documents.py",
+            "tests/security/test_phase2_tenant_storage_isolation.py",
+            "tests/security/test_cache_version_boundary.py",
+            "docs/releases/phase7/DATA_CONSISTENCY_CONTRACT.md",
+            "docs/releases/phase7/SUPPORT_MATRIX.md"
+          ],
+          "files_changed": [
+            "ragbot/api/routes/documents.py",
+            "ragbot/api/routes/query.py",
+            "ragbot/caching/semantic_cache.py",
+            "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/rag/store/faiss_store.py",
+            "ragbot/services/rag_service.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "tests/security/suite_manifest.json",
+            "docs/releases/phase7/MUTATION_ORDERING_AUDIT.md",
+            "docs/releases/phase7/artifacts/04/mutation-ordering-3f18656/qualification.json"
+          ],
+          "red_evidence": "artifacts/04/mutation-ordering-3f18656/qualification.json",
+          "green_evidence": "artifacts/04/mutation-acceptance-cf6cf68/qualification.json",
+          "commands": [
+            "Isolated exact-base WSL pytest deterministic Event/thread barriers and actual FAISS/ASGI fixtures; 114 focused passing; official security manifest update/check; Ruff, blocking MyPy/Bandit; staged hashes and secret scan."
+          ],
+          "assertions": [
+            "All 18 required interleavings mapped to local tests; 9 baseline red, supplementary red checks, final 114/114 focused green.",
+            "Known-reservation compensation, native write permit drain, response and cache publication checks, same-tenant rejection and independent tenants, LRU capacity and global reset admission, durable dirty fence and ABA-safe local revision.",
+            "Security manifest 430/430 collected, 404 old IDs preserved, 26 added; exact staged SHA-256 verified.",
+            "Exact-head cumulative PR CI 21/21, 1432 passed/36 skipped per interpreter, dedicated security 430/430 each, PostgreSQL 23/23, all 9 actual Redis regressions each, package 5/5 applicable, actual crash/recovery and immutable 1.0.0/b1 upgrade green. PR merge tree equals candidate."
+          ],
+          "limitations": [
+            "Local WSL Python 3.12.14, real FAISS files and ASGI router with synthetic model/accounting doubles; not a new real PostgreSQL/Redis or real-model qualification. Actual CI and G03 regression workflows required at current product head.",
+            "Provider boundary is logical invocation, not transport atomicity or remote cancellation; native inference drain/admission is P7-04-04.",
+            "Single-owner event-loop reference only. No distributed locks or multiple writers across owners. Default/global reset clears default durable store and derived caches, not tenant durable stores.",
+            "LRU capacity rejects a new tenant store when all cached candidates are active; no unbounded pin overflow. Store eviction removes cache references rather than closing an active object.",
+            "Local query reservation compensation covers known reservations on unsuccessful service exit; ambiguous DB transaction outcomes, repeated cancellation during DB compensation, delivery after service completion and accounting across midnight are not separately certified here.",
+            "Local generation label does not certify complete cache key identity, Redis distributed helper semantics, cache citation shape or bounded cache cleanup; P7-04-03 remains TODO.",
+            "No stable release, version bump, PR merge, or G04 certification.",
+            "Previously pending cumulative evidence resolved by mutation-acceptance-cf6cf68; other task-specific limitations retained."
+          ],
+          "commit_sha": "3f186560fdeb6c8058f09b2b0a32d3e56be254ab",
+          "ci_run_ids": [
+            48968526479,
+            48968526414,
+            48968523031,
+            48968523016,
+            48968523024
+          ],
+          "artifacts": [
+            "artifacts/04/mutation-ordering-3f18656/qualification.json",
+            "MUTATION_ORDERING_AUDIT.md",
+            "artifacts/04/mutation-acceptance-cf6cf68/qualification.json"
+          ],
+          "next_action": "Completed within mutation ordering scope; P7-04-03 active.",
           "depends_on": "P7-04-01"
         },
         {
           "id": "P7-04-03",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Cache key identity and invalidation under failures",
           "scope": "Cache key identity and invalidation under failures",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
-          "commit_sha": null,
+          "files_read": [
+            "ragbot/services/rag_service.py",
+            "ragbot/caching/cache_manager.py",
+            "ragbot/caching/semantic_cache.py",
+            "ragbot/caching/memory_cache.py",
+            "ragbot/caching/adaptive_cache.py",
+            "ragbot/caching/redis_cache.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "tests/evaluation/test_experimental_production_fusion.py",
+            "tests/unit/test_performance_benchmarks.py",
+            "tests/security/suite_manifest.json"
+          ],
+          "files_changed": [
+            "ragbot/caching/adaptive_cache.py",
+            "ragbot/caching/cache_manager.py",
+            "ragbot/caching/memory_cache.py",
+            "ragbot/caching/redis_cache.py",
+            "ragbot/caching/semantic_cache.py",
+            "ragbot/services/rag_service.py",
+            "tests/evaluation/test_experimental_production_fusion.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "tests/security/suite_manifest.json",
+            "tests/unit/test_performance_benchmarks.py"
+          ],
+          "red_evidence": "artifacts/04/cache-contract-d618e32/qualification.json",
+          "green_evidence": "artifacts/04/cache-contract-d618e32/qualification.json",
+          "commands": [
+            "isolated WSL pytest focused 128 nodes",
+            "Ruff changed files",
+            "MyPy blocking",
+            "Bandit blocking",
+            "security --update-manifest; --check-manifest",
+            "secret_scan.py"
+          ],
+          "assertions": [
+            "22 baseline red cases; final 128/128 pass, 0 skipped; 452 manifest nodes, all previous 430 preserved; exact 10 source hashes; 1100 files zero secret findings."
+          ],
+          "limitations": [
+            "P7-04-03 remains IN_PROGRESS; exact-head cumulative CI, actual Redis failure matrix, and remaining cache audit work are not certified.",
+            "No redis-server or Docker executable found on the isolated WSL path; owner service was not used. Prior nine real Redis tests passed on cf6cf68, not this new code.",
+            "Shared exact-query helpers are not the live API answer path; local failed-invalidation set is not distributed fencing. No distributed stale-writer guarantee.",
+            "Remaining audit: full live/helper cache inventory including reranker, bounded telemetry and import paths, cache invalidation observability, actual timeout/disconnect/reconnect/cross-process late-write tests.",
+            "128 focused tests used Python 3.12.14, SQLite, real isolated FAISS and synthetic model/accounting; no paid provider calls. Seven deprecation warnings. Manifest collection is not execution of all 452 tests.",
+            "Bandit passes its blocking threshold, with 94 low-severity findings; not a claim of zero findings. G04 remains open; no merge or release."
+          ],
+          "commit_sha": "d618e32091e706eb169ebb221a2ef0a2b6d845c5",
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Cache key identity and invalidation under failures",
+          "artifacts": [
+            "artifacts/04/cache-contract-d618e32/qualification.json",
+            "CACHE_CONTRACT_AUDIT.md"
+          ],
+          "next_action": "Finish live/helper cache inventory, bounded telemetry/import and invalidation reporting; qualify disposable real Redis failure matrix and exact-head cumulative CI; do not start P7-04-04 before P7-04-03 acceptance.",
           "depends_on": "P7-04-02"
         },
         {
@@ -2512,11 +2666,36 @@
       "required_gates": [
         "G04"
       ],
-      "evidence_refs": [],
-      "started_at_utc": null,
+      "evidence_refs": [
+        "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
+        "OWNER_LIFECYCLE_AUDIT.md",
+        "artifacts/04/owner-ci-regression-7e125a6/qualification.json"
+      ],
+      "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
       "blockers": [],
-      "decision_record": []
+      "decision_record": [
+        {
+          "date": "2026-12-12T10:14:11.601847+00:00",
+          "decision": "G03 merged PR23 at fef5c95831cf4cb4fc62551e259b785e5311fbdc; main CI 48960863233 success. P7-04-01 locally FIXED_VERIFIED on 65db6a5ebafe348a7ec1cbf74e87bf4c0c546226 with real owner/lifecycle probes; Stage04 active, next P7-04-02. Actual G03 regression CI pending; no G04."
+        },
+        {
+          "date": "2026-12-12T10:39:28.377633+00:00",
+          "decision": "P7-04-01 reopened after CI 48962078670 failed both full test lanes. Test-only candidate 7e125a6 focused green, cumulative verification pending; no G04 promotion."
+        },
+        {
+          "date": "2026-12-12T10:53:36.657637+00:00",
+          "decision": "P7-04-01 FIXED_VERIFIED at qualified head 41ccb60; exact tree cumulative CI success, P7-04-02 IN_PROGRESS. G04 remains ACTIVE."
+        },
+        {
+          "date": "2026-12-12T11:25:14.724927+00:00",
+          "decision": "P7-04-02 local green on 3f18656, 114/114, 430 manifest collection, real FAISS and ASGI synthetic provider/accounting. Remains IN_PROGRESS pending cumulative CI and actual G03 regression; G04 remains ACTIVE."
+        },
+        {
+          "date": "2026-12-12T11:38:31.466911+00:00",
+          "decision": "P7-04-02 FIXED_VERIFIED at qualified head cf6cf68; exact tree cumulative CI success, P7-04-03 IN_PROGRESS. G04 remains ACTIVE."
+        }
+      ]
     },
     {
       "id": "05",

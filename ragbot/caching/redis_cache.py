@@ -186,7 +186,7 @@ class RedisCache(BaseCache):
             payload = json.loads(data.decode("utf-8"))
             if not isinstance(payload, dict):
                 raise ValueError("Cache payload must be a JSON object")
-            if payload.get("version") != self._SERIALIZATION_VERSION:
+            if type(payload.get("version")) is not int or payload["version"] != self._SERIALIZATION_VERSION:
                 raise ValueError("Unsupported cache payload version")
             if set(payload) != {"version", "value"}:
                 raise ValueError("Cache payload has an invalid schema")
