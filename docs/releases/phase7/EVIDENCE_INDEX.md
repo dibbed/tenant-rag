@@ -338,3 +338,33 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [registry-provenance.json](artifacts/03/public-vector-migration-b873e66/registry-provenance.json) SHA-256 `45698ed0ca22392de72084644c7f10f1d46786f8ab16b6870be61ad90224f201`
 
 - [vector-smoke.json](artifacts/03/public-vector-migration-b873e66/vector-smoke.json) SHA-256 `bf9d5a0ed14bf63104d7e97dfcf57947b1009b7696473b589fb8ca4f65fbc570`
+
+- [baseline.json](artifacts/03/public-postgres-upgrade-dc75936/b1/baseline.json) SHA-256 `c4eeb641a3e194c6ad0a92e7d86c434839cdd0e7919a3e6d491cfc087d774128`
+
+- [database-dump.sha256](artifacts/03/public-postgres-upgrade-dc75936/b1/database-dump.sha256) SHA-256 `cd3c30d7eb06278aa4279c0438447b974ac72372f843f0e037a47c9a1a54cf28`
+
+- [distribution.json](artifacts/03/public-postgres-upgrade-dc75936/b1/distribution.json) SHA-256 `efcc2b109e4fcbc11fffb96a380e6628ea7cf8462135a13f7b5bd40dab7c78f7`
+
+- [fresh.json](artifacts/03/public-postgres-upgrade-dc75936/b1/fresh.json) SHA-256 `b9db643e4815fee34a80de9857f06a56e060093bcad531b29c9939f7c36f695c`
+
+- [source-row-digest.sha256](artifacts/03/public-postgres-upgrade-dc75936/b1/source-row-digest.sha256) SHA-256 `39fc44ec7f5ecdf2461a2570d0c07a5ead5dd771dd097b0ca0829efebdd77deb`
+
+- [target.json](artifacts/03/public-postgres-upgrade-dc75936/b1/target.json) SHA-256 `d3735037f7cc59c678493c4ff5536b9c781a692c01de34b8eb5a6543fbe27c57`
+
+- [verification.json](artifacts/03/public-postgres-upgrade-dc75936/b1/verification.json) SHA-256 `b536b22cb90e25e84732d8dd0874077ad50d1f34cd490792c93831bc079a36dc`
+
+- [qualification.json](artifacts/03/public-postgres-upgrade-dc75936/qualification.json) SHA-256 `eb4969bc8e64b3bdd85897ce092f84cf8b206442caf9234710385644f59ba9f9`
+
+- [baseline.json](artifacts/03/public-postgres-upgrade-dc75936/stable/baseline.json) SHA-256 `d047ea1145fd2f76b85517cdfef6e65779927a47d6d8cd84d065a2e3bfae3fc6`
+
+- [database-dump.sha256](artifacts/03/public-postgres-upgrade-dc75936/stable/database-dump.sha256) SHA-256 `a036c1308d5e15415d87706518e26957965215d8432a9ce0e69faee87f8caa84`
+
+- [distribution.json](artifacts/03/public-postgres-upgrade-dc75936/stable/distribution.json) SHA-256 `7c3d032be756ab8fb0aebce0d0752f8e58897322b6998fae967a95d853ee7867`
+
+- [fresh.json](artifacts/03/public-postgres-upgrade-dc75936/stable/fresh.json) SHA-256 `b9db643e4815fee34a80de9857f06a56e060093bcad531b29c9939f7c36f695c`
+
+- [source-row-digest.sha256](artifacts/03/public-postgres-upgrade-dc75936/stable/source-row-digest.sha256) SHA-256 `78bea6f90fe5414be6c3e023306550132383382cf12d44fec624067153d752cc`
+
+- [target.json](artifacts/03/public-postgres-upgrade-dc75936/stable/target.json) SHA-256 `d3735037f7cc59c678493c4ff5536b9c781a692c01de34b8eb5a6543fbe27c57`
+
+- [verification.json](artifacts/03/public-postgres-upgrade-dc75936/stable/verification.json) SHA-256 `a42c448d654d9f0515d047136e92fd425352dde47dd8b4683f549429429f4492`

@@ -1556,8 +1556,8 @@
           "files_changed": [
             "scripts/verification/phase7/probe_public_vector_migration.py"
           ],
-          "red_evidence": null,
-          "green_evidence": "artifacts/03/public-vector-migration-b873e66/vector-smoke.json",
+          "red_evidence": "artifacts/03/public-postgres-upgrade-dc75936/qualification.json",
+          "green_evidence": "artifacts/03/public-postgres-upgrade-dc75936/qualification.json",
           "commands": [
             "Download version-specific PyPI wheel/sdist; verify SHA-256 and sizes",
             "Inspect wheel source via AST; run direct FAISS migration smoke from extracted wheel code",
@@ -1565,20 +1565,45 @@
           ],
           "assertions": [
             "All four actual public release files match registry digest and size.",
-            "Both actual legacy wheel versions create two independent nonempty tenant roots and one empty root; candidate copies preserve content, counts and retrieval identity, write manifest, reopen twice; original hashes unchanged."
+            "Both actual legacy wheel versions create two independent nonempty tenant roots and one empty root; candidate copies preserve content, counts and retrieval identity, write manifest, reopen twice; original hashes unchanged.",
+            "Actual public wheels installed into separate locked historical environments; candidate installed noneditable separately; pip checks pass.",
+            "Three tenant roots, three document/chunk fixtures, three users, nine keys and three sessions per upgrade; all original vector bytes and database rows unchanged, clone row digest equals original prior to candidate verification.",
+            "RLS forced on all seven tables and narrow SECURITY DEFINER function owner/ACL checks passed; forged system-admin context rejected; active credentials/session valid, revoked and expired credentials and foreign scopes refused.",
+            "Fresh schema head and repeated upgrades pass; unknown future revision rejected without changing its revision."
           ],
           "limitations": [
             "Wheel code extracted to disposable paths and metadata version checked; shared dependency runtime, not independent historical dependency resolution or install qualification.",
             "Direct FAISS vector fixtures, not API/auth/roles/key/DB migration, process-kill, backup/restore or RPO/RTO evidence.",
-            "Initial Ruff import ordering finding fixed, final Ruff pass and smoke rerun identical observations."
+            "Initial Ruff import ordering finding fixed, final Ruff pass and smoke rerun identical observations.",
+            "This run predates expanded service citations/delete/reset/real interruption checks at cb7a0af; those must pass separately.",
+            "Direct vector API and application tenant/auth methods, not full HTTP or actual LLM. No full G03 durability or backup/restore acceptance.",
+            "Historical dependency resolution is permitted only for isolated synthetic upgrade qualification, not a supported serving path."
           ],
           "commit_sha": null,
-          "ci_run_ids": [],
+          "ci_run_ids": [
+            48901305873,
+            48901585715
+          ],
           "artifacts": [
             "artifacts/03/public-vector-migration-b873e66/registry-provenance.json",
-            "artifacts/03/public-vector-migration-b873e66/vector-smoke.json"
+            "artifacts/03/public-vector-migration-b873e66/vector-smoke.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/b1/baseline.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/b1/database-dump.sha256",
+            "artifacts/03/public-postgres-upgrade-dc75936/b1/distribution.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/b1/fresh.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/b1/source-row-digest.sha256",
+            "artifacts/03/public-postgres-upgrade-dc75936/b1/target.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/b1/verification.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/qualification.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/stable/baseline.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/stable/database-dump.sha256",
+            "artifacts/03/public-postgres-upgrade-dc75936/stable/distribution.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/stable/fresh.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/stable/source-row-digest.sha256",
+            "artifacts/03/public-postgres-upgrade-dc75936/stable/target.json",
+            "artifacts/03/public-postgres-upgrade-dc75936/stable/verification.json"
           ],
-          "next_action": "Complete separately resolved legacy environments and actual PostgreSQL/API/key/role migration and interrupted/retry qualification before P7-03-02 closure.",
+          "next_action": "Verify expanded actual migration workflow cb7a0af, including service citations, legacy unlabelled ownership, delete/reset, cache and interrupted migration retry. Close only verified task, not G03.",
           "depends_on": "P7-03-01"
         },
         {
@@ -1648,7 +1673,22 @@
         "artifacts/03/persistence-audit-9fc8afa/verification.json",
         "PERSISTENCE_AUDIT.md",
         "artifacts/03/public-vector-migration-b873e66/registry-provenance.json",
-        "artifacts/03/public-vector-migration-b873e66/vector-smoke.json"
+        "artifacts/03/public-vector-migration-b873e66/vector-smoke.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/b1/baseline.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/b1/database-dump.sha256",
+        "artifacts/03/public-postgres-upgrade-dc75936/b1/distribution.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/b1/fresh.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/b1/source-row-digest.sha256",
+        "artifacts/03/public-postgres-upgrade-dc75936/b1/target.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/b1/verification.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/qualification.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/stable/baseline.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/stable/database-dump.sha256",
+        "artifacts/03/public-postgres-upgrade-dc75936/stable/distribution.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/stable/fresh.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/stable/source-row-digest.sha256",
+        "artifacts/03/public-postgres-upgrade-dc75936/stable/target.json",
+        "artifacts/03/public-postgres-upgrade-dc75936/stable/verification.json"
       ],
       "started_at_utc": "2026-12-11T21:25:03.126550+00:00",
       "finished_at_utc": null,
@@ -1665,6 +1705,10 @@
         {
           "date": "2026-12-11T22:13:05.809440+00:00",
           "decision": "Public-wheel direct FAISS migration pilot passed twice using shared verified dependency runtime. P7-03-02 remains IN_PROGRESS; no PostgreSQL or full legacy environment migration claim."
+        },
+        {
+          "date": "2026-12-12T00:01:06.538275+00:00",
+          "decision": "Both independently installed actual historical packages migrated successfully on PostgreSQL 17.12 at dc75936. Explicit migration-owner parameter SET grant and ACL preservation required. P7-03-02 stays IN_PROGRESS until expanded checks."
         }
       ]
     },

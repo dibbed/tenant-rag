@@ -1,0 +1,7 @@
+{
+  "status": "pass",
+  "mode": "fresh",
+  "rls": true,
+  "unscoped_default_deny": true,
+  "function_acl": "pass"
+}
