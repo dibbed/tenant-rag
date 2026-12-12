@@ -1,0 +1,21 @@
+{
+  "status": "pass",
+  "product_sha": "9f6ff14e98d0d90059a2b0436997bec1199bfd26",
+  "snapshot_bundle_unchanged_through": "aa378c6957c20e69357ffd3da3d7da262de1b231",
+  "test_sha256": "ee4a281303c0a0770b889d7ac6d77aa2e12a34d9c9f3f50884d16511af4ac9e1",
+  "counts": {
+    "tests": 2,
+    "errors": 0,
+    "failures": 0,
+    "skipped": 0
+  },
+  "test_nodes": [
+    "tests.integration.test_phase7_snapshot_faults::test_killed_before_publish_preserves_previous_snapshot",
+    "tests.integration.test_phase7_snapshot_faults::test_real_output_permission_denial_preserves_source"
+  ],
+  "assertions": [
+    "Actual SIGKILL before publication preserves original snapshot and source; fresh-name retry authenticates.",
+    "Actual nonroot filesystem permission denial preserves original and does not publish new snapshot."
+  ],
+  "scope": "synthetic envelope layer; not full cross-store crash proof"
+}

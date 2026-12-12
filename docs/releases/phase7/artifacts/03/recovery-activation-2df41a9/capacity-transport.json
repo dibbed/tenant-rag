@@ -1,0 +1,15 @@
+{
+  "status": "pass",
+  "source_revision": "9f6ff14e98d0d90059a2b0436997bec1199bfd26",
+  "payload_bytes": 1068498944,
+  "envelope_bytes": 1068499472,
+  "limit_bytes": 1073741824,
+  "envelope_sha256": "3267b51ae7326748eb1658725e946ff95bc2df8bf6e97b65b5174ede67874998",
+  "source_and_restored_sha256_equal": true,
+  "over_limit_refused": true,
+  "original_envelope_unchanged": true,
+  "seal_seconds_including_internal_verification": 9.51094423699999,
+  "independent_open_and_hash_seconds": 3.8474671440000066,
+  "total_transport_seconds": 13.358411380999996,
+  "scope": "synthetic near-cap envelope transport only; not real DB/FAISS service RTO"
+}

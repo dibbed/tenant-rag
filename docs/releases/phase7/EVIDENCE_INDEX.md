@@ -488,3 +488,53 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [source-preservation.json](artifacts/03/coordinated-recovery-9f6ff14/source-preservation.json) SHA-256 `938c5bc3870d1637fd25d2d41fd8dc7ca075d11388ade592b02f71cc0e32cb29`
 
 - [RECOVERY_RUNBOOK.md](RECOVERY_RUNBOOK.md) SHA-256 `2022df7acf09f377dd32436deec47b7a7bce0ae163f05cea0529dc61ea5371b3`
+
+- [activation-attestation-refusal.json](artifacts/03/recovery-activation-2df41a9/activation-attestation-refusal.json) SHA-256 `ad575fdf383cd96f461d837abe63a6de3710ebd6cc8fa878202b07c350be803c`
+
+- [activation-tamper-refusal.json](artifacts/03/recovery-activation-2df41a9/activation-tamper-refusal.json) SHA-256 `09fc90d6f4d951a7c05ef97e13b1889dd25ca9f030c607b4e663c9a986a8d5cd`
+
+- [activation.json](artifacts/03/recovery-activation-2df41a9/activation.json) SHA-256 `996b8307e07525d9f6a3421cba1ec0fcd815b2106d11d9e745b07512a5626311`
+
+- [baseline.json](artifacts/03/recovery-activation-2df41a9/baseline.json) SHA-256 `bc2d4793ac65d18e3cf131baea1d181a400b2b7bfc427c8adde99d7cfab0367c`
+
+- [canary.json](artifacts/03/recovery-activation-2df41a9/canary.json) SHA-256 `7d8a52d79451ed9c46fef239c690cf38ccda886d55abfb5affd41c0b95e6d1e5`
+
+- [capacity-transport.json](artifacts/03/recovery-activation-2df41a9/capacity-transport.json) SHA-256 `76f720d554b507dd698e347b5255d5201dbd37b3e50ea7d859a912dc6caf6765`
+
+- [capture.json](artifacts/03/recovery-activation-2df41a9/capture.json) SHA-256 `3557c04bd0cc38aff81cc64cedfa2f1e9160e4dbf22fda5de65b6b010b50f436`
+
+- [corrupt-refusal.json](artifacts/03/recovery-activation-2df41a9/corrupt-refusal.json) SHA-256 `63521dada55972510445dc587bf438313a0f3014c52937aa31c79b3d3c54f4c8`
+
+- [envelope.sha256](artifacts/03/recovery-activation-2df41a9/envelope.sha256) SHA-256 `48aeec8dabf32805d03c50ba6f1c5704bb12bcddf8e3a172dec558eb762ae98c`
+
+- [existing-target-refusal.json](artifacts/03/recovery-activation-2df41a9/existing-target-refusal.json) SHA-256 `90e86bc2816a7a6a4ca079bd0eede0ea502fb70eeb331bf4fc1469fe31ec09af`
+
+- [http-readiness.json](artifacts/03/recovery-activation-2df41a9/http-readiness.json) SHA-256 `da02883ba4027447720a58b4c279ce56319807a06e7ce1f688553ce2b447e3f3`
+
+- [manifest-summary.json](artifacts/03/recovery-activation-2df41a9/manifest-summary.json) SHA-256 `0735957ea4644ee73a71e2a37635badcf666e5c99e6b80c7253fa3651a5545a9`
+
+- [negative-drill.json](artifacts/03/recovery-activation-2df41a9/negative-drill.json) SHA-256 `94a46925f90f217091b83e28ab4af124d5aee602f833c4c1738c2bbb11ad1afe`
+
+- [owner-refusal.json](artifacts/03/recovery-activation-2df41a9/owner-refusal.json) SHA-256 `12a7297b53120525922874d44a6284e1a31743a512cd227fff3d884ca99dd555`
+
+- [qualification.json](artifacts/03/recovery-activation-2df41a9/qualification.json) SHA-256 `abc6782678853fb82f33ef08ed6e96a496fb7969b8bfc5522312cd84a27d85b6`
+
+- [ready-stage.json](artifacts/03/recovery-activation-2df41a9/ready-stage.json) SHA-256 `43ab7b62d3dfe6d0b3c9c4747c0271b97021a8b2dc7bdc84752ae9406e6a7171`
+
+- [recovery-drill.json](artifacts/03/recovery-activation-2df41a9/recovery-drill.json) SHA-256 `a0821710305633ee1030e76c7a0943a7242b2c7ab4a942a8a16ecf799bbad799`
+
+- [restore.json](artifacts/03/recovery-activation-2df41a9/restore.json) SHA-256 `7f52070fc35dc09218577f874b0cb98752c3943c91dc1374b92bedcc5934291c`
+
+- [same-db-refusal.json](artifacts/03/recovery-activation-2df41a9/same-db-refusal.json) SHA-256 `626e20d724e1387eca4aa7020b2e1036bae6bad5ef0c216c8c8d6bde09d80833`
+
+- [scale-baseline.json](artifacts/03/recovery-activation-2df41a9/scale-baseline.json) SHA-256 `ba2e15c9b79e1c8aa4f24419038e17d98212325e98a5517f2c6351f4e00f8e64`
+
+- [scale-canary.json](artifacts/03/recovery-activation-2df41a9/scale-canary.json) SHA-256 `ba2e15c9b79e1c8aa4f24419038e17d98212325e98a5517f2c6351f4e00f8e64`
+
+- [snapshot-faults.json](artifacts/03/recovery-activation-2df41a9/snapshot-faults.json) SHA-256 `cb735d39ff53c3015b3efd2d11242b0b7f56a57072047864d2a7a73875d17a6b`
+
+- [source-preservation.json](artifacts/03/recovery-activation-2df41a9/source-preservation.json) SHA-256 `938c5bc3870d1637fd25d2d41fd8dc7ca075d11388ade592b02f71cc0e32cb29`
+
+- [tamper-stage.json](artifacts/03/recovery-activation-2df41a9/tamper-stage.json) SHA-256 `742ee1f4e6e42f3162098b8be8defaa9168ca8177ef8f48cfc44240259b0b872`
+
+- [RECOVERY_ACTIVATION_QUALIFICATION.md](RECOVERY_ACTIVATION_QUALIFICATION.md) SHA-256 `4b17224c1cd72df9d459abe6dabefcbd3ffd3828a941ebcc98ceaa7985ab7600`
