@@ -7,12 +7,14 @@ import contextlib
 import hashlib
 import json
 import time
+from functools import partial
 from typing import Any
 
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.exceptions import DocumentProcessingError
+from ragbot.utils.native_inference import run_native
 
 SentenceTransformer: Any
 try:
@@ -357,6 +359,13 @@ class QueryExpander:
             return [query]
 
     async def _generate_synonyms_ai(self, query: str) -> list[str]:
+        """Run AI expansion in the shared bounded native worker."""
+        return await run_native(
+            partial(self._generate_synonyms_ai_sync, query),
+            timeout=float(self.expansion_timeout),
+        )
+
+    def _generate_synonyms_ai_sync(self, query: str) -> list[str]:
         """تولید مترادف با AI model"""
         try:
             # استفاده از SentenceTransformer برای تولید مترادف

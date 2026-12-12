@@ -7,10 +7,9 @@ import contextlib
 import copy
 import hashlib
 import json
-import threading
 import time
+from functools import partial
 from typing import Any
-from weakref import WeakValueDictionary
 
 import numpy as np
 
@@ -19,6 +18,7 @@ from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager, reranker_evaluator
 from ragbot.rag.exceptions import DocumentProcessingError
 from ragbot.rag.store.base import VectorDocument
+from ragbot.utils.native_inference import run_native
 
 CrossEncoder: Any
 try:
@@ -29,22 +29,6 @@ try:
 except ImportError:
     CrossEncoder = None
     CROSS_ENCODER_AVAILABLE = False
-
-
-# Bound native work across tenant-specific reranker instances within each serving loop.
-# Weak values allow completed loops/locks to be collected; no tenant data is shared.
-_INFERENCE_LOCKS: WeakValueDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = WeakValueDictionary()
-_INFERENCE_LOCKS_GUARD = threading.Lock()
-
-
-def _loop_inference_lock() -> asyncio.Lock:
-    loop = asyncio.get_running_loop()
-    with _INFERENCE_LOCKS_GUARD:
-        lock = _INFERENCE_LOCKS.get(loop)
-        if lock is None:
-            lock = asyncio.Lock()
-            _INFERENCE_LOCKS[loop] = lock
-        return lock
 
 
 class CrossEncoderReranker:
@@ -122,7 +106,6 @@ class CrossEncoderReranker:
         self._rerank_cache: dict[str, list[VectorDocument]] = {}
         self._cache_max_size = int(getattr(adv_settings, "rerank_cache_size", 50))
         self._cache_generation = 0
-        self._prediction_worker: asyncio.Task[list[float]] | None = None
 
         logger.info(
             "CrossEncoder reranker initialized",
@@ -361,29 +344,10 @@ class CrossEncoderReranker:
         return [float(value) for value in values]
 
     async def _predict_async(self, pairs: list[tuple[str, str]]) -> list[float]:
-        """Serialize inference without blocking the loop or abandoning the lock.
-
-        A timed-out caller cannot stop native CPU inference. Keep the lock until
-        that worker finishes; cancelled waiters never enqueue another worker.
-        """
-        prediction_lock = _loop_inference_lock()
-        await prediction_lock.acquire()
-        try:
-            worker = asyncio.create_task(asyncio.to_thread(self._predict_scores, pairs))
-        except BaseException:
-            prediction_lock.release()
-            raise
-
-        self._prediction_worker = worker
-
-        def finished(task: asyncio.Task[list[float]]) -> None:
-            self._prediction_worker = None
-            prediction_lock.release()
-            if not task.cancelled():
-                task.exception()  # Observe errors even if the original caller timed out.
-
-        worker.add_done_callback(finished)
-        return await asyncio.shield(worker)
+        """Share native capacity with embedding, generation and expansion."""
+        return await run_native(
+            partial(self._predict_scores, pairs), timeout=self.rerank_timeout
+        )
 
     async def _batch_predict(self, pairs: list[tuple[str, str]]) -> list[float]:
         """Batch prediction برای اسناد زیاد"""

@@ -5,7 +5,6 @@ This module provides HuggingFace-based text embedding generation using
 sentence-transformers library for local embedding generation.
 """
 
-import asyncio
 import time
 from typing import Any
 
@@ -27,6 +26,7 @@ from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.base import BaseEmbedder
 from ragbot.rag.exceptions import EmbeddingError
+from ragbot.utils.native_inference import run_native
 
 
 class HuggingFaceEmbedder(BaseEmbedder):
@@ -213,7 +213,7 @@ class HuggingFaceEmbedder(BaseEmbedder):
                 def _encode() -> Any:
                     return model.encode(to_compute_texts, **encode_kwargs)
 
-                raw_embeddings = await asyncio.to_thread(_encode)
+                raw_embeddings = await run_native(_encode, timeout=float(self.timeout))
                 if isinstance(raw_embeddings, np.ndarray):
                     raw_embeddings = raw_embeddings.tolist()
                 new_embeddings = [

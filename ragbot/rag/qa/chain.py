@@ -54,6 +54,7 @@ from ragbot.rag.exceptions import LLMError
 from ragbot.rag.qa.prompting import PromptBuilder
 from ragbot.rag.store.base import VectorDocument
 from ragbot.utils.debug_helpers import log_pydantic_error
+from ragbot.utils.native_inference import run_native
 
 
 class _HFPipeline(Protocol):
@@ -109,7 +110,6 @@ class QAChain:
 
         # Cache for HuggingFace pipeline to prevent memory leaks
         self._hf_pipeline: _HFPipeline | None = None
-        self._hf_pipeline_lock = asyncio.Lock()
 
         logger.info(
             "QA chain initialized",
@@ -119,37 +119,44 @@ class QAChain:
         )
 
     async def _get_hf_pipeline(self) -> _HFPipeline:
-        """Get or create HuggingFace pipeline with caching."""
-        async with self._hf_pipeline_lock:
-            if self._hf_pipeline is None:
-                try:
-                    from transformers import pipeline
-
-                    model_id = getattr(self, "hf_model", None) or self.model_name
-                    device = getattr(self, "hf_device", "auto")
-
-                    logger.info(
-                        f"Initializing HuggingFace pipeline for model: {model_id}"
-                    )
-
-                    self._hf_pipeline = pipeline(
-                        task="text-generation",
-                        model=model_id,
-                        device_map=device,
-                        trust_remote_code=True,
-                    )
-
-                    logger.info("HuggingFace pipeline initialized successfully")
-                except Exception as e:
-                    logger.error(f"Failed to initialize HuggingFace pipeline: {e}")
-                    raise LLMError(
-                        f"Failed to initialize HuggingFace pipeline: {e!s}",
-                        provider="hf_local",
-                        model=self.model_name,
-                        details=str(e),
-                    ) from e
-
+        """Load a local pipeline without blocking the serving event loop."""
+        if self._hf_pipeline is not None:
             return self._hf_pipeline
+        return await run_native(
+            self._load_hf_pipeline, timeout=float(settings.llm.timeout)
+        )
+
+    def _load_hf_pipeline(self) -> _HFPipeline:
+        """Called inside the shared native worker; recheck before loading."""
+        if self._hf_pipeline is None:
+            try:
+                from transformers import pipeline
+
+                model_id = getattr(self, "hf_model", None) or self.model_name
+                device = getattr(self, "hf_device", "auto")
+
+                logger.info(
+                    f"Initializing HuggingFace pipeline for model: {model_id}"
+                )
+
+                self._hf_pipeline = pipeline(
+                    task="text-generation",
+                    model=model_id,
+                    device_map=device,
+                    trust_remote_code=True,
+                )
+
+                logger.info("HuggingFace pipeline initialized successfully")
+            except Exception as e:
+                logger.error(f"Failed to initialize HuggingFace pipeline: {e}")
+                raise LLMError(
+                    f"Failed to initialize HuggingFace pipeline: {e!s}",
+                    provider="hf_local",
+                    model=self.model_name,
+                    details=str(e),
+                ) from e
+
+        return self._hf_pipeline
 
     async def cleanup(self) -> None:
         """Cleanup resources."""
@@ -644,8 +651,6 @@ class QAChain:
     async def _generate_ollama_answer(self, prompt: str, **kwargs: Any) -> str:
         """Generate answer using Ollama local LLM."""
         try:
-            import asyncio
-
             max_tokens = kwargs.get("max_tokens", self.max_tokens)
             temperature = kwargs.get("temperature", self.temperature)
 
@@ -677,7 +682,7 @@ class QAChain:
                     ) from e
 
             # Run in thread pool to avoid blocking
-            answer = await asyncio.to_thread(_run)
+            answer = await run_native(_run, timeout=float(settings.llm.timeout))
             return answer
 
         except Exception as e:
@@ -690,8 +695,6 @@ class QAChain:
     async def _generate_hf_local_answer(self, prompt: str, **kwargs: Any) -> str:
         """Generate answer locally with transformers pipeline (HF)."""
         try:
-            import asyncio
-
             max_new_tokens = kwargs.get("max_tokens", self.max_tokens)
             temperature = kwargs.get("temperature", self.temperature)
 
@@ -724,7 +727,7 @@ class QAChain:
                     logger.error(f"Error in HuggingFace generation: {e}")
                     raise
 
-            return await asyncio.to_thread(_run)
+            return await run_native(_run, timeout=float(settings.llm.timeout))
         except Exception as e:
             logger.error(f"HF local generation error: {e}")
             raise LLMError(

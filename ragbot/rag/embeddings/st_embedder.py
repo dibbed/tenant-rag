@@ -7,12 +7,14 @@ This embedder produces embeddings fully offline once the model is cached.
 from __future__ import annotations
 
 import hashlib
+from functools import partial
 from typing import TYPE_CHECKING, Any
 
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.rag.embeddings.base import BaseEmbedder
 from ragbot.rag.exceptions import EmbeddingError
+from ragbot.utils.native_inference import run_native
 
 if TYPE_CHECKING:
     from sentence_transformers import SentenceTransformer
@@ -62,50 +64,12 @@ class STEmbedder(BaseEmbedder):
     async def embed_texts(
         self, texts: list[str], **kwargs: Any
     ) -> list[list[float]]:
-        import asyncio
-        import hashlib
-
-        self._load()
-        model = self._model
-        assert model is not None
-
-        # Check cache first
-        cached_results = []
-        uncached_texts = []
-        uncached_indices = []
-
-        for i, text in enumerate(texts):
-            text_hash = hashlib.md5(text.encode(), usedforsecurity=False).hexdigest()
-            if text_hash in self._cache:
-                cached_results.append((i, self._cache[text_hash]))
-            else:
-                uncached_texts.append(text)
-                uncached_indices.append(i)
-
-        # Generate embeddings for uncached texts
-        if uncached_texts:
-
-            def _encode() -> list[list[float]]:
-                vectors = model.encode(
-                    uncached_texts,
-                    normalize_embeddings=False,
-                    show_progress_bar=False,
-                    batch_size=32,  # Optimize batch size
-                    convert_to_numpy=True,
-                )
-                return [v.tolist() for v in vectors]
-
-            new_embeddings = await asyncio.to_thread(_encode)
-
-            # Cache new embeddings
-            for i, (text, embedding) in enumerate(zip(uncached_texts, new_embeddings, strict=False)):
-                text_hash = hashlib.md5(text.encode(), usedforsecurity=False).hexdigest()
-                self._cache[text_hash] = embedding
-                cached_results.append((uncached_indices[i], embedding))
-
-        # Sort results by original order
-        cached_results.sort(key=lambda x: x[0])
-        return [result[1] for result in cached_results]
+        # Model loading and encoding share the same bounded native worker.
+        # The synchronous library method remains a separate operator path.
+        return await run_native(
+            partial(self.embed_texts_sync, list(texts), **kwargs),
+            timeout=float(self.timeout),
+        )
 
     async def embed_single(self, text: str, **kwargs: Any) -> list[float]:
         res = await self.embed_texts([text], **kwargs)
