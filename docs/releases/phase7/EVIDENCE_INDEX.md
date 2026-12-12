@@ -844,3 +844,5 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [OWNER_LIFECYCLE_AUDIT.md](OWNER_LIFECYCLE_AUDIT.md) SHA-256 `49385e333e3113ae2f162afca9e2c33c41255f1e2ef8eced132fbe27f08ca9f6`
 
 - [qualification.json](artifacts/04/owner-ci-regression-7e125a6/qualification.json) SHA-256 `39a9bf893168d750a1c918bc046d76e06385c91f1ab8c3b306ecae73cddc5c4d`
+
+- [qualification.json](artifacts/04/owner-acceptance-41ccb60/qualification.json) SHA-256 `52d01bf4313f04c5ed7d3fa4dfc618e26f728ad7a399262445ed94cfa24fce7b`

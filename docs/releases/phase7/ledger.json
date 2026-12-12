@@ -2420,7 +2420,7 @@
       "tasks": [
         {
           "id": "P7-04-01",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Audit local owner enforcement and lifecycle",
           "scope": "Audit local owner enforcement and lifecycle",
           "files_read": [
@@ -2457,21 +2457,23 @@
             "tests/api/test_openapi_doc_contract.py"
           ],
           "red_evidence": "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
-          "green_evidence": "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
+          "green_evidence": "artifacts/04/owner-acceptance-41ccb60/qualification.json",
           "commands": [
             "Exact-base WSL native isolated pytest red/green, actual direct Uvicorn subprocess/supervisor/reload and real OS owner SIGKILL, prior topology/lifecycle/recovery regressions; Ruff, MyPy 187 files, Bandit."
           ],
           "assertions": [
             "Seven reproduced defects corrected; managed startup fail-closed and root ownership aligned, dependency cannot open unowned service, singleton not adopted, cleanup once under lock, linked locks refused.",
             "Final 41/41, 14 new tests; actual direct Uvicorn normal/reload and competing two-worker/reload/direct refusal; canonical alias, nested/identical roots, maintenance and process death tested.",
-            "Prior actual crash, upgrade and coordinated recovery succeeded. Cumulative full CI failed on synthetic role matrix startup and mixed coverage; focused candidate 7e125a6 passes 3/3 with branch coverage retained."
+            "Prior actual crash, upgrade and coordinated recovery succeeded. Cumulative full CI failed on synthetic role matrix startup and mixed coverage; focused candidate 7e125a6 passes 3/3 with branch coverage retained.",
+            "Exact-head cumulative PR CI 21/21, 1416 passed/36 skipped per Python, security 404/404 per Python, actual PG 23/23, package 5/5 applicable, crash and both recovery lanes green; merge checkout tree equals candidate. Local archive 30/30 with branch coverage."
           ],
           "limitations": [
             "Local Linux reference only, actual OS lock and direct Uvicorn processes with deterministic service fixture; no real-model or production readiness claim.",
             "Exact canonical roots/aliases fenced; unrelated deployments must have disjoint directory trees. Arbitrary nested overlap between separately configured deployments, hostile filesystem replacement, remote Qdrant, custom lifespan and direct library external writers require operator responsibility or are unsupported.",
             "Normal/exception lifecycle cleanup verified; native thread/task drain, shutdown failures and admission bounds remain P7-04-04. Mutation/query revision and cache/LRU semantics are separate tasks.",
             "Final local 41/41, 14 new owner tests, Ruff/MyPy and Bandit pass; exact product actual G03 regression workflows and cumulative CI pending. No G04 certification or stable release.",
-            "Reopened pending exact-head cumulative CI. Earlier local owner lifecycle qualification preserved; no G04 certification."
+            "Reopened pending exact-head cumulative CI. Earlier local owner lifecycle qualification preserved; no G04 certification.",
+            "Prior pending CI resolved by owner-acceptance-41ccb60 evidence; G04 remains open."
           ],
           "commit_sha": "65db6a5ebafe348a7ec1cbf74e87bf4c0c546226",
           "ci_run_ids": [
@@ -2479,19 +2481,24 @@
             48961883294,
             48961883299,
             48962078670,
-            48962078657
+            48962078657,
+            48964466261,
+            48964466322,
+            48964462387,
+            48964462393
           ],
           "artifacts": [
             "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
             "OWNER_LIFECYCLE_AUDIT.md",
-            "artifacts/04/owner-ci-regression-7e125a6/qualification.json"
+            "artifacts/04/owner-ci-regression-7e125a6/qualification.json",
+            "artifacts/04/owner-acceptance-41ccb60/qualification.json"
           ],
-          "next_action": "Verify corrected exact-head CI, all owner probe modes and cumulative recovery; then close P7-04-01 and enter P7-04-02.",
+          "next_action": "Completed within owner/lifecycle scope; P7-04-02 active.",
           "depends_on": "G03"
         },
         {
           "id": "P7-04-02",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Mutation/query ordering and revision semantics",
           "scope": "Mutation/query ordering and revision semantics",
           "files_read": [],
@@ -2504,7 +2511,7 @@
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [],
-          "next_action": "Mutation/query ordering and revision semantics",
+          "next_action": "Reproduce deterministic mutation/query interleavings, fix proven gaps, and verify all P7-04-02 acceptance cases before opening P7-04-03.",
           "depends_on": "P7-04-01"
         },
         {
@@ -2581,6 +2588,10 @@
         {
           "date": "2026-12-12T10:39:28.377633+00:00",
           "decision": "P7-04-01 reopened after CI 48962078670 failed both full test lanes. Test-only candidate 7e125a6 focused green, cumulative verification pending; no G04 promotion."
+        },
+        {
+          "date": "2026-12-12T10:53:36.657637+00:00",
+          "decision": "P7-04-01 FIXED_VERIFIED at qualified head 41ccb60; exact tree cumulative CI success, P7-04-02 IN_PROGRESS. G04 remains ACTIVE."
         }
       ]
     },
