@@ -2673,7 +2673,7 @@
         },
         {
           "id": "P7-04-04",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Bound inference, timeouts, admission and shutdown",
           "scope": "Bound inference, timeouts, admission and shutdown",
           "files_read": [
@@ -2753,7 +2753,7 @@
             "tests/verification/test_container_check.py"
           ],
           "red_evidence": "artifacts/04/query-budget-d483920/qualification.json",
-          "green_evidence": "artifacts/04/query-budget-d483920/qualification.json",
+          "green_evidence": "artifacts/04/runtime-acceptance-8d72cb1/qualification.json",
           "commands": [
             "pytest tests/security/test_health_probe_bounds.py (red then green)",
             "pytest tests/unit tests/integration -k health",
@@ -2765,7 +2765,8 @@
             "Admission/shutdown red/green, focused 218 pass/1 skip/1 offline deselection, final 18 security and 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes.",
             "Readiness and remaining runtime red/green: 4 + 8 + 1 red; 167 focused pass/1 skip/1 offline deselection; final 16 container checks + actual ASGI liveness/readiness/auth and 2 recovery fixture probes, 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes.",
             "7 red regressions, 168 focused passes/1 skip/1 offline deselection, 40 WSL passes, blocking static checks and manifest 554; staged hashes and secret scan.",
-            "4 red regressions, 182 focused passes/1 skip/1 offline deselection, 11 WSL passes, blocking static checks and manifest 558; staged hashes and secret scan."
+            "4 red regressions, 182 focused passes/1 skip/1 offline deselection, 11 WSL passes, blocking static checks and manifest 558; staged hashes and secret scan.",
+            "Exact tree equality for PR merge, actual CI logs, isolated repeated cancellation probe and staged evidence integrity."
           ],
           "assertions": [
             "The reachable Telegram probe no longer owns a thread pool per call: three probes construct at most one pool.",
@@ -2791,7 +2792,8 @@
             "Configured chunk count enforced before provider embedding.",
             "Managed query has one elapsed 90-second deadline including admission-owned operation, with cancellation releasing admission.",
             "Keyword corpus count and population propagate storage errors instead of suppressing them. Local index-build/search failures can degrade legacy hybrid retrieval to actual dense results with explicit reason and partial-success telemetry; index cleared for later recovery.",
-            "Advanced retrieval propagates VectorStoreError and records degraded keyword results; original regression coverage retained."
+            "Advanced retrieval propagates VectorStoreError and records degraded keyword results; original regression coverage retained.",
+            "Exact-head cumulative CI 21/21, all five workflows passed; repeated cancellation 25 cycles, one simultaneous native worker, zero leftover tasks/admissions."
           ],
           "limitations": [
             "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
@@ -2826,7 +2828,7 @@
             "Keyword degradation case exercised deterministic store and index faults, not real provider model quality. Experimental fusion does not silently degrade to legacy dense scoring.",
             "Exact new head cumulative CI required before promoting P7-04-04. P7-04-05 pending. No G04 promotion or merge."
           ],
-          "commit_sha": "d483920738594ed8e345edcc5b1f9f0abebb02b9",
+          "commit_sha": "8d72cb19698b949c84206d4434095d208b62aa1a",
           "ci_run_ids": [
             48976724218,
             49000798982,
@@ -2853,7 +2855,12 @@
             49014298957,
             49014294880,
             49014294829,
-            49014294721
+            49014294721,
+            49017423391,
+            49017423451,
+            49017419220,
+            49017419254,
+            49017419222
           ],
           "artifacts": [
             "artifacts/04/health-probe-bounds/qualification.json",
@@ -2863,9 +2870,11 @@
             "artifacts/04/readiness-runtime-2f0890c/qualification.json",
             "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md",
             "artifacts/04/remaining-runtime-0ccb430/qualification.json",
-            "artifacts/04/query-budget-d483920/qualification.json"
+            "artifacts/04/query-budget-d483920/qualification.json",
+            "artifacts/04/runtime-acceptance-8d72cb1/qualification.json",
+            "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py"
           ],
-          "next_action": "Qualify exact new head CI; reconcile P7-04-04 acceptance and proceed to P7-04-05 only after predecessor verified.",
+          "next_action": "Completed; P7-04-05 is next.",
           "depends_on": "P7-04-03"
         },
         {
@@ -2904,7 +2913,9 @@
         "artifacts/04/readiness-runtime-2f0890c/qualification.json",
         "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md",
         "artifacts/04/remaining-runtime-0ccb430/qualification.json",
-        "artifacts/04/query-budget-d483920/qualification.json"
+        "artifacts/04/query-budget-d483920/qualification.json",
+        "artifacts/04/runtime-acceptance-8d72cb1/qualification.json",
+        "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -2969,6 +2980,10 @@
         {
           "date": "2026-12-12T19:38:58.370536+00:00",
           "decision": "Prior 03eac89 all five workflows passed; d483920738594ed8e345edcc5b1f9f0abebb02b9 query deadline and lexical fault checkpoint verified locally. G04 ACTIVE; 23/58 terminal; exact new head qualification pending."
+        },
+        {
+          "date": "2026-12-12T20:26:37.606947+00:00",
+          "decision": "P7-04-04 FIXED_VERIFIED at 8d72cb19698b949c84206d4434095d208b62aa1a after cumulative CI and local repeat cancellation. G04 remains ACTIVE; 24/58 terminal; next P7-04-05."
         }
       ]
     },

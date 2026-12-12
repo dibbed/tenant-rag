@@ -884,3 +884,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [qualification.json](artifacts/04/remaining-runtime-0ccb430/qualification.json) SHA-256 `bf78faf64303f5db563bedc317bf75839861d1ee570c4de8ed20f1c41d9ab19b`
 
 - [qualification.json](artifacts/04/query-budget-d483920/qualification.json) SHA-256 `459cfadba2a349b00f89df93f5fbc075555b7439124a70f2b0129d00c4e25a21`
+
+- [qualification.json](artifacts/04/runtime-acceptance-8d72cb1/qualification.json) SHA-256 `2540188725e9206b73a3c60c74e2cc6dc996aeccaa281827a97a64497fb608fe`
+
+- [verify_repeated_cancel.py](artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py) SHA-256 `eb6d68a804c7cf8e32d73f4150566dd598f1bf4c2851f126bf0d401f194e15f3`

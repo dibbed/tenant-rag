@@ -1,0 +1,79 @@
+{
+  "task": "P7-04-04",
+  "status": "FIXED_VERIFIED",
+  "qualified_head": "8d72cb19698b949c84206d4434095d208b62aa1a",
+  "date": "2026-12-12T20:26:37.606947+00:00",
+  "merge_sha": "4483258351b1c84477f61f4f0c91ca363b08bfc2",
+  "identical_tree": "1da479193ac704c014a7a6291ca92966cb755f14",
+  "ci": {
+    "verification_run": 49017423391,
+    "successful_jobs": 21,
+    "summary_job": 150773811703,
+    "full": {
+      "3.11": {
+        "job": 150770743097,
+        "passed": 1555,
+        "skipped": 36,
+        "warnings": 10
+      },
+      "3.12": {
+        "job": 150770743401,
+        "passed": 1555,
+        "skipped": 36,
+        "warnings": 12
+      }
+    },
+    "security": {
+      "3.11": {
+        "job": 150770743132,
+        "passed": 558,
+        "warnings": 8
+      },
+      "3.12": {
+        "job": 150770743119,
+        "passed": 558,
+        "warnings": 10
+      }
+    },
+    "actual_redis_per_lane": 15,
+    "postgres": {
+      "job": 150770743160,
+      "passed": 23
+    },
+    "container": 150770743156,
+    "package": 49017423451,
+    "upgrade": 49017419220,
+    "recovery": 49017419254,
+    "crash": 49017419222,
+    "all_five_success": true
+  },
+  "local": {
+    "source_files_exact_match": 190,
+    "repeated_cancel_initial_job": "31374bf50af74e92b16473e5c505bc64",
+    "initial_failure": "Overstrict assertion assumed all sequential calls use a single thread identity; replaced by actual simultaneous worker peak and bounded pool size.",
+    "repeated_cancel_final_job": "272d47c7d2f146c4b71b94732023868e",
+    "cycles": 25,
+    "queued_cancelled": 100,
+    "active_cancelled": 25,
+    "overload_rejected": 25,
+    "actual_dispatched": 25,
+    "unique_worker_threads": 1,
+    "peak_native_active": 1,
+    "peak_admitted": 5,
+    "remaining_tasks": 0,
+    "remaining_admitted": 0,
+    "script_sha256": "eb6d68a804c7cf8e32d73f4150566dd598f1bf4c2851f126bf0d401f194e15f3"
+  },
+  "scope": "Supported single-owner managed API; no remote compute termination, distributed admission or real-model quality claim. Limits are engineering caps, not load-qualified capacity. Prior checkpoint limitations retained.",
+  "prior_checkpoints": [
+    "artifacts/04/health-probe-bounds/qualification.json",
+    "artifacts/04/native-bounds-5a3ad2f/qualification.json",
+    "artifacts/04/provider-batch-29ed067/qualification.json",
+    "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
+    "artifacts/04/readiness-runtime-2f0890c/qualification.json",
+    "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md",
+    "artifacts/04/remaining-runtime-0ccb430/qualification.json",
+    "artifacts/04/query-budget-d483920/qualification.json"
+  ],
+  "next_action": "P7-04-05 observability and failure classification; G04 remains active."
+}
