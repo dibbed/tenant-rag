@@ -3,11 +3,16 @@
 """
 
 import asyncio
+import inspect
 from collections.abc import Awaitable, Callable
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from typing import Any
 
 from loguru import logger
+
+from ragbot.utils.batch_processor import bounded_map, bounded_worker_count
+from ragbot.utils.native_inference import NativeInferenceGate
 
 
 class AsyncProcessor:
@@ -15,32 +20,21 @@ class AsyncProcessor:
 
     def __init__(self, max_workers: int = 4) -> None:
         """Initialize async processor"""
-        self.max_workers = max_workers
-        self.executor = ThreadPoolExecutor(max_workers=max_workers)
+        self.max_workers = bounded_worker_count(max_workers)
+        self.executor = ThreadPoolExecutor(max_workers=self.max_workers)
+        self._thread_gate = NativeInferenceGate(
+            max_waiters=self.max_workers, max_workers=self.max_workers, executor=self.executor,
+        )
+        self._shutdown_lock = asyncio.Lock()
+        self._closed = False
 
     async def process_documents_async(
         self, documents: list[Any], process_func: Callable[[Any], Awaitable[Any]]
     ) -> list[Any]:
         """پردازش ناهمزمان اسناد"""
-        try:
-            # ایجاد تسک‌ها
-            tasks = [process_func(doc) for doc in documents]
-
-            # اجرای موازی
-            results = await asyncio.gather(*tasks, return_exceptions=True)
-
-            # فیلتر کردن خطاها
-            successful_results = [r for r in results if not isinstance(r, Exception)]
-
-            # لاگ کردن خطاها
-            errors = [r for r in results if isinstance(r, Exception)]
-            if errors:
-                logger.warning(f"Async processing completed with {len(errors)} errors")
-
-            return successful_results
-        except Exception as e:
-            logger.error(f"Error in async document processing: {e}")
-            return []
+        return await bounded_map(
+            documents, process_func, self.max_workers, return_exceptions=True
+        )
 
     async def batch_process(
         self,
@@ -69,35 +63,37 @@ class AsyncProcessor:
         self, tasks: list[Awaitable[Any]], max_concurrent: int = 5
     ) -> list[Any]:
         """اجرای موازی با محدودیت"""
+        # Caller-supplied Tasks are already running and cannot be admitted here.
+        # This helper owns only the coroutine objects supplied to it.
+        async def execute(task: Awaitable[Any]) -> Any:
+            return await task
+
         try:
-            semaphore = asyncio.Semaphore(max_concurrent)
-
-            async def limited_task(task: Awaitable[Any]) -> Any:
-                async with semaphore:
-                    return await task
-
-            # اجرای موازی با محدودیت
-            results = await asyncio.gather(*[limited_task(task) for task in tasks])
-
-            return results
-        except Exception as e:
-            logger.error(f"Error in parallel execution: {e}")
+            if any(isinstance(task, asyncio.Future) for task in tasks):
+                raise ValueError("Pass unscheduled coroutines, not running tasks")
+            return await bounded_map(tasks, execute, max_concurrent)
+        except Exception as error:
+            logger.error("Parallel execution failed: {}", type(error).__name__)
             return []
+        finally:
+            # Close unconsumed coroutine inputs after cancellation/error. Workers
+            # have been drained before this block runs.
+            for task in tasks:
+                if inspect.iscoroutine(task) and inspect.getcoroutinestate(task) == inspect.CORO_CREATED:
+                    task.close()
 
     def run_in_thread(
         self, func: Callable[..., Any], *args: Any, **kwargs: Any
     ) -> Awaitable[Any]:
-        """اجرای تابع در thread جداگانه"""
-        try:
-            loop = asyncio.get_event_loop()
-            return loop.run_in_executor(self.executor, func, *args, **kwargs)
-        except Exception as e:
-            logger.error(f"Error running function in thread: {e}")
-            raise
+        """Return unscheduled bounded work; admission happens when awaited."""
+        return self._thread_gate.run(partial(func, *args, **kwargs))
 
     async def shutdown(self) -> None:
-        """خاموش کردن executor"""
-        try:
+        """Reject queued work, drain actual workers, then close the pool once."""
+        async with self._shutdown_lock:
+            if self._closed:
+                return
+            await self._thread_gate.close()
+            # No submitted worker remains, so shutdown does not wait on user work.
             self.executor.shutdown(wait=True)
-        except Exception as e:
-            logger.error(f"Error shutting down async processor: {e}")
+            self._closed = True

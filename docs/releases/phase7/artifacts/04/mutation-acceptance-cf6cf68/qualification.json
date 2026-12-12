@@ -1,0 +1,100 @@
+{
+  "task": "P7-04-02",
+  "status": "FIXED_VERIFIED",
+  "recorded_at_utc": "2026-12-12T11:38:31.466911+00:00",
+  "product_sha": "3f186560fdeb6c8058f09b2b0a32d3e56be254ab",
+  "qualified_head": "cf6cf681fae2c7dee36a79bd440e67d6b6c63725",
+  "pr_merge_sha": "7c666135ff5e42a82a75d4083c656592dd050875",
+  "identical_git_tree": "e66d511a199743541145e952d01a34b4402acd37",
+  "pr": 24,
+  "verification": {
+    "run": 48968526479,
+    "status": "success",
+    "jobs_passed": 21,
+    "full_tests": {
+      "3.11": {
+        "job": 150613761831,
+        "passed": 1432,
+        "failed": 0,
+        "skipped": 36,
+        "warnings": 10,
+        "seconds": 447.02,
+        "real_redis_regressions_passed": 9
+      },
+      "3.12": {
+        "job": 150613761922,
+        "passed": 1432,
+        "failed": 0,
+        "skipped": 36,
+        "warnings": 12,
+        "seconds": 651.05,
+        "real_redis_regressions_passed": 9
+      }
+    },
+    "security": {
+      "3.11": {
+        "job": 150613761855,
+        "passed": 430,
+        "failed": 0,
+        "skipped": 0
+      },
+      "3.12": {
+        "job": 150613761861,
+        "passed": 430,
+        "failed": 0,
+        "skipped": 0
+      }
+    },
+    "postgresql": {
+      "job": 150613761830,
+      "passed": 23
+    },
+    "summary_job": 150617138753,
+    "security_manifest": {
+      "previous": 404,
+      "current": 430,
+      "removed": 0
+    }
+  },
+  "package": {
+    "run": 48968526414,
+    "status": "success",
+    "passed": 5,
+    "publication_skipped": 2
+  },
+  "crash": {
+    "run": 48968523031,
+    "status": "success",
+    "jobs": [
+      150613751478
+    ]
+  },
+  "recovery": {
+    "run": 48968523024,
+    "status": "success",
+    "jobs": [
+      150613751340,
+      150613751664
+    ]
+  },
+  "upgrade": {
+    "run": 48968523016,
+    "status": "success",
+    "jobs": [
+      150613751427,
+      150613751719,
+      150613751727
+    ],
+    "versions": [
+      "1.0.0",
+      "2.0.0b1"
+    ]
+  },
+  "local_evidence": "artifacts/04/mutation-ordering-3f18656/qualification.json",
+  "limitations": [
+    "Single managed owner and local FAISS reference only. No distributed write ownership or transport atomicity.",
+    "36 full-suite skips per interpreter remain; separate PostgreSQL and security jobs passed; all 9 pre-existing real Redis checks passed on each interpreter.",
+    "No claim that local semantic answer identity, cache bounds, Redis fault matrix, inference admission/drain or telemetry are finished; separate tasks P7-04-03 through P7-04-05 remain.",
+    "No G04 pass, merge, or version change."
+  ]
+}

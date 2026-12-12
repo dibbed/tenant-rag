@@ -7,7 +7,10 @@ including document ingestion, query processing, and health monitoring.
 
 import asyncio
 import contextlib
+import copy
 import hashlib
+import json
+import math
 import shutil
 import time
 import uuid
@@ -45,6 +48,7 @@ from ragbot.rag import (
     SearchResult,
     VectorDocument,
 )
+from ragbot.rag.embeddings.validation import validate_embedding_batch
 from ragbot.rag.error_handling import (
     ErrorContext,
 )
@@ -52,14 +56,25 @@ from ragbot.rag.exceptions import (
     DocumentProcessingError,
     EmbeddingError,
     LLMError,
+    RAGError,
+    RetrievalError,
     TenantStorageError,
+    VectorStoreError,
 )
 from ragbot.rag.store.base import filter_tenant_candidates
 from ragbot.security import EncryptionManager, KeyManager, SecureBackupManager
 from ragbot.services.document_service import DocumentService
 from ragbot.services.mutation_fence import PendingMutation, assert_tenant_clear
-from ragbot.utils.debug_helpers import log_pydantic_error
+from ragbot.utils.batch_processor import bounded_map, bounded_worker_count
+from ragbot.utils.native_inference import current_native_gate
+from ragbot.utils.runtime_admission import (
+    SERVICE_CAPACITY,
+    SERVICE_TENANT_CAPACITY,
+    RuntimeAdmission,
+    RuntimeCapacityError,
+)
 
+QUERY_DEADLINE_SECONDS = 90.0
 _CacheValueT = TypeVar("_CacheValueT")
 
 
@@ -86,6 +101,10 @@ class QueryResult:
     language: str
     retrieved_chunks: list[str] | None = None
     metadata: dict[str, Any] | None = None
+
+    def __post_init__(self) -> None:
+        # Private runtime state; keep the public dataclass and wire schema unchanged.
+        self._index_revision: tuple[int, int] | None = None
 
 
 @dataclass
@@ -181,32 +200,32 @@ class RAGService:
         try:
             self.loaders = loaders or self._initialize_default_loaders()
         except Exception as e:
-            logger.warning(f"Failed to initialize loaders: {e}")
+            logger.warning("Failed to initialize loaders", error_type=type(e).__name__)
             self.loaders = None
 
         try:
             self.chunker = chunker or self._initialize_default_chunker()
         except Exception as e:
-            logger.warning(f"Failed to initialize chunker: {e}")
+            logger.warning("Failed to initialize chunker", error_type=type(e).__name__)
             self.chunker = None
 
         try:
             self.embedder = embedder or self._initialize_default_embedder()
         except Exception as e:
-            logger.warning(f"Failed to initialize embedder: {e}")
+            logger.warning("Failed to initialize embedder", error_type=type(e).__name__)
             self.embedder = None
 
         try:
             self.vector_store = vector_store or self._initialize_default_vector_store()
         except Exception as e:
-            logger.warning(f"Failed to initialize vector store: {e}")
+            logger.warning("Failed to initialize vector store", error_type=type(e).__name__)
             self.vector_store = None
 
         try:
             self.qa_chain = qa_chain or self._initialize_default_qa_chain()
             logger.info("QA chain component initialized successfully")
         except Exception as e:
-            logger.error(f"Failed to initialize QA chain: {e}", exc_info=True)
+            logger.error("Failed to initialize QA chain", error_type=type(e).__name__, exc_info=True)
             self.qa_chain = None
 
         self.cache = cache
@@ -216,7 +235,7 @@ class RAGService:
                 advanced_retriever or self._initialize_advanced_retriever()
             )
         except Exception as e:
-            logger.warning(f"Failed to initialize advanced retriever: {e}")
+            logger.warning("Failed to initialize advanced retriever", error_type=type(e).__name__)
             self.advanced_retriever = None
 
         try:
@@ -227,7 +246,7 @@ class RAGService:
             else:
                 self.semantic_cache = self._initialize_semantic_cache()
         except Exception as e:
-            logger.warning(f"Failed to initialize semantic cache: {e}")
+            logger.warning("Failed to initialize semantic cache", error_type=type(e).__name__)
             self.semantic_cache = None
 
         try:
@@ -235,7 +254,7 @@ class RAGService:
                 document_service or self._initialize_document_service()
             )
         except Exception as e:
-            logger.warning(f"Failed to initialize document service: {e}")
+            logger.warning("Failed to initialize document service", error_type=type(e).__name__)
             self.document_service = None
 
         # Initialize security components
@@ -255,7 +274,7 @@ class RAGService:
                 self.custom_scorer = CustomScorer(self.vector_store)
                 self.query_optimizer = QueryOptimizer(self.vector_store)
             except Exception as e:
-                logger.warning(f"Failed to initialize query components: {e}")
+                logger.warning("Failed to initialize query components", error_type=type(e).__name__)
                 self.query_aggregator = None
                 self.advanced_filter = None
                 self.custom_scorer = None
@@ -322,34 +341,41 @@ class RAGService:
             cache_map.move_to_end(key)
         return item
 
-    def _lru_set_store(self, tenant_id: str, store: BaseVectorStore) -> None:
+    def _tenant_cache_victim(
+        self, cache_map: dict[str, _CacheValueT], tenant_id: str
+    ) -> str | None:
+        """Bound the cache without evicting an in-flight reader or writer."""
         limit = max(1, int(getattr(self, "_max_cached_tenant_stores", 64)))
+        if tenant_id in cache_map or len(cache_map) < limit:
+            return None
+        active_queries = getattr(self, "_active_tenant_queries", {})
+        active_writers = getattr(self, "_mutation_owners", {})
+        for candidate in cache_map:
+            if not active_queries.get(candidate, 0) and candidate not in active_writers:
+                return candidate
+        raise TenantStorageError(
+            "Tenant store capacity is busy; retry when an active operation completes",
+            tenant_id=tenant_id, operation="open",
+        )
+
+    def _lru_set_store(self, tenant_id: str, store: BaseVectorStore) -> None:
         cache_map = self._tenant_vector_stores
+        victim = self._tenant_cache_victim(cache_map, tenant_id)
+        if victim is not None:
+            cache_map.pop(victim)
+            self._tenant_retrievers.pop(victim, None)
+        cache_map[tenant_id] = store
         if isinstance(cache_map, OrderedDict):
-            cache_map[tenant_id] = store
             cache_map.move_to_end(tenant_id)
-            while len(cache_map) > limit:
-                evicted_tid, _ = cache_map.popitem(last=False)
-                self._tenant_retrievers.pop(evicted_tid, None)
-        else:
-            cache_map[tenant_id] = store
-            while len(cache_map) > limit:
-                evicted_tid = next(iter(cache_map))
-                cache_map.pop(evicted_tid, None)
-                self._tenant_retrievers.pop(evicted_tid, None)
 
     def _lru_set_retriever(self, tenant_id: str, retriever: AdvancedRetriever) -> None:
-        limit = max(1, int(getattr(self, "_max_cached_tenant_stores", 64)))
         cache_map = self._tenant_retrievers
+        victim = self._tenant_cache_victim(cache_map, tenant_id)
+        if victim is not None:
+            cache_map.pop(victim)
+        cache_map[tenant_id] = retriever
         if isinstance(cache_map, OrderedDict):
-            cache_map[tenant_id] = retriever
             cache_map.move_to_end(tenant_id)
-            while len(cache_map) > limit:
-                cache_map.popitem(last=False)
-        else:
-            cache_map[tenant_id] = retriever
-            while len(cache_map) > limit:
-                cache_map.pop(next(iter(cache_map)), None)
 
     def _mutation_journal_enabled(self, tenant_id: str | None) -> bool:
         return bool(
@@ -362,6 +388,9 @@ class RAGService:
     def _assert_mutation_access(
         self, tenant_id: str | None, *, allow_writer: bool = False
     ) -> None:
+        if getattr(self, "_global_reset_in_progress", False):
+            raise TenantStorageError("Global reset in progress; retry", tenant_id=tenant_id,
+                                     operation="open")
         if tenant_id is None or not self._mutation_journal_enabled(tenant_id):
             return
         if allow_writer:
@@ -376,6 +405,7 @@ class RAGService:
     def _begin_tenant_mutation(
         self, tenant_id: str | None, operation: str
     ) -> PendingMutation | None:
+        self._assert_mutation_access(tenant_id)
         if tenant_id is None or not self._mutation_journal_enabled(tenant_id):
             return None
         task = asyncio.current_task()
@@ -398,6 +428,13 @@ class RAGService:
         if marker is not None:
             self._mutation_owners.pop(marker.tenant, None)
 
+    def _register_active_mutation(self) -> None:
+        # Called synchronously immediately after mutation admission, before any await.
+        self._active_mutations = getattr(self, "_active_mutations", 0) + 1
+
+    def _unregister_active_mutation(self) -> None:
+        self._active_mutations -= 1
+
     def get_vector_store(
         self, tenant_id: str | None = None
     ) -> BaseVectorStore | None:
@@ -411,6 +448,7 @@ class RAGService:
         """
         provider = require_supported_store(str(getattr(settings, "vector_db", "faiss")))
         if not tenant_id:
+            self._assert_mutation_access(None)
             return self.vector_store
 
         # Security (C12): the tenant id becomes a path segment and a collection
@@ -428,6 +466,9 @@ class RAGService:
         ):
             return self.vector_store
 
+        # Check admission before constructing a new store. There is no await
+        # between this check and the synchronous LRU publication.
+        self._tenant_cache_victim(self._tenant_vector_stores, tenant_id)
         from ragbot.rag.store.factory import VectorStoreFactory
 
         cfg = getattr(settings, "store", object())
@@ -481,8 +522,7 @@ class RAGService:
             )
         except Exception as e:
             logger.error(
-                f"Vector store for tenant {tenant_id} could not be created or "
-                f"loaded; refusing to fall back to a shared store: {e}"
+                "Vector store for tenant", error_type=type(e).__name__
             )
             raise TenantStorageError(
                 f"Vector store for tenant '{tenant_id}' is unavailable",
@@ -515,6 +555,7 @@ class RAGService:
         if not tenant_id or not getattr(
             getattr(settings, "multi_tenant", object()), "enabled", False
         ):
+            self._assert_mutation_access(tenant_id)
             return self.advanced_retriever
 
         self._assert_mutation_access(tenant_id)
@@ -556,8 +597,7 @@ class RAGService:
             return retriever
         except Exception as e:
             logger.warning(
-                f"Failed to create tenant retriever for {tenant_id}; "
-                f"using tenant-scoped basic retrieval instead: {e}"
+                "Failed to create tenant retriever for", error_type=type(e).__name__
             )
             return None
 
@@ -573,7 +613,7 @@ class RAGService:
             logger.info("Plugin manager initialized")
             return plugin_manager
         except Exception as e:
-            logger.error(f"Failed to initialize plugin manager: {e}")
+            logger.error("Failed to initialize plugin manager", error_type=type(e).__name__)
             return None
 
     async def initialize_plugin_system(self) -> bool:
@@ -602,7 +642,7 @@ class RAGService:
                 logger.error("Failed to initialize plugin system")
                 return False
         except Exception as e:
-            logger.error(f"Error initializing plugin system: {e}")
+            logger.error("Error initializing plugin system", error_type=type(e).__name__)
             return False
 
     async def _trigger_plugin_hooks(
@@ -624,7 +664,7 @@ class RAGService:
             return results
         except Exception as e:
             logger.error(
-                f"Error executing plugin hooks for {hook_type.value}: {e}",
+                "Error executing plugin hooks for", error_type=type(e).__name__,
                 hook=hook_type.value,
                 exc_info=True,
             )
@@ -644,7 +684,7 @@ class RAGService:
             else:
                 return {"success": False, "error": "Failed to load plugin"}
         except Exception as e:
-            logger.error(f"Error loading plugin: {e}")
+            logger.error("Error loading plugin", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def unload_plugin(self, plugin_id: str) -> dict[str, Any]:
@@ -660,7 +700,7 @@ class RAGService:
                 "status": "unloaded" if success else "failed",
             }
         except Exception as e:
-            logger.error(f"Error unloading plugin {plugin_id}: {e}")
+            logger.error("Error unloading plugin", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def get_plugin_status(self, plugin_id: str) -> dict[str, Any]:
@@ -679,7 +719,7 @@ class RAGService:
             else:
                 return {"success": False, "error": "Plugin not found"}
         except Exception as e:
-            logger.error(f"Error getting plugin status: {e}")
+            logger.error("Error getting plugin status", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def list_plugins(self) -> dict[str, Any]:
@@ -691,7 +731,7 @@ class RAGService:
             plugins = await self.plugin_manager.list_plugins()
             return {"success": True, "plugins": plugins, "count": len(plugins)}
         except Exception as e:
-            logger.error(f"Error listing plugins: {e}")
+            logger.error("Error listing plugins", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def reload_plugin(self, plugin_id: str) -> dict[str, Any]:
@@ -709,7 +749,7 @@ class RAGService:
                     "error": f"Failed to reload plugin {plugin_id}",
                 }
         except Exception as e:
-            logger.error(f"Error reloading plugin {plugin_id}: {e}")
+            logger.error("Error reloading plugin", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def create_secure_backup(
@@ -758,7 +798,7 @@ class RAGService:
                 }
 
         except Exception as e:
-            logger.error(f"Secure backup creation failed: {e}")
+            logger.error("Secure backup creation failed", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def restore_from_backup(self, backup_path: str) -> dict[str, Any]:
@@ -803,7 +843,7 @@ class RAGService:
                 }
 
         except Exception as e:
-            logger.error(f"Restore from backup failed: {e}")
+            logger.error("Restore from backup failed", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def rotate_encryption_keys(self) -> dict[str, Any]:
@@ -841,7 +881,7 @@ class RAGService:
                 }
 
         except Exception as e:
-            logger.error(f"Key rotation failed: {e}")
+            logger.error("Key rotation failed", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     def _record_metric(self, metric_name: str, value: float) -> None:
@@ -983,7 +1023,7 @@ class RAGService:
                 model=getattr(settings.embedding, "model", "unknown"),
             )
             logger.error(
-                f"Failed to initialize default embedder: {e}",
+                "Failed to initialize default embedder",
                 component="rag_service",
                 operation="initialize_embedder",
                 error_type=type(e).__name__,
@@ -1081,7 +1121,7 @@ class RAGService:
 
         except Exception as e:
             logger.error(
-                f"Failed to initialize QA chain: {e}",
+                "Failed to initialize QA chain",
                 component="rag_service",
                 operation="initialize_qa_chain",
                 error_type=type(e).__name__,
@@ -1107,6 +1147,16 @@ class RAGService:
         )
 
     async def ingest_document(
+        self, source: str, source_type: str | None = None,
+        metadata: dict[str, Any] | None = None, tenant_id: str | None = None,
+    ) -> IngestResult:
+        """Admit bounded managed work before opening tenant resources."""
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
+        with self._admission().admit(tenant_id):
+            return await self._ingest_document_admitted(source, source_type, metadata, tenant_id)
+
+    async def _ingest_document_admitted(
         self,
         source: str,
         source_type: str | None = None,
@@ -1163,6 +1213,7 @@ class RAGService:
         document_id = f"{source_type}_{uuid.uuid4().hex}"
         marker: PendingMutation | None = None
         reserved = False
+        mutation_registered = False
         vector_started = False
         reservation_kwargs: dict[str, Any] = {}
 
@@ -1170,6 +1221,8 @@ class RAGService:
             # Marker must precede the quota transaction: a lost response from
             # reserve is ambiguous too. Never compensate an unknown outcome.
             marker = self._begin_tenant_mutation(tenant_id, "ingest")
+            self._register_active_mutation()
+            mutation_registered = True
             if tenant_id and self.tenant_manager:
                 if marker is not None:
                     reservation_kwargs["usage_date"] = datetime.now(UTC).date()
@@ -1210,6 +1263,8 @@ class RAGService:
             logger.debug(f"Document chunked into {len(chunks)} chunks")
 
             # Step 3: Generate embeddings
+            if len(chunks) > settings.rag.max_chunks_per_document:
+                raise DocumentProcessingError("Document chunk limit exceeded")
             chunk_texts = [chunk.text for chunk in chunks]
             embeddings = await self._generate_embeddings(chunk_texts)
             logger.debug(f"Generated embeddings for {len(embeddings)} chunks")
@@ -1257,7 +1312,7 @@ class RAGService:
                         )
                     logger.debug(f"Encrypted {len(embeddings)} embeddings")
                 except Exception as e:
-                    logger.warning(f"Encryption failed, storing unencrypted: {e}")
+                    logger.warning("Encryption failed, storing unencrypted", error_type=type(e).__name__)
                     encrypted_embeddings = None
             else:
                 encrypted_embeddings = None
@@ -1316,7 +1371,7 @@ class RAGService:
             )
 
             logger.info(
-                f"Document ingestion completed successfully: {document_id} "
+                f"Document ingestion completed successfully: "
                 f"({len(chunks)} chunks, {processing_time:.2f}s)"
             )
 
@@ -1330,8 +1385,8 @@ class RAGService:
 
         except Exception as e:
             processing_time = time.time() - start_time
-            error_msg = f"Error during document ingestion: {e!s}"
-            logger.error(error_msg, exc_info=True)
+            error_msg = "Document ingestion failed"
+            logger.error(error_msg, error_type=type(e).__name__)
 
             # Increment error count for appropriate component
             if "load" in str(e).lower():
@@ -1371,6 +1426,8 @@ class RAGService:
             # Record failed ingest metrics
             self._record_metric("ingest_duration", processing_time)
             self._increment_counter("failed_ingests")
+            if isinstance(e, EmbeddingError | RuntimeCapacityError | TimeoutError):
+                raise
 
             return IngestResult(
                 success=False,
@@ -1381,6 +1438,8 @@ class RAGService:
             )
         finally:
             self._leave_tenant_mutation(marker)
+            if mutation_registered:
+                self._unregister_active_mutation()
 
     def _detect_source_type(self, source: str) -> str:
         """Auto-detect source type from content."""
@@ -1436,6 +1495,7 @@ class RAGService:
             res = await asyncio.wait_for(
                 self.embedder.embed_texts(texts), timeout=timeout
             )
+            validate_embedding_batch(res, len(texts))
             with contextlib.suppress(Exception):
                 logger.info(
                     "Embeddings generated",
@@ -1449,8 +1509,10 @@ class RAGService:
             self._record_metric("embedding_duration", duration)
 
             return res
+        except (RuntimeCapacityError, TimeoutError, EmbeddingError):
+            raise
         except Exception as e:
-            raise EmbeddingError(f"Failed to generate embeddings: {e!s}") from e
+            raise EmbeddingError("Failed to generate embeddings", details=type(e).__name__) from None
 
     async def _store_chunks(
         self,
@@ -1500,6 +1562,21 @@ class RAGService:
             raise DocumentProcessingError(f"Failed to store chunks: {e!s}") from e
 
     async def query_documents(
+        self, question: str, lang: str = "en", top_k: int | None = None,
+        similarity_threshold: float | None = None, tenant_id: str | None = None,
+        conversation_history: list[dict[str, str]] | None = None,
+    ) -> QueryResult:
+        """Admit bounded managed work before opening tenant resources."""
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
+        with self._admission().admit(tenant_id):
+            async with asyncio.timeout(QUERY_DEADLINE_SECONDS):
+                return await self._query_documents_admitted(
+                    question, lang, top_k, similarity_threshold, tenant_id,
+                    conversation_history,
+                )
+
+    async def _query_documents_admitted(
         self,
         question: str,
         lang: str = "en",
@@ -1539,6 +1616,7 @@ class RAGService:
         )
 
         # Multi-tenant status and limits check
+        reserved_manager = None
         if tenant_id and self.tenant_manager:
             tenant = await self.tenant_manager.get_tenant(tenant_id)
             if not tenant or (
@@ -1566,6 +1644,43 @@ class RAGService:
                     metadata={"error": "tenant_limit_exceeded", "tenant_id": tenant_id},
                 )
 
+            reserved_manager = self.tenant_manager
+
+        # A known reservation must be compensated on any unsuccessful exit,
+        # including cancellation and failures before retrieval/cache lookup.
+        completed = False
+        if not hasattr(self, "_active_tenant_queries"):
+            self._active_tenant_queries: dict[str | None, int] = {}
+        self._active_tenant_queries[tenant_id] = self._active_tenant_queries.get(tenant_id, 0) + 1
+        try:
+            result = await self._execute_query(
+                question, lang, top_k, similarity_threshold, tenant_id,
+                conversation_history, start_time,
+            )
+            completed = result._index_revision is not None
+            return result
+        finally:
+            try:
+                if reserved_manager is not None and tenant_id is not None and not completed:
+                    await reserved_manager.release_tenant_usage(tenant_id, "query")
+            finally:
+                remaining = self._active_tenant_queries[tenant_id] - 1
+                if remaining:
+                    self._active_tenant_queries[tenant_id] = remaining
+                else:
+                    self._active_tenant_queries.pop(tenant_id)
+
+    async def _execute_query(
+        self,
+        question: str,
+        lang: str,
+        top_k: int | None,
+        similarity_threshold: float | None,
+        tenant_id: str | None,
+        conversation_history: list[dict[str, str]] | None,
+        start_time: float,
+    ) -> QueryResult:
+        self._assert_mutation_access(tenant_id)
         # trace id for this request
         trace_id = f"q-{int(time.time() * 1000)}"
         # enforce question length limit
@@ -1588,10 +1703,13 @@ class RAGService:
         top_k = top_k or settings.rag.top_k
         index_revision = self._index_revision_context(tenant_id)
         retriever = self.get_retriever(tenant_id)
-        cache_ctx = self._cache_version_context(
-            tenant_id=tenant_id,
-            has_retriever=retriever is not None,
-        )
+        def current_cache_context() -> dict[str, str]:
+            return self._cache_version_context(
+                tenant_id=tenant_id, has_retriever=retriever is not None,
+                lang=lang, top_k=top_k, similarity_threshold=similarity_threshold,
+            )
+
+        cache_ctx = current_cache_context()
         retrieval_query = self._contextualize_retrieval_query(
             question, conversation_history
         )
@@ -1601,6 +1719,7 @@ class RAGService:
         # in a Redis-configured deployment, including Redis connection failures.
         use_semantic_cache = (
             self.semantic_cache is not None
+            and not conversation_history
             and retrieval_query == question
             and not (tenant_id is not None and settings.enable_redis)
         )
@@ -1609,25 +1728,21 @@ class RAGService:
                 cached_result = await self.semantic_cache.get_similar_answer(
                     question,
                     tenant_id=tenant_id,
+                    exact_query=True,
                     **cache_ctx,
                 )
-                if cached_result and index_revision == self._index_revision_context(tenant_id) and cache_ctx == self._cache_version_context(
-                    tenant_id=tenant_id, has_retriever=retriever is not None
+                cached_qr = None
+                if (
+                    cached_result
+                    and index_revision == self._index_revision_context(tenant_id)
+                    and cache_ctx == current_cache_context()
                 ):
-                    logger.info("Found semantically similar answer in cache")
-                    cached_qr = QueryResult(
-                        answer=cached_result.answer,
-                        sources=cached_result.context,
-                        confidence_score=cached_result.confidence_score,
-                        processing_time=time.time() - start_time,
-                        language=lang,
-                        retrieved_chunks=cached_result.context,
-                        metadata={
-                            **cached_result.metadata,
-                            "cached": True,
-                            **({"tenant_id": tenant_id} if tenant_id else {}),
-                        },
+                    cached_qr = self._validated_cached_response(
+                        cached_result, question, lang, top_k, similarity_threshold,
+                        tenant_id, start_time,
                     )
+                if cached_qr is not None:
+                    logger.info("Found matching versioned answer in cache")
                     await self._trigger_plugin_hooks(
                         HookType.PRE_RESPONSE,
                         {
@@ -1648,22 +1763,26 @@ class RAGService:
                             metadata={"cached": True},
                         )
                     self._assert_index_revision(tenant_id, index_revision)
+                    cached_qr._index_revision = index_revision
                     return cached_qr
             except TenantStorageError:
-                if tenant_id and self.tenant_manager:
-                    await self.tenant_manager.release_tenant_usage(tenant_id, "query")
                 raise
             except Exception as e:
                 logger.warning("Error checking semantic cache", error_type=type(e).__name__)
                 self.component_error_counts["semantic_cache"] += 1
 
         try:
+            self._assert_index_revision(tenant_id, index_revision)
             # Step 1: Use Advanced Retriever if available
             if retriever:
                 logger.debug("Using retriever for search")
-                retrieved_chunks = await retriever.retrieve(
-                    retrieval_query, top_k=top_k
-                )
+                if isinstance(retriever, AdvancedRetriever):
+                    retrieved_chunks = await retriever.retrieve(
+                        retrieval_query, top_k=top_k,
+                        revision_guard=lambda: self._assert_index_revision(tenant_id, index_revision),
+                    )
+                else:
+                    retrieved_chunks = await retriever.retrieve(retrieval_query, top_k=top_k)
                 logger.debug(
                     f"Retriever found {len(retrieved_chunks)} relevant chunks"
                 )
@@ -1671,6 +1790,7 @@ class RAGService:
                 # Fallback to basic retrieval
                 logger.debug("Using basic retriever")
                 question_embedding = await self._embed_question(retrieval_query)
+                self._assert_index_revision(tenant_id, index_revision)
                 search_result = await self._retrieve_context(
                     question_embedding, top_k, similarity_threshold, tenant_id=tenant_id
                 )
@@ -1778,10 +1898,10 @@ class RAGService:
                                         f"Applied date filter, {len(retrieved_chunks)} recent chunks"
                                     )
                         except Exception as e:
-                            logger.warning(f"Date filtering failed: {e}")
+                            logger.warning("Date filtering failed", error_type=type(e).__name__)
 
                 except Exception as e:
-                    logger.warning(f"Advanced query features failed: {e}")
+                    logger.warning("Advanced query features failed", error_type=type(e).__name__)
                     # Continue with original chunks if advanced features fail
 
             # Recheck after custom scoring/filtering and before model context.
@@ -1862,7 +1982,7 @@ class RAGService:
                         processing_time, success=True
                     )
                 except Exception as e:
-                    logger.warning(f"Failed to record performance metrics: {e}")
+                    logger.warning("Failed to record performance metrics", error_type=type(e).__name__)
 
             # Defense in depth (SEC-11): ensure chunks/citations/sources belong strictly to requested tenant
             scoped_chunks = [
@@ -1960,27 +2080,29 @@ class RAGService:
                 and self.semantic_cache is not None
                 and confidence_score > 0.7
                 and index_revision == self._index_revision_context(tenant_id)
-                and cache_ctx == self._cache_version_context(
-                    tenant_id=tenant_id, has_retriever=retriever is not None
-                )
+                and cache_ctx == current_cache_context()
             ):
                 try:
-                    await self.semantic_cache.cache_answer(
+                    published = await self.semantic_cache.cache_answer(
                         query=question,
                         answer=answer_text,
                         context=context_texts,
                         metadata={
+                            **{k: v for k, v in (result.metadata or {}).items() if k != "question"},
+                            "response_schema": 1,
                             "language": lang,
-                            "timestamp": time.time(),
-                            "top_k": top_k,
-                            "similarity_threshold": similarity_threshold,
-                            "retrieved_count": len(scoped_chunks),
+                            "sources": result.sources,
+                            "retrieved_chunks": result.retrieved_chunks,
                         },
                         confidence_score=confidence_score,
                         tenant_id=tenant_id,
+                        publication_guard=lambda: self._assert_index_revision(tenant_id, index_revision),
                         **cache_ctx,
                     )
-                    logger.debug("Answer cached in semantic cache")
+                    if published:
+                        logger.debug("Answer cached in semantic cache")
+                except TenantStorageError:
+                    raise
                 except Exception as e:
                     logger.warning("Failed to cache answer", error_type=type(e).__name__)
                     self.component_error_counts["semantic_cache"] += 1
@@ -2015,19 +2137,19 @@ class RAGService:
             self._increment_counter("successful_queries")
 
             self._assert_index_revision(tenant_id, index_revision)
+            result._index_revision = index_revision
             return result
 
-        except TenantStorageError:
+        except (TenantStorageError, EmbeddingError, LLMError, RetrievalError, VectorStoreError, RuntimeCapacityError, TimeoutError):
+            # Dependency failures and overload must not become successful answers.
             # Security (C1): a tenant storage failure must fail closed. Do not turn it
             # into a degraded answer that could come from another store; let the API
             # layer return an explicit error.
-            if tenant_id and self.tenant_manager:
-                await self.tenant_manager.release_tenant_usage(tenant_id, "query")
             self._increment_counter("failed_queries")
             raise
         except Exception as e:
             processing_time = time.time() - start_time
-            error_msg = f"Error processing query: {e!s}"
+            error_msg = "Error processing query"
 
             # Record performance metrics for failed request
             if self.performance_monitor:
@@ -2036,47 +2158,18 @@ class RAGService:
                         processing_time, success=False
                     )
                 except Exception as perf_e:
-                    logger.warning(f"Failed to record performance metrics: {perf_e}")
+                    logger.warning("Failed to record performance metrics", error_type=type(perf_e).__name__)
 
-            # Check if it's a pydantic-related error
-            if "pydantic" in str(e).lower() or "__pydantic" in str(e):
-                log_pydantic_error(
-                    e,
-                    context="rag_service_query_documents",
-                    question_length=len(question),
-                    language=lang,
-                    processing_time=processing_time,
-                )
-            else:
-                logger.error_with_traceback(
-                    error_msg,
-                    exc_info=True,
-                    question_length=len(question),
-                    language=lang,
-                    processing_time=processing_time,
-                    error_type=type(e).__name__,
-                    error_details=str(e),
-                )
-
-            # Increment error count for appropriate component
-            if "embed" in str(e).lower():
-                self.component_error_counts["embedder"] += 1
-            elif "retrieve" in str(e).lower() or "vector" in str(e).lower():
-                self.component_error_counts["vector_store"] += 1
-            elif "answer" in str(e).lower() or "generate" in str(e).lower():
-                self.component_error_counts["qa_chain"] += 1
-
-            if tenant_id and self.tenant_manager:
-                await self.tenant_manager.release_tenant_usage(tenant_id, "query")
-
-            # Record failed query metrics
+            logger.error(
+                error_msg,
+                question_length=len(question),
+                language=lang,
+                processing_time=processing_time,
+                error_type=type(e).__name__,
+            )
             self._record_metric("query_duration", processing_time)
             self._increment_counter("failed_queries")
-
-            # Return fallback response
-            return await self._create_fallback_response(
-                question, lang, start_time, "processing_failed"
-            )
+            raise RAGError("Query processing failed") from None
 
     async def process_query(self, question: str, **kwargs: Any) -> dict[str, Any]:
         """Convenience wrapper around query returning dict matching API/test expectations."""
@@ -2113,8 +2206,8 @@ class RAGService:
                 details={"error": "Embedder not initialized"},
             )
 
-        logger.info(f"Embedding question: {question[:100]}...")
-        embeddings = await self.embedder.embed_texts([question])
+        logger.info("Embedding question", question_length=len(question))
+        embeddings = await self._generate_embeddings([question])
         logger.info(f"Generated embedding with dimension: {len(embeddings[0])}")
         return embeddings[0]
 
@@ -2141,44 +2234,17 @@ class RAGService:
 
         timeout = 30.0  # Default timeout
         started = time.time()
-        # Retry with backoff on transient errors
-        max_retries = int(
-            getattr(getattr(settings, "rag", object()), "vector_search_retries", 2)
-        )
-        backoff_base = float(
-            getattr(
-                getattr(settings, "rag", object()), "vector_search_backoff_base", 0.5
-            )
-        )
-        attempt = 0
-        last_err: Exception | None = None
-        results: SearchResult | None = None
-        while attempt <= max_retries:
-            try:
-                results = await asyncio.wait_for(
-                    target_store.search(qvec, top_k=top_k), timeout=timeout
-                )
-                break
-            except Exception as e:
-                last_err = e
-                if attempt == max_retries:
-                    raise
-                # exponential backoff
-                delay = backoff_base * (2**attempt)
-                with contextlib.suppress(Exception):
-                    logger.warning(
-                        "Vector search failed, retrying",
-                        attempt=attempt + 1,
-                        retries=max_retries + 1,
-                        delay_s=round(delay, 2),
-                        error=str(e),
-                    )
-                await asyncio.sleep(delay)
-                attempt += 1
+        # Supported local FAISS reads do not need network retries. In particular,
+        # never retry authorization/storage fences or reset a timeout per attempt.
+        try:
+            async with asyncio.timeout(timeout):
+                results = await target_store.search(qvec, top_k=top_k)
+        except (TenantStorageError, RuntimeCapacityError, TimeoutError, VectorStoreError):
+            raise
+        except Exception as error:
+            raise RetrievalError("Vector search failed", details=type(error).__name__) from None
         if results is None:
-            if last_err is not None:
-                raise last_err
-            raise DocumentProcessingError("Vector search returned no result object")
+            raise RetrievalError("Vector search returned no result object")
         with contextlib.suppress(Exception):
             logger.info(
                 "Vector search completed",
@@ -2234,15 +2300,15 @@ class RAGService:
                             )
                             # Update document with decrypted embedding
                             doc.embedding = decrypted_embedding
-                            logger.debug(f"Decrypted embedding for document {doc.id}")
+                            logger.debug("Decrypted document embedding")
                         except Exception as e:
                             logger.warning(
-                                f"Failed to decrypt embedding for document {doc.id}: {e}"
+                                "Failed to decrypt document embedding", error_type=type(e).__name__
                             )
                     decrypted_docs.append(doc)
                 results.documents = decrypted_docs
             except Exception as e:
-                logger.warning(f"Decryption process failed: {e}")
+                logger.warning("Decryption process failed", error_type=type(e).__name__)
 
         # Apply simple parent-child boost if hierarchical metadata exists
         if hasattr(results, "documents") and results.documents:
@@ -2273,48 +2339,17 @@ class RAGService:
                     boosted, key=lambda x: getattr(x, "score", 0.0), reverse=True
                 )
             except Exception as e:
-                logger.debug(f"Parent-child boost skipped: {e}")
+                logger.debug("Parent-child boost skipped", error_type=type(e).__name__)
 
-        # Log detailed information about retrieved documents
-        if hasattr(results, "documents") and results.documents:
-            doc_summaries = []
-            for i, doc in enumerate(results.documents):
-                doc_info = {
-                    "rank": i + 1,
-                    "doc_id": getattr(doc, "id", "unknown"),
-                    "content_preview": doc.content[:100] + "..."
-                    if len(doc.content) > 100
-                    else doc.content,
-                    "content_length": len(doc.content),
-                    "score": getattr(doc, "score", "N/A"),
-                    "metadata": getattr(doc, "metadata", {}),
-                }
-                doc_summaries.append(doc_info)
-
+        # Operational logs contain counts, never document IDs, text or metadata.
+        if getattr(results, "documents", None):
             logger.info(
-                "Retrieved documents from vector store:",
-                documents=doc_summaries,
+                "Retrieved documents from vector store",
+                document_count=len(results.documents),
                 total_context_length=sum(len(doc.content) for doc in results.documents),
             )
-
-            # Log detailed document information
-            logger.info("📄 Retrieved documents content:")
-            for i, doc in enumerate(results.documents):
-                logger.info(f"  📄 Document {i + 1}:")
-                logger.info(f"    ID: {getattr(doc, 'id', 'unknown')}")
-                logger.info(
-                    f"    Content: {doc.content[:300]}{'...' if len(doc.content) > 300 else ''}"
-                )
-                logger.info(f"    Length: {len(doc.content)} chars")
-                logger.info(f"    Score: {getattr(doc, 'score', 'unknown')}")
-                logger.info(f"    Metadata: {getattr(doc, 'metadata', {})}")
-                logger.info("")
         else:
-            logger.warning(
-                "No documents found in vector store search",
-                top_k=top_k,
-                similarity_threshold=similarity_threshold,
-            )
+            logger.warning("No documents found in vector store search", top_k=top_k)
 
         return results
 
@@ -2324,45 +2359,9 @@ class RAGService:
         """Generate answer using the QA chain."""
         logger.info(
             "Generating answer using QA chain",
-            question_length=len(question),
-            context_count=len(context),
-            context_total_length=sum(len(c) for c in context),
-            language=lang,
-            question_preview=question[:100] + "..."
-            if len(question) > 100
-            else question,
+            question_length=len(question), context_count=len(context),
+            context_total_length=sum(len(c) for c in context), language=lang,
         )
-
-        # Log context details
-        if context:
-            logger.info("🤖 Context sent to AI:")
-            for i, ctx in enumerate(context):
-                logger.info(f"  📝 Context {i + 1}:")
-                logger.info(f"    Length: {len(ctx)} chars")
-                logger.info(
-                    f"    Content: {ctx[:500]}{'...' if len(ctx) > 500 else ''}"
-                )
-                logger.info("")
-
-            context_summaries = []
-            for i, ctx in enumerate(context):
-                context_info = {
-                    "index": i + 1,
-                    "length": len(ctx),
-                    "preview": ctx[:100] + "..." if len(ctx) > 100 else ctx,
-                }
-                context_summaries.append(context_info)
-
-            logger.info(
-                "Context details for answer generation:",
-                contexts=context_summaries,
-            )
-        else:
-            logger.warning(
-                "No context provided for answer generation",
-                question=question[:100],
-                language=lang,
-            )
 
         qa_start_time = time.time()
 
@@ -2394,6 +2393,8 @@ class RAGService:
             question, language=lang, context_docs=context_docs
         )
         if isinstance(answer, dict):
+            if answer.get("error"):
+                raise LLMError("Model provider generation failed")
             raw_answer = answer.get("answer", "")
             answer_text = raw_answer if isinstance(raw_answer, str) else str(raw_answer)
         else:
@@ -2417,9 +2418,6 @@ class RAGService:
         logger.info(
             "Answer generated successfully",
             answer_length=len(answer_text),
-            answer_preview=answer_text[:200] + "..."
-            if len(answer_text) > 200
-            else answer_text,
             language=lang,
         )
 
@@ -2466,6 +2464,13 @@ class RAGService:
         )
 
     async def reset_store(self, tenant_id: str | None = None) -> bool:
+        """Admit bounded managed work before opening tenant resources."""
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
+        with self._admission().admit(tenant_id):
+            return await self._reset_store_admitted(tenant_id)
+
+    async def _reset_store_admitted(self, tenant_id: str | None = None) -> bool:
         """
         Reset the vector store and clear associated caches (global or tenant-specific).
 
@@ -2476,10 +2481,12 @@ class RAGService:
             bool: True if reset was successful, False otherwise
         """
         marker: PendingMutation | None = None
+        mutation_registered = False
+        global_registered = False
         try:
             if tenant_id:
                 self._assert_mutation_access(tenant_id)
-                logger.info(f"Resetting vector store and cache for tenant: {tenant_id}")
+                logger.info("Resetting scoped vector store and cache")
                 store = self.get_vector_store(tenant_id)
                 if store is None:
                     raise TenantStorageError(
@@ -2488,6 +2495,8 @@ class RAGService:
                         operation="reset",
                     )
                 marker = self._begin_tenant_mutation(tenant_id, "reset")
+                self._register_active_mutation()
+                mutation_registered = True
                 if hasattr(store, "clear"):
                     maybe = store.clear()
                     if hasattr(maybe, "__await__"):
@@ -2509,6 +2518,16 @@ class RAGService:
                     marker.complete()
                 return True
 
+            if (getattr(self, "_global_reset_in_progress", False)
+                or getattr(self, "_active_tenant_queries", {})
+                or getattr(self, "_active_mutations", 0)
+                or getattr(self, "_mutation_owners", {})):
+                raise TenantStorageError("Global reset requires quiesced local operations",
+                                         operation="reset")
+            # No await between the admission check and publication of this fence.
+            self._global_reset_in_progress = True
+            global_registered = True
+            self._global_index_revision = getattr(self, "_global_index_revision", 0) + 1
             logger.info("Resetting default vector store and associated caches")
 
             # 1. Reset vector store
@@ -2540,10 +2559,14 @@ class RAGService:
             return True
 
         except Exception as e:
-            logger.error(f"Failed to reset vector store: {e!s}", exc_info=True)
+            logger.error("Failed to reset vector store", error_type=type(e).__name__, exc_info=True)
             return False
         finally:
             self._leave_tenant_mutation(marker)
+            if mutation_registered:
+                self._unregister_active_mutation()
+            if global_registered:
+                self._global_reset_in_progress = False
 
     async def get_health_status(self) -> HealthStatus:
         """
@@ -2620,11 +2643,27 @@ class RAGService:
             last_query_time=self.last_query_time,
         )
 
+    def _admission(self) -> RuntimeAdmission:
+        gate = getattr(self, "_runtime_admission", None)
+        if gate is None:
+            gate = RuntimeAdmission(SERVICE_CAPACITY, SERVICE_TENANT_CAPACITY)
+            self._runtime_admission = gate
+        return gate
+
     async def shutdown(self) -> None:
-        """Release resources owned by the RAG service."""
-        tenant_manager = getattr(self, "tenant_manager", None)
-        if tenant_manager is not None and hasattr(tenant_manager, "aclose"):
-            await tenant_manager.aclose()
+        """Reject new work, drain active operations and native futures."""
+        await self._admission().close()
+        await current_native_gate().drain()
+        lock = getattr(self, "_shutdown_lock", None)
+        if lock is None:
+            lock = self._shutdown_lock = asyncio.Lock()
+        async with lock:
+            if getattr(self, "_shutdown_complete", False):
+                return
+            tenant_manager = getattr(self, "tenant_manager", None)
+            if tenant_manager is not None and hasattr(tenant_manager, "aclose"):
+                await tenant_manager.aclose()
+            self._shutdown_complete = True
 
     async def health_check(self) -> dict[str, Any]:
         """
@@ -2759,33 +2798,25 @@ class RAGService:
                 "results": [],
             }
 
-        sem = asyncio.Semaphore(max_concurrency)
-        results: list[IngestResult] = []
+        workers = bounded_worker_count(max_concurrency)
 
-        async def _ingest_one(src: str) -> None:
-            async with sem:
-                try:
-                    st = source_type or self._detect_source_type(src)
-                    res = await self.ingest_document(
-                        src, st, metadata, tenant_id=tenant_id
-                    )
-                    results.append(res)
-                except Exception as e:  # Safety net
-                    results.append(
-                        IngestResult(
-                            success=False,
-                            document_id=f"batch_{hash(src)}",
-                            chunks_created=0,
-                            processing_time=0.0,
-                            error_message=str(e),
-                            metadata={
-                                "source": src,
-                                "source_type": source_type or "auto",
-                            },
-                        )
-                    )
+        async def _ingest_one(src: str) -> IngestResult:
+            try:
+                st = source_type or self._detect_source_type(src)
+                return await self.ingest_document(src, st, metadata, tenant_id=tenant_id)
+            except Exception as error:  # Safety net
+                return IngestResult(
+                    success=False,
+                    document_id=f"batch_{hash(src)}",
+                    chunks_created=0,
+                    processing_time=0.0,
+                    error_message=type(error).__name__,
+                    metadata={"source": src, "source_type": source_type or "auto"},
+                )
 
-        await asyncio.gather(*[_ingest_one(src) for src in unique_items])
+        results = await bounded_map(
+            unique_items, _ingest_one, workers, preserve_order=False
+        )
 
         succeeded = sum(1 for r in results if r.success)
         failed = len(results) - succeeded
@@ -2820,6 +2851,15 @@ class RAGService:
         return summary
 
     async def delete_documents(
+        self, document_ids: list[str], tenant_id: str | None = None,
+    ) -> list[str]:
+        """Admit bounded managed work before opening tenant resources."""
+        if tenant_id is not None:
+            validate_tenant_id(tenant_id)
+        with self._admission().admit(tenant_id):
+            return await self._delete_documents_admitted(document_ids, tenant_id)
+
+    async def _delete_documents_admitted(
         self, document_ids: list[str], tenant_id: str | None = None
     ) -> list[str]:
         """Delete documents from tenant-scoped or default vector store and invalidate caches."""
@@ -2829,6 +2869,7 @@ class RAGService:
         if store is None:
             return []
         marker = self._begin_tenant_mutation(tenant_id, "delete")
+        self._register_active_mutation()
         try:
             deleted = await store.delete_documents(document_ids)
             await self.invalidate_tenant_caches(tenant_id)
@@ -2844,12 +2885,73 @@ class RAGService:
             raise
         finally:
             self._leave_tenant_mutation(marker)
+            self._unregister_active_mutation()
+
+    @staticmethod
+    def _validated_cached_response(
+        entry: Any, question: str, lang: str, top_k: int,
+        similarity_threshold: float | None, tenant_id: str | None,
+        start_time: float,
+    ) -> QueryResult | None:
+        """Reject legacy, malformed or differently scoped answer snapshots."""
+        metadata = getattr(entry, "metadata", None)
+        if (
+            getattr(entry, "tenant_id", None) != tenant_id
+            or getattr(entry, "query", None) != question
+            or not isinstance(getattr(entry, "answer", None), str)
+            or not isinstance(metadata, dict)
+            or metadata.get("response_schema") != 1
+            or metadata.get("language") != lang
+            or metadata.get("top_k") != top_k
+            or metadata.get("similarity_threshold") != similarity_threshold
+            or metadata.get("tenant_id") != tenant_id
+        ):
+            return None
+        for key in ("sources", "retrieved_chunks", "references"):
+            value = metadata.get(key)
+            if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+                return None
+        citations = metadata.get("citations")
+        count = metadata.get("retrieved_count")
+        confidence = getattr(entry, "confidence_score", None)
+        if (
+            not isinstance(citations, list)
+            or not all(isinstance(item, dict) for item in citations)
+            or type(count) is not int or count < 0
+            or not isinstance(confidence, int | float)
+            or isinstance(confidence, bool)
+            or not math.isfinite(confidence) or not 0 <= confidence <= 1
+        ):
+            return None
+        for citation in citations:
+            if (
+                not isinstance(citation.get("span"), dict)
+                or (citation.get("source") is not None and not isinstance(citation["source"], str))
+                or any(citation.get(key) is not None and not isinstance(citation[key], str)
+                       for key in ("document_id", "chunk_id"))
+            ):
+                return None
+        snapshot = copy.deepcopy(metadata)
+        sources = snapshot.pop("sources")
+        previews = snapshot.pop("retrieved_chunks")
+        snapshot.pop("response_schema")
+        snapshot.pop("language")
+        snapshot["question"] = question
+        snapshot["cached"] = True
+        return QueryResult(
+            answer=entry.answer, sources=sources, confidence_score=float(confidence),
+            processing_time=time.time() - start_time, language=lang,
+            retrieved_chunks=previews, metadata=snapshot,
+        )
 
     def _cache_version_context(
         self,
         *,
         tenant_id: str | None,
         has_retriever: bool,
+        lang: str = "en",
+        top_k: int | None = None,
+        similarity_threshold: float | None = None,
     ) -> dict[str, str]:
         """Return version/model/strategy namespace attributes for semantic cache entries."""
         index_version = "v1"
@@ -2868,19 +2970,52 @@ class RAGService:
         )
         strategy = "advanced" if has_retriever else "basic"
         cfg = settings.advanced_retrieval
-        if has_retriever and cfg.experimental_fusion != "legacy":
-            # Experimental scores and windows are not interchangeable with legacy cache entries.
-            strategy = (
-                f"experimental:{cfg.experimental_fusion}:{cfg.experimental_candidate_window}:"
-                f"{cfg.experimental_sparse_weight}:{cfg.experimental_normalization}:{cfg.experimental_rank_constant}:"
-                f"{cfg.enable_hybrid}:{cfg.keyword_search_enabled}:{cfg.enable_expansion}:"
-                f"{cfg.enable_reranking}:{cfg.reranker_model}:{cfg.reranker_threshold}"
-            )
+        chain = getattr(self, "qa_chain", None)
+        embedder = getattr(self, "embedder", None)
+        # Tenant authorization exposes the same corpus to all authorized query
+        # principals in the reference profile. No document-level ACL is supported.
+        # Only non-secret output-affecting settings are included.
+        profile = {
+            "language": lang,
+            "top_k": top_k or settings.rag.top_k,
+            "similarity_threshold": similarity_threshold,
+            "max_context_tokens": getattr(settings.rag, "max_context_tokens", 4000),
+            "max_question_chars": getattr(settings.rag, "max_question_chars", 2000),
+            "scope": "authorized-tenant-corpus" if tenant_id is not None else "default-corpus",
+            "vector_backend": settings.vector_db,
+            "similarity_metric": settings.store.similarity_metric,
+            "advanced": cfg.model_dump(mode="json") if has_retriever else None,
+            "retrieval": settings.retrieve.model_dump(mode="json"),
+            "embedding": [settings.embedding.provider, settings.embedding.model,
+                          str(getattr(embedder, "revision", "")),
+                          type(embedder).__qualname__, emb_model],
+            "llm": [settings.llm.provider, settings.llm.model, settings.llm.hf_model,
+                    settings.llm.temperature, settings.llm.max_tokens,
+                    str(getattr(chain, "llm_provider", "")),
+                    str(getattr(chain, "model_name", "")),
+                    str(getattr(chain, "hf_model", "")),
+                    str(getattr(chain, "temperature", "")),
+                    str(getattr(chain, "max_tokens", "")),
+                    str(getattr(chain, "revision", ""))],
+            "filter": [str(getattr(settings.vector_store, name, None)) for name in (
+                "enable_advanced_filtering", "enable_custom_scoring", "enable_aggregation",
+            )],
+            "query_policy": "exact-standalone-v1",
+            "citation_policy": "structured-source-snapshot-v1",
+        }
+        profile_digest = hashlib.sha256(
+            json.dumps(profile, sort_keys=True, separators=(",", ":"), allow_nan=False).encode("utf-8")
+        ).hexdigest()
+        strategy = f"{strategy}:{profile_digest}"
+        # Cache deletion/epoch bump can fail independently of the durable
+        # mutation. Namespace every service answer by its local revision too;
+        # an old generation can never match a newly admitted query.
+        global_revision, tenant_revision = self._index_revision_context(tenant_id)
         return {
-            "index_version": index_version,
+            "index_version": f"{index_version}:g{global_revision}:t{tenant_revision}",
             "embedding_model": emb_model,
             # Entries produced before pre-generation ownership filtering are stale.
-            "prompt_version": "v3_tenant_context_boundary",
+            "prompt_version": "v4_tenant_context_and_citation_snapshot",
             "retrieval_strategy": strategy,
         }
 
@@ -2983,7 +3118,14 @@ class RAGService:
                     ):
                         self.semantic_cache.cache.clear()
             except Exception as cache_err:
-                logger.warning(f"Failed to clear semantic cache: {cache_err}")
+                logger.warning("Failed to clear semantic cache", error_type=type(cache_err).__name__)
+                # A managed tenant mutation cannot acknowledge a new generation
+                # with an uncertain local answer cache. Preserve its durable marker.
+                if self._mutation_journal_enabled(tenant_id):
+                    raise TenantStorageError(
+                        "Local cache invalidation requires recovery",
+                        tenant_id=tenant_id, operation="invalidate",
+                    ) from cache_err
 
         # Invalidate cached hybrid keyword indexes for affected retriever(s)
         retrievers = (
@@ -3009,7 +3151,7 @@ class RAGService:
                     if hasattr(maybe_c, "__await__"):
                         await maybe_c
             except Exception as cache_err:
-                logger.warning(f"Failed to clear general cache: {cache_err}")
+                logger.warning("Failed to clear general cache", error_type=type(cache_err).__name__)
 
         # Global L1/L2 cache_manager
         try:
@@ -3020,10 +3162,10 @@ class RAGService:
                     if not await cache_manager.clear_tenant_cache(tenant_id):
                         logger.warning("Tenant cache invalidation incomplete; local query cache blocked")
                 else:
-                    await cache_manager.clear()
-                    await cache_manager.clear_semantic_cache()
+                    if not await cache_manager.clear():
+                        logger.warning("Global cache invalidation incomplete; exact helpers blocked")
         except Exception as cache_err:
-            logger.warning(f"Failed to clear L1/L2 cache: {cache_err}")
+            logger.warning("Failed to clear L1/L2 cache", error_type=type(cache_err).__name__)
 
     def _initialize_advanced_retriever(self) -> AdvancedRetriever | None:
         """Initialize advanced retriever with settings."""
@@ -3067,7 +3209,7 @@ class RAGService:
             return advanced_retriever
 
         except Exception as e:
-            logger.warning(f"Failed to initialize advanced retriever: {e}")
+            logger.warning("Failed to initialize advanced retriever", error_type=type(e).__name__)
             return None
 
     def _initialize_semantic_cache(self) -> Any | None:
@@ -3091,7 +3233,7 @@ class RAGService:
             return semantic_cache
 
         except Exception as e:
-            logger.warning(f"Failed to initialize semantic cache: {e}")
+            logger.warning("Failed to initialize semantic cache", error_type=type(e).__name__)
             return None
 
     # Analytics methods
@@ -3100,7 +3242,7 @@ class RAGService:
         try:
             return await self.analytics_dashboard.get_analytics_report(days)
         except Exception as e:
-            logger.error(f"Error getting analytics report: {e}")
+            logger.error("Error getting analytics report", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_ml_insights(self) -> dict[str, Any]:
@@ -3108,7 +3250,7 @@ class RAGService:
         try:
             return await self.analytics_dashboard.get_ml_insights()
         except Exception as e:
-            logger.error(f"Error getting ML insights: {e}")
+            logger.error("Error getting ML insights", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_predictive_analytics(self) -> dict[str, Any]:
@@ -3116,7 +3258,7 @@ class RAGService:
         try:
             return await self.analytics_dashboard.get_predictive_analytics()
         except Exception as e:
-            logger.error(f"Error getting predictive analytics: {e}")
+            logger.error("Error getting predictive analytics", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_advanced_user_analytics(self, user_id: str) -> dict[str, Any]:
@@ -3124,7 +3266,7 @@ class RAGService:
         try:
             return await self.analytics_dashboard.get_advanced_user_analytics(user_id)
         except Exception as e:
-            logger.error(f"Error getting advanced user analytics: {e}")
+            logger.error("Error getting advanced user analytics", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_comprehensive_analytics_report(
@@ -3136,7 +3278,7 @@ class RAGService:
                 days
             )
         except Exception as e:
-            logger.error(f"Error getting comprehensive analytics report: {e}")
+            logger.error("Error getting comprehensive analytics report", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def track_user_action(
@@ -3146,7 +3288,7 @@ class RAGService:
         try:
             await self.analytics_dashboard.track_user_action(user_id, action, metadata)
         except Exception as e:
-            logger.error(f"Error tracking user action: {e}")
+            logger.error("Error tracking user action", error_type=type(e).__name__)
 
     async def record_satisfaction_feedback(
         self,
@@ -3162,7 +3304,7 @@ class RAGService:
                 user_id, query, response, satisfaction_score, feedback
             )
         except Exception as e:
-            logger.error(f"Error recording satisfaction feedback: {e}")
+            logger.error("Error recording satisfaction feedback", error_type=type(e).__name__)
 
     # Aliases for API and CLI compatibility
     query = query_documents
@@ -3204,7 +3346,7 @@ class RAGService:
                 else str(tenant_config.plan),
             }
         except Exception as e:
-            logger.error(f"Error creating tenant: {e}")
+            logger.error("Error creating tenant", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_tenant_info(self, tenant_id: str) -> dict[str, Any]:
@@ -3249,7 +3391,7 @@ class RAGService:
                 },
             }
         except Exception as e:
-            logger.error(f"Error getting tenant info: {e}")
+            logger.error("Error getting tenant info", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_tenant_analytics(
@@ -3262,7 +3404,7 @@ class RAGService:
 
             return await self.tenant_analytics.get_tenant_dashboard(tenant_id)
         except Exception as e:
-            logger.error(f"Error getting tenant analytics: {e}")
+            logger.error("Error getting tenant analytics", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_tenant_usage_trends(
@@ -3280,7 +3422,7 @@ class RAGService:
                 tenant_id, days, metric
             )
         except Exception as e:
-            logger.error(f"Error getting tenant usage trends: {e}")
+            logger.error("Error getting tenant usage trends", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_tenant_security_report(
@@ -3295,7 +3437,7 @@ class RAGService:
 
             return await self.tenant_analytics.get_security_report(tenant_id, days)
         except Exception as e:
-            logger.error(f"Error getting tenant security report: {e}")
+            logger.error("Error getting tenant security report", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def create_tenant_user(
@@ -3336,7 +3478,7 @@ class RAGService:
             else:
                 return {"error": error}
         except Exception as e:
-            logger.error(f"Error creating tenant user: {e}")
+            logger.error("Error creating tenant user", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def authenticate_tenant_user(
@@ -3373,7 +3515,7 @@ class RAGService:
             else:
                 return {"error": session_token}
         except Exception as e:
-            logger.error(f"Error authenticating tenant user: {e}")
+            logger.error("Error authenticating tenant user", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def create_tenant_api_key(
@@ -3407,7 +3549,7 @@ class RAGService:
                 }
             return {"error": error or "Failed to create API key"}
         except Exception as e:
-            logger.error(f"Error creating tenant API key: {e}")
+            logger.error("Error creating tenant API key", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def revoke_tenant_api_key(
@@ -3430,7 +3572,7 @@ class RAGService:
                 return {"success": True, "message": "API key revoked successfully"}
             return {"error": "API key not found or already revoked"}
         except Exception as e:
-            logger.error(f"Error revoking tenant API key: {e}")
+            logger.error("Error revoking tenant API key", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def list_tenant_api_keys(self, tenant_id: str) -> dict[str, Any]:
@@ -3442,7 +3584,7 @@ class RAGService:
             keys = await self.tenant_auth.list_api_keys(tenant_id)
             return {"success": True, "tenant_id": tenant_id, "api_keys": keys}
         except Exception as e:
-            logger.error(f"Error listing tenant API keys: {e}")
+            logger.error("Error listing tenant API keys", error_type=type(e).__name__)
             return {"error": str(e)}
 
 

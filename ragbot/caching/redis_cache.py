@@ -186,7 +186,7 @@ class RedisCache(BaseCache):
             payload = json.loads(data.decode("utf-8"))
             if not isinstance(payload, dict):
                 raise ValueError("Cache payload must be a JSON object")
-            if payload.get("version") != self._SERIALIZATION_VERSION:
+            if type(payload.get("version")) is not int or payload["version"] != self._SERIALIZATION_VERSION:
                 raise ValueError("Unsupported cache payload version")
             if set(payload) != {"version", "value"}:
                 raise ValueError("Cache payload has an invalid schema")
@@ -332,7 +332,18 @@ class RedisCache(BaseCache):
             if flush_all:
                 await redis.flushdb()
             else:
-                for prefix in ("query:*", "qc::*", "emb:*", "ragbot:*", "semantic:*", "tenant:*"):
+                # Only namespaces this cache owns; unrelated keys such as rate
+                # limits stay untouched. Keys are built by CacheKey and the
+                # query-cache helper, so every owned prefix is named here.
+                for prefix in (
+                    "embedding:*",
+                    "chunks:*",
+                    "query:*",
+                    "qc::*",
+                    "ragbot:*",
+                    "semantic:*",
+                    "tenant:*",
+                ):
                     await self.clear_namespace(prefix, strict=True)
             logger.info("Redis cache cleared")
             return True

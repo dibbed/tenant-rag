@@ -20,9 +20,11 @@ from ragbot.outputs.logger import logger
 from ragbot.rag.exceptions import (
     EmbeddingError,
     LLMError,
+    RetrievalError,
     TenantStorageError,
     VectorStoreError,
 )
+from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 if TYPE_CHECKING:
     from ragbot.services.integration_service import IntegrationService
@@ -73,6 +75,12 @@ async def query_documents(
                 },
             )
 
+        # No await is allowed between this validation and response construction.
+        # The service result may have become obsolete during best-effort analytics.
+        revision = getattr(result, "_index_revision", None)
+        if revision is not None:
+            rag_service._assert_index_revision(tenant_id, revision)
+
         return QueryResponse(
             answer=result.answer,
             sources=result.sources or [],
@@ -83,8 +91,15 @@ async def query_documents(
             metadata=getattr(result, "metadata", None),
         )
 
-    except (EmbeddingError, LLMError) as exc:
-        logger.error(f"External model provider failure during query: {exc}")
+    except RuntimeCapacityError:
+        raise HTTPException(
+            status_code=503, detail="Runtime capacity unavailable",
+            headers={"Retry-After": "1"},
+        ) from None
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Model deadline exceeded") from None
+    except (EmbeddingError, LLMError, RetrievalError) as exc:
+        logger.error("Model or retrieval failure during query", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Model provider service unavailable",
@@ -92,13 +107,13 @@ async def query_documents(
     except TenantStorageError as exc:
         # Security (C1): tenant storage failed closed. Report an explicit error
         # without internal details.
-        logger.error(f"Tenant storage unavailable during query: {exc}")
+        logger.error("Tenant storage unavailable during query", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail="Tenant storage is unavailable",
         ) from exc
     except VectorStoreError as exc:
-        logger.error(f"Vector store search failure during query: {exc}")
+        logger.error("Vector store search failure during query", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Vector store query failure",
@@ -106,7 +121,7 @@ async def query_documents(
     except HTTPException:
         raise
     except Exception as exc:
-        logger.error(f"Unexpected error during query execution: {exc}")
+        logger.error("Unexpected query failure", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Failed to process query due to an internal error",

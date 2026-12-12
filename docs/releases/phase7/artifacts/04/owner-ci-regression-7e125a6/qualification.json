@@ -1,0 +1,59 @@
+{
+  "task": "P7-04-01",
+  "status": "focused_green_ci_pending",
+  "source_sha": "7e125a67780dd9e6edd24d4e4f572d9fbc9db53f",
+  "tested_archive_base": "9112aac23855630797c8bc395d436d6518cbc896",
+  "tested_changed_worktree_sha256": {
+    "tests/api/test_openapi_doc_contract.py": "1361e3872ff1e938e9088e7dec216355f3b8f963ad6277fd561f5587a5e615d8",
+    "tests/integration/test_phase7_owner_lifecycle.py": "d5fb900ff5738fbf065a9e36a3f647d1cdfbe5864ae610a05aeeb4a5d50024e7"
+  },
+  "recorded_at_utc": "2026-12-12T10:39:28.377633+00:00",
+  "red": {
+    "ci_run": 48962078670,
+    "python_jobs": [
+      150593372011,
+      150593372038
+    ],
+    "per_python": {
+      "passed": 1415,
+      "failed": 1,
+      "skipped": 36,
+      "coverage_combine": "DataError: Can't combine statement coverage data with branch data"
+    },
+    "failed_node": "tests/api/test_openapi_doc_contract.py::test_reset_endpoint_enforces_exact_role_matrix_at_runtime",
+    "failure": "Managed service startup failed; synthetic route fixture triggered actual lifespan",
+    "local_red": "same node reported failed on WSL; command timed out during process completion, not a clean red exit"
+  },
+  "prior_recovery_ci": {
+    "48961883300": "success",
+    "48961883294": "success",
+    "48961883299": "success"
+  },
+  "green": {
+    "python": "3.12.14",
+    "platform": "WSL Ubuntu-22.04",
+    "command": "python -m pytest tests/api/test_openapi_doc_contract.py tests/integration/test_phase7_owner_lifecycle.py::test_direct_uvicorn_normal_shutdown_and_reload[False] -q --tb=short -o addopts='--strict-markers --strict-config --cov=ragbot --cov-report='",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 7,
+    "seconds": 36.65,
+    "exit_code": 0,
+    "branch_coverage_has_arcs": true,
+    "ruff_changed_files_exit": 0,
+    "secret_scan": {
+      "files": 1095,
+      "findings": 0,
+      "exit_code": 0
+    }
+  },
+  "decisions": [
+    "Use explicit no-lifespan app only in synthetic HTTP role matrix; every role assertion remains unchanged, real managed startup probes remain intact.",
+    "Resolve implicit pytest-cov config for subprocess cwd to the repository pyproject.toml; retain branch coverage rather than disabling child collection."
+  ],
+  "limitations": [
+    "Focused green covers normal direct Uvicorn, not all probe modes on the new source; full Python matrix and cumulative exact-head CI pending.",
+    "Local red attempted actual synthetic provider health startup and received authorization failure; no provider success claimed. No live Redis test in this checkpoint.",
+    "One unrelated preexisting active ComputerPilot job conflicted with global command admission; no external job was killed. A quoting error and transient missing temporary root were corrected by isolated WSL archive under home."
+  ]
+}

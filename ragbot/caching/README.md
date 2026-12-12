@@ -122,30 +122,24 @@ await cache.clear_cache(tenant_id="acme_corp")
 
 ```python
 class SemanticCacheSettings(BaseSettings):
-    # Cache configuration
     enable_semantic_cache: bool = True
-    cache_similarity_threshold: float = 0.8
-    cache_max_size: int = 1000
-    cache_ttl_seconds: int = 3600
-
-    # Eviction strategy
+    similarity_threshold: float = 0.8
+    max_size: int = 1000
+    ttl_seconds: int = 3600
+    enable_query_cache: bool = True
     eviction_strategy: str = "adaptive"
-
-    # Performance optimization
     enable_cache_metrics: bool = True
-    enable_adaptive_sizing: bool = True
-
-    # Monitoring
-    cache_monitoring_enabled: bool = True
+    cleanup_interval: int = 300
 ```
 
-متغیرهای محیطی:
+متغیرهای محیطی (پیشوند `CACHE_`):
 
 ```bash
 CACHE_ENABLE_SEMANTIC_CACHE=true
-CACHE_CACHE_SIMILARITY_THRESHOLD=0.8
-CACHE_CACHE_MAX_SIZE=1000
-CACHE_CACHE_TTL_SECONDS=3600
+CACHE_SIMILARITY_THRESHOLD=0.8
+CACHE_MAX_SIZE=1000
+CACHE_TTL_SECONDS=3600
+CACHE_ENABLE_QUERY_CACHE=true
 CACHE_EVICTION_STRATEGY=adaptive
 ```
 
@@ -231,6 +225,22 @@ exported_data = await cache.export_cache()
 await cache.import_cache(exported_data)
 ```
 
+`import_cache` یک Snapshot نامعتبر را نمی‌پذیرد:
+
+- هر ورودی باید Mapping معتبر با Query متنی، Embedding متناهی، Context و
+  Metadata درست باشد؛ در غیر این صورت `ValueError` می‌دهد.
+- Key هر ورودی از محتوای خود آن ساخته می‌شود؛ کلید ارسالی Caller هویت نیست.
+- مجموع Snapshot و ورودی‌های موجود نباید از `max_size` بیشتر شود؛ ورودی یا
+  آمار نامعتبر پیش از هر تغییر رد می‌شود. داده‌های ورودی به‌صورت مستقل کپی می‌شوند.
+
+Snapshot import is a trusted research/operator helper, not an authenticated
+serving endpoint or a proof of current corpus ownership. Imported entries keep
+their version tags; do not import external answers into a live service cache.
+
+`cache_answer` returns a boolean publication result. Local invalidation during
+awaited embedding/eviction prevents publication, and adaptive bookkeeping only
+records successful writes.
+
 ### 2. Pattern-based Invalidation
 
 ```python
@@ -245,25 +255,25 @@ invalidated_count = await cache_manager.invalidate_pattern("user:123:*")
 await adaptive_cache.optimize_cache_size()
 ```
 
-## 📈 Performance Benefits
+## 📈 Expected Effect
 
-### مزایای عملکردی:
+این پروژه عدد عملکردی اندازه‌گیری‌شده‌ای برای کش منتشر نمی‌کند. اثر واقعی کش
+به معیارهای Stage 07 (Capacity and Soak) واگذار شده است.
 
-- **+60%** کاهش زمان پاسخ‌دهی برای پرسش‌های مشابه
-- **+40%** کاهش مصرف منابع
-- **+80%** بهبود throughput
+بدون کش، هر پرسش تکراری یک مسیر کامل Embedding، Retrieval و Generation را طی
+می‌کند. با Hit معتبر، این مسیر حذف می‌شود؛ اندازه این صرفه‌جویی فقط با
+Benchmark همان نسخه و همان سخت‌افزار قابل ادعاست.
 
-### مزایای هزینه:
+## 🔒 Bounds, Identity and Privacy
 
-- کاهش هزینه API calls
-- کاهش مصرف CPU و memory
-- کاهش network latency
-
-### تجربه کاربری:
-
-- پاسخ‌های سریع‌تر
-- کاهش انتظار کاربر
-- بهبود responsiveness
+- هویت هر ورودی شامل Tenant، زبان، Top-k، پیکربندی Retrieval و Generation،
+  نسخه Index و نسخه Model است. عدم تطبیق نسخه به معنی Miss است.
+- مسیر Live API فقط درخواست تک‌مرحله‌ای بدون History را با تطبیق دقیق Query
+  بازاستفاده می‌کند. کش معنایی تقریبی فقط برای Helperهای تحقیقاتی است.
+- ظرفیت حافظه، اندازه Cache، بخش Embedding و Telemetry محدود هستند.
+- `cache_analytics` متن خام پرسش را ذخیره یا Log نمی‌کند؛ فقط Digest و طول
+  پرسش را نگه می‌دارد.
+- در Serialization از JSON نسخه‌دار استفاده می‌شود؛ Pickle خوانده نمی‌شود.
 
 ## 🧪 Testing
 

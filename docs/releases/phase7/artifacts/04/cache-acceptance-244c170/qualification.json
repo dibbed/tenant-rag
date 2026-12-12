@@ -1,0 +1,88 @@
+{
+  "task": "P7-04-03",
+  "status": "FIXED_VERIFIED",
+  "date": "2026-12-12T16:50:06.772539+00:00",
+  "head_sha": "244c170283b716ed3aefb8b7aa98a9c8c14e4a97",
+  "product_sha": "d287fa288ee5e2700c774ec80e09eed5b477f6f2",
+  "pr_merge_sha": "02caed2644b9508a5621a8a6be1ca8004f1ea121",
+  "identical_tree": "fa7f69cab7448d9ab869253298402f117941b6a2",
+  "verification": {
+    "run": 48993140899,
+    "conclusion": "success",
+    "jobs_passed": 21,
+    "summary_job": 150696182965,
+    "full": {
+      "3.11": {
+        "job": 150692077713,
+        "passed": 1492,
+        "skipped": 36,
+        "failed": 0,
+        "warnings": 10,
+        "elapsed_seconds": 400.39
+      },
+      "3.12": {
+        "job": 150692077696,
+        "passed": 1492,
+        "skipped": 36,
+        "failed": 0,
+        "warnings": 12,
+        "elapsed_seconds": 476.44
+      }
+    },
+    "security": {
+      "3.11": {
+        "job": 150692077676,
+        "passed": 499,
+        "skipped": 0,
+        "failed": 0,
+        "warnings": 8
+      },
+      "3.12": {
+        "job": 150692077687,
+        "passed": 499,
+        "skipped": 0,
+        "failed": 0,
+        "warnings": 10
+      }
+    },
+    "actual_redis": {
+      "nodes": 15,
+      "passed_in_both_full_and_security_lanes": true
+    },
+    "actual_postgresql": {
+      "job": 150692077692,
+      "passed": 23
+    },
+    "owner_conflict_probe": "direct, reload, workers all pass in both full suites"
+  },
+  "other_workflows": {
+    "package": {
+      "run": 48993140933,
+      "applicable_jobs_passed": 5,
+      "publication_jobs_skipped": 2
+    },
+    "upgrade": {
+      "run": 48993136814,
+      "jobs_passed": 3
+    },
+    "coordinated_recovery": {
+      "run": 48993136837,
+      "jobs_passed": 2
+    },
+    "mutation_crash": {
+      "run": 48993136855,
+      "jobs_passed": 1
+    }
+  },
+  "prior_local_evidence": [
+    "artifacts/04/cache-requalification-531f84c/qualification.json",
+    "artifacts/04/cache-expansion-d287fa2/qualification.json",
+    "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md"
+  ],
+  "limitations": [
+    "Scope is supported single-owner serving. Shared exact-query helpers remain experimental and do not claim cross-process stale-writer rejection; live managed Redis answer path bypasses them.",
+    "Real Redis qualification uses disposable CI service, not owner instance. No real-model performance or production readiness claim.",
+    "Historical full 3.12 owner probe failure at 000ce47 resolved in exact-head full CI; local baseline failure not reproduced.",
+    "No release, version change, merge, or G04 promotion. Native inference resource limits and shutdown remain P7-04-04."
+  ]
+}

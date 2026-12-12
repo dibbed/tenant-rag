@@ -1,0 +1,217 @@
+{
+  "task": "P7-04-02",
+  "status": "local_green_ci_pending",
+  "recorded_at_utc": "2026-12-12T11:25:14.724927+00:00",
+  "base_sha": "f2add36b35ab27876fa1429489be4d8e7adfdc02",
+  "source_sha": "3f186560fdeb6c8058f09b2b0a32d3e56be254ab",
+  "candidate": "isolated WSL Ubuntu-22.04 native filesystem; git archive of base plus exact eight staged files",
+  "tested_staged_sha256": {
+    "ragbot/api/routes/documents.py": "b5a06118d8cea280bb04f8ef929e839d4ec07d7e14839806aa74d0cd62b1ef16",
+    "ragbot/api/routes/query.py": "66a58c3010fd15c807f5e1676a0fac94e99af3dd6d8fc0a876c6bc173fc98b36",
+    "ragbot/caching/semantic_cache.py": "2d9ed11c120e91996a0deeddefe44dc5cb1f9d0a1420a93b7f344058a30056ac",
+    "ragbot/rag/retrieve/advanced_retriever.py": "ca2d91d2e90b8627133f058ef2892b201c35e0c91b9b8276206649ba38b691d8",
+    "ragbot/rag/store/faiss_store.py": "2ec6fc2b43cf19f5d2c4d3c40b4cbb052f2c8a3d0d575705170fdd3cac3d9d7b",
+    "ragbot/services/rag_service.py": "94c01cfc1733a977ccded21039c500f6dc16e4d3e4b7b557d58416e8fc3f9f68",
+    "tests/integration/test_phase7_mutation_fence.py": "fcc11f807761a1d9423703e095f815800f9e069effea6d95d7309cfb60d54884",
+    "tests/security/suite_manifest.json": "7ed9582768e2e5962d08a026f788b06bcb2ef8772810aac72e96495705541250"
+  },
+  "red": {
+    "baseline_job": "3e9230784c304dd19cf5c4e4e71f3a5e",
+    "exit_code": 1,
+    "failed": 9,
+    "passed": 12,
+    "warnings": 6,
+    "seconds": 17.63,
+    "failed_nodes": [
+      "test_api_mutation_during_analytics_rejects_old_response",
+      "test_query_cancellation_releases_reserved_usage",
+      "test_cancelled_faiss_save_holds_write_permit_until_thread_exits",
+      "test_active_query_keeps_store_and_retriever_pinned_at_capacity",
+      "test_mutation_after_search_prevents_reranker_from_receiving_old_candidates",
+      "test_mutation_during_semantic_cache_write_cannot_publish_old_entry",
+      "test_mutation_during_cache_lookup_rejects_before_retrieval",
+      "test_global_reset_refuses_active_query_without_eviction",
+      "test_global_reset_refuses_new_work_until_completion"
+    ],
+    "supplemental": [
+      {
+        "job": "6fd8786f362841d4a0e6e99e140908cd",
+        "exit_code": 1,
+        "failed": 2,
+        "nodes": [
+          "test_local_semantic_invalidation_failure_leaves_tenant_dirty",
+          "test_rejected_reset_does_not_clear_route_caches"
+        ]
+      },
+      {
+        "job": "b5298bd6215a4554ba962050b92545dc",
+        "exit_code": 1,
+        "observed": "explicit semantic clear failure returned prior answer after successful delete and replacement"
+      },
+      {
+        "job": "5506fa6d0f7c4465bbb1535366cccbeb",
+        "exit_code": 1,
+        "observed": "intermediate no-op cache-clear ABA scenario returned prior alpha"
+      }
+    ]
+  },
+  "green": {
+    "job": "f84f4c43b84345ac84db57382a14b956",
+    "exit_code": 0,
+    "python": "3.12.14",
+    "passed": 114,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 7,
+    "seconds": 7.39,
+    "pytest_paths": [
+      "tests/integration/test_phase7_mutation_fence.py",
+      "tests/security/test_phase2_tenant_storage_isolation.py",
+      "tests/security/test_cache_version_boundary.py",
+      "tests/unit/test_performance_benchmarks.py",
+      "tests/unit/test_semantic_cache.py",
+      "tests/evaluation/test_rag_eval_gate.py",
+      "tests/evaluation/test_experimental_production_fusion.py",
+      "tests/evaluation/test_reranker_cache_research.py",
+      "tests/api/test_openapi_doc_contract.py"
+    ],
+    "pytest_args": [
+      "-q",
+      "--tb=short",
+      "-o",
+      "addopts=--strict-markers --strict-config"
+    ],
+    "ruff": "pass",
+    "mypy": {
+      "status": "pass",
+      "errors": 0,
+      "report_sha256": "bdc327b012d037fec8afae3091662b11c0a0181a495764c634f483f557ba6124"
+    },
+    "bandit": {
+      "status": "pass",
+      "high": 0,
+      "medium": 0,
+      "low": 94,
+      "report_sha256": "8fd73a789552f2167b55d5bd858ee130085970ce5e48dd3cba74fcb091584210"
+    },
+    "security_manifest": {
+      "previous": 404,
+      "current": 430,
+      "removed": 0,
+      "added": 26,
+      "collected": 430,
+      "report_sha256": "eabc4c5135d59d8642d207f38b24dde624a89d868dff166386021bb2ea4c5511",
+      "note": "collection check only; actual full dedicated suite pending CI"
+    },
+    "secret_scan": {
+      "status": "pass",
+      "files": 1097,
+      "findings": 0
+    },
+    "staged_hashes_verified": 8
+  },
+  "prior_partial_green": {
+    "job": "783c63bab0924fa68fa55ae286adaea0",
+    "passed": 81,
+    "failed": 0,
+    "skipped": 0,
+    "exit_code": 0
+  },
+  "intermediate_failures": [
+    "Broad local command exceeded 75s wrapper limit after partial output; not counted as a pass.",
+    "Job 408f2a9362e24b5499fc541fda2c15fa shell quoting failed before pytest; corrected with script file.",
+    "Job 38e131a0a5dd47c287d873368cdf5d59 failed stricter dirty-fence contract vs earlier permissive test; split actual failure and successful no-op invalidation cases.",
+    "Job 9e1c55f9ebdb4f509c761e75161d683a had 113 passes and one failed intermediate test due inconsistent snapshot; recopied and verified exact final staged hashes.",
+    "Workspace resource admission conflicted with other jobs; no unrelated job was cancelled by this execution. One own queued invalid-script job cancelled before execution."
+  ],
+  "acceptance_scenario_map": [
+    {
+      "scenario": "01 before retrieval",
+      "tests": "test_mutation_during_cache_lookup_rejects_before_retrieval"
+    },
+    {
+      "scenario": "02 before rerank",
+      "tests": "test_mutation_after_search_prevents_reranker_from_receiving_old_candidates"
+    },
+    {
+      "scenario": "03 during generation",
+      "tests": "tests/security/test_phase2_tenant_storage_isolation.py::test_completed_tenant_reset_during_generation_discards_old_answer"
+    },
+    {
+      "scenario": "04 cache lookup",
+      "tests": "test_mutation_during_cache_lookup_rejects_before_retrieval"
+    },
+    {
+      "scenario": "05 cache write",
+      "tests": "test_mutation_during_semantic_cache_write_cannot_publish_old_entry"
+    },
+    {
+      "scenario": "06 before HTTP response",
+      "tests": "test_api_mutation_during_analytics_rejects_old_response"
+    },
+    {
+      "scenario": "07 query during mutation",
+      "tests": "test_active_writer_rejects_same_tenant_but_allows_other_tenant"
+    },
+    {
+      "scenario": "08 overlapping mutations",
+      "tests": "test_active_writer_rejects_same_tenant_but_allows_other_tenant"
+    },
+    {
+      "scenario": "09 independent tenant",
+      "tests": "test_active_writer_rejects_same_tenant_but_allows_other_tenant"
+    },
+    {
+      "scenario": "10 partial failure",
+      "tests": "test_finalize_failure_fences_committed_vector_and_restart; test_local_semantic_invalidation_failure_leaves_tenant_dirty; test_semantic_invalidation_cannot_reuse_prior_generation[dirty-fence]"
+    },
+    {
+      "scenario": "11 query cancel",
+      "tests": "test_query_cancellation_releases_reserved_usage"
+    },
+    {
+      "scenario": "12 mutation cancel",
+      "tests": "test_cancelled_ingest_keeps_dirty_marker_and_no_ack"
+    },
+    {
+      "scenario": "13 native worker lifetime",
+      "tests": "test_cancelled_faiss_save_holds_write_permit_until_thread_exits"
+    },
+    {
+      "scenario": "14 store LRU pin",
+      "tests": "test_active_query_keeps_store_and_retriever_pinned_at_capacity"
+    },
+    {
+      "scenario": "15 retriever LRU pin",
+      "tests": "test_active_query_keeps_store_and_retriever_pinned_at_capacity"
+    },
+    {
+      "scenario": "16 reopen after eviction",
+      "tests": "test_active_query_keeps_store_and_retriever_pinned_at_capacity"
+    },
+    {
+      "scenario": "17 global reset",
+      "tests": "test_global_reset_refuses_active_query_without_eviction; test_global_reset_refuses_new_work_until_completion; test_global_reset_refuses_active_writer_and_preserves_tenant_generations; test_rejected_reset_does_not_clear_route_caches"
+    },
+    {
+      "scenario": "18 maintenance exclusion",
+      "tests": "test_active_writer_rejects_same_tenant_but_allows_other_tenant; prior owner lifecycle process qualification"
+    }
+  ],
+  "limitations": [
+    "Local WSL Python 3.12.14, real FAISS files and ASGI router with synthetic model/accounting doubles; not a new real PostgreSQL/Redis or real-model qualification. Actual CI and G03 regression workflows required at current product head.",
+    "Provider boundary is logical invocation, not transport atomicity or remote cancellation; native inference drain/admission is P7-04-04.",
+    "Single-owner event-loop reference only. No distributed locks or multiple writers across owners. Default/global reset clears default durable store and derived caches, not tenant durable stores.",
+    "LRU capacity rejects a new tenant store when all cached candidates are active; no unbounded pin overflow. Store eviction removes cache references rather than closing an active object.",
+    "Local query reservation compensation covers known reservations on unsuccessful service exit; ambiguous DB transaction outcomes, repeated cancellation during DB compensation, delivery after service completion and accounting across midnight are not separately certified here.",
+    "Local generation label does not certify complete cache key identity, Redis distributed helper semantics, cache citation shape or bounded cache cleanup; P7-04-03 remains TODO.",
+    "No stable release, version bump, PR merge, or G04 certification."
+  ],
+  "pending": [
+    "exact-head cumulative verification and dedicated security run",
+    "actual crash recovery",
+    "actual coordinated recovery count and near-cap",
+    "actual package upgrade from immutable 1.0.0 and b1",
+    "package verification"
+  ]
+}

@@ -3,8 +3,10 @@
 """
 
 import asyncio
-import contextlib
+import hashlib
+import json
 import time
+from collections.abc import Callable
 from typing import Any
 
 import numpy as np
@@ -13,12 +15,19 @@ from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager
 from ragbot.rag.embeddings.base import BaseEmbedder
-from ragbot.rag.exceptions import RetrievalError
+from ragbot.rag.embeddings.validation import validate_embedding_batch
+from ragbot.rag.exceptions import (
+    EmbeddingError,
+    RetrievalError,
+    TenantStorageError,
+    VectorStoreError,
+)
 from ragbot.rag.store.base import (
     BaseVectorStore,
     VectorDocument,
     filter_tenant_candidates,
 )
+from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 from .hybrid_search import HybridRetriever
 from .query_expansion import QueryExpander
@@ -131,6 +140,7 @@ class AdvancedRetriever:
             CrossEncoderReranker(
                 model_name=self.reranker_model,
                 threshold=self.reranker_threshold,
+                lazy_model_load=True,
                 enable_metadata_scoring=getattr(
                     adv_settings, "enable_metadata_scoring", True
                 ),
@@ -150,7 +160,7 @@ class AdvancedRetriever:
             else None
         )
         self.query_expander = (
-            QueryExpander(max_expanded_queries=self.max_expanded_queries)
+            QueryExpander(max_expanded_queries=self.max_expanded_queries, lazy_model_load=True)
             if self.enable_expansion
             else None
         )
@@ -168,6 +178,17 @@ class AdvancedRetriever:
             hybrid_alpha=self.hybrid_alpha,
         )
 
+    def _expansion_cache_key(self, query: str) -> str:
+        """Scope the retriever's local expansion cache to its actual profile."""
+        assert self.query_expander is not None
+        identity = [
+            self.tenant_id, self.max_expanded_queries,
+            self.query_expander.cache_identity(query, self.expansion_type),
+        ]
+        return hashlib.sha256(
+            json.dumps(identity, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+
     async def retrieve(
         self,
         query: str,
@@ -175,6 +196,8 @@ class AdvancedRetriever:
         use_reranking: bool | None = None,
         use_hybrid: bool | None = None,
         use_expansion: bool | None = None,
+        *,
+        revision_guard: Callable[[], None] | None = None,
         **kwargs: Any,
     ) -> list[VectorDocument]:
         """
@@ -222,10 +245,11 @@ class AdvancedRetriever:
 
             if use_expansion and self.query_expander:
                 try:
-                    # بررسی cache
-                    cache_key = f"{query}_{self.expansion_type}"
-                    if cache_key in self._query_cache:
-                        expanded_queries = self._query_cache[cache_key]
+                    cache_key = self._expansion_cache_key(query)
+                    while len(self._query_cache) > max(0, self._cache_max_size):
+                        self._query_cache.pop(next(iter(self._query_cache)))
+                    if self._cache_max_size > 0 and cache_key in self._query_cache:
+                        expanded_queries = list(self._query_cache[cache_key])
                         retrieval_metadata["stages"]["expansion"] = "cached"
                     else:
                         # Timeout برای expansion
@@ -240,12 +264,15 @@ class AdvancedRetriever:
                             expanded_queries = list(dict.fromkeys([query, *expanded]))[
                                 : self.max_expanded_queries + 1
                             ]
-                            # ذخیره در cache
-                            if len(self._query_cache) >= self._cache_max_size:
-                                # حذف قدیمی‌ترین
-                                oldest_key = next(iter(self._query_cache))
-                                del self._query_cache[oldest_key]
-                            self._query_cache[cache_key] = expanded_queries
+                            # An unexpanded fallback is not a cacheable success.
+                            if (
+                                self._cache_max_size > 0
+                                and len(expanded_queries) > 1
+                                and cache_key == self._expansion_cache_key(query)
+                            ):
+                                while len(self._query_cache) >= self._cache_max_size:
+                                    self._query_cache.pop(next(iter(self._query_cache)))
+                                self._query_cache[cache_key] = list(expanded_queries)
 
                         retrieval_metadata["stages"]["expansion"] = "success"
                         retrieval_metadata["performance"]["expansion_duration"] = (
@@ -273,7 +300,10 @@ class AdvancedRetriever:
                 set() if self.enable_content_dedup else None
             )
 
+            successful_searches = 0
             for q in expanded_queries:
+                if revision_guard is not None:
+                    revision_guard()
                 try:
                     if use_hybrid and self.hybrid_retriever:
                         results = await self.hybrid_retriever.search(
@@ -286,7 +316,13 @@ class AdvancedRetriever:
                             q, top_k * self.initial_search_multiplier
                         )
 
+                    successful_searches += 1
                     for doc in filter_tenant_candidates(results or [], self.tenant_id):
+                        if (
+                            ((doc.metadata or {}).get("hybrid_breakdown") or {}).get("degraded_reason")
+                            and "keyword_index_unavailable" not in retrieval_metadata["errors"]
+                        ):
+                            retrieval_metadata["errors"].append("keyword_index_unavailable")
                         doc_id = getattr(doc, "id", None)
 
                         # Deduplication بر اساس ID
@@ -303,12 +339,20 @@ class AdvancedRetriever:
                             seen_ids.add(doc_id)
                         merged.append(doc)
 
+                except (VectorStoreError, RuntimeCapacityError, EmbeddingError, TimeoutError):
+                    raise
                 except Exception as e:
                     logger.warning("Search failed", error_type=type(e).__name__, query_length=len(q))
                     retrieval_metadata["errors"].append(f"search_error: {type(e).__name__}")
 
+            if revision_guard is not None:
+                revision_guard()
+            if successful_searches == 0:
+                raise RetrievalError("All retrieval attempts failed")
             initial_results = merged
-            retrieval_metadata["stages"]["search"] = "success"
+            retrieval_metadata["stages"]["search"] = (
+                "success" if successful_searches == len(expanded_queries) else "partial"
+            )
             retrieval_metadata["performance"]["search_duration"] = (
                 time.time() - search_start
             )
@@ -321,12 +365,12 @@ class AdvancedRetriever:
                 rerank_start = time.time()
                 try:
                     # Timeout برای reranking
-                    final_results = await asyncio.wait_for(
-                        self.reranker.rerank_with_metadata(
+                    async with asyncio.timeout(self.rerank_timeout):
+                        if revision_guard is not None:
+                            revision_guard()
+                        final_results = await self.reranker.rerank_with_metadata(
                             query, initial_results, metadata_weight=0.25
-                        ),
-                        timeout=self.rerank_timeout,
-                    )
+                        )
                     if top_k:
                         final_results = final_results[:top_k]
                     retrieval_metadata["stages"]["reranking"] = "success_with_metadata"
@@ -337,19 +381,23 @@ class AdvancedRetriever:
                     retrieval_metadata["stages"]["reranking"] = "timeout"
                     final_results = initial_results[:top_k]
 
+                except TenantStorageError:
+                    raise
                 except Exception as e:
                     logger.warning(
                         "Rerank with metadata failed, trying basic rerank", error_type=type(e).__name__
                     )
                     try:
-                        final_results = await asyncio.wait_for(
-                            self.reranker.rerank(query, initial_results, top_k),
-                            timeout=self.rerank_timeout,
-                        )
+                        async with asyncio.timeout(self.rerank_timeout):
+                            if revision_guard is not None:
+                                revision_guard()
+                            final_results = await self.reranker.rerank(query, initial_results, top_k)
                         retrieval_metadata["stages"]["reranking"] = "success_basic"
+                    except TenantStorageError:
+                        raise
                     except Exception as e2:
                         logger.warning("Basic rerank also failed", error_type=type(e2).__name__)
-                        retrieval_metadata["errors"].append(f"rerank_error: {e2!s}")
+                        retrieval_metadata["errors"].append(f"rerank_error: {type(e2).__name__}")
                         retrieval_metadata["stages"]["reranking"] = "failed"
                         final_results = initial_results[:top_k]
 
@@ -378,13 +426,9 @@ class AdvancedRetriever:
 
             # ثبت متریک
             try:
-                metrics_manager.record_query_processing(
-                    "advanced_retrieval",
-                    "success"
+                metrics_manager.record_runtime_stage("advanced_retrieval", "success"
                     if not retrieval_metadata["errors"]
-                    else "partial_success",
-                    retrieval_duration=total_duration,
-                )
+                    else "partial_success", total_duration)
 
                 # ثبت متریک‌های پیشرفته بازیابی
                 self._record_advanced_metrics(
@@ -422,6 +466,8 @@ class AdvancedRetriever:
 
             return final_results
 
+        except (VectorStoreError, RuntimeCapacityError, EmbeddingError, RetrievalError, TimeoutError):
+            raise
         except Exception as e:
             metrics_manager.record_error("advanced_retrieval", "retriever")
             logger.error("Advanced retrieval failed", error_type=type(e).__name__, query_length=len(query))
@@ -432,10 +478,12 @@ class AdvancedRetriever:
     async def _basic_search(self, query: str, top_k: int) -> list[VectorDocument]:
         """جستجوی پایه"""
         if not self.embedder:
-            return []
+            raise EmbeddingError("Retrieval embedder unavailable")
 
         # تولید جاسازی پرسش
-        query_embedding = await self.embedder.embed_texts([query])
+        async with asyncio.timeout(60.0):
+            query_embedding = await self.embedder.embed_texts([query])
+        validate_embedding_batch(query_embedding, 1)
 
         # جستجو در ذخیره‌گاه برداری
         search_result = await self.vector_store.search(query_embedding[0], top_k=top_k)
@@ -516,55 +564,30 @@ class AdvancedRetriever:
     async def _calculate_confidence_scores_batch(
         self, query: str, results: list[VectorDocument]
     ) -> list[float]:
-        """محاسبه امتیازات اطمینان با batch processing برای کارایی بهتر"""
-        if not self.embedder or not results:
-            return [0.5] * len(results)
-
+        """Return observed cosine scores, never fabricated fallback values."""
+        if not results:
+            return []
+        if not self.embedder:
+            raise EmbeddingError("Confidence embedder unavailable")
         try:
-            # تولید جاسازی پرسش
-            query_embedding = await self.embedder.embed_texts([query])
-
-            # Batch embedding برای همه اسناد
-            doc_contents = [doc.content for doc in results]
-            doc_embeddings = await self.embedder.embed_texts(doc_contents)
-
-            # محاسبه شباهت کسینوسی برای همه اسناد
-            confidence_scores = []
-            for doc_embedding in doc_embeddings:
-                similarity = self._cosine_similarity(query_embedding[0], doc_embedding)
-                confidence_scores.append(similarity)
-
-            return confidence_scores
-
-        except Exception as e:
-            logger.warning(f"Batch confidence calculation failed, using fallback: {e}")
-            # Fallback: محاسبه تکی
-            return await self._calculate_confidence_scores_fallback(query, results)
+            async with asyncio.timeout(60.0):
+                query_embedding = await self.embedder.embed_texts([query])
+                validate_embedding_batch(query_embedding, 1)
+                doc_embeddings = await self.embedder.embed_texts([doc.content for doc in results])
+                validate_embedding_batch(doc_embeddings, len(results))
+            if len(doc_embeddings[0]) != len(query_embedding[0]):
+                raise EmbeddingError("Confidence embedding dimension mismatch")
+            return [self._cosine_similarity(query_embedding[0], vector) for vector in doc_embeddings]
+        except (EmbeddingError, RuntimeCapacityError, TimeoutError):
+            raise
+        except Exception as error:
+            raise EmbeddingError("Confidence embedding failed", details=type(error).__name__) from None
 
     async def _calculate_confidence_scores_fallback(
         self, query: str, results: list[VectorDocument]
     ) -> list[float]:
-        """Fallback برای محاسبه confidence scores"""
-        if not self.embedder:
-            return [0.5] * len(results)
-
-        try:
-            query_embedding = await self.embedder.embed_texts([query])
-            confidence_scores = []
-
-            for result in results:
-                similarity = 0.5  # Fallback score
-                with contextlib.suppress(Exception):
-                    doc_embedding = await self.embedder.embed_texts([result.content])
-                    similarity = self._cosine_similarity(
-                        query_embedding[0], doc_embedding[0]
-                    )
-                confidence_scores.append(similarity)
-
-            return confidence_scores
-
-        except Exception:
-            return [0.5] * len(results)
+        """Compatibility entry point; no fabricated scores or blind retries."""
+        return await self._calculate_confidence_scores_batch(query, results)
 
     def _cosine_similarity(self, vec1: list[float], vec2: list[float]) -> float:
         """محاسبه شباهت کسینوسی با numpy"""

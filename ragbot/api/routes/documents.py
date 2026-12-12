@@ -26,10 +26,12 @@ from ragbot.multi_tenant.isolation import sanitize_upload_filename
 from ragbot.outputs.logger import logger
 from ragbot.rag.exceptions import (
     DocumentProcessingError,
+    EmbeddingError,
     TenantStorageError,
     VectorStoreError,
 )
 from ragbot.rag.loaders.url_guard import UnsafeURLError, validate_url_target
+from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 if TYPE_CHECKING:
     from ragbot.services.integration_service import IntegrationService
@@ -124,7 +126,7 @@ async def upload_document(
         )
 
         if not result.success:
-            logger.warning(f"Document ingestion failed for {filename}: {result.error_message}")
+            logger.warning("Document ingestion failed")
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Document processing failed: content unprocessable or invalid",
@@ -160,6 +162,13 @@ async def upload_document(
             metadata=resp_metadata,
         )
 
+    except RuntimeCapacityError:
+        raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
+                            headers={"Retry-After": "1"}) from None
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Document processing deadline exceeded") from None
+    except EmbeddingError:
+        raise HTTPException(status_code=503, detail="Embedding provider unavailable") from None
     except TenantStorageError:
         logger.error("Tenant storage unavailable during document upload", exc_info=True)
         raise HTTPException(
@@ -173,13 +182,13 @@ async def upload_document(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Tenant storage is unavailable",
             ) from None
-        logger.error(f"Document processing error for {filename}: {exc}")
+        logger.error("Document processing error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Document processing failed: content unprocessable or invalid",
         ) from exc
     except VectorStoreError as exc:
-        logger.error(f"Vector store error during ingestion of {filename}: {exc}")
+        logger.error("Vector store ingestion error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Vector storage error",
@@ -187,7 +196,7 @@ async def upload_document(
     except HTTPException:
         raise
     except Exception as exc:
-        logger.error(f"Unexpected error during ingestion of {filename}: {exc}")
+        logger.error("Unexpected upload error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unexpected error while ingesting document",
@@ -198,7 +207,7 @@ async def upload_document(
             try:
                 temp_path.unlink()
             except Exception as cleanup_err:
-                logger.warning(f"Failed to delete temp file {temp_path}: {cleanup_err}")
+                logger.warning("Temporary upload cleanup failed", error_type=type(cleanup_err).__name__)
 
 
 @router.post("/text", response_model=IngestResponse)
@@ -281,6 +290,13 @@ async def ingest_text(
             metadata=resp_metadata,
         )
 
+    except RuntimeCapacityError:
+        raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
+                            headers={"Retry-After": "1"}) from None
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Document processing deadline exceeded") from None
+    except EmbeddingError:
+        raise HTTPException(status_code=503, detail="Embedding provider unavailable") from None
     except TenantStorageError:
         logger.error("Tenant storage unavailable during text ingestion", exc_info=True)
         raise HTTPException(
@@ -301,7 +317,7 @@ async def ingest_text(
     except HTTPException:
         raise
     except Exception as exc:
-        logger.error(f"Unexpected error ingesting text: {exc}")
+        logger.error("Unexpected text ingestion error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unexpected error while ingesting text",
@@ -311,7 +327,7 @@ async def ingest_text(
             try:
                 temp_path.unlink()
             except Exception as cleanup_err:
-                logger.warning(f"Failed to delete temp text file {temp_path}: {cleanup_err}")
+                logger.warning("Temporary text cleanup failed", error_type=type(cleanup_err).__name__)
 
 
 @router.post("/url", response_model=IngestResponse)
@@ -334,7 +350,7 @@ async def ingest_url(
     try:
         validate_url_target(url)
     except UnsafeURLError as exc:
-        logger.warning(f"Blocked URL ingestion target: {exc}")
+        logger.warning("Blocked URL ingestion target")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="URL target is not allowed",
@@ -349,7 +365,7 @@ async def ingest_url(
         )
 
         if not result.success:
-            logger.warning(f"URL ingestion failed: {result.error_message}")
+            logger.warning("URL ingestion failed")
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="URL document processing failed",
@@ -380,6 +396,13 @@ async def ingest_url(
             metadata=result.metadata,
         )
 
+    except RuntimeCapacityError:
+        raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
+                            headers={"Retry-After": "1"}) from None
+    except TimeoutError:
+        raise HTTPException(status_code=504, detail="Document processing deadline exceeded") from None
+    except EmbeddingError:
+        raise HTTPException(status_code=503, detail="Embedding provider unavailable") from None
     except TenantStorageError:
         logger.error("Tenant storage unavailable during URL ingestion", exc_info=True)
         raise HTTPException(
@@ -400,7 +423,7 @@ async def ingest_url(
     except HTTPException:
         raise
     except Exception as exc:
-        logger.error(f"Unexpected error ingesting URL {url}: {exc}")
+        logger.error("Unexpected URL ingestion error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unexpected error while ingesting URL",
@@ -422,49 +445,46 @@ async def reset_store(
     try:
         success = await rag_service.reset_store(tenant_id=tenant_id)
 
-        cache_cleared = True
-        int_cache = getattr(integration_service, "components", {}).get("cache")
-        if tenant_id:
-            try:
-                if int_cache is not None and hasattr(int_cache, "clear_tenant_cache"):
-                    await int_cache.clear_tenant_cache(tenant_id)
-                await cache_manager.clear_tenant_cache(tenant_id)
-            except Exception as cache_err:
-                logger.warning(f"Tenant cache clear during reset partially failed: {cache_err}")
-                cache_cleared = False
-        else:
-            # Wipe shared global caches on explicit global reset
-            try:
-                if int_cache is not None:
-                    if hasattr(int_cache, "clear"):
-                        await int_cache.clear()
-                    if hasattr(int_cache, "clear_semantic_cache"):
-                        await int_cache.clear_semantic_cache()
-
-                await cache_manager.initialize()
-                l12_ok = await cache_manager.clear()
-                _sem_ok = await cache_manager.clear_semantic_cache()
-                cache_cleared = bool(l12_ok)
-            except Exception as cache_err:
-                logger.warning(f"Cache clear during reset partially failed: {cache_err}")
-                cache_cleared = False
-
         if not success:
             raise HTTPException(
                 status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
                 detail="Failed to reset vector store",
             )
 
+        cache_cleared = True
+        int_cache = getattr(integration_service, "components", {}).get("cache")
+        # A durable reset can succeed while an optional cache invalidation fails.
+        # Report that distinction truthfully and attempt each distinct cache.
+        caches = [cache_manager]
+        if int_cache is not None and int_cache is not cache_manager:
+            caches.append(int_cache)
+        for cache in caches:
+            try:
+                if tenant_id:
+                    cleared = await cache.clear_tenant_cache(tenant_id)
+                else:
+                    cleared = await cache.clear()
+                cache_cleared = bool(cleared) and cache_cleared
+            except Exception as cache_err:
+                logger.warning("Cache clear during reset incomplete", error_type=type(cache_err).__name__)
+                cache_cleared = False
+
         return ResetResponse(
             success=True,
-            message="Vector store and cache successfully reset",
+            message=(
+                "Vector store and cache successfully reset" if cache_cleared
+                else "Vector store reset; cache invalidation incomplete"
+            ),
             cache_cleared=cache_cleared,
         )
 
     except HTTPException:
         raise
+    except RuntimeCapacityError:
+        raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
+                            headers={"Retry-After": "1"}) from None
     except Exception as exc:
-        logger.error(f"Unexpected error resetting store: {exc}")
+        logger.error("Unexpected reset error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Reset operation failed due to an internal error",

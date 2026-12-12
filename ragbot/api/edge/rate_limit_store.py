@@ -310,6 +310,7 @@ class FallbackRateLimitStore:
         self._cooldown = cooldown
         self._clock = clock
         self._retry_at: float | None = None
+        self._recovery_probe_running = False
         self.outages = 0
         self.fallback_hits = 0
 
@@ -326,7 +327,13 @@ class FallbackRateLimitStore:
     async def hit(self, subject: str, limit: int, window: float) -> RateLimitDecision:
         """Count in the shared store, or per instance while it is unavailable."""
         now = self._clock()
-        if self._retry_at is None or now >= self._retry_at:
+        recovering = self._retry_at is not None
+        if not recovering or (
+            self._retry_at is not None and now >= self._retry_at
+            and not self._recovery_probe_running
+        ):
+            if recovering:
+                self._recovery_probe_running = True
             try:
                 decision = await self.primary.hit(subject, limit, window)
             except Exception as exc:
@@ -337,15 +344,18 @@ class FallbackRateLimitStore:
                         f"({type(exc).__name__}). Requests are counted per instance "
                         "until it recovers."
                     )
-                self._retry_at = now + self._cooldown
+                self._retry_at = self._clock() + self._cooldown
             else:
-                if self._retry_at is not None:
+                if self._retry_at is not None and recovering:
                     self._retry_at = None
                     logger.info(
                         "Rate limit shared store recovered. Requests are counted "
                         "across instances again."
                     )
                 return decision
+            finally:
+                if recovering:
+                    self._recovery_probe_running = False
         self.fallback_hits += 1
         return await self.fallback.hit(subject, limit, window)
 

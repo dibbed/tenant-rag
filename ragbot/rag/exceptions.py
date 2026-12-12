@@ -147,6 +147,14 @@ class LLMError(RAGError):
         self.prompt_length = prompt_length
 
 
+class ModelTimeoutError(LLMError, TimeoutError):
+    """Elapsed model generation deadline, compatible with LLMError."""
+
+
+class EmbeddingTimeoutError(EmbeddingError, TimeoutError):
+    """Elapsed embedding deadline, compatible with EmbeddingError."""
+
+
 class ConfigurationError(RAGError):
     """Exception raised for configuration-related errors."""
 

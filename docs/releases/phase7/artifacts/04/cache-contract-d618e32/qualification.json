@@ -1,0 +1,155 @@
+{
+  "task": "P7-04-03",
+  "status": "IN_PROGRESS",
+  "time_utc": "2026-12-12T12:02:52.461145+00:00",
+  "base_sha": "5abdaf0c6eb73fcd4d2e18a94d308aabaa517209",
+  "product_sha": "d618e32091e706eb169ebb221a2ef0a2b6d845c5",
+  "staged_sha256": {
+    "ragbot/caching/adaptive_cache.py": "8416888d6b593f4130fee62de42e06273670fa7f20b0ab9593806bd9b7130b03",
+    "ragbot/caching/cache_manager.py": "8ef30fc9493ccf3fc0726ddae0a8bc332a569e0a571acf56b7f49c5a2730d6db",
+    "ragbot/caching/memory_cache.py": "40fa421826c9d35687b72c2cc2103dee6f2321a15e67efe3f47237dcf12ab6b0",
+    "ragbot/caching/redis_cache.py": "5ccb4d4facc82ae62f7a770e4624db939144b53af34089529a8b927c86a18f79",
+    "ragbot/caching/semantic_cache.py": "ea0cc4aaa8c5543bc550d845a1ca865318b5a0c0f09a229bcd4a0ba48a1d1d3a",
+    "ragbot/services/rag_service.py": "1ed5fd3931aeb032c4d606b43048b86f76efb3dc2ec32b03ee7e6ad93ab23310",
+    "tests/evaluation/test_experimental_production_fusion.py": "0a1c48de7bc5fa821a8a2d63a32cfa7683f795cba6439c7d9a2d19e90b8c2044",
+    "tests/integration/test_phase7_mutation_fence.py": "03dc1a3c5fcaf12942ce456e5501ff6f96e9ebeee998430d681a3aef40252561",
+    "tests/security/suite_manifest.json": "031b9964d7778f6458f0ec50dedb996d2f69142da95d28a683c9050dcc2c1c9f",
+    "tests/unit/test_performance_benchmarks.py": "cb2179a3aa151be2860d4e9e9226bdc81af179c58961ea60a2bfdcd6e9187c68"
+  },
+  "red_runs": [
+    {
+      "job": "06925bd1387b47688e497870d32c1492",
+      "failed": 9
+    },
+    {
+      "job": "78841505243840e68b30ee99ae89febb",
+      "failed": 6
+    },
+    {
+      "job": "8fa1157e53f843299f3bd6387067de24",
+      "failed": 7
+    }
+  ],
+  "intermediate_runs": [
+    {
+      "job": "1b9b620814814dabaa85a57bee9c2dc9",
+      "passed": 119
+    },
+    {
+      "job": "a70663374bad4dd6a42ef024f74e9191",
+      "passed": 125,
+      "failed": 1,
+      "cause": "manual unversioned cache entry expected hit; regression strengthened to require miss and versioned hit"
+    },
+    {
+      "job": "cba6d181debc4b1292cbca1c4cb64a07",
+      "passed": 128,
+      "mypy_errors": 2,
+      "cause": "heterogeneous mapping inference in adaptive cleanup; corrected"
+    }
+  ],
+  "final_run": {
+    "job": "faa63b7e691b4c27b4abc8591ef23df7",
+    "exit_code": 0,
+    "passed": 128,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 7,
+    "seconds": 12.86,
+    "ruff": "PASS",
+    "mypy": {
+      "annotations": [],
+      "check": "static-mypy",
+      "command": "mypy ragbot --ignore-missing-imports --no-color-output --no-pretty",
+      "details": {
+        "by_code": {},
+        "errors_without_code": [],
+        "files": 0,
+        "summary_line": "Success: no issues found in 187 source files"
+      },
+      "findings": 0,
+      "mode": "blocking",
+      "problems": [],
+      "python": "3.12.14",
+      "schema": 1,
+      "status": "pass",
+      "summary": "0 errors in 0 files",
+      "title": "Type check (MyPy)",
+      "tool": "mypy",
+      "tool_exit_code": 0,
+      "tool_version": "mypy 1.10.1 (compiled: yes)",
+      "warnings": []
+    },
+    "bandit": {
+      "annotations": [],
+      "check": "static-bandit",
+      "command": "bandit -c pyproject.toml -r ragbot -f json -q",
+      "details": {
+        "blocking_findings": 0,
+        "blocking_policy": "HIGH and MEDIUM severities block; LOW remains visible",
+        "by_severity": {
+          "HIGH": 0,
+          "LOW": 94,
+          "MEDIUM": 0
+        },
+        "by_test": {
+          "B110 try_except_pass": 67,
+          "B112 try_except_continue": 8,
+          "B311 blacklist": 4,
+          "B404 blacklist": 4,
+          "B603 subprocess_without_shell_equals_true": 6,
+          "B607 start_process_with_partial_path": 5
+        },
+        "errors": [],
+        "high_and_medium": []
+      },
+      "findings": 94,
+      "mode": "blocking",
+      "problems": [],
+      "python": "3.12.14",
+      "schema": 1,
+      "status": "pass",
+      "summary": "94 findings: 0 high, 0 medium, 94 low severity",
+      "title": "Insecure-pattern check (Bandit)",
+      "tool": "bandit",
+      "tool_exit_code": 1,
+      "tool_version": "bandit 1.7.9",
+      "warnings": [
+        "[manager]\tWARNING\tTest in comment: intentional is not a test name or id, ignoring",
+        "[manager]\tWARNING\tTest in comment: public is not a test name or id, ignoring",
+        "[manager]\tWARNING\tTest in comment: API is not a test name or id, ignoring",
+        "[manager]\tWARNING\tTest in comment: bind is not a test name or id, ignoring",
+        "[tester]\tWARNING\tnosec encountered (B104), but no failed test on line 29",
+        "[tester]\tWARNING\tnosec encountered (B104), but no failed test on line 31"
+      ]
+    },
+    "manifest": {
+      "status": "PASS",
+      "collected": 452,
+      "previous": 430,
+      "old_nodes_preserved": true
+    },
+    "secret_scan": {
+      "check": "secret-scan",
+      "title": "Repository Secret Scan",
+      "mode": "blocking",
+      "status": "pass",
+      "files_scanned": 1100,
+      "findings_count": 0,
+      "findings": []
+    }
+  },
+  "prior_actual_redis": {
+    "sha": "cf6cf681fae2c7dee36a79bd440e67d6b6c63725",
+    "passed_per_python": 9,
+    "ci_run": 48968526479
+  },
+  "limitations": [
+    "P7-04-03 remains IN_PROGRESS; exact-head cumulative CI, actual Redis failure matrix, and remaining cache audit work are not certified.",
+    "No redis-server or Docker executable found on the isolated WSL path; owner service was not used. Prior nine real Redis tests passed on cf6cf68, not this new code.",
+    "Shared exact-query helpers are not the live API answer path; local failed-invalidation set is not distributed fencing. No distributed stale-writer guarantee.",
+    "Remaining audit: full live/helper cache inventory including reranker, bounded telemetry and import paths, cache invalidation observability, actual timeout/disconnect/reconnect/cross-process late-write tests.",
+    "128 focused tests used Python 3.12.14, SQLite, real isolated FAISS and synthetic model/accounting; no paid provider calls. Seven deprecation warnings. Manifest collection is not execution of all 452 tests.",
+    "Bandit passes its blocking threshold, with 94 low-severity findings; not a claim of zero findings. G04 remains open; no merge or release."
+  ]
+}

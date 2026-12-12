@@ -838,3 +838,67 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [verification.json](artifacts/03/acceptance-d9d29a7/upgrade/phase7-upgrade-2.0.0b1/verification.json) SHA-256 `e5522bcd82e4d0c1a70f6d247be0ced3512936d78ae1972d1c36fc6224ccb0bd`
 
 - [MIGRATION_AND_RECOVERY.md](MIGRATION_AND_RECOVERY.md) SHA-256 `62e9e19075e1dbbb4bd32f8358044d7135aa1fa5696aab34f760d5eac201351e`
+
+- [qualification.json](artifacts/04/owner-lifecycle-65db6a5/qualification.json) SHA-256 `57272a5724254193668c9a00aba6d78b8d94faf12305db6b2a9bd8b3b695e20d`
+
+- [OWNER_LIFECYCLE_AUDIT.md](OWNER_LIFECYCLE_AUDIT.md) SHA-256 `49385e333e3113ae2f162afca9e2c33c41255f1e2ef8eced132fbe27f08ca9f6`
+
+- [qualification.json](artifacts/04/owner-ci-regression-7e125a6/qualification.json) SHA-256 `39a9bf893168d750a1c918bc046d76e06385c91f1ab8c3b306ecae73cddc5c4d`
+
+- [qualification.json](artifacts/04/owner-acceptance-41ccb60/qualification.json) SHA-256 `52d01bf4313f04c5ed7d3fa4dfc618e26f728ad7a399262445ed94cfa24fce7b`
+
+- [qualification.json](artifacts/04/mutation-ordering-3f18656/qualification.json) SHA-256 `d8dfa11c186e57c34da773ee8d0be92bb20b23b4ce37e285e42b80a2d86093de`
+
+- [MUTATION_ORDERING_AUDIT.md](MUTATION_ORDERING_AUDIT.md) SHA-256 `f5582fc87f35577821c511facaabe9c227cf3f2cdf7e880b919799844604546c`
+
+- [qualification.json](artifacts/04/mutation-acceptance-cf6cf68/qualification.json) SHA-256 `2d452a3bfb10544ba09c0240f71c73b0dcd5dc03a83512a291649fbf5886d77b`
+
+- [qualification.json](artifacts/04/cache-contract-d618e32/qualification.json) SHA-256 `af9007cfd39a98fb95cfea9edd3e73f6ecefbeee64fcb8638591608280eebe58`
+
+- [CACHE_CONTRACT_AUDIT.md](artifacts/04/cache-contract-d618e32/CACHE_CONTRACT_AUDIT.md) SHA-256 `90324137f3e9941abc1f5c174bda778eb9e4fe70682b4dad233988cecbd6ae7b`
+
+- [qualification.json](artifacts/04/cache-bounds-d97b108/qualification.json) SHA-256 `51e1412514505685bebf9af6d5258298612c46af86a6121668f31b732169d2b1`
+
+- [CACHE_CONTRACT_AUDIT.md](CACHE_CONTRACT_AUDIT.md) SHA-256 `1df25da6ac2b9eedd1f52b5b69facee78abc1b8540acba5fb1e6cc95cccfaea7`
+
+- [qualification.json](artifacts/04/health-probe-bounds/qualification.json) SHA-256 `7bdf8fdbbe9803817d9635ab0f14bc9ab68d64741806ee1d47a6d244af408642`
+
+- [qualification.json](artifacts/04/cache-requalification-531f84c/qualification.json) SHA-256 `e2672c8c93837816cb0382747496b2d5e4e71865221c23e4e16fae04cf01f95a`
+
+- [qualification.json](artifacts/04/cache-expansion-d287fa2/qualification.json) SHA-256 `27dbe0e7ebff00de6b0d3ec9ba5d55d87b15c2c8a14ee8be366a0baee02235c2`
+
+- [CACHE_EXPANSION_ADDENDUM.md](artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md) SHA-256 `f54e034a2a4cf00e4a752843dfc56c2b3ad8d2de5c610d4e2c82dca4681f2152`
+
+- [qualification.json](artifacts/04/cache-acceptance-244c170/qualification.json) SHA-256 `c615553091a6e1aa0d0633e6f369ec3361255a75f32bfc12ec327d6caf60ccdd`
+
+- [qualification.json](artifacts/04/native-bounds-5a3ad2f/qualification.json) SHA-256 `b0909a311397f43150be198bcbb5d318353088bffb39001b2291d30856827b62`
+
+- [qualification.json](artifacts/04/provider-batch-29ed067/qualification.json) SHA-256 `b65b5cce0a5d8a4880199b4a70c1bd213ad01612305ea9df78bbd9f88579da31`
+
+- [qualification.json](artifacts/04/admission-shutdown-dc46ce0/qualification.json) SHA-256 `0be4e7da30c9fb8a80ea70aee643e3dd43010ace647603e557bfbcfb6141e407`
+
+- [qualification.json](artifacts/04/readiness-runtime-2f0890c/qualification.json) SHA-256 `f09863b114db92c4c38dbdf813a1fa065998e547762dce60e78c5a64622ccdf8`
+
+- [READINESS_CONTRACT.md](artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md) SHA-256 `fa5df3dfd504ddea0665a44a3e7be244e78b4cf620a601cba050b61e9e5122d5`
+
+- [qualification.json](artifacts/04/remaining-runtime-0ccb430/qualification.json) SHA-256 `bf78faf64303f5db563bedc317bf75839861d1ee570c4de8ed20f1c41d9ab19b`
+
+- [qualification.json](artifacts/04/query-budget-d483920/qualification.json) SHA-256 `459cfadba2a349b00f89df93f5fbc075555b7439124a70f2b0129d00c4e25a21`
+
+- [qualification.json](artifacts/04/runtime-acceptance-8d72cb1/qualification.json) SHA-256 `2540188725e9206b73a3c60c74e2cc6dc996aeccaa281827a97a64497fb608fe`
+
+- [Original verify_repeated_cancel.py](artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py.txt) SHA-256 `eb6d68a804c7cf8e32d73f4150566dd598f1bf4c2851f126bf0d401f194e15f3`
+
+- [qualification.json](artifacts/04/observability-4e49fe9/qualification.json) SHA-256 `56c9666cd0b972ce3a2dd2e6938caabdcbf150e4eb661237882bec4431e0648d`
+
+- [Pre-acceptance CONCURRENCY_AND_FAILURES.md](artifacts/04/acceptance-1693552/CONCURRENCY_AND_FAILURES.pre-acceptance.md) SHA-256 `fffce68d8427b1f539c4d3bcfa68538ffdb5401ab75937c1623649296bc56069`
+
+- [verify_repeated_cancel.py](artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py) SHA-256 `06edce3d12d6ee69f43819216b88bd300f1b1693fc9873ad1169ed2bbdd90148`
+
+- [script-lint-requalification.json](artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json) SHA-256 `47c8d6e9e69879a2b46b122df20e57b27f8c787c14bf0c9f9238f59dd5437176`
+
+- [qualification.json](artifacts/04/observability-regression-d6fe984/qualification.json) SHA-256 `76cf4ff9bdb7a8e62bc4cbb806087590e0fd8db9db3364501dc6d76e98844e2e`
+
+- [CONCURRENCY_AND_FAILURES.md](CONCURRENCY_AND_FAILURES.md) SHA-256 `8da2c6db3884a7968ebeb151dd1ecc806a4a194911b3487df19b24ffb1d47d9e`
+
+- [qualification.json](artifacts/04/acceptance-1693552/qualification.json) SHA-256 `8c733afa255fbf32e2982d67794b418fa4bfddb0c2358d34eeb06728e4eeedbf`

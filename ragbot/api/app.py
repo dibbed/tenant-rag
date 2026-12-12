@@ -2,13 +2,15 @@
 
 from __future__ import annotations
 
-import inspect
-from contextlib import asynccontextmanager
+import asyncio
+import uuid
+from contextlib import asynccontextmanager, suppress
 from typing import TYPE_CHECKING, Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.datastructures import MutableHeaders
 
 from ragbot import __version__
 from ragbot.api.access_mode import log_access_mode_warnings
@@ -22,7 +24,7 @@ from ragbot.api.middleware.body_size_limit import BodySizeLimitMiddleware
 from ragbot.api.middleware.rate_limit import RateLimitMiddleware
 from ragbot.api.middleware.trusted_proxy import TrustedProxyMiddleware
 from ragbot.api.routes import router as api_router
-from ragbot.outputs.logger import logger
+from ragbot.outputs.logger import logger, loguru_logger
 from ragbot.services.integration_service import (
     get_integration_service,
     shutdown_integration_service,
@@ -30,6 +32,50 @@ from ragbot.services.integration_service import (
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
+
+    from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+
+def _route_category(path: str) -> str:
+    if path == "/api/v1/query":
+        return "query"
+    if path == "/api/v1/documents/reset":
+        return "reset"
+    if path in {"/api/v1/documents/text", "/api/v1/documents/upload", "/api/v1/documents/url"}:
+        return "ingest"
+    if path in {"/health", "/health/live", "/api/v1/health"}:
+        return "health"
+    return "other"
+
+
+def _record_http_outcome(path: str, status_code: int) -> None:
+    with suppress(Exception):
+        from ragbot.outputs.metrics import metrics_manager
+        metrics_manager.record_http_response(_route_category(path), status_code)
+
+
+class RequestCorrelationMiddleware:
+    """Server-generated correlation and observed response counts, no raw path labels."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request_id = uuid.uuid4().hex
+        scope.setdefault("state", {})["request_id"] = request_id
+
+        async def send_with_id(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message)["X-Request-ID"] = request_id
+                scope["state"]["response_started"] = True
+                _record_http_outcome(scope["path"], message["status"])
+            await send(message)
+
+        with loguru_logger.contextualize(request_id=request_id):
+            await self.app(scope, receive, send_with_id)
 
 
 @asynccontextmanager
@@ -52,68 +98,74 @@ async def _service_lifespan(app: FastAPI) -> AsyncIterator[None]:
     Initializes heavy services (retriever, embedder, vector store, QA chain)
     once on startup and ensures clean shutdown and resource release on exit.
     """
+    from ragbot.configs.settings import settings
+
     logger.info("Initializing RAGBot API application lifecycle...")
-    try:
-        if getattr(app.state, "integration_service", None) is not None:
-            integration_service = app.state.integration_service
-            if not getattr(integration_service, "_initialized", False):
-                await integration_service.initialize()
-            app.state.rag_service = integration_service.get_rag_service()
-        else:
-            integration_service = await get_integration_service()
-            app.state.integration_service = integration_service
-            app.state.rag_service = integration_service.get_rag_service()
-
-        # Initialize plugin system if enabled
-        if app.state.rag_service:
-            from ragbot.configs.settings import settings
-
-            plugins_cfg = getattr(settings, "plugins", object())
-            if (getattr(plugins_cfg, "enabled", False) or getattr(
-                settings, "auto_load_plugins", False
-            )) and hasattr(app.state.rag_service, "initialize_plugin_system"):
-                await app.state.rag_service.initialize_plugin_system()
-
-        logger.info("RAGBot application services initialized successfully")
-    except Exception as exc:
-        logger.error(f"Failed to initialize shared services during startup: {exc}")
-        app.state.integration_service = None
-        app.state.rag_service = None
-
-    # Security (C9): delete expired rate limit records even when no request
-    # arrives, and release the shared rate limit store on shutdown.
+    service = getattr(app.state, "integration_service", None)
     rate_limiter = getattr(app.state, "rate_limiter", None)
-    if rate_limiter is not None:
-        rate_limiter.start_background_sweep()
-
-    yield
-
-    logger.info("Shutting down RAGBot API application services...")
-    if rate_limiter is not None:
-        await rate_limiter.aclose()
     try:
-        # Gracefully stop active plugins
-        if app.state.rag_service and getattr(
-            app.state.rag_service, "plugin_manager", None
-        ):
-            try:
-                active_pids = list(
-                    app.state.rag_service.plugin_manager.active_plugins.keys()
-                )
-                for pid in active_pids:
-                    await app.state.rag_service.plugin_manager.stop_plugin(pid)
-            except Exception as plug_err:
-                logger.warning(f"Error stopping plugins during shutdown: {plug_err}")
+        try:
+            if service is None:
+                if settings.multi_tenant.enabled:
+                    service = await get_integration_service(fresh_owner=True)
+                else:
+                    service = await get_integration_service()
+            elif not getattr(service, "_initialized", False):
+                await service.initialize()
+            app.state.integration_service = service
+            app.state.rag_service = service.get_rag_service()
+            if settings.multi_tenant.enabled and app.state.rag_service is None:
+                raise RuntimeError("Required managed RAG service missing")
+            rag = app.state.rag_service
+            plugins_cfg = getattr(settings, "plugins", object())
+            if rag and (getattr(plugins_cfg, "enabled", False) or getattr(
+                settings, "auto_load_plugins", False
+            )) and hasattr(rag, "initialize_plugin_system"):
+                await rag.initialize_plugin_system()
+            logger.info("RAGBot application services initialized successfully")
+        except Exception as exc:
+            logger.error("Shared service startup failed", error_type=type(exc).__name__)
+            app.state.integration_service = None
+            app.state.rag_service = None
+            if settings.multi_tenant.enabled:
+                raise RuntimeError("Managed service startup failed") from exc
 
-        svc = getattr(app.state, "integration_service", None)
-        if svc is not None and hasattr(svc, "shutdown"):
-            shutdown_res = svc.shutdown()
-            if inspect.isawaitable(shutdown_res):
-                await shutdown_res
-        await shutdown_integration_service()
-        logger.info("RAGBot API application shutdown complete")
-    except Exception as exc:
-        logger.error(f"Error during application shutdown: {exc}")
+        if rate_limiter is not None:
+            rate_limiter.start_background_sweep()
+        yield
+    finally:
+        # Keep ownership held throughout every cleanup step, including when
+        # cancellation arrives before or during rate limiter/plugin shutdown.
+        async def cleanup_services() -> None:
+            try:
+                if rate_limiter is not None:
+                    await rate_limiter.aclose()
+            finally:
+                try:
+                    rag = getattr(app.state, "rag_service", None)
+                    if rag and getattr(rag, "plugin_manager", None):
+                        try:
+                            for pid in list(rag.plugin_manager.active_plugins):
+                                await rag.plugin_manager.stop_plugin(pid)
+                        except Exception as exc:
+                            logger.warning("Plugin shutdown failed", error_type=type(exc).__name__)
+                    if service is not None:
+                        await shutdown_integration_service(service)
+                    logger.info("RAGBot API application shutdown complete")
+                finally:
+                    app.state.integration_service = None
+                    app.state.rag_service = None
+
+        cleanup = asyncio.create_task(cleanup_services())
+        cancelled = False
+        while not cleanup.done():
+            try:
+                await asyncio.shield(cleanup)
+            except asyncio.CancelledError:
+                cancelled = True
+        cleanup.result()
+        if cancelled:
+            raise asyncio.CancelledError
 
 
 def create_app(lifespan_context: Any = lifespan) -> FastAPI:
@@ -145,6 +197,8 @@ def create_app(lifespan_context: Any = lifespan) -> FastAPI:
     app.add_middleware(CORSMiddleware, **edge_config.cors.middleware_options())
     app.add_middleware(TrustedProxyMiddleware, trusted_proxies=edge_config.trusted_proxies)
 
+    app.add_middleware(RequestCorrelationMiddleware)
+
     # Requests refused after authentication get the same 429 body as the others
     app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
@@ -154,12 +208,17 @@ def create_app(lifespan_context: Any = lifespan) -> FastAPI:
         request: Request, exc: Exception
     ) -> JSONResponse:
         logger.error(
-            f"Unhandled exception on {request.method} {request.url.path}: {exc}",
-            exc_info=True,
+            "Unhandled API exception",
+            method=request.method,
+            request_id=getattr(request.state, "request_id", None),
+            error_type=type(exc).__name__,
         )
+        if not getattr(request.state, "response_started", False):
+            _record_http_outcome(request.url.path, 500)
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={"detail": "An internal server error occurred"},
+            headers={"X-Request-ID": getattr(request.state, "request_id", uuid.uuid4().hex)},
         )
 
     # Security (C5): report the effective authentication mode at startup.

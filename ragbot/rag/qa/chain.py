@@ -17,6 +17,7 @@ if TYPE_CHECKING:
 
     from ragbot.rag.retrieve.retriever import DocumentRetriever
 
+import httpx
 import numpy as np
 
 try:
@@ -36,7 +37,7 @@ except ImportError:
 try:
     import ollama
 
-    OLLAMA_AVAILABLE = True
+    OLLAMA_AVAILABLE = ollama is not None
 except ImportError:
     OLLAMA_AVAILABLE = False
 
@@ -50,10 +51,11 @@ except ImportError:
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager, quality_evaluator
-from ragbot.rag.exceptions import LLMError
+from ragbot.rag.exceptions import LLMError, ModelTimeoutError
 from ragbot.rag.qa.prompting import PromptBuilder
 from ragbot.rag.store.base import VectorDocument
-from ragbot.utils.debug_helpers import log_pydantic_error
+from ragbot.utils.native_inference import run_native
+from ragbot.utils.runtime_admission import RuntimeCapacityError, provider_slot
 
 
 class _HFPipeline(Protocol):
@@ -109,7 +111,6 @@ class QAChain:
 
         # Cache for HuggingFace pipeline to prevent memory leaks
         self._hf_pipeline: _HFPipeline | None = None
-        self._hf_pipeline_lock = asyncio.Lock()
 
         logger.info(
             "QA chain initialized",
@@ -119,64 +120,60 @@ class QAChain:
         )
 
     async def _get_hf_pipeline(self) -> _HFPipeline:
-        """Get or create HuggingFace pipeline with caching."""
-        async with self._hf_pipeline_lock:
-            if self._hf_pipeline is None:
-                try:
-                    from transformers import pipeline
-
-                    model_id = getattr(self, "hf_model", None) or self.model_name
-                    device = getattr(self, "hf_device", "auto")
-
-                    logger.info(
-                        f"Initializing HuggingFace pipeline for model: {model_id}"
-                    )
-
-                    self._hf_pipeline = pipeline(
-                        task="text-generation",
-                        model=model_id,
-                        device_map=device,
-                        trust_remote_code=True,
-                    )
-
-                    logger.info("HuggingFace pipeline initialized successfully")
-                except Exception as e:
-                    logger.error(f"Failed to initialize HuggingFace pipeline: {e}")
-                    raise LLMError(
-                        f"Failed to initialize HuggingFace pipeline: {e!s}",
-                        provider="hf_local",
-                        model=self.model_name,
-                        details=str(e),
-                    ) from e
-
+        """Load a local pipeline without blocking the serving event loop."""
+        if self._hf_pipeline is not None:
             return self._hf_pipeline
+        return await run_native(
+            self._load_hf_pipeline, timeout=float(settings.llm.timeout)
+        )
+
+    def _load_hf_pipeline(self) -> _HFPipeline:
+        """Called inside the shared native worker; recheck before loading."""
+        if self._hf_pipeline is None:
+            try:
+                from transformers import pipeline
+
+                model_id = getattr(self, "hf_model", None) or self.model_name
+                device = getattr(self, "hf_device", "auto")
+
+                logger.info(
+                    f"Initializing HuggingFace pipeline for model: {model_id}"
+                )
+
+                self._hf_pipeline = pipeline(
+                    task="text-generation",
+                    model=model_id,
+                    device_map=device,
+                    trust_remote_code=True,
+                )
+
+                logger.info("HuggingFace pipeline initialized successfully")
+            except Exception as e:
+                logger.error("Failed to initialize HuggingFace pipeline", error_type=type(e).__name__)
+                raise LLMError(
+                    f"Failed to initialize HuggingFace pipeline: {e!s}",
+                    provider="hf_local",
+                    model=self.model_name,
+                    details=str(e),
+                ) from e
+
+        return self._hf_pipeline
 
     async def cleanup(self) -> None:
-        """Cleanup resources."""
-        try:
-            # Cleanup HuggingFace pipeline
-            if self._hf_pipeline is not None:
-                del self._hf_pipeline
-                self._hf_pipeline = None
-                logger.info("HuggingFace pipeline cleaned up")
-
-            # Cleanup OpenAI clients
-            if hasattr(self, "async_client") and self.async_client:
-                try:
-                    await self.async_client.close()
-                    logger.info("OpenAI async client closed")
-                except Exception as e:
-                    logger.warning(f"Error closing async client: {e}")
-
-            if hasattr(self, "sync_client") and self.sync_client:
-                try:
-                    self.sync_client.close()
-                    logger.info("OpenAI sync client closed")
-                except Exception as e:
-                    logger.warning(f"Error closing sync client: {e}")
-
-        except Exception as e:
-            logger.warning(f"Error during cleanup: {e}")
+        """Close each owned client once; concurrent closers wait for completion."""
+        lock = getattr(self, "_cleanup_lock", None)
+        if lock is None:
+            lock = self._cleanup_lock = asyncio.Lock()
+        async with lock:
+            async_client, self.async_client = self.async_client, None
+            sync_client, self.sync_client = self.sync_client, None
+            self._hf_pipeline = None
+            try:
+                if async_client is not None:
+                    await async_client.close()
+            finally:
+                if sync_client is not None:
+                    sync_client.close()
 
     async def __aenter__(self) -> QAChain:
         """Async context manager entry."""
@@ -207,8 +204,8 @@ class QAChain:
                     model=self.model_name,
                 )
 
-            self.async_client = AsyncOpenAI(api_key=api_key)
-            self.sync_client = OpenAI(api_key=api_key)
+            self.async_client = AsyncOpenAI(api_key=api_key, timeout=settings.llm.timeout, max_retries=0)
+            self.sync_client = OpenAI(api_key=api_key, timeout=settings.llm.timeout, max_retries=0)
         elif self.llm_provider == "openrouter":
             if not OPENAI_AVAILABLE:
                 raise ImportError(
@@ -220,8 +217,8 @@ class QAChain:
             )
             if not api_key:
                 raise LLMError("OpenRouter API key is required", provider="openrouter")
-            self.async_client = AsyncOpenAI(api_key=api_key, base_url=base_url)
-            self.sync_client = OpenAI(api_key=api_key, base_url=base_url)
+            self.async_client = AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=settings.llm.timeout, max_retries=0)
+            self.sync_client = OpenAI(api_key=api_key, base_url=base_url, timeout=settings.llm.timeout, max_retries=0)
         elif self.llm_provider == "ollama":
             if not OLLAMA_AVAILABLE:
                 raise ImportError(
@@ -241,8 +238,8 @@ class QAChain:
             api_key = self.api_key or settings.anthropic_api_key
             if not api_key:
                 raise LLMError("Anthropic API key is required", provider="anthropic")
-            self.async_client = anthropic.AsyncAnthropic(api_key=api_key)
-            self.sync_client = anthropic.Anthropic(api_key=api_key)
+            self.async_client = anthropic.AsyncAnthropic(api_key=api_key, timeout=settings.llm.timeout, max_retries=0)
+            self.sync_client = anthropic.Anthropic(api_key=api_key, timeout=settings.llm.timeout, max_retries=0)
         else:
             raise LLMError(
                 f"Unsupported LLM provider: {self.llm_provider}",
@@ -289,7 +286,7 @@ class QAChain:
                     getattr(getattr(settings, "rag", object()), "max_context_tokens", 0)
                 )
             except (AttributeError, ValueError, TypeError) as e:
-                logger.warning(f"Failed to get max_context_tokens from settings: {e}")
+                logger.warning("Failed to get max_context_tokens from settings", error_type=type(e).__name__)
                 max_ctx_tokens = 0
 
             if max_ctx_tokens and context_docs:
@@ -301,7 +298,7 @@ class QAChain:
                         enc = _tk.get_encoding("cl100k_base")
                         logger.debug("Successfully initialized tiktoken encoder")
                     except Exception as e:
-                        logger.warning(f"Failed to get cl100k_base encoding: {e}")
+                        logger.warning("Failed to get cl100k_base encoding", error_type=type(e).__name__)
                         try:
                             names = _tk.list_encoding_names()
                             if names:
@@ -310,7 +307,7 @@ class QAChain:
                             else:
                                 logger.warning("No tiktoken encodings available")
                         except Exception as e2:
-                            logger.error(f"Failed to get any tiktoken encoding: {e2}")
+                            logger.error("Failed to get any tiktoken encoding", error_type=type(e2).__name__)
                             enc = None
 
                     budget = max_ctx_tokens
@@ -333,7 +330,7 @@ class QAChain:
                                     toks = len(enc.encode(text))
                                 except Exception as e:
                                     logger.warning(
-                                        f"Token encoding failed, using word count: {e}"
+                                        "Token encoding failed, using word count", error_type=type(e).__name__
                                     )
                                     toks = len(text.split())
                             else:
@@ -357,7 +354,7 @@ class QAChain:
                             total += toks
                         except Exception as e:
                             logger.warning(
-                                f"Error processing document {getattr(d, 'id', 'unknown')}: {e}"
+                                "Error processing document", error_type=type(e).__name__
                             )
                             continue
 
@@ -375,7 +372,7 @@ class QAChain:
                         "tiktoken not available, skipping token-based trimming"
                     )
                 except Exception as e:
-                    logger.error(f"Error during token trimming: {e}")
+                    logger.error("Error during token trimming", error_type=type(e).__name__)
                     # Continue with original context_docs
 
             # Build human-friendly references for prompt and response
@@ -454,9 +451,7 @@ class QAChain:
             }
 
             # Record metrics
-            metrics_manager.record_query_processing(
-                language, "success", total_duration, llm_duration=llm_duration
-            )
+            metrics_manager.record_runtime_stage("generation", "success", llm_duration)
 
             # Record quality metrics
             self._record_quality_metrics(
@@ -478,9 +473,11 @@ class QAChain:
 
             return response
 
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
             metrics_manager.record_error("qa_generation", self.llm_provider)
-            logger.error(f"Error generating answer: {e}")
+            logger.error("Error generating answer", error_type=type(e).__name__)
 
             # Return error response
             error_message = self._get_error_message(language)
@@ -488,7 +485,7 @@ class QAChain:
                 "answer": error_message,
                 "question": question,
                 "language": language,
-                "error": str(e),
+                "error": type(e).__name__,
                 "context_documents": context_docs or [],
                 "sources": [],
                 "processing_time": time.time() - start_time,
@@ -499,50 +496,37 @@ class QAChain:
     async def _generate_answer(self, prompt: str, **kwargs: Any) -> str:
         """Generate answer using the configured LLM."""
         try:
-            if self.llm_provider == "openai":
-                return await self._generate_openai_answer(prompt, **kwargs)
-            elif self.llm_provider == "openrouter":
-                return await self._generate_openrouter_answer(prompt, **kwargs)
-            elif self.llm_provider == "ollama":
-                return await self._generate_ollama_answer(prompt, **kwargs)
-            elif self.llm_provider == "hf_local":
-                return await self._generate_hf_local_answer(prompt, **kwargs)
-            elif self.llm_provider == "anthropic":
-                return await self._generate_anthropic_answer(prompt, **kwargs)
-            else:
-                raise LLMError(
-                    f"Unsupported LLM provider: {self.llm_provider}",
-                    provider=self.llm_provider,
-                )
-
+            # One elapsed budget across dispatch, including local model loading.
+            async with asyncio.timeout(float(settings.llm.timeout)):
+                if self.llm_provider == "openai":
+                    return await self._generate_openai_answer(prompt, **kwargs)
+                elif self.llm_provider == "openrouter":
+                    return await self._generate_openrouter_answer(prompt, **kwargs)
+                elif self.llm_provider == "ollama":
+                    return await self._generate_ollama_answer(prompt, **kwargs)
+                elif self.llm_provider == "hf_local":
+                    return await self._generate_hf_local_answer(prompt, **kwargs)
+                elif self.llm_provider == "anthropic":
+                    return await self._generate_anthropic_answer(prompt, **kwargs)
+                else:
+                    raise LLMError(
+                        f"Unsupported LLM provider: {self.llm_provider}",
+                        provider=self.llm_provider,
+                    )
+        except TimeoutError:
+            raise ModelTimeoutError("Model generation deadline exceeded") from None
+        except RuntimeCapacityError:
+            raise
         except Exception as e:
-            # Check if it's a pydantic-related error
-            if "pydantic" in str(e).lower() or "__pydantic" in str(e):
-                log_pydantic_error(
-                    e,
-                    context="qa_chain_generate_answer",
-                    provider=self.llm_provider,
-                    model=self.model_name,
-                    prompt_length=len(prompt),
-                )
-            else:
-                logger.error_with_traceback(
-                    f"Error generating LLM answer: {e}",
-                    exc_info=True,
-                    provider=self.llm_provider,
-                    model=self.model_name,
-                    prompt_length=len(prompt),
-                    error_type=type(e).__name__,
-                    error_details=str(e),
-                )
-
+            logger.error(
+                "LLM generation failed", provider=self.llm_provider,
+                prompt_length=len(prompt), error_type=type(e).__name__,
+            )
             raise LLMError(
-                f"Failed to generate answer: {e!s}",
-                provider=self.llm_provider,
-                model=self.model_name,
-                prompt_length=len(prompt),
-                details=str(e),
-            ) from e
+                "Failed to generate answer", provider=self.llm_provider,
+                model=self.model_name, prompt_length=len(prompt),
+                details=type(e).__name__,
+            ) from None
 
     async def _make_api_request(self, prompt: str, provider: str, **kwargs: Any) -> str:
         """Make API request with unified logic for OpenAI-compatible providers."""
@@ -574,36 +558,23 @@ class QAChain:
                 prompt_length=len(prompt),
             )
 
-            # Make API request with retry logic
-            max_retries = getattr(settings.llm, "max_retries", 3)
-            retry_delay = getattr(settings.llm, "retry_delay", 1.0)
-            retry_backoff = getattr(settings.llm, "retry_backoff", 2.0)
-
             client = self.async_client
             if not isinstance(client, AsyncOpenAI):
                 raise LLMError(
                     f"{provider} client is not initialized",
-                    provider=provider.lower(),
-                    model=self.model_name,
+                    provider=provider.lower(), model=self.model_name,
                 )
 
-            for attempt in range(max_retries):
-                try:
+            # Generation is potentially billable and has ambiguous remote
+            # outcomes after transport failure. Do not retry it automatically.
+            with provider_slot():
+                async with asyncio.timeout(float(settings.llm.timeout)):
                     response = await client.chat.completions.create(**request_params)
-                    break
-                except Exception as e:
-                    if attempt == max_retries - 1:
-                        raise e
-                    logger.warning(
-                        f"{provider} API request failed (attempt {attempt + 1}), retrying in {retry_delay}s: {e}"
-                    )
-                    await asyncio.sleep(retry_delay)
-                    retry_delay *= retry_backoff
 
             # Extract answer with safety check
             if not response.choices:
                 logger.error(f"Empty choices in {provider} response")
-                return "No answer generated."
+                raise LLMError("Provider returned no answer")
 
             answer = response.choices[0].message.content
             if isinstance(answer, str) and answer:
@@ -611,8 +582,10 @@ class QAChain:
                     f"Received response from {provider} API",
                     model=request_params["model"],
                     answer_length=len(answer),
-                    usage_tokens=getattr(response, "usage", {}).get(
-                        "total_tokens", "N/A"
+                    usage_tokens=(
+                        response.usage.get("total_tokens", "N/A")
+                        if isinstance(getattr(response, "usage", None), Mapping)
+                        else getattr(getattr(response, "usage", None), "total_tokens", "N/A")
                     ),
                 )
                 return answer.strip()
@@ -622,16 +595,17 @@ class QAChain:
                     model=request_params["model"],
                     prompt_length=len(prompt),
                 )
-                return "No answer generated."
+                raise LLMError("Provider returned no answer")
 
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
-            logger.error(f"{provider} API error: {e}")
+            logger.error("LLM provider request failed", provider=provider,
+                         error_type=type(e).__name__)
             raise LLMError(
-                f"{provider} API error: {e!s}",
-                provider=provider,
-                model=self.model_name,
-                details=str(e),
-            ) from e
+                f"{provider} API error", provider=provider, model=self.model_name,
+                details=type(e).__name__,
+            ) from None
 
     async def _generate_openai_answer(self, prompt: str, **kwargs: Any) -> str:
         """Generate answer using OpenAI API."""
@@ -642,56 +616,41 @@ class QAChain:
         return await self._make_api_request(prompt, "OpenRouter", **kwargs)
 
     async def _generate_ollama_answer(self, prompt: str, **kwargs: Any) -> str:
-        """Generate answer using Ollama local LLM."""
+        """Bound the actual HTTP request, without retrying ambiguous generation."""
+        timeout = float(settings.llm.timeout)
         try:
-            import asyncio
-
-            max_tokens = kwargs.get("max_tokens", self.max_tokens)
-            temperature = kwargs.get("temperature", self.temperature)
-
-            def _run() -> str:
-                try:
-                    response = ollama.generate(
-                        model=self.model_name,
-                        prompt=prompt,
-                        options={
-                            "temperature": temperature,
-                            "num_predict": max_tokens if max_tokens else 512,
-                        },
-                    )
-                    if isinstance(response, Mapping):
-                        return str(response.get("response", ""))
-
-                    parts: list[str] = []
-                    for chunk in response:
-                        if isinstance(chunk, Mapping):
-                            part = chunk.get("response")
-                            if part:
-                                parts.append(str(part))
-                    return "".join(parts)
-                except Exception as e:
-                    raise LLMError(
-                        f"Ollama generation failed: {e!s}",
-                        provider="ollama",
-                        model=self.model_name,
-                    ) from e
-
-            # Run in thread pool to avoid blocking
-            answer = await asyncio.to_thread(_run)
-            return answer
-
-        except Exception as e:
-            raise LLMError(
-                f"Ollama answer generation failed: {e!s}",
-                provider="ollama",
-                model=self.model_name,
-            ) from e
+            with provider_slot():
+                async with httpx.AsyncClient(
+                    timeout=timeout, follow_redirects=False, trust_env=False,
+                ) as client:
+                    async with asyncio.timeout(timeout):
+                        response = await client.post(
+                            self.ollama_base_url.rstrip("/") + "/api/generate",
+                            json={
+                                "model": self.model_name, "prompt": prompt, "stream": False,
+                                "options": {
+                                    "temperature": kwargs.get("temperature", self.temperature),
+                                    "num_predict": kwargs.get("max_tokens", self.max_tokens) or 512,
+                                },
+                            },
+                        )
+                        response.raise_for_status()
+                        body = response.json()
+                        answer = body.get("response") if isinstance(body, dict) else None
+                        if not isinstance(answer, str) or not answer.strip() or body.get("done") is not True:
+                            raise LLMError("Ollama returned an invalid answer", provider="ollama")
+                        return answer
+        except (RuntimeCapacityError, TimeoutError):
+            raise
+        except httpx.TimeoutException:
+            raise ModelTimeoutError("Ollama deadline exceeded", provider="ollama") from None
+        except Exception as error:
+            raise LLMError("Ollama generation failed", provider="ollama",
+                           details=type(error).__name__) from None
 
     async def _generate_hf_local_answer(self, prompt: str, **kwargs: Any) -> str:
         """Generate answer locally with transformers pipeline (HF)."""
         try:
-            import asyncio
-
             max_new_tokens = kwargs.get("max_tokens", self.max_tokens)
             temperature = kwargs.get("temperature", self.temperature)
 
@@ -721,12 +680,14 @@ class QAChain:
                     return text.strip()
 
                 except Exception as e:
-                    logger.error(f"Error in HuggingFace generation: {e}")
+                    logger.error("Error in HuggingFace generation", error_type=type(e).__name__)
                     raise
 
-            return await asyncio.to_thread(_run)
+            return await run_native(_run, timeout=float(settings.llm.timeout))
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
-            logger.error(f"HF local generation error: {e}")
+            logger.error("HF local generation error", error_type=type(e).__name__)
             raise LLMError(
                 f"HF local generation error: {e!s}",
                 provider="hf_local",
@@ -778,19 +739,21 @@ class QAChain:
             if system_text:
                 create_kwargs["system"] = system_text
 
-            response = await client.messages.create(**create_kwargs)
+            with provider_slot():
+                async with asyncio.timeout(float(settings.llm.timeout)):
+                    response = await client.messages.create(**create_kwargs)
             if response.content and len(response.content) > 0:
                 first_block = response.content[0]
                 return str(getattr(first_block, "text", ""))
             return ""
+        except (RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
-            logger.error(f"Anthropic API call failed: {e}")
+            logger.error("Anthropic API call failed", error_type=type(e).__name__)
             raise LLMError(
-                f"Anthropic generation failed: {e!s}",
-                provider="anthropic",
-                model=self.model_name,
-                details=str(e),
-            ) from e
+                "Anthropic generation failed", provider="anthropic",
+                model=self.model_name, details=type(e).__name__,
+            ) from None
 
     def _get_error_message(self, language: str) -> str:
         """Get error message in the specified language."""
@@ -843,12 +806,12 @@ class QAChain:
                 answer = await self.answer(question, language, **kwargs)
                 answers.append(answer)
             except Exception as e:
-                logger.error(f"Error answering question '{question}': {e}")
+                logger.error("Error answering question '", error_type=type(e).__name__)
                 error_answer = {
                     "answer": self._get_error_message(language),
                     "question": question,
                     "language": language,
-                    "error": str(e),
+                    "error": type(e).__name__,
                     "context_documents": [],
                     "sources": [],
                     "model_used": self.model_name,
@@ -888,7 +851,7 @@ class QAChain:
             )
 
             return {
-                "status": "healthy",
+                "status": "unhealthy" if test_response.get("error") else "healthy",
                 "chain_type": "QAChain",
                 "llm_provider": self.llm_provider,
                 "model_name": self.model_name,
@@ -902,7 +865,7 @@ class QAChain:
                 "status": "unhealthy",
                 "chain_type": "QAChain",
                 "llm_provider": self.llm_provider,
-                "error": str(e),
+                "error": type(e).__name__,
                 "test_successful": False,
             }
 
@@ -979,7 +942,7 @@ class QAChain:
             )
 
         except Exception as e:
-            logger.warning(f"Failed to record quality metrics: {e}")
+            logger.warning("Failed to record quality metrics", error_type=type(e).__name__)
 
     def _calculate_quality_scores(
         self,
@@ -1025,7 +988,7 @@ class QAChain:
             )
 
         except Exception as e:
-            logger.warning(f"Error calculating quality scores: {e}")
+            logger.warning("Error calculating quality scores", error_type=type(e).__name__)
             # Return default scores
             scores = {
                 "accuracy": 0.5,
@@ -1263,7 +1226,7 @@ class QAChain:
             return max(0.0, min(1.0, confidence))
 
         except Exception as e:
-            logger.warning(f"Error calculating confidence score: {e}")
+            logger.warning("Error calculating confidence score", error_type=type(e).__name__)
             return 0.5
 
     async def generate_structured_answer(
@@ -1322,13 +1285,16 @@ class QAChain:
                         model=self.model_name,
                     )
                 client = instructor.from_openai(openai_client)
-                structured_response = await client.chat.completions.create(
-                    model=self.model_name,
-                    messages=[{"role": "user", "content": prompt}],
-                    response_model=response_model,
-                    max_tokens=self.max_tokens,
-                    temperature=self.temperature,
-                )
+                with provider_slot():
+                    async with asyncio.timeout(float(settings.llm.timeout)):
+                        structured_response = await client.chat.completions.create(
+                            model=self.model_name,
+                            messages=[{"role": "user", "content": prompt}],
+                            response_model=response_model,
+                            max_tokens=self.max_tokens,
+                            temperature=self.temperature,
+                            max_retries=1,
+                        )
             else:
                 # For other providers, fall back to regular generation
                 answer_text = await self._generate_answer(prompt, **kwargs)
@@ -1350,9 +1316,9 @@ class QAChain:
             }
 
         except Exception as e:
-            logger.error(f"Error generating structured answer: {e}")
+            logger.error("Structured answer generation failed", error_type=type(e).__name__)
             raise LLMError(
-                f"Structured answer generation failed: {e!s}",
-                provider=self.llm_provider,
-                model=self.model_name,
-            ) from e  # Default neutral confidence
+                "Structured answer generation failed",
+                provider=self.llm_provider, model=self.model_name,
+                details=type(e).__name__,
+            ) from None  # Default neutral confidence

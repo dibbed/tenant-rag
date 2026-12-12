@@ -7,10 +7,9 @@ import contextlib
 import copy
 import hashlib
 import json
-import threading
 import time
+from functools import partial
 from typing import Any
-from weakref import WeakValueDictionary
 
 import numpy as np
 
@@ -19,6 +18,7 @@ from ragbot.outputs.logger import logger
 from ragbot.outputs.metrics import metrics_manager, reranker_evaluator
 from ragbot.rag.exceptions import DocumentProcessingError
 from ragbot.rag.store.base import VectorDocument
+from ragbot.utils.native_inference import run_native
 
 CrossEncoder: Any
 try:
@@ -31,22 +31,6 @@ except ImportError:
     CROSS_ENCODER_AVAILABLE = False
 
 
-# Bound native work across tenant-specific reranker instances within each serving loop.
-# Weak values allow completed loops/locks to be collected; no tenant data is shared.
-_INFERENCE_LOCKS: WeakValueDictionary[asyncio.AbstractEventLoop, asyncio.Lock] = WeakValueDictionary()
-_INFERENCE_LOCKS_GUARD = threading.Lock()
-
-
-def _loop_inference_lock() -> asyncio.Lock:
-    loop = asyncio.get_running_loop()
-    with _INFERENCE_LOCKS_GUARD:
-        lock = _INFERENCE_LOCKS.get(loop)
-        if lock is None:
-            lock = asyncio.Lock()
-            _INFERENCE_LOCKS[loop] = lock
-        return lock
-
-
 class CrossEncoderReranker:
     """رتبه‌بندی مجدد نتایج با CrossEncoder - بهبود یافته"""
 
@@ -56,6 +40,7 @@ class CrossEncoderReranker:
         threshold: float | None = None,
         enable_metadata_scoring: bool | None = None,
         enable_model_load: bool = True,
+        lazy_model_load: bool = False,
         **kwargs: Any,
     ) -> None:
         """
@@ -98,31 +83,14 @@ class CrossEncoderReranker:
         self.model: Any | None = None
         self.model_available = False
 
-        if enable_model_load and CROSS_ENCODER_AVAILABLE:
-            try:
-                loading_start = time.time()
-                self.model = CrossEncoder(self.model_name)
-                loading_time = time.time() - loading_start
-                self.model_available = True
-
-                # Record model loading time
-                reranker_evaluator.record_model_loading_time(
-                    self.model_name, loading_time
-                )
-
-                logger.info(f"CrossEncoder model loaded: {self.model_name}")
-            except Exception as e:
-                logger.warning(f"Failed to load CrossEncoder model: {e}")
-                self.model = None
-                self.model_available = False
-        else:
-            logger.warning("CrossEncoder not available, falling back to simple scoring")
+        self._model_load_pending = bool(enable_model_load and CROSS_ENCODER_AVAILABLE)
+        if self._model_load_pending and not lazy_model_load:
+            self._load_model_once()
 
         # Cache برای reranking results
         self._rerank_cache: dict[str, list[VectorDocument]] = {}
         self._cache_max_size = int(getattr(adv_settings, "rerank_cache_size", 50))
         self._cache_generation = 0
-        self._prediction_worker: asyncio.Task[list[float]] | None = None
 
         logger.info(
             "CrossEncoder reranker initialized",
@@ -131,6 +99,31 @@ class CrossEncoderReranker:
             model_available=self.model_available,
             enable_metadata_scoring=self.enable_metadata_scoring,
         )
+
+    def _load_model_once(self) -> None:
+        """Load at most once; managed async callers use the native gate."""
+        if not self._model_load_pending:
+            return
+        try:
+            loading_start = time.monotonic()
+            self.model = CrossEncoder(self.model_name)
+            self.model_available = True
+            reranker_evaluator.record_model_loading_time(
+                self.model_name, time.monotonic() - loading_start
+            )
+            logger.info("CrossEncoder model loaded")
+        except Exception as error:
+            logger.warning("CrossEncoder unavailable; using fallback",
+                           error_type=type(error).__name__)
+            self.model = None
+            self.model_available = False
+        finally:
+            self._model_load_pending = False
+
+
+    async def _ensure_model(self) -> None:
+        if self._model_load_pending:
+            await run_native(self._load_model_once, timeout=self.rerank_timeout)
 
     def invalidate_cache(self) -> None:
         """Invalidate cached document snapshots, including in-flight cache writes."""
@@ -193,6 +186,7 @@ class CrossEncoderReranker:
                 )
                 documents = documents[: self.max_documents]
 
+            await self._ensure_model()
             cache_key = self._candidate_cache_key(query, documents, top_k)
             if cache_key is not None and cache_key in self._rerank_cache:
                 logger.debug("Using cached reranking for identical candidate inputs")
@@ -226,11 +220,7 @@ class CrossEncoderReranker:
             # ثبت متریک
             duration = time.time() - start_time
             try:
-                metrics_manager.record_query_processing(
-                    "reranking",
-                    "success",
-                    retrieval_duration=duration,
-                )
+                metrics_manager.record_runtime_stage("reranking", "success", duration)
 
                 # ثبت متریک‌های پیشرفته reranker
                 self._record_reranker_metrics(
@@ -361,29 +351,10 @@ class CrossEncoderReranker:
         return [float(value) for value in values]
 
     async def _predict_async(self, pairs: list[tuple[str, str]]) -> list[float]:
-        """Serialize inference without blocking the loop or abandoning the lock.
-
-        A timed-out caller cannot stop native CPU inference. Keep the lock until
-        that worker finishes; cancelled waiters never enqueue another worker.
-        """
-        prediction_lock = _loop_inference_lock()
-        await prediction_lock.acquire()
-        try:
-            worker = asyncio.create_task(asyncio.to_thread(self._predict_scores, pairs))
-        except BaseException:
-            prediction_lock.release()
-            raise
-
-        self._prediction_worker = worker
-
-        def finished(task: asyncio.Task[list[float]]) -> None:
-            self._prediction_worker = None
-            prediction_lock.release()
-            if not task.cancelled():
-                task.exception()  # Observe errors even if the original caller timed out.
-
-        worker.add_done_callback(finished)
-        return await asyncio.shield(worker)
+        """Share native capacity with embedding, generation and expansion."""
+        return await run_native(
+            partial(self._predict_scores, pairs), timeout=self.rerank_timeout
+        )
 
     async def _batch_predict(self, pairs: list[tuple[str, str]]) -> list[float]:
         """Batch prediction برای اسناد زیاد"""
@@ -559,11 +530,7 @@ class CrossEncoderReranker:
             # ثبت متریک
             duration = time.time() - start_time
             with contextlib.suppress(Exception):
-                metrics_manager.record_query_processing(
-                    "reranking_with_metadata",
-                    "success",
-                    retrieval_duration=duration,
-                )
+                metrics_manager.record_runtime_stage("reranking_with_metadata", "success", duration)
 
             logger.debug(
                 "Metadata reranking completed",
@@ -594,6 +561,7 @@ class CrossEncoderReranker:
         self, query: str, documents: list[VectorDocument]
     ) -> list[float]:
         """محاسبه امتیازات شباهت معنایی - بهبود یافته"""
+        await self._ensure_model()
         if not self.model_available:
             logger.debug("CrossEncoder not available, using fallback semantic scoring")
             return await self._fallback_semantic_scores(query, documents)

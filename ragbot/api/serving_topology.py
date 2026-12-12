@@ -5,6 +5,7 @@ Remote shared vector stores still require an operator-enforced single replica.
 """
 from __future__ import annotations
 
+import stat
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -39,7 +40,15 @@ def serving_owner(settings: Settings) -> Iterator[None]:
     with ExitStack() as stack:
         for root in sorted(roots):
             root.mkdir(parents=True, exist_ok=True)
-            lock = FileLock(str(root / ".tenantrag-api-owner.lock"), timeout=0)
+            lock_path = root / ".tenantrag-api-owner.lock"
+            try:
+                info = lock_path.lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+                    raise RuntimeError("Invalid local owner lock file")
+            lock = FileLock(str(lock_path), timeout=0)
             try:
                 stack.enter_context(lock)
                 try:

@@ -3,6 +3,8 @@ FROM python:3.11-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
+    WORKERS=1 \
+    RELOAD=false \
     PIP_NO_CACHE_DIR=1 \
     HOME=/home/appuser \
     HF_HOME=/home/appuser/.cache/huggingface
@@ -39,9 +41,10 @@ USER appuser
 # Expose HTTP API port
 EXPOSE 8000
 
-# Health check against FastAPI endpoint
+# Process liveness is independent of model/provider readiness. The default
+# image has no provider credentials. Use /api/v1/health for readiness.
 HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
-  CMD curl -f http://localhost:8000/api/v1/health || exit 1
+  CMD curl -f http://localhost:8000/health/live || exit 1
 
 # Default command
-CMD ["python", "main.py", "--host", "0.0.0.0", "--port", "8000"]
+CMD ["python", "main.py", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]

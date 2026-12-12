@@ -78,7 +78,7 @@ class ResourceMonitor:
                         interval = 5
                     await asyncio.sleep(interval)
                 except Exception as e:
-                    logger.error(f"Error in resource monitoring loop: {e}")
+                    logger.error("Error in resource monitoring loop", error_type=type(e).__name__)
                     await asyncio.sleep(5)
 
         self._monitoring_task = asyncio.create_task(monitor_loop())
@@ -129,7 +129,7 @@ class ResourceMonitor:
             # بررسی هشدارها
             await self._check_alerts(resource_usage)
         except Exception as e:
-            logger.error(f"Error collecting resource metrics: {e}")
+            logger.error("Error collecting resource metrics", error_type=type(e).__name__)
 
     async def _check_alerts(self, usage: ResourceUsage) -> None:
         """بررسی هشدارها"""
@@ -176,7 +176,7 @@ class ResourceMonitor:
             if len(self.alerts) > 100:
                 self.alerts = self.alerts[-50:]
         except Exception as e:
-            logger.error(f"Error checking alerts: {e}")
+            logger.error("Error checking alerts", error_type=type(e).__name__)
 
     async def get_resource_summary(self) -> dict[str, Any]:
         """دریافت خلاصه منابع"""
@@ -217,8 +217,8 @@ class ResourceMonitor:
                 "alert_thresholds": self.alert_thresholds,
             }
         except Exception as e:
-            logger.error(f"Error getting resource summary: {e}")
-            return {"error": str(e)}
+            logger.error("Error getting resource summary", error_type=type(e).__name__)
+            return {"error": type(e).__name__}
 
     async def health_check(self) -> dict[str, Any]:
         """بررسی سلامت منابع"""
@@ -255,8 +255,8 @@ class ResourceMonitor:
 
             return {"status": "healthy", "metrics": summary}
         except Exception as e:
-            logger.error(f"Error in resource health check: {e}")
-            return {"status": "unhealthy", "error": str(e)}
+            logger.error("Error in resource health check", error_type=type(e).__name__)
+            return {"status": "unhealthy", "error": type(e).__name__}
 
     async def shutdown(self) -> None:
         """خاموش کردن نظارت"""

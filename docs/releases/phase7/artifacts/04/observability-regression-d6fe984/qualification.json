@@ -1,0 +1,76 @@
+{
+  "task": "P7-04-05",
+  "status": "IN_PROGRESS",
+  "product_sha": "d6fe9841cfef61856ee452c762e5b1796a474b95",
+  "previous_head": "d7c2f2fdefa6887e7ad092416264eef5255440e5",
+  "date": "2026-12-12T21:22:04.963653+00:00",
+  "prior_ci": {
+    "verification_run": 49024485108,
+    "merge_sha": "b1439c4d35761aa91428888ee9ae84a0150d0bd1",
+    "identical_tree": "0822d826e126e61f2ca273920abfe485d6038eb0",
+    "success_jobs": 18,
+    "failed_jobs": 3,
+    "full": {
+      "3.11": {
+        "job": 150793819699,
+        "passed": 1565,
+        "failed": 2,
+        "skipped": 36
+      },
+      "3.12": {
+        "job": 150793819894,
+        "passed": 1565,
+        "failed": 2,
+        "skipped": 36
+      }
+    },
+    "failures": [
+      "tests/unit/test_base_vector_store.py::test_base_analytics_aggregate",
+      "tests/verification/test_phase7_backend_exclusion.py::test_health_rejects_excluded_store_without_check"
+    ],
+    "security": {
+      "3.11": 150793819827,
+      "3.12": 150793819719,
+      "passed": 570
+    },
+    "package": 49024485097,
+    "other_jobs_passed": true
+  },
+  "causes": [
+    "Finite store label policy applied on writes but not reads, reporting false zero for legacy/custom store labels.",
+    "Blanket exception-message removal discarded the fixed safe Chroma exclusion explanation."
+  ],
+  "fixes": [
+    "Normalize metric reads to same finite vocabulary as writes; unknown store names share explicit other bucket, never become retained identifiers.",
+    "Preserve only the exact fixed Chroma policy message when matching ValueError; retain type-only text for other errors.",
+    "Two new regression tests assert bounded read/write behavior and safe known policy vs private backend exception. Existing tests unchanged."
+  ],
+  "local": {
+    "focused_job": "3a6f39a5c7aa4c6786ba0e6d41201e51",
+    "focused_passed": 134,
+    "warnings": 5,
+    "seconds": 15.39,
+    "first_runner_exit": 1,
+    "first_runner_failure": "Full archive Ruff included temporary verify.py runner with two import style errors; no repository finding. Renamed temporary runner to .txt; actual repository and corrected archive both passed full Ruff.",
+    "manifest_job": "1c979d9388534baf987cfa41ace118c5",
+    "manifest_exit": 0,
+    "manifest_before": 570,
+    "manifest_after": 572,
+    "removed": 0,
+    "ruff_findings": 0,
+    "secret_scan_files": 1135,
+    "secret_scan_findings": 0,
+    "source_hashes": {
+      "ragbot/outputs/health.py": "519a0c23d946bdf82264bb0e6320b1529552e9c34cdda6b5951ad742ec112946",
+      "ragbot/outputs/metrics.py": "ee2add96998f7cefa222b6526404fba3a679e284894d082aa9c19001b76920d9",
+      "tests/security/suite_manifest.json": "78343b8ffac6b2dcf2c618e601a9a5963caba611a7d73a8bf09c9a84770083f5",
+      "tests/security/test_observability_contract.py": "24470312130f986686fc74939952d1e7035d295e64c6a16fbcc8338f61f77c22"
+    }
+  },
+  "limitations": [
+    "Other is an aggregate category, not per-custom-store isolation or attribution. The legacy store analytics compatibility label is not a new identity-bearing metric.",
+    "No product changes beyond the two observed regressions. All tests retained, actual CI required; prior failed full suites not counted as green.",
+    "No paid providers or owner services used. No merge, release or gate promotion yet."
+  ],
+  "next_action": "Qualify exact cumulative CI on corrected candidate; record G04 acceptance only on verified success."
+}

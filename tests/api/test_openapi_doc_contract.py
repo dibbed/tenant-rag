@@ -77,7 +77,9 @@ def test_reset_endpoint_enforces_exact_role_matrix_at_runtime() -> None:
     from ragbot.configs.settings import settings
 
     orig_mt = settings.multi_tenant.enabled
-    app = create_app()
+    # This HTTP role matrix injects synthetic service dependencies. Managed
+    # startup/owner enforcement is tested separately; never open a real provider.
+    app = create_app(lifespan_context=None)
 
     mock_rag = AsyncMock()
     mock_rag.reset_store = AsyncMock(return_value=True)

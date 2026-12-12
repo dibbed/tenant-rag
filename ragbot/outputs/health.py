@@ -133,7 +133,7 @@ class HealthChecker:
             except asyncio.CancelledError:
                 break
             except Exception as e:
-                logger.error(f"Error in health monitoring loop: {e}")
+                logger.error("Error in health monitoring loop", error_type=type(e).__name__)
                 await asyncio.sleep(self.check_interval)
 
     async def check_all_components(self) -> SystemHealth:
@@ -167,7 +167,7 @@ class HealthChecker:
                     name=component_name,
                     status=HealthStatus.UNHEALTHY,
                     last_check=datetime.now(),
-                    error_message=str(result),
+                    error_message=type(result).__name__,
                     error_count=self.component_health.get(
                         component_name,
                         ComponentHealth(
@@ -236,6 +236,12 @@ class HealthChecker:
 
         return HealthStatus.UNKNOWN
 
+    @staticmethod
+    def _redact_secret(message: str) -> str:
+        """Remove the configured bot token from a message before it is stored."""
+        secret = str(getattr(settings, "bot_token", "") or "")
+        return message.replace(secret, "***") if secret else message
+
     async def check_telegram_api(self) -> ComponentHealth:
         """Check Telegram Bot API health using requests."""
         start_time = time.time()
@@ -251,18 +257,13 @@ class HealthChecker:
             )
 
         try:
-            import asyncio
-            from concurrent.futures import ThreadPoolExecutor
-
-            # Telegram Bot API getMe endpoint
+            # Telegram Bot API getMe endpoint. The token is part of the URL, so
+            # every message derived from this call is redacted.
             url = f"https://api.telegram.org/bot{settings.bot_token}/getMe"
 
-            # Run requests in thread pool to avoid blocking
-            loop = asyncio.get_event_loop()
-            with ThreadPoolExecutor() as executor:
-                response = await loop.run_in_executor(
-                    executor, lambda: requests.get(url, timeout=10)
-                )
+            # Reuse the shared loop worker: a probe must not own a thread pool
+            # whose lifetime outlives the check.
+            response = await asyncio.to_thread(requests.get, url, timeout=10)
 
             response_time = time.time() - start_time
 
@@ -292,7 +293,8 @@ class HealthChecker:
                         f"Telegram API error: {data.get('description', 'Unknown error')}"
                     )
             else:
-                raise Exception(f"HTTP {response.status_code}: {response.text}")
+                # The upstream body may echo request material; keep only the code.
+                raise Exception(f"HTTP {response.status_code}")
 
             self.component_health[component_name] = health
             logger.debug(
@@ -376,12 +378,13 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=self._redact_secret(str(e)),
             )
 
             self.component_health[component_name] = health
             logger.error(
-                f"Telegram API health check failed: {e}", response_time=response_time
+                f"Telegram API health check failed: {self._redact_secret(str(e))}",
+                response_time=response_time,
             )
 
             return health
@@ -441,7 +444,7 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
                 metadata={
                     "provider": settings.llm.provider,
                     "model": settings.llm.model,
@@ -450,7 +453,7 @@ class HealthChecker:
 
             self.component_health[component_name] = health
             logger.error(
-                f"LLM service health check failed: {e}",
+                "LLM service health check failed", error_type=type(e).__name__,
                 provider=settings.llm.provider,
                 response_time=response_time,
             )
@@ -570,7 +573,7 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
                 metadata={
                     "provider": settings.embedding.provider,
                     "model": settings.embedding.model,
@@ -579,7 +582,7 @@ class HealthChecker:
 
             self.component_health[component_name] = health
             logger.error(
-                f"Embedding service health check failed: {e}",
+                "Embedding service health check failed", error_type=type(e).__name__,
                 provider=settings.embedding.provider,
                 response_time=response_time,
             )
@@ -684,7 +687,13 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                # Preserve the known policy explanation, never arbitrary
+                # exception messages (which can include private paths).
+                error_message=(
+                    CHROMA_EXCLUDED_MESSAGE
+                    if isinstance(e, ValueError) and str(e) == CHROMA_EXCLUDED_MESSAGE
+                    else type(e).__name__
+                ),
                 metadata={
                     "vector_db": settings.vector_db,
                     "store_path": str(settings.store_path),
@@ -693,7 +702,7 @@ class HealthChecker:
 
             self.component_health[component_name] = health
             logger.error(
-                f"Vector store health check failed: {e}",
+                "Vector store health check failed", error_type=type(e).__name__,
                 vector_db=settings.vector_db,
                 response_time=response_time,
             )
@@ -818,7 +827,7 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
                 metadata={
                     "cache_type": "redis" if settings.enable_redis else "memory",
                     "redis_enabled": settings.enable_redis,
@@ -827,7 +836,7 @@ class HealthChecker:
 
             self.component_health[component_name] = health
             logger.error(
-                f"Cache service health check failed: {e}",
+                "Cache service health check failed", error_type=type(e).__name__,
                 cache_type="redis" if settings.enable_redis else "memory",
                 response_time=response_time,
             )
@@ -962,12 +971,12 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
             )
 
             self.component_health[component_name] = health
             logger.error(
-                f"File system health check failed: {e}", response_time=response_time
+                "File system health check failed", error_type=type(e).__name__, response_time=response_time
             )
 
             return health
@@ -1059,12 +1068,12 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
             )
 
             self.component_health[component_name] = health
             logger.error(
-                f"Memory usage health check failed: {e}", response_time=response_time
+                "Memory usage health check failed", error_type=type(e).__name__, response_time=response_time
             )
 
             return health

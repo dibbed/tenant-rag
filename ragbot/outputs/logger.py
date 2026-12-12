@@ -43,6 +43,31 @@ def redact_sensitive_text(text: str) -> str:
     return result
 
 
+_PRIVATE_LOG_KEYS = {
+    "payload", "query", "question", "prompt", "answer", "content", "text",
+    "context_docs", "documents", "source", "sources", "path", "file_path",
+    "filename", "url", "headers", "body", "response", "error", "error_message",
+    "error_details", "details", "original_error", "fallback_error",
+    "tenant_id", "target_tenant", "user_id", "principal_id", "username", "subject",
+    "doc_id", "document_id", "content_preview", "metadata", "source_path", "store_path",
+    "api_key", "authorization", "password", "token", "secret",
+}
+
+
+def _safe_extra(key: str, value: Any) -> Any:
+    normalized = key.lower().replace("-", "_")
+    if normalized in _PRIVATE_LOG_KEYS or any(
+        part in normalized for part in ("password", "secret", "api_key", "credential")
+    ):
+        return "[REDACTED]"
+    if value is None or isinstance(value, bool | int | float):
+        return value
+    if isinstance(value, str):
+        return redact_sensitive_text(value)[:256]
+    # Do not stringify arbitrary nested objects or exception payloads.
+    return "[REDACTED]"
+
+
 class StructuredLogger:
     """
     Structured logger wrapper providing consistent logging interface.
@@ -71,7 +96,7 @@ class StructuredLogger:
                 "<level>{message}</level>"
             ),
             colorize=True,
-            backtrace=True,
+            backtrace=False,
             diagnose=False,
             filter=self._add_caller_info,
         )
@@ -119,8 +144,13 @@ class StructuredLogger:
         extra = record.get("extra")
         if isinstance(extra, dict):
             for key, value in list(extra.items()):
-                if isinstance(value, str):
-                    extra[key] = redact_sensitive_text(value)
+                extra[key] = _safe_extra(key, value)
+        exception = record.get("exception")
+        if exception is not None:
+            # diagnose=False does not hide an exception's message or source lines.
+            error_type = getattr(exception.type, "__name__", "unknown")
+            record["message"] += f" [error_type={error_type}]"
+            record["exception"] = None
 
         # Get the caller frame (skip logger methods)
         frame = inspect.currentframe()
@@ -274,7 +304,6 @@ class StructuredLogger:
         """
         error_data = {
             "error_type": type(error).__name__,
-            "error_message": str(error),
             "context": context,
             **kwargs,
         }
@@ -282,7 +311,7 @@ class StructuredLogger:
         if user_id is not None:
             error_data["user_id"] = user_id
 
-        loguru_logger.bind(**error_data).error(f"Error in {context}: {error}")
+        loguru_logger.bind(**error_data).error(f"Error event: {type(error).__name__}")
 
     def log_performance(self, operation: str, duration: float, **kwargs: Any) -> None:
         """

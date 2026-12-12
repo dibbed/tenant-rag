@@ -6,11 +6,15 @@
 """
 
 import asyncio
+import contextlib
+import copy
 import hashlib
 import json
+import math
 import time
 from collections import defaultdict
-from dataclasses import asdict, dataclass, field
+from collections.abc import Callable
+from dataclasses import asdict, dataclass, field, fields
 from typing import Any
 
 import numpy as np
@@ -97,6 +101,8 @@ class SemanticCache:
 
         # Background tasks
         self._tenant_epochs: dict[str, int] = {}
+        self._epoch_counter = 1
+        self._epoch_floor = 1
         self._cleanup_task: asyncio.Task[None] | None = None
         self._start_cleanup_task()
 
@@ -107,10 +113,10 @@ class SemanticCache:
     @staticmethod
     def _to_unit_vector(vec: list[float]) -> np.ndarray[Any, Any] | None:
         arr = np.asarray(vec, dtype=np.float64)
-        if arr.ndim != 1 or arr.size == 0:
+        if arr.ndim != 1 or arr.size == 0 or not np.isfinite(arr).all():
             return None
         norm = float(np.linalg.norm(arr))
-        if norm == 0.0:
+        if norm == 0.0 or not math.isfinite(norm):
             return None
         return arr / norm
 
@@ -156,20 +162,24 @@ class SemanticCache:
         self._total_access_count = total_acc
 
     def get_index_version(self, tenant_id: str | None = None) -> str:
-        """Return current corpus cache epoch version string for a tenant."""
-        scope = tenant_id or "__default__"
-        return f"v{self._tenant_epochs.get(scope, 1)}"
+        """Current local epoch; evicted tenant epochs never return to an old value."""
+        return f"v{self._tenant_epochs.get(tenant_id, self._epoch_floor) if tenant_id is not None else self._epoch_floor}"
 
     def bump_index_version(self, tenant_id: str | None = None) -> str:
-        """Bump corpus epoch version string and invalidate stale entries."""
+        self._epoch_counter += 1
         if tenant_id is None:
-            for scope in list(self._tenant_epochs):
-                self._tenant_epochs[scope] += 1
-            self._tenant_epochs["__default__"] = self._tenant_epochs.get("__default__", 1) + 1
-            return f"v{self._tenant_epochs['__default__']}"
-        new_epoch = self._tenant_epochs.get(tenant_id, 1) + 1
-        self._tenant_epochs[tenant_id] = new_epoch
-        return f"v{new_epoch}"
+            self._epoch_floor = self._epoch_counter
+            self._tenant_epochs.clear()
+        else:
+            self._tenant_epochs.pop(tenant_id, None)
+            self._tenant_epochs[tenant_id] = self._epoch_counter
+            while len(self._tenant_epochs) > max(1, self.max_size):
+                self._tenant_epochs.pop(next(iter(self._tenant_epochs)))
+                # Advance the fallback for all untracked scopes. An old cached
+                # generation cannot become valid by eviction (ABA).
+                self._epoch_counter += 1
+                self._epoch_floor = self._epoch_counter
+        return self.get_index_version(tenant_id)
 
     async def get_similar_answer(
         self,
@@ -180,6 +190,7 @@ class SemanticCache:
         embedding_model: str | None = None,
         prompt_version: str | None = None,
         retrieval_strategy: str | None = None,
+        exact_query: bool = False,
     ) -> CacheEntry | None:
         """جستجوی پاسخ مشابه در کش با تفکیک tenant و کنترل اصالت حقایق و نسخه."""
         if self._cleanup_task is None:
@@ -193,11 +204,7 @@ class SemanticCache:
         query_embedding = await self._get_query_embedding(query)
 
         effective_index_version = index_version
-        if (
-            effective_index_version is None
-            and tenant_id is not None
-            and tenant_id in self._tenant_epochs
-        ):
+        if effective_index_version is None and tenant_id is not None:
             effective_index_version = self.get_index_version(tenant_id)
 
         best_match = await self._find_best_match(
@@ -208,6 +215,7 @@ class SemanticCache:
             embedding_model=embedding_model,
             prompt_version=prompt_version,
             retrieval_strategy=retrieval_strategy,
+            exact_query=exact_query,
         )
 
         if best_match:
@@ -228,7 +236,7 @@ class SemanticCache:
             # ثبت متریک‌های Prometheus
             self._record_cache_metrics()
 
-            return best_match
+            return copy.deepcopy(best_match)
         else:
             self.miss_count += 1
 
@@ -253,31 +261,30 @@ class SemanticCache:
         embedding_model: str | None = None,
         prompt_version: str | None = None,
         retrieval_strategy: str | None = None,
-    ) -> None:
+        publication_guard: Callable[[], None] | None = None,
+    ) -> bool:
         """ذخیره پاسخ در کش با تفکیک tenant و برچسب نسخه و حقایق."""
         from ragbot.rag.text_normalization import extract_fact_signature
 
         if self._cleanup_task is None:
             self._start_cleanup_task()
 
-        query_embedding = await self._get_query_embedding(query)
+        # Capture the local epoch before the first await. A helper write must
+        # never acquire a fresh epoch for an answer produced before invalidation.
+        local_epoch = self.get_index_version(tenant_id)
         effective_index_version = (
-            index_version
-            if index_version is not None
-            else (
-                self.get_index_version(tenant_id)
-                if tenant_id is not None
-                else None
-            )
+            index_version if index_version is not None
+            else local_epoch if tenant_id is not None else None
         )
+        query_embedding = await self._get_query_embedding(query)
         fact_signature = extract_fact_signature(query)
 
         cache_entry = CacheEntry(
             query=query,
-            query_embedding=query_embedding,
+            query_embedding=list(query_embedding),
             answer=answer,
-            context=context,
-            metadata=metadata,
+            context=copy.deepcopy(context),
+            metadata=copy.deepcopy(metadata),
             timestamp=time.time(),
             access_count=0,
             last_access=time.time(),
@@ -300,14 +307,25 @@ class SemanticCache:
             retrieval_strategy=retrieval_strategy,
         )
 
+        if publication_guard is not None:
+            publication_guard()
+        if self.get_index_version(tenant_id) != local_epoch or self.max_size <= 0:
+            return False
         if len(self.cache) >= self.max_size:
             await self._evict_least_used()
 
+        # The guard is synchronous and runs after all awaited work, directly
+        # before the entry becomes visible to another query.
+        if publication_guard is not None:
+            publication_guard()
+        if self.get_index_version(tenant_id) != local_epoch:
+            return False
         if cache_key in self.cache:
             self._remove_entry(cache_key)
         self.cache[cache_key] = cache_entry
         self._index_entry(cache_key, cache_entry)
         self._total_access_count += cache_entry.access_count
+        return True
 
     async def _get_query_embedding(self, query: str) -> list[float]:
         """دریافت جاسازی پرسش.
@@ -319,9 +337,18 @@ class SemanticCache:
             لیست اعداد float که جاسازی پرسش را نشان می‌دهد
         """
         # بررسی کش جاسازی
-        query_hash = hashlib.md5(query.encode(), usedforsecurity=False).hexdigest()
+        identity = [settings.embedding.provider, settings.embedding.model,
+                    type(self.embedder).__qualname__,
+                    str(getattr(self.embedder, "model_name", "")),
+                    str(getattr(self.embedder, "revision", "")), query]
+        query_hash = hashlib.sha256(
+            json.dumps(identity, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
         if query_hash in self.embedding_cache:
-            return self.embedding_cache[query_hash]
+            # LRU within the same bounded answer-cache budget.
+            vector = self.embedding_cache.pop(query_hash)
+            self.embedding_cache[query_hash] = vector
+            return list(vector)
 
         # تولید جاسازی جدید
         embedding_start_time = time.time()
@@ -401,7 +428,9 @@ class SemanticCache:
                 query_embedding = vec.tolist()
 
         # ذخیره در کش جاسازی
-        self.embedding_cache[query_hash] = query_embedding
+        while len(self.embedding_cache) >= max(1, self.max_size):
+            self.embedding_cache.pop(next(iter(self.embedding_cache)))
+        self.embedding_cache[query_hash] = list(query_embedding)
 
         # ثبت زمان تولید embedding
         embedding_duration = time.time() - embedding_start_time
@@ -419,6 +448,7 @@ class SemanticCache:
         embedding_model: str | None = None,
         prompt_version: str | None = None,
         retrieval_strategy: str | None = None,
+        exact_query: bool = False,
     ) -> CacheEntry | None:
         """یافتن بهترین تطبیق در کش با بررسی TTL، tenant، نسخه، و امضای حقایق."""
         from ragbot.rag.text_normalization import (
@@ -441,6 +471,10 @@ class SemanticCache:
         for key in candidate_keys:
             cache_entry = self.cache.get(key)
             if cache_entry is None:
+                continue
+            # Recheck ownership even if a stale or externally mutated index
+            # points at an entry from another bucket.
+            if cache_entry.tenant_id != tenant_id or (exact_query and cache_entry.query != query):
                 continue
 
             if current_time - cache_entry.timestamp > self.ttl_seconds:
@@ -510,17 +544,11 @@ class SemanticCache:
         Returns:
             مقدار شباهت کسینوسی (0.0 تا 1.0)
         """
-        arr1 = np.asarray(vec1, dtype=float)
-        arr2 = np.asarray(vec2, dtype=float)
-
-        dot_product = np.dot(arr1, arr2)
-        norm1 = np.linalg.norm(arr1)
-        norm2 = np.linalg.norm(arr2)
-
-        if norm1 == 0 or norm2 == 0:
+        unit1 = self._to_unit_vector(vec1)
+        unit2 = self._to_unit_vector(vec2)
+        if unit1 is None or unit2 is None or unit1.shape != unit2.shape:
             return 0.0
-
-        return float(dot_product / (norm1 * norm2))
+        return float(np.dot(unit1, unit2))
 
     def _generate_cache_key(
         self,
@@ -534,19 +562,13 @@ class SemanticCache:
         retrieval_strategy: str | None = None,
     ) -> str:
         """تولید کلید یکتای کش با تفکیک tenant و نسخه."""
-        embedding_str = json.dumps(embedding, sort_keys=True)
-        ns = "|".join(
-            str(part or "")
-            for part in (
-                tenant_id,
-                index_version,
-                embedding_model,
-                prompt_version,
-                retrieval_strategy,
-            )
+        # Canonical structured encoding avoids ambiguous separator placement.
+        key_data = json.dumps(
+            [tenant_id, index_version, embedding_model, prompt_version,
+             retrieval_strategy, query, embedding],
+            ensure_ascii=False, separators=(",", ":"), allow_nan=False,
         )
-        key_data = f"{ns}:{query}_{embedding_str}"
-        return hashlib.sha256(key_data.encode()).hexdigest()[:16]
+        return hashlib.sha256(key_data.encode("utf-8")).hexdigest()
 
     async def _evict_least_used(self) -> None:
         """حذف کم‌استفاده‌ترین ورودی‌ها."""
@@ -644,6 +666,15 @@ class SemanticCache:
 
     clear = clear_cache
 
+    async def close(self) -> None:
+        """Stop the owned cleanup task and release local cache entries."""
+        task, self._cleanup_task = self._cleanup_task, None
+        if task is not None:
+            task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await task
+        await self.clear_cache()
+
     async def export_cache(self) -> dict[str, Any]:
         """صادرات کش.
 
@@ -655,26 +686,134 @@ class SemanticCache:
             "stats": await self.get_cache_stats(),
         }
 
+    @staticmethod
+    def _entry_from_snapshot(entry_data: Any) -> CacheEntry:
+        """Build one validated entry from an untrusted snapshot mapping.
+
+        Raises:
+            ValueError: the mapping is not a valid cache entry.
+        """
+        if not isinstance(entry_data, dict):
+            raise ValueError("Cache snapshot entry must be a mapping")
+        known = {item.name for item in fields(CacheEntry)}
+        try:
+            entry = CacheEntry(
+                **{key: value for key, value in entry_data.items() if key in known}
+            )
+        except TypeError as exc:
+            raise ValueError(f"Cache snapshot entry is incomplete: {exc}") from exc
+
+        if not isinstance(entry.query, str) or not isinstance(entry.answer, str):
+            raise ValueError("Cache snapshot entry has a non-text query or answer")
+        embedding = entry.query_embedding
+        if not isinstance(embedding, list) or not embedding:
+            raise ValueError("Cache snapshot entry has no embedding")
+        if not all(
+            isinstance(value, int | float)
+            and not isinstance(value, bool)
+            and math.isfinite(float(value))
+            for value in embedding
+        ):
+            raise ValueError("Cache snapshot entry has a non-finite embedding")
+        if not isinstance(entry.context, list) or not all(
+            isinstance(item, str) for item in entry.context
+        ):
+            raise ValueError("Cache snapshot entry has an invalid context")
+        if not isinstance(entry.metadata, dict):
+            raise ValueError("Cache snapshot entry has invalid metadata")
+        if entry.tenant_id is not None and not isinstance(entry.tenant_id, str):
+            raise ValueError("Cache snapshot entry has an invalid tenant")
+        for value in (entry.timestamp, entry.last_access, entry.confidence_score):
+            if (
+                not isinstance(value, int | float)
+                or isinstance(value, bool)
+                or not math.isfinite(float(value))
+            ):
+                raise ValueError("Cache snapshot entry has invalid numeric metadata")
+        if (
+            type(entry.access_count) is not int
+            or entry.access_count < 0
+            or entry.timestamp < 0
+            or entry.last_access < 0
+        ):
+            raise ValueError("Cache snapshot entry has invalid access metadata")
+        if any(
+            value is not None and not isinstance(value, str)
+            for value in (
+                entry.index_version, entry.embedding_model,
+                entry.prompt_version, entry.retrieval_strategy,
+            )
+        ):
+            raise ValueError("Cache snapshot entry has invalid version metadata")
+        if not isinstance(entry.fact_signature, dict):
+            raise ValueError("Cache snapshot entry has an invalid fact signature")
+        return copy.deepcopy(entry)
+
     async def import_cache(self, cache_data: dict[str, Any]) -> None:
-        """واردات کش.
+        """واردات کش از یک Snapshot معتبر و محدود.
+
+        Identity هر ورودی از محتوای خود آن ساخته می‌شود؛ کلید ارسالی Caller
+        هرگز به‌عنوان هویت ذخیره‌سازی پذیرفته نمی‌شود.
 
         Args:
             cache_data: داده‌های کش برای وارد کردن
-        """
-        if "cache_entries" in cache_data:
-            for key, entry_data in cache_data["cache_entries"].items():
-                entry = CacheEntry(**entry_data)
-                if key in self.cache:
-                    self._remove_entry(key)
-                self.cache[key] = entry
-                self._index_entry(key, entry)
-                self._total_access_count += entry.access_count
 
-        if "stats" in cache_data:
-            stats = cache_data["stats"]
-            self.hit_count = stats.get("hit_count", 0)
-            self.miss_count = stats.get("miss_count", 0)
-            self.eviction_count = stats.get("eviction_count", 0)
+        Raises:
+            ValueError: Snapshot نامعتبر یا بزرگ‌تر از ظرفیت پیکربندی‌شده است.
+        """
+        if not isinstance(cache_data, dict):
+            raise ValueError("Cache snapshot must be a mapping")
+        entries = cache_data.get("cache_entries", {})
+        if not isinstance(entries, dict):
+            raise ValueError("Cache snapshot entries must be a mapping")
+        if len(entries) > self.max_size:
+            raise ValueError(
+                "Cache snapshot exceeds the configured cache capacity"
+            )
+
+        validated: dict[str, CacheEntry] = {}
+        for entry_data in entries.values():
+            entry = self._entry_from_snapshot(entry_data)
+            key = self._generate_cache_key(
+                entry.query,
+                entry.query_embedding,
+                tenant_id=entry.tenant_id,
+                index_version=entry.index_version,
+                embedding_model=entry.embedding_model,
+                prompt_version=entry.prompt_version,
+                retrieval_strategy=entry.retrieval_strategy,
+            )
+            validated[key] = entry
+
+        if len(self.cache.keys() | validated.keys()) > self.max_size:
+            raise ValueError("Combined cache exceeds the configured capacity")
+
+        # Validate all supplied statistics before changing entries or counters.
+        stats = cache_data.get("stats")
+        counters: dict[str, int] | None = None
+        if stats is not None:
+            if not isinstance(stats, dict):
+                raise ValueError("Cache snapshot stats must be a mapping")
+            counters = {}
+            for name in ("hit_count", "miss_count", "eviction_count"):
+                value = stats.get(name, 0)
+                if type(value) is not int or value < 0:
+                    raise ValueError("Cache snapshot has invalid counters")
+                counters[name] = value
+
+        for key, entry in validated.items():
+            if key in self.cache:
+                self._remove_entry(key)
+            self.cache[key] = entry
+            self._index_entry(key, entry)
+        self._total_access_count = sum(
+            cached.access_count for cached in self.cache.values()
+        )
+
+        if counters is not None:
+            self.hit_count = counters["hit_count"]
+            self.miss_count = counters["miss_count"]
+            self.eviction_count = counters["eviction_count"]
 
     def _record_cache_metrics(self) -> None:
         """Record cache metrics to Prometheus."""

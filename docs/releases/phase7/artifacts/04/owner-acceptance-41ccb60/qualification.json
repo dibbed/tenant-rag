@@ -1,0 +1,91 @@
+{
+  "task": "P7-04-01",
+  "status": "FIXED_VERIFIED",
+  "recorded_at_utc": "2026-12-12T10:53:36.657637+00:00",
+  "product_sha": "65db6a5ebafe348a7ec1cbf74e87bf4c0c546226",
+  "test_fix_sha": "7e125a67780dd9e6edd24d4e4f572d9fbc9db53f",
+  "qualified_head": "41ccb6042d3a2767ca6ff64b073d9c6fb6d119be",
+  "pr_merge_sha": "c25f264592d7d340ec22d2fb18818699cdb40302",
+  "identical_git_tree": "92f90f3de36f5a190595c8ff0789d04edc4637e3",
+  "pr": 24,
+  "verification": {
+    "run": 48964466261,
+    "status": "success",
+    "jobs_passed": 21,
+    "full_tests": {
+      "3.11": {
+        "job": 150600971499,
+        "passed": 1416,
+        "failed": 0,
+        "skipped": 36,
+        "warnings": 10,
+        "seconds": 474.19
+      },
+      "3.12": {
+        "job": 150600971427,
+        "passed": 1416,
+        "failed": 0,
+        "skipped": 36,
+        "warnings": 12,
+        "seconds": 596.91
+      }
+    },
+    "security": {
+      "3.11": {
+        "job": 150600971396,
+        "passed": 404,
+        "skipped": 0
+      },
+      "3.12": {
+        "job": 150600971551,
+        "passed": 404,
+        "skipped": 0
+      }
+    },
+    "postgresql": {
+      "job": 150600971435,
+      "passed": 23
+    },
+    "summary_job": 150604112334
+  },
+  "package": {
+    "run": 48964466322,
+    "status": "success",
+    "passed": 5,
+    "publication_skipped": 2
+  },
+  "crash": {
+    "run": 48964462387,
+    "status": "success",
+    "jobs": 1
+  },
+  "recovery": {
+    "run": 48964462393,
+    "status": "success",
+    "jobs": 2
+  },
+  "upgrade": {
+    "run": 48961883294,
+    "status": "success",
+    "jobs": 3,
+    "note": "Earlier product-identical owner commit; test and documentation changes do not trigger this workflow."
+  },
+  "local_supplement": {
+    "job": "99c36823e5104c7abc7d2f9e7e65c13f",
+    "archive_sha": "41ccb6042d3a2767ca6ff64b073d9c6fb6d119be",
+    "passed": 30,
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 7,
+    "seconds": 133.07,
+    "exit_code": 0,
+    "branch_coverage_has_arcs": true,
+    "pr_comment": "https://github.com/dibbed/tenant-rag/pull/24#issuecomment-7650205734"
+  },
+  "limitations": [
+    "Only managed reference single-owner scope; no distributed ownership guarantee.",
+    "36 full-suite skips per interpreter remain; separate PostgreSQL and security jobs passed.",
+    "G04 not passed; mutation ordering, LRU, cache, cancellation and admission are still separate tasks.",
+    "No version change or release."
+  ]
+}

@@ -1,0 +1,155 @@
+{
+  "task": "P7-04-03",
+  "status": "IN_PROGRESS",
+  "date": "2026-12-12T15:42:59.309927+00:00",
+  "base_sha": "000ce47887e153dfa3beadb930456cad1e71e09d",
+  "product_sha": "d287fa288ee5e2700c774ec80e09eed5b477f6f2",
+  "prior_head_ci": {
+    "head_sha": "000ce47887e153dfa3beadb930456cad1e71e09d",
+    "pr_merge_sha": "d9bf4db23f34d56f09f75d4fc990649c6fa3a00b",
+    "identical_tree": "67a82a44ed60b26ab24d3c0e465c5bc2fbfc6b6b",
+    "verification_run": 48991012598,
+    "conclusion": "failure",
+    "security": {
+      "python_3_11": {
+        "job": 150685287771,
+        "passed": 491,
+        "warnings": 8,
+        "skipped": 0,
+        "failed": 0,
+        "redis_nodes_passed": 15
+      },
+      "python_3_12": {
+        "job": 150685287816,
+        "passed": 491,
+        "warnings": 10,
+        "skipped": 0,
+        "failed": 0,
+        "redis_nodes_passed": 15
+      }
+    },
+    "full": {
+      "python_3_11": {
+        "job": 150685287888,
+        "passed": 1484,
+        "skipped": 36,
+        "failed": 0,
+        "warnings": 10,
+        "elapsed_seconds": 381.45,
+        "redis_nodes_passed": 15
+      },
+      "python_3_12": {
+        "job": 150685287754,
+        "passed": 1483,
+        "skipped": 36,
+        "failed": 1,
+        "warnings": 12,
+        "elapsed_seconds": 723.24,
+        "redis_nodes_passed": 15,
+        "failed_node": "tests/integration/test_phase7_owner_lifecycle.py::test_direct_uvicorn_conflicting_owner_fails_lifespan[workers]",
+        "message": "Disposable Uvicorn probe did not shut down normally; 20-second subprocess wait timed out"
+      }
+    },
+    "postgres": {
+      "job": 150685287468,
+      "passed": 23
+    },
+    "package": {
+      "run": 48991012496,
+      "applicable_jobs_passed": 5
+    },
+    "actual_upgrade": {
+      "run": 48991006087,
+      "jobs_passed": 3
+    },
+    "coordinated_recovery": {
+      "run": 48991005946,
+      "jobs_passed": 2
+    },
+    "actual_crash": {
+      "run": 48991006026,
+      "jobs_passed": 1
+    }
+  },
+  "red_evidence": {
+    "job_id": "b4fe87aa724c435699cd8a7faa2f70b5",
+    "exit_code": 1,
+    "failed": 7,
+    "passed": 1,
+    "nodes": [
+      "test_expansion_cache_hit_and_miss_logs_no_raw_query",
+      "test_expansion_error_does_not_expose_provider_payload",
+      "test_expansion_zero_capacity_disables_cache",
+      "test_expansion_cache_defensive_copy",
+      "test_expansion_cache_identity_includes_configuration",
+      "test_expansion_cache_does_not_cache_fallback",
+      "test_advanced_expansion_cache_profile_and_hashed_keys"
+    ],
+    "note": "The zero-capacity advanced retrieval case initially passed despite swallowing expansion errors; strengthened with assertion that all four intended searches occur."
+  },
+  "green_evidence": {
+    "job_id": "a7f9fbaa311440f2a03e2e68a4926703",
+    "exit_code": 0,
+    "passed": 226,
+    "failed": 0,
+    "skipped": 1,
+    "warnings": 5,
+    "elapsed_seconds": 10.22,
+    "manifest_status": "pass",
+    "before": 491,
+    "after": 499,
+    "added": 8,
+    "removed": 0
+  },
+  "owner_probe": {
+    "original_job_id": "5102a8f8e97648c190488a87082a397a",
+    "exit_code": 0,
+    "passed": 14,
+    "baseline_failure_not_reproduced_locally": true,
+    "updated_job_id": "d7fd701a7f7f4cc5b50b4788bd5faf71",
+    "failed": 0,
+    "skipped": 0,
+    "warnings": 6,
+    "elapsed_seconds": 111.98,
+    "coverage": "branch enabled, XML report",
+    "scope": "test fixture only; normal supported shutdown tests unchanged"
+  },
+  "static_analysis": {
+    "job_id": "ac1c6aa4f4ed4c129b46c39df94298d1",
+    "exit_code": 0,
+    "ruff": "all four changed Python files pass",
+    "mypy": "blocking full project pass, 0 errors",
+    "bandit": {
+      "status": "pass",
+      "high": 0,
+      "medium": 0,
+      "low": 94
+    },
+    "secret_scan": {
+      "status": "pass",
+      "files_scanned": 1109,
+      "findings": 0
+    }
+  },
+  "environment": {
+    "behavior": "Windows Python 3.12.8 isolated archive",
+    "static_and_owner": "WSL Python 3.12.14 isolated archive, real disposable Uvicorn 0.30.1",
+    "paid_api_calls": 0,
+    "local_redis": "not used"
+  },
+  "source_hashes": {
+    "ragbot/rag/retrieve/advanced_retriever.py": "eb161b02e1288d2f729a46955be97c6f7c08f459d060f75b01011fe0850e92e5",
+    "ragbot/rag/retrieve/query_expansion.py": "8ac072a7872b4a19957577fcbed512c0c3b4cfc279ed69876a9d3fcbdc09e80b",
+    "tests/integration/test_phase7_owner_lifecycle.py": "28f9802ff2cd0c28594bcc38e07c93aa4ed2e2cef289a926cd9ab74a5148fb4a",
+    "tests/security/suite_manifest.json": "63bf799babbaf7ed8043fab8b346eb88059c1a675863717b09140922e4db5e84",
+    "tests/security/test_query_expansion_cache_contract.py": "b060ddb8968c35ed82674c4f8a6057d19c8cdbbf67af02c2915b1ada8ca5085a"
+  },
+  "audit": "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md",
+  "limitations": [
+    "Prior-head actual Redis qualification passed but cumulative full CI failed one unsupported multiprocess fixture cleanup. New candidate CI required.",
+    "No claim that prior runner scheduling was reproduced; local original worker probe passed. Stronger test requires distinct PID conflicts and bounded cleanup.",
+    "Expansion values remain query strings in local process memory; no Redis persistence. Native inference resource ownership deferred until P7-04-04.",
+    "No merge, version change, release or G04 promotion."
+  ],
+  "next_action": "Qualify all required CI on the pushed candidate, including 499 mandatory security nodes, actual 15 Redis cases and owner probes; then accept P7-04-03 and resume P7-04-04."
+}

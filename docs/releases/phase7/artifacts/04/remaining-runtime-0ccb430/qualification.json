@@ -1,0 +1,126 @@
+{
+  "task": "P7-04-04",
+  "status": "IN_PROGRESS",
+  "date": "2026-12-12T19:08:37.364973+00:00",
+  "previous_head": "ecfb46e173eb4c03947001e5b4162ec99fb3c7a6",
+  "product_sha": "0ccb430b1922fc31c1affabce319455c10466391",
+  "prior_ci": {
+    "merge_sha": "21f4c8df875fb45183fbd2d6f7e5005cfc3d62ea",
+    "identical_tree": "8fe8469f00548d68973287e3589545dfec1520be",
+    "verification": 49009592912,
+    "jobs_passed": 21,
+    "full": {
+      "3.11": {
+        "job": 150745252869,
+        "passed": 1544,
+        "skipped": 36
+      },
+      "3.12": {
+        "job": 150745252558,
+        "passed": 1544,
+        "skipped": 36
+      }
+    },
+    "security": {
+      "3.11": {
+        "job": 150745252921,
+        "passed": 547
+      },
+      "3.12": {
+        "job": 150745252758,
+        "passed": 547
+      }
+    },
+    "redis_per_full_and_security_lane": 15,
+    "postgres": {
+      "job": 150745252744,
+      "passed": 23
+    },
+    "container": {
+      "job": 150745252733,
+      "status": "success",
+      "liveness": 200,
+      "readiness": 503,
+      "auth": [
+        401,
+        401
+      ],
+      "uid": 10001
+    },
+    "recovery": {
+      "run": 49009586700,
+      "jobs": [
+        150745233496,
+        150745233779
+      ],
+      "passed": 2
+    },
+    "package": 49009592996,
+    "upgrade": 49009586706,
+    "crash": 49009586702,
+    "all_five_success": true
+  },
+  "local": {
+    "red": {
+      "job": "9c7169568bf4445a911fc68c517fac31",
+      "failed": 7
+    },
+    "focused": {
+      "job": "4d2f4960239a4cc7a57867ef3b22cbf3",
+      "exit": 0,
+      "passed": 168,
+      "skipped": 1,
+      "deselected": 1,
+      "warnings": 7,
+      "seconds": 43.87
+    },
+    "wsl": {
+      "job": "84fcaeeab4dc430185d28a56b2af9cc3",
+      "exit": 0,
+      "passed": 40,
+      "warnings": 6,
+      "seconds": 0.68,
+      "mypy": "pass",
+      "bandit": {
+        "high": 0,
+        "medium": 0,
+        "low": 94
+      }
+    },
+    "ruff": "pass",
+    "manifest": {
+      "before": 547,
+      "after": 554,
+      "removed": 0,
+      "status": "pass"
+    },
+    "secret_scan": {
+      "files": 1125,
+      "findings": 0
+    },
+    "note": "One trailing empty line in new validation module removed after testing; behavior unchanged. No paid calls or owner services used."
+  },
+  "assertions": [
+    "Ollama uses configured URL and nonstreaming HTTP request, transport and elapsed deadlines, provider admission and owned connection close; no generation retry.",
+    "Common vector validator used before service, advanced basic and hybrid semantic search; confidence helper rejects missing/invalid vectors and does not invent fallback scores.",
+    "Aggregate bounded_map reserves at most 32 worker slots per loop, max 16 per invocation and 10000 items, drains workers before returning capacity; oversized sequences rejected before processing; streaming iterables may have processed earlier items when limit reached.",
+    "Configured chunk count enforced before provider embedding."
+  ],
+  "limitations": [
+    "Conservative limits not load measured; caller-owned input/result byte sizes and upstream chunk creation not fully bounded by count limits.",
+    "Ollama test uses real HTTPX MockTransport; no real Ollama model/server qualified. Async cancellation does not stop remote provider compute.",
+    "Remaining review of managed request total deadline, hybrid failure fallback, optional model lifecycle and repeated cancellation; P7-04-05 not yet accepted. Exact new head CI required.",
+    "No G04 promotion, merge, version change or release."
+  ],
+  "source_hashes": {
+    "ragbot/rag/embeddings/validation.py": "2b2437f65c6e35aefc92c8bc14412f8a3e37a74ed2ab97fd875ff6a5b24417db",
+    "ragbot/rag/qa/chain.py": "a9131d2e53d03bafe4c01dab29de3940a36485c2cfced5bba6d367cdfdeffea8",
+    "ragbot/rag/retrieve/advanced_retriever.py": "e94bd16ec0d90858cc9fd55836a1a21d2df569e83f2662f7099399d8941b8476",
+    "ragbot/rag/retrieve/hybrid_search.py": "d0775e2f7d7138ea41ffdf106e0e02598f28ecd5911dfcdbead7fdace1177f23",
+    "ragbot/services/rag_service.py": "c58ddd354c0b03669b0f9918c3f7e228572ac029f9000617ed3e768840c1b65b",
+    "ragbot/utils/batch_processor.py": "bd0c7ca23a3c06a61168d5ddbbcb556d6186ab404277b93cef3ac260bc9da5c1",
+    "tests/security/suite_manifest.json": "01127855acc23b56183a1d94a0def52f0a2838ee52ad186a9364a0b0b8904cab",
+    "tests/security/test_remaining_runtime_bounds.py": "a4e0b61cf1f8b506186c5f6e5b4c911d0ab7843dbf6cf15194db228743e48c8c"
+  },
+  "next_action": "Qualify cumulative CI; finish remaining runtime acceptance checks, then P7-04-05 and G04."
+}

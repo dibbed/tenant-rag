@@ -8,10 +8,16 @@ from typing import Any
 import pytest
 
 HEALTHY = '{"status": "healthy"}'
+UNCONFIGURED = json.dumps({
+    "status": "unhealthy",
+    "components": {"rag_service": {"status": "healthy"}, "vector_store": {"status": "healthy"}, "embedder": {"status": "missing"}, "qa_chain": {"status": "missing"}},
+    "issues": ["embedder: missing", "qa_chain: missing"],
+})
 REFUSED = '{"detail": "Authentication required"}'
 GOOD = {
-    ("GET", "/health"): (200, HEALTHY),
-    ("GET", "/api/v1/health"): (200, HEALTHY),
+    ("GET", "/health/live"): (200, '{"status":"alive"}'),
+    ("GET", "/health"): (503, UNCONFIGURED),
+    ("GET", "/api/v1/health"): (503, UNCONFIGURED),
     ("POST", "/api/v1/query"): (401, REFUSED),
     ("POST", "/api/v1/documents/reset"): (401, REFUSED),
 }
@@ -148,7 +154,7 @@ def test_a_container_that_exits_fails_with_its_log_and_is_removed(container_chec
 
 
 def test_a_health_endpoint_that_never_answers_200_times_out(container_check):
-    responses = GOOD | {("GET", "/health"): (503, '{"status": "unhealthy"}')}
+    responses = GOOD | {("GET", "/health/live"): (503, '{"status": "unhealthy"}')}
     docker = FakeDocker(container_check)
     report = _execute(container_check, docker, FakeHttp(container_check, responses))
     assert report["status"] == "fail"
@@ -212,3 +218,30 @@ def test_an_unexpected_error_still_removes_the_container(container_check):
 def test_effective_uid_reads_the_second_field(container_check):
     assert container_check.effective_uid("Name:\tx\nUid:\t1000\t10001\t10001\t10001\n") == 10001
     assert container_check.effective_uid("no uid here") is None
+
+
+def test_default_image_alive_but_unconfigured_readiness_is_explicit(container_check):
+    responses = GOOD | {
+        ("GET", "/health/live"): (200, '{"status":"alive"}'),
+        ("GET", "/health"): (503, UNCONFIGURED),
+        ("GET", "/api/v1/health"): (503, UNCONFIGURED),
+    }
+    report = _execute(container_check, FakeDocker(container_check), FakeHttp(container_check, responses))
+    assert report["status"] == "pass"
+    assert report["details"]["health_status"] == {"/health":"unhealthy","/api/v1/health":"unhealthy"}
+    assert report["details"]["provider_readiness_verified"] is False
+
+@pytest.mark.parametrize("body,status_code", [(HEALTHY, 200), ('{"status":"unhealthy"}', 503)])
+def test_default_image_rejects_false_health_or_unspecified_failure(container_check, body, status_code):
+    responses = GOOD | {("GET", "/health"): (status_code, body)}
+    report = _execute(container_check, FakeDocker(container_check), FakeHttp(container_check, responses))
+    assert report["status"] == "fail"
+    assert report["steps"][-1]["step"] == "health"
+
+def test_default_image_rejects_broken_storage_even_without_provider_keys(container_check):
+    body = json.loads(UNCONFIGURED)
+    body["components"]["vector_store"]["status"] = "unhealthy"
+    responses = GOOD | {("GET", "/health"): (503, json.dumps(body))}
+    report = _execute(container_check, FakeDocker(container_check), FakeHttp(container_check, responses))
+    assert report["status"] == "fail"
+    assert report["steps"][-1]["step"] == "health"

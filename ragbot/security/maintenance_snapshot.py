@@ -13,6 +13,7 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import tempfile
 import time
@@ -131,7 +132,13 @@ def maintenance_fence(data_root: Path, vector_root: Path, *, activating: bool = 
     with ExitStack() as stack:
         for root in sorted(roots):
             lock = root / OWNER_LOCK
-            require(not lock.is_symlink(), "Invalid maintenance lock")
+            try:
+                info = lock.lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                require(stat.S_ISREG(info.st_mode) and info.st_nlink == 1,
+                        "Invalid maintenance lock")
             try:
                 stack.enter_context(FileLock(str(lock), timeout=0))
                 from ragbot.rag.exceptions import TenantStorageError

@@ -1,0 +1,164 @@
+{
+  "candidate_commit": "2f0890c74a267f9ab359c4aa5c5925af90219b80",
+  "previous_head": "123268bed26af90bbbf012bab8a1ccaad1ed149c",
+  "date": "2026-12-12T18:22:55.609989+00:00",
+  "task": "P7-04-04",
+  "status": "IN_PROGRESS",
+  "previous_ci": {
+    "verification_run": 49006133795,
+    "status": "failure",
+    "full": {
+      "python_3_11": {
+        "job": 150734050777,
+        "pass": 1529,
+        "skip": 36
+      },
+      "python_3_12": {
+        "job": 150734050868,
+        "pass": 1529,
+        "skip": 36
+      }
+    },
+    "security": {
+      "python_3_11": {
+        "job": 150734050891,
+        "pass": 536
+      },
+      "python_3_12": {
+        "job": 150734050906,
+        "pass": 536
+      }
+    },
+    "redis_per_lane": 15,
+    "postgres": {
+      "job": 150734050791,
+      "pass": 23
+    },
+    "container": {
+      "job": 150734050557,
+      "status": "failure",
+      "error": "GET /health returned 503 rather than old 200 assumption for unconfigured image"
+    },
+    "recovery": {
+      "run": 49006129378,
+      "status": "failure",
+      "jobs": [
+        150734037719,
+        150734038008
+      ],
+      "error": "Actual health route did not report healthy; model fixture doubles lacked health methods"
+    },
+    "successful_other_workflows": [
+      49006133802,
+      49006129345,
+      49006129437
+    ]
+  },
+  "local": {
+    "red1": {
+      "job": "d1beb48f7019485dad7dddb6fa1d2d67",
+      "failed": 4
+    },
+    "green1": {
+      "job": "3f21470c5efa4a8684fef16fac335807",
+      "pass": 134,
+      "skip": 1,
+      "deselected": 1
+    },
+    "red2": {
+      "job": "3f78468b4b714c3c914311cdf19022ce",
+      "failed": 8
+    },
+    "intermediate": {
+      "job": "26801709e2b64caeb777afda4d3e36d8",
+      "pass": 167,
+      "skip": 1,
+      "deselected": 1,
+      "ruff": "one UP038 corrected"
+    },
+    "green2": {
+      "job": "7b8a2904fa5843e7b26521d981ae6282",
+      "pass": 167,
+      "skip": 1,
+      "deselected": 1,
+      "warnings": 7,
+      "exit": 0,
+      "seconds": 49.24,
+      "note": "before final test-only container storage contract strengthening"
+    },
+    "container_storage_red": {
+      "job": "f24b65c52958422c9a8091dd07312cea",
+      "failed": 1
+    },
+    "final_contract": {
+      "job": "378adb1c73c642c4af6d0586c319f50b",
+      "exit": 0,
+      "container_tests": 16,
+      "real_asgi_no_provider_keys": {
+        "liveness": 200,
+        "readiness": 503,
+        "rag_service": "healthy",
+        "vector_store": "healthy",
+        "embedder": "unhealthy",
+        "qa_chain": "unhealthy",
+        "auth": 401
+      },
+      "recovery_fixture_probes": 2
+    },
+    "manifest": {
+      "before": 536,
+      "after": 547,
+      "added": 11,
+      "removed": 0,
+      "status": "pass"
+    },
+    "static_and_owner": {
+      "job": "a5f5ba44d5714415941e6471f9ecd725",
+      "exit": 0,
+      "mypy": "PASS",
+      "bandit": {
+        "high": 0,
+        "medium": 0,
+        "low": 94
+      },
+      "ruff": "PASS",
+      "owner_tests": 14,
+      "warnings": 6,
+      "seconds": 61.71
+    },
+    "secret_scan": {
+      "status": "pass",
+      "files": 1121,
+      "findings": 0
+    },
+    "source_hashes": {
+      "Dockerfile": "2990fff256f3887ac4242969871fd344d6528c7d71db6cc8abbffce0877efb9a",
+      "ragbot/api/routes/documents.py": "89ea6ec460671085031928366949faf3082d5c592a7fe2589306dae2057e3482",
+      "ragbot/services/integration_service.py": "b6320c3cdbe7f485bd1c1b44651e8b8cb2ea8f87632edb02a012d574ab7b381c",
+      "ragbot/services/rag_service.py": "85564366f4c936f4f4f285290cae660430984e09bba3174b59e839fa7bc8ec1e",
+      "ragbot/utils/async_processor.py": "f7f4a8c4d90e6a979318229c74a4a9cd11f628ed09b1c95ec053235030f0370e",
+      "ragbot/utils/native_inference.py": "5f08244573eed88fa22497edec41a031bce78cba1732041a7ad5303fce81bf55",
+      "scripts/verification/container_check.py": "885c33b72a4d57a51890935c02d2a725b572aee74072a392a241d97998f12d9f",
+      "scripts/verification/phase7/verify_recovery_http.py": "5c738ccac7438954b2687f81ada9b9862b9c5475bcf92c029165268b3d67749a",
+      "tests/security/suite_manifest.json": "2191176803df891a43f7536c931bf951834fadf511e3184feedfdf89e06d60e9",
+      "tests/security/test_runtime_admission_shutdown.py": "559f1d48a7f503dc78ae1c78df870e4636c66d3d7da625185bb89e9d8e2661d2",
+      "tests/verification/test_container_check.py": "289c97cf8138717b460531a3f44c043c067997c8f9699dd45b1949372ac74f72"
+    }
+  },
+  "assertions": [
+    "Default image smoke distinguishes liveness from model readiness, insists on healthy store and orchestrator, unavailable models, 401 auth and non-root UID. Rejects false healthy, unspecified 503 and broken storage.",
+    "Recovery fixture checks actual synthetic embeddings and QA answer/abstention, retains actual healthy HTTP route and all four required probes plus existing tenant/citation/auth checks.",
+    "Shutdown rejects new readiness/admission and waits admitted readiness probe before closing dependencies.",
+    "Service embedding failures preserve overload/timeout/provider classification; reject malformed/nonfinite/misaligned/nonzero-invalid vectors; ingest propagates typed failure after previous compensation and HTTP maps 503/504.",
+    "Local vector-store search bounded to one attempt; storage fence errors not blindly retried.",
+    "AsyncProcessor executor submission bounded by max_workers active and max_workers waiting; native permit survives caller cancellation; pool drained before close."
+  ],
+  "limitations": [
+    "P7-04-04 remains IN_PROGRESS. Prior CI 123268b failed Container Build Check and both coordinated recovery jobs; actual new-head CI required.",
+    "Credential-free Docker healthcheck intentionally changed from readiness to liveness; default smoke now proves alive + explicit unready models with healthy store/orchestrator, not serving model readiness. Actual Docker and PostgreSQL recovery not executed locally.",
+    "Local real model ingest/query test remains excluded from focused offline test only, retained in CI. Prior baseline reproduced missing HF model; local provider probe fixture checks are synthetic.",
+    "Remaining P7-04-04: Ollama transport uses unbounded SDK default and ignores configured base URL; advanced/hybrid embedding validation and total retrieval/deadline audit; synchronous model/dimension paths, input chunk and aggregate batch-memory bounds; startup/shutdown edge review. Native cancellation does not stop noncooperative work.",
+    "P7-04-05 observability and failure classification remain pending; no G04 promotion, merge, release or version change."
+  ],
+  "next_action": "Qualify actual container and coordinated PostgreSQL recovery on exact new head; complete remaining P7-04-04 before P7-04-05. G04 ACTIVE."
+}

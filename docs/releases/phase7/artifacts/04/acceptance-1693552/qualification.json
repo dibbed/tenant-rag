@@ -1,0 +1,147 @@
+{
+  "gate": "G04",
+  "status": "PASSED",
+  "date": "2026-12-12T21:35:07.448626+00:00",
+  "qualified_head": "1693552fdb67dd6fc810c0bedc723539ab98ecb5",
+  "product_sha": "d6fe9841cfef61856ee452c762e5b1796a474b95",
+  "base_sha": "fef5c95831cf4cb4fc62551e259b785e5311fbdc",
+  "tested_pr_merge_sha": "c051938d4f5112af1f81d5dbcfb5aed6cdc480c0",
+  "identical_tree": "98059913bbd0da314bafd07a94e0847d8c83cff9",
+  "ci": {
+    "verification": {
+      "run": 49027893416,
+      "jobs_passed": 21,
+      "summary_job": 150808199106,
+      "full": {
+        "3.11": {
+          "job": 150804661767,
+          "passed": 1569,
+          "skipped": 36,
+          "failed": 0,
+          "warnings": 10,
+          "seconds": 339.72
+        },
+        "3.12": {
+          "job": 150804661707,
+          "passed": 1569,
+          "skipped": 36,
+          "failed": 0,
+          "warnings": 12,
+          "seconds": 575.17
+        }
+      },
+      "security": {
+        "3.11": {
+          "job": 150804661725,
+          "passed": 572,
+          "warnings": 8,
+          "seconds": 33.72
+        },
+        "3.12": {
+          "job": 150804661582,
+          "passed": 572,
+          "warnings": 10,
+          "seconds": 50.01
+        }
+      },
+      "real_redis_per_full_and_security_lane": 15,
+      "postgres": {
+        "job": 150804661622,
+        "passed": 23
+      },
+      "container": {
+        "job": 150804661436,
+        "liveness": 200,
+        "readiness": 503,
+        "anonymous_auth": [
+          401,
+          401
+        ],
+        "uid": 10001
+      },
+      "static": {
+        "ruff": 150804661675,
+        "mypy": 150804661790,
+        "bandit": 150804661645
+      },
+      "all_success": true
+    },
+    "package": {
+      "run": 49027893411,
+      "passed": 5,
+      "skipped_expected_release_jobs": 2
+    },
+    "upgrade": {
+      "run": 49027888973,
+      "passed": 3
+    },
+    "mutation_crash": {
+      "run": 49027889022,
+      "passed": 1
+    },
+    "coordinated_recovery": {
+      "run": 49027888928,
+      "passed": 2
+    },
+    "all_five_success": true
+  },
+  "manifest": {
+    "final": 572,
+    "preserved_prior_nodes": true
+  },
+  "previous_failures_requalified": {
+    "archived_probe_ruff": {
+      "run": 49023859873,
+      "corrected_in": "d7c2f2fdefa6887e7ad092416264eef5255440e5"
+    },
+    "observability_full_suite": {
+      "run": 49024485108,
+      "failed_each_python": 2,
+      "corrected_in": "d6fe9841cfef61856ee452c762e5b1796a474b95",
+      "both_regression_nodes_passed_each_python": true
+    }
+  },
+  "prior_task_evidence": {
+    "P7-04-01": [
+      "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
+      "OWNER_LIFECYCLE_AUDIT.md",
+      "artifacts/04/owner-ci-regression-7e125a6/qualification.json",
+      "artifacts/04/owner-acceptance-41ccb60/qualification.json"
+    ],
+    "P7-04-02": [
+      "artifacts/04/mutation-ordering-3f18656/qualification.json",
+      "MUTATION_ORDERING_AUDIT.md",
+      "artifacts/04/mutation-acceptance-cf6cf68/qualification.json"
+    ],
+    "P7-04-03": [
+      "artifacts/04/cache-contract-d618e32/qualification.json",
+      "artifacts/04/cache-bounds-d97b108/qualification.json",
+      "CACHE_CONTRACT_AUDIT.md",
+      "artifacts/04/cache-requalification-531f84c/qualification.json",
+      "artifacts/04/cache-expansion-d287fa2/qualification.json",
+      "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md",
+      "artifacts/04/cache-acceptance-244c170/qualification.json"
+    ],
+    "P7-04-04": [
+      "artifacts/04/health-probe-bounds/qualification.json",
+      "artifacts/04/native-bounds-5a3ad2f/qualification.json",
+      "artifacts/04/provider-batch-29ed067/qualification.json",
+      "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
+      "artifacts/04/readiness-runtime-2f0890c/qualification.json",
+      "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md",
+      "artifacts/04/remaining-runtime-0ccb430/qualification.json",
+      "artifacts/04/query-budget-d483920/qualification.json",
+      "artifacts/04/runtime-acceptance-8d72cb1/qualification.json",
+      "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py.txt",
+      "artifacts/04/runtime-acceptance-8d72cb1/verify_repeated_cancel.py",
+      "artifacts/04/runtime-acceptance-8d72cb1/script-lint-requalification.json"
+    ],
+    "P7-04-05": [
+      "artifacts/04/observability-4e49fe9/qualification.json",
+      "CONCURRENCY_AND_FAILURES.md",
+      "artifacts/04/observability-regression-d6fe984/qualification.json"
+    ]
+  },
+  "scope": "Scoped single-owner managed runtime only; no distributed guarantee, real-model quality, load/soak or release qualification. Conservative limits, cooperative deadlines, documented dependency degradation and native/remote completion limitations.",
+  "decision": "All five stage tasks verified. G04 PASSED. No version bump or release authorization. Stage 05 is eligible but not started. Any subsequent evidence-only commit must preserve executable tree and test configuration."
+}
