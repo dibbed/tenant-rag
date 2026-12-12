@@ -852,3 +852,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [MUTATION_ORDERING_AUDIT.md](MUTATION_ORDERING_AUDIT.md) SHA-256 `f5582fc87f35577821c511facaabe9c227cf3f2cdf7e880b919799844604546c`
 
 - [qualification.json](artifacts/04/mutation-acceptance-cf6cf68/qualification.json) SHA-256 `2d452a3bfb10544ba09c0240f71c73b0dcd5dc03a83512a291649fbf5886d77b`
+
+- [qualification.json](artifacts/04/cache-contract-d618e32/qualification.json) SHA-256 `af9007cfd39a98fb95cfea9edd3e73f6ecefbeee64fcb8638591608280eebe58`
+
+- [CACHE_CONTRACT_AUDIT.md](CACHE_CONTRACT_AUDIT.md) SHA-256 `90324137f3e9941abc1f5c174bda778eb9e4fe70682b4dad233988cecbd6ae7b`

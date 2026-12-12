@@ -2572,17 +2572,58 @@
           "status": "IN_PROGRESS",
           "description": "Cache key identity and invalidation under failures",
           "scope": "Cache key identity and invalidation under failures",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
-          "commands": [],
-          "assertions": [],
-          "limitations": [],
-          "commit_sha": null,
+          "files_read": [
+            "ragbot/services/rag_service.py",
+            "ragbot/caching/cache_manager.py",
+            "ragbot/caching/semantic_cache.py",
+            "ragbot/caching/memory_cache.py",
+            "ragbot/caching/adaptive_cache.py",
+            "ragbot/caching/redis_cache.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "tests/evaluation/test_experimental_production_fusion.py",
+            "tests/unit/test_performance_benchmarks.py",
+            "tests/security/suite_manifest.json"
+          ],
+          "files_changed": [
+            "ragbot/caching/adaptive_cache.py",
+            "ragbot/caching/cache_manager.py",
+            "ragbot/caching/memory_cache.py",
+            "ragbot/caching/redis_cache.py",
+            "ragbot/caching/semantic_cache.py",
+            "ragbot/services/rag_service.py",
+            "tests/evaluation/test_experimental_production_fusion.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "tests/security/suite_manifest.json",
+            "tests/unit/test_performance_benchmarks.py"
+          ],
+          "red_evidence": "artifacts/04/cache-contract-d618e32/qualification.json",
+          "green_evidence": "artifacts/04/cache-contract-d618e32/qualification.json",
+          "commands": [
+            "isolated WSL pytest focused 128 nodes",
+            "Ruff changed files",
+            "MyPy blocking",
+            "Bandit blocking",
+            "security --update-manifest; --check-manifest",
+            "secret_scan.py"
+          ],
+          "assertions": [
+            "22 baseline red cases; final 128/128 pass, 0 skipped; 452 manifest nodes, all previous 430 preserved; exact 10 source hashes; 1100 files zero secret findings."
+          ],
+          "limitations": [
+            "P7-04-03 remains IN_PROGRESS; exact-head cumulative CI, actual Redis failure matrix, and remaining cache audit work are not certified.",
+            "No redis-server or Docker executable found on the isolated WSL path; owner service was not used. Prior nine real Redis tests passed on cf6cf68, not this new code.",
+            "Shared exact-query helpers are not the live API answer path; local failed-invalidation set is not distributed fencing. No distributed stale-writer guarantee.",
+            "Remaining audit: full live/helper cache inventory including reranker, bounded telemetry and import paths, cache invalidation observability, actual timeout/disconnect/reconnect/cross-process late-write tests.",
+            "128 focused tests used Python 3.12.14, SQLite, real isolated FAISS and synthetic model/accounting; no paid provider calls. Seven deprecation warnings. Manifest collection is not execution of all 452 tests.",
+            "Bandit passes its blocking threshold, with 94 low-severity findings; not a claim of zero findings. G04 remains open; no merge or release."
+          ],
+          "commit_sha": "d618e32091e706eb169ebb221a2ef0a2b6d845c5",
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Audit live cache identity and helper usage; reproduce and fix cache payload and identity/bounds/lifecycle defects; execute isolated real Redis failure matrix before closing.",
+          "artifacts": [
+            "artifacts/04/cache-contract-d618e32/qualification.json",
+            "CACHE_CONTRACT_AUDIT.md"
+          ],
+          "next_action": "Finish live/helper cache inventory, bounded telemetry/import and invalidation reporting; qualify disposable real Redis failure matrix and exact-head cumulative CI; do not start P7-04-04 before P7-04-03 acceptance.",
           "depends_on": "P7-04-02"
         },
         {
