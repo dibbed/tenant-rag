@@ -855,8 +855,12 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 
 - [qualification.json](artifacts/04/cache-contract-d618e32/qualification.json) SHA-256 `af9007cfd39a98fb95cfea9edd3e73f6ecefbeee64fcb8638591608280eebe58`
 
-- [CACHE_CONTRACT_AUDIT.md](CACHE_CONTRACT_AUDIT.md) SHA-256 `90324137f3e9941abc1f5c174bda778eb9e4fe70682b4dad233988cecbd6ae7b`
+- [CACHE_CONTRACT_AUDIT.md](artifacts/04/cache-contract-d618e32/CACHE_CONTRACT_AUDIT.md) SHA-256 `90324137f3e9941abc1f5c174bda778eb9e4fe70682b4dad233988cecbd6ae7b`
 
 - [qualification.json](artifacts/04/cache-bounds-d97b108/qualification.json) SHA-256 `51e1412514505685bebf9af6d5258298612c46af86a6121668f31b732169d2b1`
 
 - [CACHE_CONTRACT_AUDIT.md](CACHE_CONTRACT_AUDIT.md) SHA-256 `1df25da6ac2b9eedd1f52b5b69facee78abc1b8540acba5fb1e6cc95cccfaea7`
+
+- [qualification.json](artifacts/04/health-probe-bounds/qualification.json) SHA-256 `7bdf8fdbbe9803817d9635ab0f14bc9ab68d64741806ee1d47a6d244af408642`
+
+- [qualification.json](artifacts/04/cache-requalification-531f84c/qualification.json) SHA-256 `e2672c8c93837816cb0382747496b2d5e4e71865221c23e4e16fae04cf01f95a`

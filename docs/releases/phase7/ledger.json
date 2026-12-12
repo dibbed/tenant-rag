@@ -2569,7 +2569,7 @@
         },
         {
           "id": "P7-04-03",
-          "status": "FIXED_VERIFIED",
+          "status": "IN_PROGRESS",
           "description": "Cache key identity and invalidation under failures",
           "scope": "Cache key identity and invalidation under failures",
           "files_read": [
@@ -2585,25 +2585,26 @@
             "tests/security/suite_manifest.json"
           ],
           "files_changed": [
+            "docs/redis_keys.md",
+            "ragbot/api/routes/documents.py",
+            "ragbot/caching/README.md",
             "ragbot/caching/adaptive_cache.py",
             "ragbot/caching/cache_manager.py",
             "ragbot/caching/memory_cache.py",
             "ragbot/caching/redis_cache.py",
             "ragbot/caching/semantic_cache.py",
-            "ragbot/caching/README.md",
             "ragbot/outputs/metrics.py",
             "ragbot/services/rag_service.py",
-            "docs/redis_keys.md",
             "tests/evaluation/test_experimental_production_fusion.py",
             "tests/integration/test_live_redis_research.py",
             "tests/integration/test_phase7_mutation_fence.py",
-            "tests/security/test_cache_bounds_and_import.py",
             "tests/security/suite_manifest.json",
+            "tests/security/test_cache_bounds_and_import.py",
             "tests/unit/test_monitoring_metrics.py",
             "tests/unit/test_performance_benchmarks.py"
           ],
-          "red_evidence": "artifacts/04/cache-bounds-d97b108/qualification.json",
-          "green_evidence": "artifacts/04/cache-bounds-d97b108/qualification.json",
+          "red_evidence": "artifacts/04/cache-requalification-531f84c/qualification.json",
+          "green_evidence": "artifacts/04/cache-requalification-531f84c/qualification.json",
           "commands": [
             "isolated WSL pytest focused 128 nodes",
             "Ruff changed files",
@@ -2617,16 +2618,18 @@
             "Nine-row source-verified cache inventory distinguishes live, helper-only and unused caches with identity, scope, TTL, bound, invalidation, failure and cancellation behaviour.",
             "Cache analytics bounded to 1000 events, 1000 query digests and 1000 scores; raw query text is replaced by a SHA-256 digest and length in records and debug logs. Red: 16000 history records after 4000 queries; 8/10 new regressions failed on the base product.",
             "Snapshot import validates every field, rebuilds identity from content and refuses a snapshot over capacity; a full clear drops the embedding and chunk namespaces plus the exact-query index.",
-            "Exact-head CI 21/21 success at c014854 with real redis:7-alpine and postgres:17 services; 1465 passed, 36 registered skips, 0 failed on Python 3.12; security suite manifest 462 nodes with 10 added and 0 removed."
+            "Exact-head CI 21/21 success at c014854 with real redis:7-alpine and postgres:17 services; 1465 passed, 36 registered skips, 0 failed on Python 3.12; security suite manifest 462 nodes with 10 added and 0 removed.",
+            "Reopened: 10 reproduced failures; 221+1 focused passes, 1 registered skip; 491 manifest nodes, all 465 retained; exact candidate source and manifest verified; Ruff/MyPy/Bandit and secret scan pass."
           ],
           "limitations": [
             "Local real Redis and Docker remain unavailable; the new clear() regression and the Redis failure matrix ran only in the CI service container with UUID-scoped synthetic keys.",
             "Shared exact-query helpers are not the live API answer path; local failed-invalidation set and semantic epochs are per-process. No distributed stale-writer guarantee is claimed.",
             "The reranker and query expansion caches keep raw query text in bounded in-process keys; accepted and documented, not changed in this task.",
             "Local focused tests used Python 3.12.8 on Windows with SQLite and synthetic model doubles; no paid provider call and no performance number claimed.",
-            "Bandit passes its blocking threshold with 94 low-severity findings; not a claim of zero findings. G04 remains ACTIVE; no merge or release."
+            "Bandit passes its blocking threshold with 94 low-severity findings; not a claim of zero findings. G04 remains ACTIVE; no merge or release.",
+            "Prior exact-head CI success did not prove the missing actual transport/late-write cases or new reproduced defects. Prior acceptance superseded; 15 actual Redis cases are collected and required on new CI, not yet passed."
           ],
-          "commit_sha": "c014854fbc96707e723152958ba80fb9e45f52fe",
+          "commit_sha": "531f84c5823b588706943b79a43230c144e20b82",
           "ci_run_ids": [
             48974660391,
             48974656312,
@@ -2637,14 +2640,15 @@
           "artifacts": [
             "artifacts/04/cache-contract-d618e32/qualification.json",
             "artifacts/04/cache-bounds-d97b108/qualification.json",
-            "CACHE_CONTRACT_AUDIT.md"
+            "CACHE_CONTRACT_AUDIT.md",
+            "artifacts/04/cache-requalification-531f84c/qualification.json"
           ],
-          "next_action": "Closed at the cache contract boundary; P7-04-04 bound inference, timeouts, admission and shutdown is next. G04 stays ACTIVE.",
+          "next_action": "Qualify exact-head cumulative CI and actual Redis matrix; resolve any failure before P7-04-03 closure or resuming P7-04-04.",
           "depends_on": "P7-04-02"
         },
         {
           "id": "P7-04-04",
-          "status": "IN_PROGRESS",
+          "status": "TODO",
           "description": "Bound inference, timeouts, admission and shutdown",
           "scope": "Bound inference, timeouts, admission and shutdown",
           "files_read": [
@@ -2680,7 +2684,8 @@
           ],
           "limitations": [
             "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
-            "Probe evidence uses deterministic doubles and a recorder logger; no real Telegram or provider call was made."
+            "Probe evidence uses deterministic doubles and a recorder logger; no real Telegram or provider call was made.",
+            "Previously completed health-probe checkpoint preserved; further work paused pending requalification of P7-04-03."
           ],
           "commit_sha": "fa36a50da4b84934cee593ca9273b1630a683b65",
           "ci_run_ids": [
@@ -2689,7 +2694,7 @@
           "artifacts": [
             "artifacts/04/health-probe-bounds/qualification.json"
           ],
-          "next_action": "Trace every task, thread, executor, batch and provider request site; bound admission, provider timeout, retry budget and shutdown ordering with barrier-based race tests.",
+          "next_action": "Resume existing health-probe-qualified bounded inference work only after P7-04-03 requalification.",
           "depends_on": "P7-04-03"
         },
         {
@@ -2717,7 +2722,8 @@
       "evidence_refs": [
         "artifacts/04/owner-lifecycle-65db6a5/qualification.json",
         "OWNER_LIFECYCLE_AUDIT.md",
-        "artifacts/04/owner-ci-regression-7e125a6/qualification.json"
+        "artifacts/04/owner-ci-regression-7e125a6/qualification.json",
+        "artifacts/04/cache-requalification-531f84c/qualification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -2746,6 +2752,10 @@
         {
           "date": "2026-12-12T16:30:00.000000+00:00",
           "decision": "P7-04-03 FIXED_VERIFIED at c014854fbc96707e723152958ba80fb9e45f52fe; PR #24 merge tree identical at 99a8a16f. Exact-head CI 21/21 including both real Redis lanes; cache inventory complete; bounded telemetry, validated snapshot import and owned-prefix clear fixed with 10 new manifest regressions. G04 remains ACTIVE; P7-04-04 next."
+        },
+        {
+          "date": "2026-12-12T15:22:01.954227+00:00",
+          "decision": "Reopened P7-04-03 after ten concrete defects and incomplete real Redis fault matrix; preserved P7-04-04 health work but paused next task. G04 remains ACTIVE. Candidate 531f84c5823b588706943b79a43230c144e20b82 requires exact-head CI."
         }
       ]
     },

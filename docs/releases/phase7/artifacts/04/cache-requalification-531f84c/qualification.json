@@ -1,0 +1,133 @@
+{
+  "task": "P7-04-03",
+  "status": "IN_PROGRESS",
+  "date": "2026-12-12T15:22:01.954227+00:00",
+  "base_sha": "66a7e71fd930798ba02d16ed743296b552f8fc72",
+  "product_sha": "531f84c5823b588706943b79a43230c144e20b82",
+  "prior_acceptance": "7bb2232; superseded by reopened task after ten reproduced failures and incomplete actual Redis fault matrix evidence",
+  "environment": {
+    "os": "Windows isolated git archive",
+    "python": "3.12.8",
+    "database": "SQLite test environment",
+    "models": "deterministic fixtures/offline",
+    "paid_api_calls": 0,
+    "local_redis": "not available in isolated environment"
+  },
+  "red_evidence": [
+    {
+      "job_id": "3484417ae9374bdfad9a1342148bac5c",
+      "exit_code": 1,
+      "failed": 6,
+      "passed": 0,
+      "nodes": [
+        "test_import_combined_capacity",
+        "test_import_detaches_nested_input",
+        "test_import_invalid_stats_is_atomic",
+        "test_import_invalid_access_count_is_atomic",
+        "test_cache_publication_does_not_cross_local_invalidation",
+        "test_incompatible_embedding_dimensions_are_cache_miss"
+      ]
+    },
+    {
+      "job_id": "6b7f6748b7884a09a9e973f96fa8923f",
+      "exit_code": 1,
+      "failed": 4,
+      "passed": 1,
+      "nodes": [
+        "test_global_clear_reports_unavailable_shared_backend",
+        "test_failed_tenant_bookkeeping_is_bounded_and_fail_closed",
+        "test_global_clear_serializes_with_helper_write",
+        "test_reset_reports_incomplete_cache_invalidation[tenant]"
+      ]
+    }
+  ],
+  "green_evidence": [
+    {
+      "job_id": "41d62ea9e21a446ea6f6deacfd47eae4",
+      "passed": 184,
+      "failed": 0,
+      "skipped": 1,
+      "note": "Behavioral tests green; first Ruff run rejected two unused test parameters, corrected subsequently."
+    },
+    {
+      "job_id": "1802024e8ee94bff9e15f1bd05794796",
+      "passed": 221,
+      "failed": 0,
+      "skipped": 1,
+      "warnings": 6,
+      "additional_api_reset_test_passed": 1,
+      "note": "All test and static subcommands finished successfully; parent job cancelled during redundant manifest collection (exit 1). Manifest rerun succeeded separately."
+    },
+    {
+      "job_id": "d7af88c0cc6f44bcab3b29269edf79b5",
+      "exit_code": 0,
+      "manifest_status": "pass",
+      "old_nodes": 465,
+      "new_nodes": 491,
+      "removed": 0,
+      "new_local_nodes": 11,
+      "new_live_redis_test_nodes": 5,
+      "previous_live_redis_nodes_now_mandatory": 10
+    }
+  ],
+  "static_analysis": {
+    "ruff": "pass all eight changed Python files",
+    "mypy": "Success: no issues found in 5 source files",
+    "bandit": {
+      "status": "pass",
+      "high": 0,
+      "medium": 0,
+      "low": 94
+    },
+    "secret_scan": {
+      "status": "pass",
+      "files_scanned": 1106,
+      "findings": 0
+    }
+  },
+  "commands": [
+    "pytest focused cache bounds, cache version, semantic cache, mutation fence, monitoring, lifecycle, eval gate, benchmarks and phase4_1 security hardening",
+    "pytest tests/api/test_api.py -k reset_store_success",
+    "pytest tests/integration/test_live_redis_research.py --collect-only",
+    "ruff check eight changed Python files",
+    "mypy five changed product modules --ignore-missing-imports",
+    "static_analysis.py bandit --mode blocking",
+    "run_suite.py security --update-manifest; --check-manifest",
+    "secret_scan.py --root ."
+  ],
+  "source_hashes": {
+    "docs/redis_keys.md": "cf2a8de3d35c58cb13efd7886d39fdec7e702fe6f476b7f481020971f1e530de",
+    "ragbot/api/routes/documents.py": "f2ffff244d0899aedc4aa9e46ea316e96a52fcaec9f9ad93cad893ac0acac516",
+    "ragbot/caching/README.md": "507ea1afeea48730d39172e1cb0aad0af2f53f856d3a1ce18a21964d9dd27030",
+    "ragbot/caching/adaptive_cache.py": "3af4b6e32cbdd7f460bb01cb3c3ad1d671234806de03fb403d529aa4e70dce47",
+    "ragbot/caching/cache_manager.py": "13f6d553edc1cf9dc6b5a0d30a488ad8097b6008750a9a5e902794ae8dfa477e",
+    "ragbot/caching/semantic_cache.py": "8ede84fa76875f0ac77fc94b5bd3f0bcc5b730b5767dcaf54bc0e04ccfc4ed8b",
+    "ragbot/services/rag_service.py": "fa7da628a6f633236ae645e40019a0d5ffda89eb249be8359cdfebc367a479f1",
+    "tests/integration/test_live_redis_research.py": "a277ad87b4deaed820d929d7a17ba505968c012b8e15e41a1f3b35ce46a7fc43",
+    "tests/integration/test_phase7_mutation_fence.py": "d8424b13d5586b6763e28eeb45f53b53a49fd3ace593d17bb59f63aa42b564f9",
+    "tests/security/suite_manifest.json": "de05fee58557e9093a222477a869ecbd879914103dc045f695b8104f1ecdfa14",
+    "tests/security/test_cache_bounds_and_import.py": "f4fc39503aa71181abc3a67696c5ca937ab4fc99e83c82ee9903d8365d2192f7"
+  },
+  "actual_redis_matrix": {
+    "collected": 15,
+    "executed_locally": 0,
+    "status": "PENDING_CI",
+    "coverage_added": [
+      "actual TCP disconnect mid-read and reconnect",
+      "socket timeout with real server reply paused",
+      "actual failed namespace invalidation and retry",
+      "cancel manager startup on held Redis handshake",
+      "unavailable startup followed by real transport recovery",
+      "same-manager write/clear over real transport",
+      "invalid boolean envelope version",
+      "late write from independent process documents unsupported distributed helper consistency"
+    ]
+  },
+  "limitations": [
+    "New real Redis cases are collected, not yet executed. CI redis:7-alpine required, all 15 now mandatory in security manifest. No owner Redis connection or flush.",
+    "Single-owner live answer cache remains disabled when Redis is configured. Exact helper is experimental; cross-process old-writer rejection is not claimed.",
+    "Import is a trusted research/operator helper, not a serving API. Local epoch fence guards publication during await, not a proof of corpus ownership for imported data.",
+    "One registered local skip. No stable version bump, merge or release. P7-04-04 health-probe evidence retained but task blocked by reopened prerequisite."
+  ],
+  "next_action": "Qualify exact-head cumulative CI and actual Redis matrix; resolve any failure before P7-04-03 closure or resuming P7-04-04."
+}
