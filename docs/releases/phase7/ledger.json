@@ -2677,6 +2677,7 @@
           "description": "Bound inference, timeouts, admission and shutdown",
           "scope": "Bound inference, timeouts, admission and shutdown",
           "files_read": [
+            "Dockerfile",
             "ragbot/api/app.py",
             "ragbot/api/routes/documents.py",
             "ragbot/api/routes/health.py",
@@ -2691,6 +2692,7 @@
             "ragbot/rag/exceptions.py",
             "ragbot/rag/qa/chain.py",
             "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/rag/retrieve/hybrid_search.py",
             "ragbot/rag/retrieve/query_expansion.py",
             "ragbot/rag/retrieve/reranker.py",
             "ragbot/rag/store/faiss_store.py",
@@ -2701,15 +2703,19 @@
             "ragbot/utils/batch_processor.py",
             "ragbot/utils/native_inference.py",
             "ragbot/utils/runtime_admission.py",
+            "scripts/verification/container_check.py",
+            "scripts/verification/phase7/verify_recovery_http.py",
             "tests/api/test_api.py",
             "tests/evaluation/test_cross_tenant_rerank_runtime.py",
             "tests/integration/test_phase7_mutation_fence.py",
             "tests/security/suite_manifest.json",
             "tests/security/test_runtime_admission_shutdown.py",
             "tests/unit/test_embeddings_openai.py",
-            "tests/unit/test_performance_integration.py"
+            "tests/unit/test_performance_integration.py",
+            "tests/verification/test_container_check.py"
           ],
           "files_changed": [
+            "Dockerfile",
             "ragbot/api/app.py",
             "ragbot/api/routes/documents.py",
             "ragbot/api/routes/health.py",
@@ -2729,6 +2735,8 @@
             "ragbot/utils/batch_processor.py",
             "ragbot/utils/native_inference.py",
             "ragbot/utils/runtime_admission.py",
+            "scripts/verification/container_check.py",
+            "scripts/verification/phase7/verify_recovery_http.py",
             "tests/api/test_api.py",
             "tests/evaluation/test_cross_tenant_rerank_runtime.py",
             "tests/security/suite_manifest.json",
@@ -2736,10 +2744,11 @@
             "tests/security/test_health_probe_bounds.py",
             "tests/security/test_native_inference_bounds.py",
             "tests/security/test_provider_budget.py",
-            "tests/security/test_runtime_admission_shutdown.py"
+            "tests/security/test_runtime_admission_shutdown.py",
+            "tests/verification/test_container_check.py"
           ],
-          "red_evidence": "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
-          "green_evidence": "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
+          "red_evidence": "artifacts/04/readiness-runtime-2f0890c/qualification.json",
+          "green_evidence": "artifacts/04/readiness-runtime-2f0890c/qualification.json",
           "commands": [
             "pytest tests/security/test_health_probe_bounds.py (red then green)",
             "pytest tests/unit tests/integration -k health",
@@ -2748,7 +2757,8 @@
             "security --update-manifest",
             "isolated native thread barrier red/green; focused reranker, query expansion, mutation and lifecycle pytest 92 pass/1 skip; security manifest update/check; Ruff; full blocking MyPy/Bandit; secret scan and staged digest verification",
             "isolated actual SDK MockTransport provider deadline/retry regressions and lazy batch worker red/green; 181 pass/1 skip; official security manifest update/check; Ruff, blocking MyPy/Bandit, secret scan and staged digest verification",
-            "Admission/shutdown red/green, focused 218 pass/1 skip/1 offline deselection, final 18 security and 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes."
+            "Admission/shutdown red/green, focused 218 pass/1 skip/1 offline deselection, final 18 security and 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes.",
+            "Readiness and remaining runtime red/green: 4 + 8 + 1 red; 167 focused pass/1 skip/1 offline deselection; final 16 container checks + actual ASGI liveness/readiness/auth and 2 recovery fixture probes, 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes."
           ],
           "assertions": [
             "The reachable Telegram probe no longer owns a thread pool per call: three probes construct at most one pool.",
@@ -2761,7 +2771,13 @@
             "Integration drains owned dependencies before shutdown; ASGI shields cleanup and retains owner through cancellation; close-once clients.",
             "QA error dictionaries and complete retrieval failure do not become successful results; query overload 503 and timeout 504; selected error logs redacted.",
             "Required readiness probes use bounded elapsed budget and fixed categories; separate cheap liveness; missing required managed component fatal at startup.",
-            "Optional retriever models lazy load via native gate; HF provider construction offloaded; ST cache 1024 bounded with SHA256 keys and defensive copies."
+            "Optional retriever models lazy load via native gate; HF provider construction offloaded; ST cache 1024 bounded with SHA256 keys and defensive copies.",
+            "Default image smoke distinguishes liveness from model readiness, insists on healthy store and orchestrator, unavailable models, 401 auth and non-root UID. Rejects false healthy, unspecified 503 and broken storage.",
+            "Recovery fixture checks actual synthetic embeddings and QA answer/abstention, retains actual healthy HTTP route and all four required probes plus existing tenant/citation/auth checks.",
+            "Shutdown rejects new readiness/admission and waits admitted readiness probe before closing dependencies.",
+            "Service embedding failures preserve overload/timeout/provider classification; reject malformed/nonfinite/misaligned/nonzero-invalid vectors; ingest propagates typed failure after previous compensation and HTTP maps 503/504.",
+            "Local vector-store search bounded to one attempt; storage fence errors not blindly retried.",
+            "AsyncProcessor executor submission bounded by max_workers active and max_workers waiting; native permit survives caller cancellation; pool drained before close."
           ],
           "limitations": [
             "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
@@ -2782,9 +2798,14 @@
             "Offline local real ingest/query test failed HTTP 422 with unavailable HF model; baseline previous source reproduced the same failure. The test is deselected only for the local focused run, retained in CI. No paid provider request or owner Redis/PG access.",
             "Remaining P7-04-04: eager/synchronous model and dimension paths, legacy executor submissions and aggregate batch/memory bounds, Ollama underlying transport timeout, typed provider and ingest timeout propagation, hybrid failure handling and readiness/shutdown race review; exact-head cumulative CI required.",
             "P7-04-05 not started beyond read-only audit; logging, metrics cardinality and truthfulness, health endpoints, circuit-breaker/fallback and recovery/rate-limiter qualification remain. CONCURRENCY_AND_FAILURES.md and final G04 acceptance pending.",
-            "No task promotion, merge, release or version change."
+            "No task promotion, merge, release or version change.",
+            "P7-04-04 remains IN_PROGRESS. Prior CI 123268b failed Container Build Check and both coordinated recovery jobs; actual new-head CI required.",
+            "Credential-free Docker healthcheck intentionally changed from readiness to liveness; default smoke now proves alive + explicit unready models with healthy store/orchestrator, not serving model readiness. Actual Docker and PostgreSQL recovery not executed locally.",
+            "Local real model ingest/query test remains excluded from focused offline test only, retained in CI. Prior baseline reproduced missing HF model; local provider probe fixture checks are synthetic.",
+            "Remaining P7-04-04: Ollama transport uses unbounded SDK default and ignores configured base URL; advanced/hybrid embedding validation and total retrieval/deadline audit; synchronous model/dimension paths, input chunk and aggregate batch-memory bounds; startup/shutdown edge review. Native cancellation does not stop noncooperative work.",
+            "P7-04-05 observability and failure classification remain pending; no G04 promotion, merge, release or version change."
           ],
-          "commit_sha": "dc46ce04e859f15f51564d813aeaea5daf440bfc",
+          "commit_sha": "2f0890c74a267f9ab359c4aa5c5925af90219b80",
           "ci_run_ids": [
             48976724218,
             49000798982,
@@ -2796,15 +2817,22 @@
             49002346537,
             49002341116,
             49002341100,
-            49002341174
+            49002341174,
+            49006133795,
+            49006129378,
+            49006133802,
+            49006129345,
+            49006129437
           ],
           "artifacts": [
             "artifacts/04/health-probe-bounds/qualification.json",
             "artifacts/04/native-bounds-5a3ad2f/qualification.json",
             "artifacts/04/provider-batch-29ed067/qualification.json",
-            "artifacts/04/admission-shutdown-dc46ce0/qualification.json"
+            "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
+            "artifacts/04/readiness-runtime-2f0890c/qualification.json",
+            "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md"
           ],
-          "next_action": "Qualify cumulative exact-head CI and complete remaining P7-04-04 before P7-04-05. G04 remains ACTIVE.",
+          "next_action": "Qualify actual container and coordinated PostgreSQL recovery on exact new head; complete remaining P7-04-04 before P7-04-05. G04 ACTIVE.",
           "depends_on": "P7-04-03"
         },
         {
@@ -2839,7 +2867,9 @@
         "artifacts/04/cache-acceptance-244c170/qualification.json",
         "artifacts/04/native-bounds-5a3ad2f/qualification.json",
         "artifacts/04/provider-batch-29ed067/qualification.json",
-        "artifacts/04/admission-shutdown-dc46ce0/qualification.json"
+        "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
+        "artifacts/04/readiness-runtime-2f0890c/qualification.json",
+        "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -2892,6 +2922,10 @@
         {
           "date": "2026-12-12T17:49:23.974590+00:00",
           "decision": "Prior head 298c348 five workflows green; dc46ce04e859f15f51564d813aeaea5daf440bfc local admission/shutdown qualification partial. G04 ACTIVE; P7-04-04 IN_PROGRESS; 23/58 terminal; exact-head CI and remaining audits required."
+        },
+        {
+          "date": "2026-12-12T18:22:55.609989+00:00",
+          "decision": "Prior head 123268b failed actual container and coordinated recovery readiness; 2f0890c74a267f9ab359c4aa5c5925af90219b80 local readiness/runtime qualification partial. G04 ACTIVE; P7-04-04 IN_PROGRESS; 23/58 terminal; exact-head CI and remaining audits required."
         }
       ]
     },
