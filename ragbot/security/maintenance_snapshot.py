@@ -94,7 +94,7 @@ def canonical_digest(value: Any) -> str:
 
 
 @contextmanager
-def maintenance_fence(data_root: Path, vector_root: Path) -> Iterator[None]:
+def maintenance_fence(data_root: Path, vector_root: Path, *, activating: bool = False) -> Iterator[None]:
     """Acquire the exact local API owner locks; no shared-host/distributed claim."""
     from contextlib import ExitStack
 
@@ -105,7 +105,13 @@ def maintenance_fence(data_root: Path, vector_root: Path) -> Iterator[None]:
             require(not lock.is_symlink(), "Invalid maintenance lock")
             try:
                 stack.enter_context(FileLock(str(lock), timeout=0))
-                require(not (root / PENDING).exists() and not (root / PENDING).is_symlink(), "Recovery candidate is not ready")
+                pending = root / PENDING
+                if activating:
+                    require(pending.is_file() and not pending.is_symlink(),
+                            "Both recovery pending markers required")
+                else:
+                    require(not pending.exists() and not pending.is_symlink(),
+                            "Recovery candidate is not ready")
             except Timeout as exc:
                 raise SnapshotError("Stop the existing serving owner before backup") from exc
         yield
@@ -515,7 +521,9 @@ async def restore(args: argparse.Namespace) -> dict[str, Any]:
                       "snapshot_age_seconds": (datetime.now(UTC) - datetime.fromisoformat(expected["snapshot_point_utc"])).total_seconds(),
                       "stage_seconds": time.monotonic() - start,
                       "tenants": len(expected["tenants"]), "rows_and_catalog": "equal",
-                      "vector_reopen": "pass", "runtime_connect": "disabled"}
+                      "vector_reopen": "pass", "runtime_connect": "disabled",
+                      "target_database": args.database, "source_revision": args.revision,
+                      "manifest_sha256": canonical_digest(manifest)}
             record = destination / "RECOVERY_STAGED.json"
             record.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
             sync_file(record)
@@ -526,10 +534,106 @@ async def restore(args: argparse.Namespace) -> dict[str, Any]:
                 await conn.close()
 
 
+def destination_inventory(destination: Path) -> dict[str, Any]:
+    """Only restored authoritative files; refuse caches and extra/linked state."""
+    result: dict[str, Any] = {}
+    ignored = {PENDING, OWNER_LOCK, "RECOVERY_STAGED.json",
+               f"vectors/{PENDING}", f"vectors/{OWNER_LOCK}"}
+    for parent, directories, files in os.walk(directory(destination), followlinks=False):
+        for d in directories:
+            require(not (Path(parent) / d).is_symlink(), "Linked recovery destination")
+        for f in files:
+            path = Path(parent) / f
+            relative = path.relative_to(destination).as_posix()
+            require(not path.is_symlink() and path.is_file() and path.stat().st_nlink == 1,
+                    "Invalid recovered file")
+            if relative not in ignored:
+                result[relative] = file_digest(path)
+    return result
+
+
+async def activate(args: argparse.Namespace) -> dict[str, Any]:
+    """Operator-approved staged promotion after an independent verified drill.
+
+    Recheck exact immutable snapshot parity, including a still-fenced database.
+    Do not use a mutation-tested clone as the activation destination. Actual
+    service readiness must be checked after this command; activation is not a
+    distributed transaction or a substitute for an exclusive operator.
+    """
+    require(args.confirm_verified_drill, "Independent verified canary drill required")
+    pg = Postgres(args.owner_role, args.runtime_role)
+    destination = directory(args.destination)
+    vector_root = directory(destination / "vectors")
+    staging = directory(args.staging)
+    key = read_key(args.key_file)
+    with maintenance_fence(destination, vector_root, activating=True), open_snapshot(
+        args.input, key, expected_revision=args.revision, work_dir=staging
+    ) as (root, manifest):
+        expected = manifest["database"]
+        require(args.database != expected["name"] and expected["owner"] == pg.owner
+                and expected["runtime"] == pg.runtime, "Recovery database identity mismatch")
+        require(manifest["key_ref"] == args.key_ref and manifest["model"] == {
+            "name": args.model, "revision": args.model_revision, "dimension": args.dimension},
+            "Model or key-reference mismatch")
+        receipt = destination / "RECOVERY_STAGED.json"
+        require(receipt.is_file() and not receipt.is_symlink(), "Verified staging receipt missing")
+        record = json.loads(receipt.read_text(encoding="utf-8"))
+        require(record.get("status") == "staged-not-ready" and
+                record.get("generation") == manifest["generation"] and
+                record.get("target_database") == args.database and
+                record.get("source_revision") == args.revision and
+                record.get("manifest_sha256") == canonical_digest(manifest),
+                "Staging receipt identity mismatch")
+        verify_vectors(root, manifest)
+        expected_files = {
+            (relative.replace("vectors/shared/", "vectors/", 1)
+             if relative.startswith("vectors/shared/") else relative): item
+            for relative, item in manifest["files"].items() if relative != "database.dump"
+        }
+        require(destination_inventory(destination) == expected_files,
+                "Recovered destination differs from sealed snapshot")
+        conn = await pg.connect(args.database)
+        try:
+            async with conn.transaction(isolation="repeatable_read"):
+                await pg.no_clients(conn)
+                await conn.execute("LOCK TABLE public.alembic_version, " +
+                                   ", ".join(f"public.{t}" for t in TABLES) + " IN SHARE MODE NOWAIT")
+                require(not await pg.runtime_connect(conn), "Recovery runtime must remain fenced")
+                actual = await pg.inventory(conn)
+                require(actual == {k: v for k, v in expected.items()
+                                   if k not in ("name", "snapshot_point_utc", "source_files")},
+                        "Recovered database changed since staging")
+                # Database and role identifiers have passed the strict ASCII name validator.
+                await conn.execute(f'GRANT CONNECT ON DATABASE "{name(args.database)}" TO "{pg.runtime}"')
+                require(await pg.runtime_connect(conn), "Runtime connection grant failed")
+            # Keep the data marker until last, while both owner locks are held.
+            # A crash during promotion leaves a pending marker or an already
+            # verified activation. A failed response is an unknown outcome.
+            (vector_root / PENDING).unlink()
+            sync_directory(vector_root)
+            (destination / PENDING).unlink()
+            sync_directory(destination)
+            result = {"status": "activated-awaiting-service-check",
+                      "generation": manifest["generation"], "target_database": args.database,
+                      "source_revision": args.revision, "snapshot_parity": "pass",
+                      "runtime_connect": "enabled"}
+            activation = destination / "RECOVERY_ACTIVATED.json"
+            with activation.open("x", encoding="utf-8") as handle:
+                json.dump(result, handle, sort_keys=True)
+                handle.write("\n")
+                handle.flush()
+                os.fsync(handle.fileno())
+            sync_directory(destination)
+            return result
+        finally:
+            await conn.close()
+
+
 def parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("action", choices=("backup", "restore"))
+    p.add_argument("action", choices=("backup", "restore", "activate"))
     p.add_argument("--confirm-quiesced", action="store_true", required=True)
+    p.add_argument("--confirm-verified-drill", action="store_true")
     p.add_argument("--database", required=True, type=name)
     p.add_argument("--owner-role", required=True, type=name)
     p.add_argument("--runtime-role", required=True, type=name)
@@ -555,7 +659,7 @@ def main() -> int:
     if not all(getattr(args, f) is not None for f in fields):
         p.error("Missing action-specific paths")
     try:
-        result = asyncio.run(backup(args) if args.action == "backup" else restore(args))
+        result = asyncio.run({"backup": backup, "restore": restore, "activate": activate}[args.action](args))
     except Exception as exc:
         # Keep database credentials, paths, and raw query/data out of normal logs.
         print(json.dumps({"status": "failed", "error_type": type(exc).__name__,

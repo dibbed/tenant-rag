@@ -74,3 +74,17 @@ def test_same_owner_lock_and_pending_marker_exclude_serving(tmp_path):
         pytest.fail("staged root was admitted")
     with pytest.raises(SnapshotError, match="not ready"), maintenance_fence(data, vector):
         pytest.fail("staged root was backed up")
+
+def test_activation_fence_requires_both_pending_markers(tmp_path):
+    data = tmp_path / "data"
+    vector = data / "vectors"
+    vector.mkdir(parents=True)
+    (data / PENDING).write_text("staged", encoding="utf-8")
+    with pytest.raises(SnapshotError, match="Both"), maintenance_fence(data, vector, activating=True):
+        pytest.fail("Incomplete stage activation allowed")
+    (vector / PENDING).write_text("staged", encoding="utf-8")
+    settings = SimpleNamespace(vector_db="faiss", multi_tenant=SimpleNamespace(enabled=True),
+                               data_dir=data, store=SimpleNamespace(store_path=str(vector)))
+    with maintenance_fence(data, vector, activating=True), pytest.raises(RuntimeError, match="owner"), serving_owner(settings):
+        pytest.fail("Serving overlapped activation")
+    assert (data / PENDING).exists() and (vector / PENDING).exists()

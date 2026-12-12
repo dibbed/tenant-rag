@@ -36,7 +36,9 @@ CREATE DATABASE snap_target OWNER upgrade_owner;
 CREATE DATABASE snap_bad OWNER upgrade_owner;
 CREATE DATABASE snap_partial OWNER upgrade_owner;
 CREATE DATABASE snap_open OWNER upgrade_owner;
-REVOKE CONNECT ON DATABASE snap_target, snap_bad, snap_partial FROM PUBLIC, upgrade_app;
+CREATE DATABASE snap_ready OWNER upgrade_owner;
+CREATE DATABASE snap_tamper OWNER upgrade_owner;
+REVOKE CONNECT ON DATABASE snap_target, snap_bad, snap_partial, snap_ready, snap_tamper FROM PUBLIC, upgrade_app;
 SQL
 owner_url() { printf 'postgresql+asyncpg://upgrade_owner:%s@127.0.0.1:5432/%s' "$owner_password" "$1"; }
 app_url() { printf 'postgresql+asyncpg://upgrade_app:%s@127.0.0.1:5432/%s' "$app_password" "$1"; }
@@ -143,6 +145,14 @@ test "$(pg psql -X -U postgres -d snap_bad -Atc "SELECT count(*) FROM pg_class W
 if recover --database snap_source --input "$work/snapshot.trag" --destination "$work/same-db-target" > "$report/same-db-refusal.json"; then exit 1; fi
 test ! -e "$work/same-db-target"
 "$python" "$repo/scripts/verification/phase7/verify_recovery_faults.py" "$work" "$report" "$GITHUB_SHA"
+promote() { "$python" -m ragbot.security.maintenance_snapshot activate "${common[@]}" --confirm-verified-drill "$@"; }
+recover --database snap_tamper --input "$work/snapshot.trag" --destination "$work/tampered-stage" > "$report/tamper-stage.json"
+printf 'changed' >> "$work/tampered-stage/sources/alpha.txt"
+if promote --database snap_tamper --input "$work/snapshot.trag" --destination "$work/tampered-stage" > "$report/activation-tamper-refusal.json"; then exit 1; fi
+test -f "$work/tampered-stage/.tenantrag-recovery-pending"
+test -f "$work/tampered-stage/vectors/.tenantrag-recovery-pending"
+test "$(pg psql -X -U postgres -d postgres -Atc "SELECT has_database_privilege('upgrade_app','snap_tamper','CONNECT')")" = f
+
 # Actual restore to a fresh DB and fresh filesystem; no role or schema edits
 # after restore may conceal ACL loss. The offline canary below intentionally
 # performs mutations on this disposable candidate; it is not promoted live.
@@ -159,9 +169,19 @@ if recover --database snap_target --input "$work/snapshot.trag" --destination "$
 pg psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'GRANT CONNECT ON DATABASE snap_target TO upgrade_app'
 DATABASE_URL="$(app_url snap_target)" DATA_DIR="$work/restored" STORE_PATH="$work/restored/vectors" "$python" "$fixture" --mode verify --version "$version" --root "$work/restored" --vector-root "$work/restored/vectors" --private "$work/private.json" --report "$report/canary.json"
 DATABASE_URL="$(app_url snap_target)" DATA_DIR="$work/restored" STORE_PATH="$work/restored/vectors" "$python" "$scale" --mode verify --vector-root "$work/restored/vectors" --sources "$work/restored/sources" --private "$work/scale-private.json" --report "$report/scale-canary.json"
-"$python" - "$report" "$started" "$GITHUB_SHA" <<'PY'
+offline_finished="$("$python" -c 'import time;print(time.monotonic())')"
+# A different, untouched restored candidate is activated only after the
+# independent offline mutation/credential canary passed.
+recover --database snap_ready --input "$work/snapshot.trag" --destination "$work/ready" > "$report/ready-stage.json"
+if "$python" -m ragbot.security.maintenance_snapshot activate "${common[@]}" --database snap_ready --input "$work/snapshot.trag" --destination "$work/ready" > "$report/activation-attestation-refusal.json"; then exit 1; fi
+promote --database snap_ready --input "$work/snapshot.trag" --destination "$work/ready" > "$report/activation.json"
+test ! -e "$work/ready/.tenantrag-recovery-pending"
+test ! -e "$work/ready/vectors/.tenantrag-recovery-pending"
+test "$(pg psql -X -U postgres -d postgres -Atc "SELECT has_database_privilege('upgrade_app','snap_ready','CONNECT')")" = t
+DATABASE_URL="$(app_url snap_ready)" DATA_DIR="$work/ready" STORE_PATH="$work/ready/vectors" "$python" "$repo/scripts/verification/phase7/verify_recovery_http.py" "$work/ready" "$work/private.json" "$work/scale-private.json" "$report/http-readiness.json"
+"$python" - "$report" "$started" "$GITHUB_SHA" "$offline_finished" <<'PY'
 import json,pathlib,sys,time
-p=pathlib.Path(sys.argv[1]);elapsed=time.monotonic()-float(sys.argv[2])
+p=pathlib.Path(sys.argv[1]);elapsed=time.monotonic()-float(sys.argv[2]);offline=float(sys.argv[4])-float(sys.argv[2])
 assert elapsed<=900
 assert json.loads((p/"canary.json").read_text())["service_checks"]["status"]=="pass"
 assert json.loads((p/"scale-canary.json").read_text())==json.loads((p/"scale-baseline.json").read_text())
@@ -169,7 +189,10 @@ m=json.loads((p/"manifest-summary.json").read_text())
 assert m["tenant_count"]==10 and sum(m["vector_counts"].values())==2000
 assert json.loads((p/"restore.json").read_text())["runtime_connect"]=="disabled"
 assert json.loads((p/"negative-drill.json").read_text())["status"]=="pass"
-(p/"recovery-drill.json").write_text(json.dumps({"status":"pass","source_sha":sys.argv[3],"drill_seconds_including_offline_auth_retrieval_mutation":elapsed,"limit_seconds":900,"scope":"10 synthetic tenants, 1000 source IDs, 2000 chunks; staged offline candidate, not live service readiness","postgres":"17","actual_pg_dump_restore":True},indent=2)+"\n")
+assert json.loads((p/"activation.json").read_text())["status"]=="activated-awaiting-service-check"
+assert json.loads((p/"http-readiness.json").read_text())["status"]=="pass"
+assert len(json.loads((p/"http-readiness.json").read_text())["tenant_http_queries"])==10
+(p/"recovery-drill.json").write_text(json.dumps({"status":"pass","source_sha":sys.argv[3],"drill_seconds_including_offline_auth_retrieval_mutation":offline,"ready_seconds_including_fresh_activation_and_asgi_canaries":elapsed,"limit_seconds":900,"scope":"10 synthetic tenants, 1000 source IDs, 2000 chunks; offline clone plus fresh activated ASGI lifecycle and HTTP canaries, deterministic models","postgres":"17","actual_pg_dump_restore":True},indent=2)+"\n")
 PY
 ( cd "$work/source/داده"; sha256sum --check "$work/vector-before" )
 ( cd "$work/source/documents"; sha256sum --check "$work/sources-before" )
