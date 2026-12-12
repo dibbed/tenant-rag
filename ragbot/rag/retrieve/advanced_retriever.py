@@ -4,6 +4,8 @@
 
 import asyncio
 import contextlib
+import hashlib
+import json
 import time
 from collections.abc import Callable
 from typing import Any
@@ -169,6 +171,17 @@ class AdvancedRetriever:
             hybrid_alpha=self.hybrid_alpha,
         )
 
+    def _expansion_cache_key(self, query: str) -> str:
+        """Scope the retriever's local expansion cache to its actual profile."""
+        assert self.query_expander is not None
+        identity = [
+            self.tenant_id, self.max_expanded_queries,
+            self.query_expander.cache_identity(query, self.expansion_type),
+        ]
+        return hashlib.sha256(
+            json.dumps(identity, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+
     async def retrieve(
         self,
         query: str,
@@ -225,10 +238,11 @@ class AdvancedRetriever:
 
             if use_expansion and self.query_expander:
                 try:
-                    # بررسی cache
-                    cache_key = f"{query}_{self.expansion_type}"
-                    if cache_key in self._query_cache:
-                        expanded_queries = self._query_cache[cache_key]
+                    cache_key = self._expansion_cache_key(query)
+                    while len(self._query_cache) > max(0, self._cache_max_size):
+                        self._query_cache.pop(next(iter(self._query_cache)))
+                    if self._cache_max_size > 0 and cache_key in self._query_cache:
+                        expanded_queries = list(self._query_cache[cache_key])
                         retrieval_metadata["stages"]["expansion"] = "cached"
                     else:
                         # Timeout برای expansion
@@ -243,12 +257,15 @@ class AdvancedRetriever:
                             expanded_queries = list(dict.fromkeys([query, *expanded]))[
                                 : self.max_expanded_queries + 1
                             ]
-                            # ذخیره در cache
-                            if len(self._query_cache) >= self._cache_max_size:
-                                # حذف قدیمی‌ترین
-                                oldest_key = next(iter(self._query_cache))
-                                del self._query_cache[oldest_key]
-                            self._query_cache[cache_key] = expanded_queries
+                            # An unexpanded fallback is not a cacheable success.
+                            if (
+                                self._cache_max_size > 0
+                                and len(expanded_queries) > 1
+                                and cache_key == self._expansion_cache_key(query)
+                            ):
+                                while len(self._query_cache) >= self._cache_max_size:
+                                    self._query_cache.pop(next(iter(self._query_cache)))
+                                self._query_cache[cache_key] = list(expanded_queries)
 
                         retrieval_metadata["stages"]["expansion"] = "success"
                         retrieval_metadata["performance"]["expansion_duration"] = (

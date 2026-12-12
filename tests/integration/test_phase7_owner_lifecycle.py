@@ -1,8 +1,10 @@
 """Managed ASGI owner lifecycle regressions; disposable local roots."""
 from __future__ import annotations
 
+import contextlib
 import importlib
 import os
+import re
 import signal
 import subprocess
 import sys
@@ -197,6 +199,7 @@ async def test_missing_managed_service_never_starts(owner_settings):
 # group and loopback ephemeral port are used; no model, DB or external network.
 UVICORN_APP = """
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 from types import SimpleNamespace
 from fastapi import FastAPI
@@ -213,7 +216,16 @@ class Service:
     async def shutdown(self):
         with Path(os.environ["OWNER_PROBE_EVENTS"]).open("a") as f:
             f.write("shutdown\\n")
-app=FastAPI(lifespan=lifespan)
+@asynccontextmanager
+async def observed_lifespan(app):
+    try:
+        async with lifespan(app):
+            yield
+    except RuntimeError as exc:
+        if "Another TenantRAG API owner" in str(exc):
+            print(f"OWNER_CONFLICT_PID={os.getpid()}", flush=True)
+        raise
+app=FastAPI(lifespan=observed_lifespan)
 app.state.integration_service=Service()
 """
 
@@ -252,17 +264,28 @@ def wait_log(process, log, needle, count=1):
         time.sleep(0.1)
 
 
-def stop_probe(process):
+def stop_probe(process, *, conflicting_workers=False, log=None):
     if process.poll() is None:
-        process.terminate()
+        if conflicting_workers:
+            # Uvicorn 0.30.1 supervises and respawns workers even after their
+            # lifespan has failed. Stop this disposable session's workers as
+            # well as its supervisor, rather than waiting on a replacement
+            # still importing the app. This is not a supported serving mode.
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGTERM)
+        else:
+            # Supported single-owner shutdown retains its original assertion.
+            process.terminate()
         try:
             process.wait(timeout=20)
         except subprocess.TimeoutExpired:
             # The probe was launched as a new session; never signal any
             # external process group or preexisting owner.
-            os.killpg(process.pid, signal.SIGKILL)
+            with contextlib.suppress(ProcessLookupError):
+                os.killpg(process.pid, signal.SIGKILL)
             process.wait(timeout=10)
-            pytest.fail("Disposable Uvicorn probe did not shut down normally")
+            diagnostic = log.read_text(encoding="utf-8", errors="replace")[-4000:] if log else ""
+            pytest.fail(f"Disposable Uvicorn probe did not shut down normally: {diagnostic}")
 
 
 @pytest.mark.skipif(os.name != "posix", reason="Linux reference Uvicorn process lane")
@@ -284,10 +307,14 @@ def test_direct_uvicorn_conflicting_owner_fails_lifespan(owner_settings, tmp_pat
             if mode == "direct":
                 assert process.wait(timeout=90) != 0
             else:
-                wait_log(process, log, "Another TenantRAG API owner", 2 if mode == "workers" else 1)
+                # One explicit marker per failed lifespan, not a count of
+                # repeated exception text in a traceback or supervisor log.
+                wait_log(process, log, "OWNER_CONFLICT_PID=", 2 if mode == "workers" else 1)
         finally:
-            stop_probe(process)
+            stop_probe(process, conflicting_workers=mode == "workers", log=log)
         contents = log.read_text(encoding="utf-8", errors="replace")
+        conflict_pids = set(re.findall(r"^OWNER_CONFLICT_PID=(\d+)$", contents, re.MULTILINE))
+        assert len(conflict_pids) >= (2 if mode == "workers" else 1)
         assert "Another TenantRAG API owner" in contents
         assert "Application startup complete." not in contents
         assert not (tmp_path / "events.txt").exists()

@@ -4,6 +4,8 @@
 
 import asyncio
 import contextlib
+import hashlib
+import json
 import time
 from typing import Any
 
@@ -83,7 +85,8 @@ class QueryExpander:
                 logger.info(f"AI expansion model loaded: {self.synonym_model_name}")
             except Exception as e:
                 logger.warning(
-                    f"Failed to load AI model: {e}, falling back to rule-based expansion"
+                    "Failed to load AI expansion model; using rules",
+                    error_type=type(e).__name__,
                 )
                 self.ai_model = None
                 self.enable_ai_expansion = False
@@ -102,6 +105,19 @@ class QueryExpander:
             enable_ai_expansion=self.enable_ai_expansion,
             ai_model_available=self.ai_model is not None,
         )
+
+    def cache_identity(self, query: str, expansion_type: str) -> str:
+        """Hash a local, corpus-independent query transformation profile."""
+        model = self.ai_model
+        identity = [
+            "query-expansion-v1", query, expansion_type,
+            self.synonym_model_name, self.enable_ai_expansion,
+            type(model).__qualname__, id(model), str(getattr(model, "revision", "")),
+            self.max_expanded_queries, self.min_query_length,
+        ]
+        return hashlib.sha256(
+            json.dumps(identity, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
 
     async def expand_query(
         self, query: str, expansion_type: str = "synonym"
@@ -124,17 +140,20 @@ class QueryExpander:
 
         # بررسی حداقل طول پرسش
         if len(query.strip()) < self.min_query_length:
-            logger.debug(f"Query too short for expansion: {query}")
+            logger.debug("Query too short for expansion", query_length=len(query))
             return [query]
 
         start_time = time.time()
-        cache_key = f"{query}_{expansion_type}"
+        cache_key = self.cache_identity(query, expansion_type)
+        # A nonpositive capacity disables caching, not query expansion.
+        while len(self._expansion_cache) > max(0, self.cache_size):
+            self._expansion_cache.pop(next(iter(self._expansion_cache)))
 
         try:
             # بررسی cache
-            if cache_key in self._expansion_cache:
-                logger.debug(f"Using cached expansion for: {query}")
-                return self._expansion_cache[cache_key]
+            if self.cache_size > 0 and cache_key in self._expansion_cache:
+                logger.debug("Using cached query expansion", query_length=len(query))
+                return list(self._expansion_cache[cache_key])
 
             # Timeout برای expansion
             expanded_queries = await asyncio.wait_for(
@@ -142,12 +161,15 @@ class QueryExpander:
                 timeout=self.expansion_timeout,
             )
 
-            # ذخیره در cache
-            if len(self._expansion_cache) >= self.cache_size:
-                # حذف قدیمی‌ترین
-                oldest_key = next(iter(self._expansion_cache))
-                del self._expansion_cache[oldest_key]
-            self._expansion_cache[cache_key] = expanded_queries
+            # Do not freeze a fallback or publish under a changed profile.
+            if (
+                self.cache_size > 0
+                and len(expanded_queries) > 1
+                and cache_key == self.cache_identity(query, expansion_type)
+            ):
+                while len(self._expansion_cache) >= self.cache_size:
+                    self._expansion_cache.pop(next(iter(self._expansion_cache)))
+                self._expansion_cache[cache_key] = list(expanded_queries)
 
             # ثبت متریک
             duration = time.time() - start_time
@@ -160,8 +182,11 @@ class QueryExpander:
 
             logger.debug(
                 "Query expansion completed",
-                original_query=query,
-                expansion_type=expansion_type,
+                query_length=len(query),
+                expansion_type=(
+                    expansion_type if expansion_type in {"synonym", "related", "context", "hybrid"}
+                    else "unknown"
+                ),
                 expanded_count=len(expanded_queries),
                 duration=duration,
             )
@@ -170,21 +195,23 @@ class QueryExpander:
 
         except TimeoutError:
             logger.warning(
-                f"Query expansion timeout after {self.expansion_timeout}s for: {query}"
+                "Query expansion timed out", timeout=self.expansion_timeout,
+                query_length=len(query),
             )
             with contextlib.suppress(Exception):
                 metrics_manager.record_error("query_expansion", "timeout")
             return [query]
 
         except Exception as e:
-            logger.error(f"Query expansion failed: {e} for query: {query}")
+            logger.error("Query expansion failed", error_type=type(e).__name__,
+                         query_length=len(query))
             with contextlib.suppress(Exception):
                 metrics_manager.record_error("query_expansion", "error")
             raise DocumentProcessingError(
-                f"Failed to expand query: {e!s}",
+                "Failed to expand query",
                 document_type="query_expansion",
-                source=query,
-            ) from e
+                details=type(e).__name__,
+            ) from None
 
     async def _perform_expansion(self, query: str, expansion_type: str) -> list[str]:
         """انجام گسترش پرسش بر اساس نوع"""
@@ -197,7 +224,7 @@ class QueryExpander:
         elif expansion_type == "hybrid":
             return await self._expand_with_hybrid(query)
         else:
-            logger.warning(f"Unknown expansion type: {expansion_type}")
+            logger.warning("Unknown query expansion type")
             return [query]
 
     async def _expand_with_synonyms(self, query: str) -> list[str]:
@@ -218,7 +245,8 @@ class QueryExpander:
             return expanded_queries[: self.max_expanded_queries + 1]
 
         except Exception as e:
-            logger.warning(f"Synonym expansion failed: {e}, using fallback")
+            logger.warning("Synonym expansion failed; using fallback",
+                           error_type=type(e).__name__)
             return [query]
 
     async def _expand_with_related_terms(self, query: str) -> list[str]:
@@ -257,7 +285,8 @@ class QueryExpander:
             return expanded_queries[: self.max_expanded_queries + 1]
 
         except Exception as e:
-            logger.warning(f"Related terms expansion failed: {e}, using fallback")
+            logger.warning("Related terms expansion failed; using fallback",
+                           error_type=type(e).__name__)
             return [query]
 
     async def _expand_with_context(self, query: str) -> list[str]:
@@ -303,7 +332,8 @@ class QueryExpander:
             return [query, *context_queries]
 
         except Exception as e:
-            logger.warning(f"Context expansion failed: {e}, using fallback")
+            logger.warning("Context expansion failed; using fallback",
+                           error_type=type(e).__name__)
             return [query]
 
     async def _expand_with_hybrid(self, query: str) -> list[str]:
@@ -322,7 +352,8 @@ class QueryExpander:
             return unique_queries[: self.max_expanded_queries + 1]
 
         except Exception as e:
-            logger.warning(f"Hybrid expansion failed: {e}, using fallback")
+            logger.warning("Hybrid expansion failed; using fallback",
+                           error_type=type(e).__name__)
             return [query]
 
     async def _generate_synonyms_ai(self, query: str) -> list[str]:
@@ -366,7 +397,8 @@ class QueryExpander:
 
         except Exception as e:
             logger.warning(
-                f"AI synonym generation failed: {e}, falling back to rule-based"
+                "AI synonym generation failed; using rules",
+                error_type=type(e).__name__,
             )
             return self._generate_synonyms_rule_based(query)
 
@@ -541,6 +573,6 @@ class QueryExpander:
             return {
                 "status": "unhealthy",
                 "expander_type": "QueryExpander",
-                "error": str(e),
+                "error": type(e).__name__,
                 "test_successful": False,
             }
