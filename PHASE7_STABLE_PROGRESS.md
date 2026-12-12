@@ -5,3 +5,5 @@ G00, G01 and G02 PASSED. Stage 03 ACTIVE, P7-03-01 and P7-03-02 FIXED_VERIFIED, 
 P7-03-03 partial: legacy backup safety audit and regressions at f228b31 (55/55 local; 12/12 prior synthetic archives preserved). Complete coordinated PostgreSQL+FAISS snapshot/restore remains pending. [Audit](docs/releases/phase7/BACKUP_RECOVERY_AUDIT.md).
 
 P7-03-03 partial: [coordinated encrypted recovery](docs/releases/phase7/artifacts/03/coordinated-recovery-164b057/qualification.json) passed real PostgreSQL+FAISS 3-tenant offline drill in 20.95s. Full declared scope, fault negatives and readiness still pending. 87 local tests, MyPy 185 files, actual upgrade regression 3/3 green.
+
+P7-03-03 partial: [count-boundary coordinated recovery](docs/releases/phase7/artifacts/03/coordinated-recovery-9f6ff14/qualification.json) passed (10 tenants/1000 source IDs/2000 chunks, 26.95s offline, 1.19 MB); controlled partial restore and active writer refusal. Full local 1364 passed/49 skipped/0 failed (1413). [Runbook](docs/releases/phase7/RECOVERY_RUNBOOK.md). Activation/readiness and later crash/cross-store gates pending.

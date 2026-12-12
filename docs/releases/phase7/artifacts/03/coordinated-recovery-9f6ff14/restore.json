@@ -1,0 +1,1 @@
+{"generation": "63b81fa5ba0f45f0ae05b5412d3ba51a", "rows_and_catalog": "equal", "runtime_connect": "disabled", "snapshot_age_seconds": 32.4154, "snapshot_point_utc": "2026-12-12T07:40:13.058729+00:00", "stage_seconds": 0.5400524759999996, "status": "staged-not-ready", "tenants": 10, "vector_reopen": "pass"}
