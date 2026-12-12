@@ -2752,8 +2752,8 @@
             "tests/security/test_runtime_admission_shutdown.py",
             "tests/verification/test_container_check.py"
           ],
-          "red_evidence": "artifacts/04/remaining-runtime-0ccb430/qualification.json",
-          "green_evidence": "artifacts/04/remaining-runtime-0ccb430/qualification.json",
+          "red_evidence": "artifacts/04/query-budget-d483920/qualification.json",
+          "green_evidence": "artifacts/04/query-budget-d483920/qualification.json",
           "commands": [
             "pytest tests/security/test_health_probe_bounds.py (red then green)",
             "pytest tests/unit tests/integration -k health",
@@ -2764,7 +2764,8 @@
             "isolated actual SDK MockTransport provider deadline/retry regressions and lazy batch worker red/green; 181 pass/1 skip; official security manifest update/check; Ruff, blocking MyPy/Bandit, secret scan and staged digest verification",
             "Admission/shutdown red/green, focused 218 pass/1 skip/1 offline deselection, final 18 security and 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes.",
             "Readiness and remaining runtime red/green: 4 + 8 + 1 red; 167 focused pass/1 skip/1 offline deselection; final 16 container checks + actual ASGI liveness/readiness/auth and 2 recovery fixture probes, 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes.",
-            "7 red regressions, 168 focused passes/1 skip/1 offline deselection, 40 WSL passes, blocking static checks and manifest 554; staged hashes and secret scan."
+            "7 red regressions, 168 focused passes/1 skip/1 offline deselection, 40 WSL passes, blocking static checks and manifest 554; staged hashes and secret scan.",
+            "4 red regressions, 182 focused passes/1 skip/1 offline deselection, 11 WSL passes, blocking static checks and manifest 558; staged hashes and secret scan."
           ],
           "assertions": [
             "The reachable Telegram probe no longer owns a thread pool per call: three probes construct at most one pool.",
@@ -2787,7 +2788,10 @@
             "Ollama uses configured URL and nonstreaming HTTP request, transport and elapsed deadlines, provider admission and owned connection close; no generation retry.",
             "Common vector validator used before service, advanced basic and hybrid semantic search; confidence helper rejects missing/invalid vectors and does not invent fallback scores.",
             "Aggregate bounded_map reserves at most 32 worker slots per loop, max 16 per invocation and 10000 items, drains workers before returning capacity; oversized sequences rejected before processing; streaming iterables may have processed earlier items when limit reached.",
-            "Configured chunk count enforced before provider embedding."
+            "Configured chunk count enforced before provider embedding.",
+            "Managed query has one elapsed 90-second deadline including admission-owned operation, with cancellation releasing admission.",
+            "Keyword corpus count and population propagate storage errors instead of suppressing them. Local index-build/search failures can degrade legacy hybrid retrieval to actual dense results with explicit reason and partial-success telemetry; index cleared for later recovery.",
+            "Advanced retrieval propagates VectorStoreError and records degraded keyword results; original regression coverage retained."
           ],
           "limitations": [
             "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
@@ -2817,9 +2821,12 @@
             "Conservative limits not load measured; caller-owned input/result byte sizes and upstream chunk creation not fully bounded by count limits.",
             "Ollama test uses real HTTPX MockTransport; no real Ollama model/server qualified. Async cancellation does not stop remote provider compute.",
             "Remaining review of managed request total deadline, hybrid failure fallback, optional model lifecycle and repeated cancellation; P7-04-05 not yet accepted. Exact new head CI required.",
-            "No G04 promotion, merge, version change or release."
+            "No G04 promotion, merge, version change or release.",
+            "Cooperative elapsed deadline does not guarantee hard termination of remote or native work; compensation/drain can extend response latency.",
+            "Keyword degradation case exercised deterministic store and index faults, not real provider model quality. Experimental fusion does not silently degrade to legacy dense scoring.",
+            "Exact new head cumulative CI required before promoting P7-04-04. P7-04-05 pending. No G04 promotion or merge."
           ],
-          "commit_sha": "0ccb430b1922fc31c1affabce319455c10466391",
+          "commit_sha": "d483920738594ed8e345edcc5b1f9f0abebb02b9",
           "ci_run_ids": [
             48976724218,
             49000798982,
@@ -2841,7 +2848,12 @@
             49009592996,
             49009586700,
             49009586702,
-            49009586706
+            49009586706,
+            49014298862,
+            49014298957,
+            49014294880,
+            49014294829,
+            49014294721
           ],
           "artifacts": [
             "artifacts/04/health-probe-bounds/qualification.json",
@@ -2850,9 +2862,10 @@
             "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
             "artifacts/04/readiness-runtime-2f0890c/qualification.json",
             "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md",
-            "artifacts/04/remaining-runtime-0ccb430/qualification.json"
+            "artifacts/04/remaining-runtime-0ccb430/qualification.json",
+            "artifacts/04/query-budget-d483920/qualification.json"
           ],
-          "next_action": "Qualify cumulative CI; finish remaining runtime acceptance checks, then P7-04-05 and G04.",
+          "next_action": "Qualify exact new head CI; reconcile P7-04-04 acceptance and proceed to P7-04-05 only after predecessor verified.",
           "depends_on": "P7-04-03"
         },
         {
@@ -2890,7 +2903,8 @@
         "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
         "artifacts/04/readiness-runtime-2f0890c/qualification.json",
         "artifacts/04/readiness-runtime-2f0890c/READINESS_CONTRACT.md",
-        "artifacts/04/remaining-runtime-0ccb430/qualification.json"
+        "artifacts/04/remaining-runtime-0ccb430/qualification.json",
+        "artifacts/04/query-budget-d483920/qualification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -2951,6 +2965,10 @@
         {
           "date": "2026-12-12T19:08:37.364973+00:00",
           "decision": "Prior ecfb46e all five workflows passed including actual Docker and both coordinated recovery jobs; 0ccb430b1922fc31c1affabce319455c10466391 local runtime checkpoint verified, G04 ACTIVE, 23/58 terminal."
+        },
+        {
+          "date": "2026-12-12T19:38:58.370536+00:00",
+          "decision": "Prior 03eac89 all five workflows passed; d483920738594ed8e345edcc5b1f9f0abebb02b9 query deadline and lexical fault checkpoint verified locally. G04 ACTIVE; 23/58 terminal; exact new head qualification pending."
         }
       ]
     },

@@ -1,0 +1,107 @@
+{
+  "task": "P7-04-04",
+  "status": "IN_PROGRESS",
+  "date": "2026-12-12T19:38:58.370536+00:00",
+  "previous_head": "03eac893919656d09f0c8cda0051c51f12e2c6d7",
+  "product_sha": "d483920738594ed8e345edcc5b1f9f0abebb02b9",
+  "prior_ci": {
+    "merge_sha": "8d793336c4f0869da11f954da980e1d0c73ef8b0",
+    "identical_tree": "83f13f31391acbb720350fd230cd77a64e6b158a",
+    "verification": 49014298862,
+    "jobs_passed": 21,
+    "full": {
+      "3.11": {
+        "job": 150760659585,
+        "passed": 1551,
+        "skipped": 36
+      },
+      "3.12": {
+        "job": 150760659729,
+        "passed": 1551,
+        "skipped": 36
+      }
+    },
+    "security": {
+      "3.11": {
+        "job": 150760659609,
+        "passed": 554
+      },
+      "3.12": {
+        "job": 150760659586,
+        "passed": 554
+      }
+    },
+    "redis_per_full_and_security_lane": 15,
+    "postgres": {
+      "job": 150760659683,
+      "passed": 23
+    },
+    "container": {
+      "job": 150760659549,
+      "status": "success"
+    },
+    "recovery": 49014294880,
+    "package": 49014298957,
+    "upgrade": 49014294721,
+    "crash": 49014294829,
+    "all_five_success": true
+  },
+  "local": {
+    "red": {
+      "job": "14742ac760b24e6e88471944a39774c9",
+      "failed": 4
+    },
+    "focused": {
+      "job": "b46d8a1156464292a5050dd079520f56",
+      "exit": 0,
+      "passed": 182,
+      "skipped": 1,
+      "deselected": 1,
+      "warnings": 7,
+      "seconds": 46.88
+    },
+    "wsl": {
+      "job": "e9af065b768f493eb008bed3fce63b12",
+      "exit": 0,
+      "passed": 11,
+      "warnings": 6,
+      "seconds": 0.46,
+      "mypy": "pass",
+      "bandit": {
+        "high": 0,
+        "medium": 0,
+        "low": 94
+      }
+    },
+    "ruff": "pass",
+    "manifest": {
+      "before": 554,
+      "after": 558,
+      "removed": 0,
+      "status": "pass"
+    },
+    "secret_scan": {
+      "files": 1126,
+      "findings": 0
+    },
+    "note": "Isolated offline tests; real model ingest not executed in focused offline run; retained in cumulative CI. No owner services or paid calls."
+  },
+  "assertions": [
+    "Managed query has one elapsed 90-second deadline including admission-owned operation, with cancellation releasing admission.",
+    "Keyword corpus count and population propagate storage errors instead of suppressing them. Local index-build/search failures can degrade legacy hybrid retrieval to actual dense results with explicit reason and partial-success telemetry; index cleared for later recovery.",
+    "Advanced retrieval propagates VectorStoreError and records degraded keyword results; original regression coverage retained."
+  ],
+  "limitations": [
+    "Cooperative elapsed deadline does not guarantee hard termination of remote or native work; compensation/drain can extend response latency.",
+    "Keyword degradation case exercised deterministic store and index faults, not real provider model quality. Experimental fusion does not silently degrade to legacy dense scoring.",
+    "Exact new head cumulative CI required before promoting P7-04-04. P7-04-05 pending. No G04 promotion or merge."
+  ],
+  "source_hashes": {
+    "ragbot/rag/retrieve/advanced_retriever.py": "42f1bfc5f7d4004ff47afb3293ce82cf97852c0ce041b3004f094e20a2dc0cbf",
+    "ragbot/rag/retrieve/hybrid_search.py": "e55b85e27c3ecc133eedcb9e25882c3e54e817b57e604678dd4b5b7f162fc246",
+    "ragbot/services/rag_service.py": "4365c8748dd3099a559b55644630ed53673a90422f273f368efd32706613be95",
+    "tests/security/suite_manifest.json": "90eac49109426ab65d44492d08e2714577f9b6cb8561ec57e7ceb72582aa8a8d",
+    "tests/security/test_remaining_runtime_bounds.py": "567006a9e64e9bb5d571ee9be38ab173c8c9d1b1ee567cecd722d430929d87ed"
+  },
+  "next_action": "Qualify exact new head CI; reconcile P7-04-04 acceptance and proceed to P7-04-05 only after predecessor verified."
+}
