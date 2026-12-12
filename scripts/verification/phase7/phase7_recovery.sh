@@ -8,6 +8,16 @@ test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
 work="$(mktemp -d "$RUNNER_TEMP/phase7-recovery-XXXXXX")"
 trap 'rm -rf -- "$work"' EXIT
 report="$repo/verification-reports/phase7-recovery"
+capacity="${PHASE7_RECOVERY_NEAR_CAP:-false}"
+case "$capacity" in true|false) ;; *) echo "Invalid recovery capacity mode" >&2; exit 2 ;; esac
+if [[ "$capacity" == true ]]; then
+  # The CI runner is disposable. Reserve headroom for capture, encrypted
+  # envelope, independent verification and two restored candidates.
+  python - "$work" <<'PY'
+import pathlib,shutil,sys
+assert shutil.disk_usage(pathlib.Path(sys.argv[1])).free >= 12*1024**3, "Near-capacity drill needs 12 GiB free"
+PY
+fi
 mkdir -p "$report" "$work/bin" "$work/source/data" "$work/source/داده" "$work/source/documents" "$work/staging" "$work/run"
 python="$repo/.venv/bin/python"
 export CUDA_VISIBLE_DEVICES="" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 OMP_NUM_THREADS=2 MKL_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false ENABLE_REDIS=false TESTING=true
@@ -72,6 +82,19 @@ printf 'beta English\n' > "$work/source/documents/beta.txt"
 printf 'stale derived cache should not be recovered\n' > "$work/source/data/stale-cache.json"
 scale="$repo/scripts/verification/phase7/verify_recovery_scale.py"
 DATABASE_URL="$(app_url snap_source)" "$python" "$scale" --mode seed --vector-root "$work/source/داده" --sources "$work/source/documents" --private "$work/scale-private.json" --report "$report/scale-baseline.json"
+if [[ "$capacity" == true ]]; then
+  # Preserve the source count and indexed fixture. Extend one synthetic
+  # original-source file with deterministic sparse bytes for transport load;
+  # this does not increase the number of embedded chunks or model dimensions.
+  "$python" - "$work/source/documents/alpha.txt" <<'PY'
+import pathlib,sys
+from ragbot.security.snapshot_bundle import MAX_PAYLOAD,MAX_MANIFEST,CHUNK
+path=pathlib.Path(sys.argv[1])
+with path.open("r+b") as handle:
+    handle.truncate(MAX_PAYLOAD-MAX_MANIFEST-CHUNK)
+PY
+fi
+
 
 "$python" - "$work/key" <<'PY'
 import os,pathlib,sys
@@ -109,6 +132,14 @@ test ! -e "$work/locked.trag"
 ( cd "$work/source/documents"; find . -type f -print0 | sort -z | xargs -0 sha256sum ) > "$work/sources-before"
 "$python" -m ragbot.security.maintenance_snapshot backup "${common[@]}" "${capture[@]}" --output "$work/snapshot.trag" > "$report/capture.json"
 cat "$report/capture.json"
+"$python" - "$report" "$capacity" <<'PY'
+import json,pathlib,sys
+from ragbot.security.snapshot_bundle import MAX_PAYLOAD
+capture=json.loads((pathlib.Path(sys.argv[1])/"capture.json").read_text())
+assert capture["bytes"]<=MAX_PAYLOAD
+if sys.argv[2]=="true":
+    assert capture["bytes"]>MAX_PAYLOAD*0.99
+PY
 sha256sum "$work/snapshot.trag" | cut -d' ' -f1 > "$report/envelope.sha256"
 # Authenticate, compare source inventory to the actual live source, and retain
 # only a sanitized manifest summary (no row data, secret values or raw backup).
@@ -132,6 +163,8 @@ async def verify():
   (r/"manifest-summary.json").write_text(json.dumps({"format":m["format"],"generation":m["generation"],"schema_revision":m["schema_revision"],"source_revision":m["source_revision"],"scope":m["scope"],"tenant_count":len(m["database"]["tenants"]),"file_count":len(m["files"]),"vector_counts":{k:v["chunks"] for k,v in m["vectors"].items()},"files":m["files"],"snapshot_point_utc":m["database"]["snapshot_point_utc"]},indent=2)+"\n")
 asyncio.run(verify())
 PY
+promote() { "$python" -m ragbot.security.maintenance_snapshot activate "${common[@]}" --confirm-verified-drill "$@"; }
+if [[ "$capacity" == false ]]; then
 # Negative restore must not create even the destination root or touch the DB.
 "$python" - "$work" <<'PY'
 import pathlib,sys
@@ -145,13 +178,14 @@ test "$(pg psql -X -U postgres -d snap_bad -Atc "SELECT count(*) FROM pg_class W
 if recover --database snap_source --input "$work/snapshot.trag" --destination "$work/same-db-target" > "$report/same-db-refusal.json"; then exit 1; fi
 test ! -e "$work/same-db-target"
 "$python" "$repo/scripts/verification/phase7/verify_recovery_faults.py" "$work" "$report" "$GITHUB_SHA"
-promote() { "$python" -m ragbot.security.maintenance_snapshot activate "${common[@]}" --confirm-verified-drill "$@"; }
 recover --database snap_tamper --input "$work/snapshot.trag" --destination "$work/tampered-stage" > "$report/tamper-stage.json"
 printf 'changed' >> "$work/tampered-stage/sources/alpha.txt"
 if promote --database snap_tamper --input "$work/snapshot.trag" --destination "$work/tampered-stage" > "$report/activation-tamper-refusal.json"; then exit 1; fi
 test -f "$work/tampered-stage/.tenantrag-recovery-pending"
 test -f "$work/tampered-stage/vectors/.tenantrag-recovery-pending"
 test "$(pg psql -X -U postgres -d postgres -Atc "SELECT has_database_privilege('upgrade_app','snap_tamper','CONNECT')")" = f
+
+fi
 
 # Actual restore to a fresh DB and fresh filesystem; no role or schema edits
 # after restore may conceal ACL loss. The offline canary below intentionally
@@ -164,7 +198,9 @@ test -f "$work/restored/vectors/.tenantrag-recovery-pending"
 test ! -e "$work/restored/stale-cache.json"
 cmp "$work/source/documents/alpha.txt" "$work/restored/sources/alpha.txt"
 cmp "$work/source/documents/beta.txt" "$work/restored/sources/beta.txt"
-if recover --database snap_target --input "$work/snapshot.trag" --destination "$work/restored" > "$report/existing-target-refusal.json"; then exit 1; fi
+if [[ "$capacity" == false ]]; then
+  if recover --database snap_target --input "$work/snapshot.trag" --destination "$work/restored" > "$report/existing-target-refusal.json"; then exit 1; fi
+fi
 # Only the disposable offline canary gets runtime CONNECT after staged verification.
 pg psql -X -U postgres -d postgres -v ON_ERROR_STOP=1 -c 'GRANT CONNECT ON DATABASE snap_target TO upgrade_app'
 DATABASE_URL="$(app_url snap_target)" DATA_DIR="$work/restored" STORE_PATH="$work/restored/vectors" "$python" "$fixture" --mode verify --version "$version" --root "$work/restored" --vector-root "$work/restored/vectors" --private "$work/private.json" --report "$report/canary.json"
@@ -173,13 +209,15 @@ offline_finished="$("$python" -c 'import time;print(time.monotonic())')"
 # A different, untouched restored candidate is activated only after the
 # independent offline mutation/credential canary passed.
 recover --database snap_ready --input "$work/snapshot.trag" --destination "$work/ready" > "$report/ready-stage.json"
-if "$python" -m ragbot.security.maintenance_snapshot activate "${common[@]}" --database snap_ready --input "$work/snapshot.trag" --destination "$work/ready" > "$report/activation-attestation-refusal.json"; then exit 1; fi
+if [[ "$capacity" == false ]]; then
+  if "$python" -m ragbot.security.maintenance_snapshot activate "${common[@]}" --database snap_ready --input "$work/snapshot.trag" --destination "$work/ready" > "$report/activation-attestation-refusal.json"; then exit 1; fi
+fi
 promote --database snap_ready --input "$work/snapshot.trag" --destination "$work/ready" > "$report/activation.json"
 test ! -e "$work/ready/.tenantrag-recovery-pending"
 test ! -e "$work/ready/vectors/.tenantrag-recovery-pending"
 test "$(pg psql -X -U postgres -d postgres -Atc "SELECT has_database_privilege('upgrade_app','snap_ready','CONNECT')")" = t
 DATABASE_URL="$(app_url snap_ready)" DATA_DIR="$work/ready" STORE_PATH="$work/ready/vectors" "$python" "$repo/scripts/verification/phase7/verify_recovery_http.py" "$work/ready" "$work/private.json" "$work/scale-private.json" "$report/http-readiness.json"
-"$python" - "$report" "$started" "$GITHUB_SHA" "$offline_finished" <<'PY'
+"$python" - "$report" "$started" "$GITHUB_SHA" "$offline_finished" "$capacity" <<'PY'
 import json,pathlib,sys,time
 p=pathlib.Path(sys.argv[1]);elapsed=time.monotonic()-float(sys.argv[2]);offline=float(sys.argv[4])-float(sys.argv[2])
 assert elapsed<=900
@@ -188,11 +226,12 @@ assert json.loads((p/"scale-canary.json").read_text())==json.loads((p/"scale-bas
 m=json.loads((p/"manifest-summary.json").read_text())
 assert m["tenant_count"]==10 and sum(m["vector_counts"].values())==2000
 assert json.loads((p/"restore.json").read_text())["runtime_connect"]=="disabled"
-assert json.loads((p/"negative-drill.json").read_text())["status"]=="pass"
+if sys.argv[5]=="false":
+    assert json.loads((p/"negative-drill.json").read_text())["status"]=="pass"
 assert json.loads((p/"activation.json").read_text())["status"]=="activated-awaiting-service-check"
 assert json.loads((p/"http-readiness.json").read_text())["status"]=="pass"
 assert len(json.loads((p/"http-readiness.json").read_text())["tenant_http_queries"])==10
-(p/"recovery-drill.json").write_text(json.dumps({"status":"pass","source_sha":sys.argv[3],"drill_seconds_including_offline_auth_retrieval_mutation":offline,"ready_seconds_including_fresh_activation_and_asgi_canaries":elapsed,"limit_seconds":900,"scope":"10 synthetic tenants, 1000 source IDs, 2000 chunks; offline clone plus fresh activated ASGI lifecycle and HTTP canaries, deterministic models","postgres":"17","actual_pg_dump_restore":True},indent=2)+"\n")
+(p/"recovery-drill.json").write_text(json.dumps({"status":"pass","source_sha":sys.argv[3],"drill_seconds_including_offline_auth_retrieval_mutation":offline,"ready_seconds_including_fresh_activation_and_asgi_canaries":elapsed,"limit_seconds":900,"scope":"10 synthetic tenants, 1000 source IDs, 2000 chunks; offline clone plus fresh activated ASGI lifecycle and HTTP canaries, deterministic models","postgres":"17","actual_pg_dump_restore":True,"near_cap":sys.argv[5]=="true","encrypted_bytes":json.loads((p/"capture.json").read_text())["bytes"],"source_padding":"synthetic original-source sparse bytes" if sys.argv[5]=="true" else None},indent=2)+"\n")
 PY
 ( cd "$work/source/داده"; sha256sum --check "$work/vector-before" )
 ( cd "$work/source/documents"; sha256sum --check "$work/sources-before" )
