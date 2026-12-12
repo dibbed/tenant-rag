@@ -264,9 +264,7 @@ class DocumentRetriever:
 
             # Metrics and logging
             duration = time.time() - start_time
-            metrics_manager.record_query_processing(
-                "unknown", "success", retrieval_duration=duration
-            )
+            metrics_manager.record_runtime_stage("retrieval", "success", duration)
 
             # Detailed logging for database search results
             logger.info(
@@ -358,9 +356,7 @@ class DocumentRetriever:
 
             # Record metrics
             duration = time.time() - start_time
-            metrics_manager.record_query_processing(
-                "unknown", "success", retrieval_duration=duration
-            )
+            metrics_manager.record_runtime_stage("retrieval", "success", duration)
 
             return final_docs
 

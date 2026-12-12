@@ -426,13 +426,9 @@ class AdvancedRetriever:
 
             # ثبت متریک
             try:
-                metrics_manager.record_query_processing(
-                    "advanced_retrieval",
-                    "success"
+                metrics_manager.record_runtime_stage("advanced_retrieval", "success"
                     if not retrieval_metadata["errors"]
-                    else "partial_success",
-                    retrieval_duration=total_duration,
-                )
+                    else "partial_success", total_duration)
 
                 # ثبت متریک‌های پیشرفته بازیابی
                 self._record_advanced_metrics(

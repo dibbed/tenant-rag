@@ -551,7 +551,7 @@ class TenantManager:
             return isolated_docs
 
         except Exception as e:
-            logger.error(f"Error isolating data for tenant {tenant_id}: {e}")
+            logger.error("Error isolating data for tenant", error_type=type(e).__name__)
             return []
 
     async def apply_tenant_policies(
@@ -587,7 +587,7 @@ class TenantManager:
             return query, applied_policies
 
         except Exception as e:
-            logger.error(f"Error applying policies for tenant {tenant_id}: {e}")
+            logger.error("Error applying policies for tenant", error_type=type(e).__name__)
             return query, {}
 
 
@@ -751,7 +751,7 @@ class TenantManager:
             return True
 
         except Exception as e:
-            logger.error(f"Error checking limits for tenant {tenant_id}: {e}")
+            logger.error("Error checking limits for tenant", error_type=type(e).__name__)
             return False
 
     async def track_tenant_usage(
@@ -792,7 +792,7 @@ class TenantManager:
             return True
 
         except Exception as e:
-            logger.error(f"Error applying content filter: {e}")
+            logger.error("Error applying content filter", error_type=type(e).__name__)
             return True
 
     async def _check_policy_conditions(
@@ -823,7 +823,7 @@ class TenantManager:
             return True
 
         except Exception as e:
-            logger.error(f"Error checking policy conditions: {e}")
+            logger.error("Error checking policy conditions", error_type=type(e).__name__)
             return False
 
     async def _apply_policy_actions(
@@ -855,7 +855,7 @@ class TenantManager:
             return query, result
 
         except Exception as e:
-            logger.error(f"Error applying policy actions: {e}")
+            logger.error("Error applying policy actions", error_type=type(e).__name__)
             return query, {}
 
     async def _get_tenant_usage(self, tenant_id: str) -> TenantUsage:
@@ -886,7 +886,7 @@ class TenantManager:
             return float(round(total_cost, 2))
 
         except Exception as e:
-            logger.error(f"Error calculating usage cost: {e}")
+            logger.error("Error calculating usage cost", error_type=type(e).__name__)
             return 0.0
 
     async def _log_audit(

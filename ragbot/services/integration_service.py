@@ -219,7 +219,7 @@ class IntegrationService:
             await self._log_graceful_degradation_summary(trace_id)
 
         except Exception as e:
-            logger.error(f"Failed to initialize integration service: {e}")
+            logger.error("Failed to initialize integration service", error_type=type(e).__name__)
             raise
 
     async def _initialize_loaders(self) -> None:
@@ -437,7 +437,7 @@ class IntegrationService:
                 logger.warning("Plugin system initialization attempted but failed")
 
         except Exception as e:
-            logger.error(f"Error initializing plugin system: {e}")
+            logger.error("Error initializing plugin system", error_type=type(e).__name__)
 
     async def _initialize_performance_dashboard(self) -> None:
         """Initialize performance dashboard"""
@@ -487,7 +487,7 @@ class IntegrationService:
                 else:
                     logger.info(f"✅ {component_name} - No health check available")
             except Exception as e:
-                logger.warning(f"⚠️ {component_name} - Health check failed: {e}")
+                logger.warning("Component operation failed", error_type=type(e).__name__)
 
     async def _health_check_optional_loaders(self) -> None:
         """Health check for optional loaders"""
@@ -501,7 +501,7 @@ class IntegrationService:
                         await loader.health_check()
                         logger.info(f"✅ {loader_name} health check passed")
                 except Exception as e:
-                    logger.warning(f"⚠️ {loader_name} health check failed: {e}")
+                    logger.warning("Component operation failed", error_type=type(e).__name__)
 
     async def _log_graceful_degradation_summary(self, trace_id: str) -> None:
         """Log graceful degradation metrics summary"""
@@ -670,7 +670,7 @@ class IntegrationService:
                         component_name
                     ] = await component.get_metrics_summary()
             except Exception as e:
-                logger.warning(f"Error getting metrics for {component_name}: {e}")
+                logger.warning("Error getting metrics for", error_type=type(e).__name__)
 
         return summary
 

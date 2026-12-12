@@ -220,11 +220,7 @@ class CrossEncoderReranker:
             # ثبت متریک
             duration = time.time() - start_time
             try:
-                metrics_manager.record_query_processing(
-                    "reranking",
-                    "success",
-                    retrieval_duration=duration,
-                )
+                metrics_manager.record_runtime_stage("reranking", "success", duration)
 
                 # ثبت متریک‌های پیشرفته reranker
                 self._record_reranker_metrics(
@@ -534,11 +530,7 @@ class CrossEncoderReranker:
             # ثبت متریک
             duration = time.time() - start_time
             with contextlib.suppress(Exception):
-                metrics_manager.record_query_processing(
-                    "reranking_with_metadata",
-                    "success",
-                    retrieval_duration=duration,
-                )
+                metrics_manager.record_runtime_stage("reranking_with_metadata", "success", duration)
 
             logger.debug(
                 "Metadata reranking completed",

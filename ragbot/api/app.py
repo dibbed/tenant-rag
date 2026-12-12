@@ -3,12 +3,14 @@
 from __future__ import annotations
 
 import asyncio
-from contextlib import asynccontextmanager
+import uuid
+from contextlib import asynccontextmanager, suppress
 from typing import TYPE_CHECKING, Any
 
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.datastructures import MutableHeaders
 
 from ragbot import __version__
 from ragbot.api.access_mode import log_access_mode_warnings
@@ -22,7 +24,7 @@ from ragbot.api.middleware.body_size_limit import BodySizeLimitMiddleware
 from ragbot.api.middleware.rate_limit import RateLimitMiddleware
 from ragbot.api.middleware.trusted_proxy import TrustedProxyMiddleware
 from ragbot.api.routes import router as api_router
-from ragbot.outputs.logger import logger
+from ragbot.outputs.logger import logger, loguru_logger
 from ragbot.services.integration_service import (
     get_integration_service,
     shutdown_integration_service,
@@ -30,6 +32,50 @@ from ragbot.services.integration_service import (
 
 if TYPE_CHECKING:
     from collections.abc import AsyncIterator
+
+    from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+
+def _route_category(path: str) -> str:
+    if path == "/api/v1/query":
+        return "query"
+    if path == "/api/v1/documents/reset":
+        return "reset"
+    if path in {"/api/v1/documents/text", "/api/v1/documents/upload", "/api/v1/documents/url"}:
+        return "ingest"
+    if path in {"/health", "/health/live", "/api/v1/health"}:
+        return "health"
+    return "other"
+
+
+def _record_http_outcome(path: str, status_code: int) -> None:
+    with suppress(Exception):
+        from ragbot.outputs.metrics import metrics_manager
+        metrics_manager.record_http_response(_route_category(path), status_code)
+
+
+class RequestCorrelationMiddleware:
+    """Server-generated correlation and observed response counts, no raw path labels."""
+
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        request_id = uuid.uuid4().hex
+        scope.setdefault("state", {})["request_id"] = request_id
+
+        async def send_with_id(message: Message) -> None:
+            if message["type"] == "http.response.start":
+                MutableHeaders(scope=message)["X-Request-ID"] = request_id
+                scope["state"]["response_started"] = True
+                _record_http_outcome(scope["path"], message["status"])
+            await send(message)
+
+        with loguru_logger.contextualize(request_id=request_id):
+            await self.app(scope, receive, send_with_id)
 
 
 @asynccontextmanager
@@ -151,6 +197,8 @@ def create_app(lifespan_context: Any = lifespan) -> FastAPI:
     app.add_middleware(CORSMiddleware, **edge_config.cors.middleware_options())
     app.add_middleware(TrustedProxyMiddleware, trusted_proxies=edge_config.trusted_proxies)
 
+    app.add_middleware(RequestCorrelationMiddleware)
+
     # Requests refused after authentication get the same 429 body as the others
     app.add_exception_handler(RateLimitExceeded, rate_limit_exceeded_handler)
 
@@ -160,12 +208,17 @@ def create_app(lifespan_context: Any = lifespan) -> FastAPI:
         request: Request, exc: Exception
     ) -> JSONResponse:
         logger.error(
-            f"Unhandled exception on {request.method} {request.url.path}: {exc}",
-            exc_info=True,
+            "Unhandled API exception",
+            method=request.method,
+            request_id=getattr(request.state, "request_id", None),
+            error_type=type(exc).__name__,
         )
+        if not getattr(request.state, "response_started", False):
+            _record_http_outcome(request.url.path, 500)
         return JSONResponse(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             content={"detail": "An internal server error occurred"},
+            headers={"X-Request-ID": getattr(request.state, "request_id", uuid.uuid4().hex)},
         )
 
     # Security (C5): report the effective authentication mode at startup.

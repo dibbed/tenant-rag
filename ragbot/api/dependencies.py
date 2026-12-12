@@ -184,8 +184,7 @@ async def get_authorized_tenant_context(
     # Check tenant authorization boundary
     if not can_access_tenant(principal, target_tenant):
         logger.warning(
-            f"Tenant authorization failure: Principal '{principal.principal_id}' of tenant "
-            f"'{principal.tenant_id}' denied access to tenant '{target_tenant}'"
+            "Tenant authorization failure"
         )
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,

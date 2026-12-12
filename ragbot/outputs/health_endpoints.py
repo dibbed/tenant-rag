@@ -72,7 +72,7 @@ class HealthEndpoints:
             system_health = await health_checker.check_all_components()
 
             status_code = 200
-            if system_health.overall_status == HealthStatus.UNHEALTHY:
+            if system_health.overall_status in {HealthStatus.UNHEALTHY, HealthStatus.UNKNOWN}:
                 status_code = 503
             elif system_health.overall_status == HealthStatus.DEGRADED:
                 status_code = 200  # Still serving traffic but with warnings
@@ -86,11 +86,11 @@ class HealthEndpoints:
             return JSONResponse(content=response_data, status_code=status_code)
 
         except Exception as e:
-            logger.error(f"Health check endpoint failed: {e}")
+            logger.error("Health check endpoint failed", error_type=type(e).__name__)
             return JSONResponse(
                 content={
                     "status": "error",
-                    "message": str(e),
+                    "message": "Health probe failed",
                     "timestamp": datetime.now().isoformat(),
                 },
                 status_code=500,
@@ -117,11 +117,11 @@ class HealthEndpoints:
             return JSONResponse(content=response_data, status_code=200)
 
         except Exception as e:
-            logger.error(f"Liveness probe failed: {e}")
+            logger.error("Liveness probe failed", error_type=type(e).__name__)
             return JSONResponse(
                 content={
                     "status": "dead",
-                    "message": str(e),
+                    "message": "Health probe failed",
                     "timestamp": datetime.now().isoformat(),
                 },
                 status_code=500,
@@ -155,7 +155,7 @@ class HealthEndpoints:
                 if isinstance(result, BaseException):
                     ready = False
                     failed_components.append(f"check_{i}_exception")
-                elif result.status == HealthStatus.UNHEALTHY:
+                elif result.status != HealthStatus.HEALTHY:
                     ready = False
                     failed_components.append(result.name)
 
@@ -170,11 +170,11 @@ class HealthEndpoints:
             return JSONResponse(content=response_data, status_code=status_code)
 
         except Exception as e:
-            logger.error(f"Readiness probe failed: {e}")
+            logger.error("Readiness probe failed", error_type=type(e).__name__)
             return JSONResponse(
                 content={
                     "status": "not_ready",
-                    "message": str(e),
+                    "message": "Health probe failed",
                     "timestamp": datetime.now().isoformat(),
                 },
                 status_code=503,
@@ -191,21 +191,27 @@ class HealthEndpoints:
             system_health = await health_checker.check_all_components()
 
             status_code = 200
-            if system_health.overall_status == HealthStatus.UNHEALTHY:
+            if system_health.overall_status in {HealthStatus.UNHEALTHY, HealthStatus.UNKNOWN}:
                 status_code = 503
             elif system_health.overall_status == HealthStatus.DEGRADED:
                 status_code = 200
 
             return JSONResponse(
-                content=system_health.to_dict(), status_code=status_code
+                content={
+                    "status": system_health.overall_status.value,
+                    "timestamp": system_health.timestamp.isoformat(),
+                    "uptime": system_health.uptime,
+                    "components": {name: {"status": component.status.value}
+                                   for name, component in system_health.components.items()},
+                }, status_code=status_code
             )
 
         except Exception as e:
-            logger.error(f"Detailed health check failed: {e}")
+            logger.error("Detailed health check failed", error_type=type(e).__name__)
             return JSONResponse(
                 content={
                     "status": "error",
-                    "message": str(e),
+                    "message": "Health probe failed",
                     "timestamp": datetime.now().isoformat(),
                 },
                 status_code=500,
@@ -229,7 +235,7 @@ class HealthEndpoints:
                 if component not in health_checker.component_health:
                     return JSONResponse(
                         content={
-                            "error": f"Component '{component}' not found",
+                            "error": "Component not found",
                             "available_components": list(
                                 health_checker.component_health.keys()
                             ),
@@ -243,23 +249,23 @@ class HealthEndpoints:
                 )
 
                 return JSONResponse(
-                    content=component_health.to_dict(), status_code=status_code
+                    content={"status": component_health.status.value}, status_code=status_code
                 )
             else:
                 # Return all components
                 components = {
-                    name: comp.to_dict()
+                    name: {"status": comp.status.value}
                     for name, comp in health_checker.component_health.items()
                 }
 
                 return JSONResponse(content={"components": components}, status_code=200)
 
         except Exception as e:
-            logger.error(f"Component health check failed: {e}")
+            logger.error("Component health check failed", error_type=type(e).__name__)
             return JSONResponse(
                 content={
                     "status": "error",
-                    "message": str(e),
+                    "message": "Health probe failed",
                     "timestamp": datetime.now().isoformat(),
                 },
                 status_code=500,
@@ -337,7 +343,7 @@ class HealthEndpoints:
                     }
 
             except Exception as e:
-                logger.warning(f"Failed to add graceful degradation metrics: {e}")
+                logger.warning("Failed to add graceful degradation metrics", error_type=type(e).__name__)
 
             # Add per-component metrics
             for comp_name, comp_data in health_summary["components"].items():
@@ -360,11 +366,11 @@ class HealthEndpoints:
             return JSONResponse(content={"metrics": metrics}, status_code=200)
 
         except Exception as e:
-            logger.error(f"Health metrics endpoint failed: {e}")
+            logger.error("Health metrics endpoint failed", error_type=type(e).__name__)
             return JSONResponse(
                 content={
                     "status": "error",
-                    "message": str(e),
+                    "message": "Health probe failed",
                     "timestamp": datetime.now().isoformat(),
                 },
                 status_code=500,
@@ -423,4 +429,4 @@ def start_health_server(port: int = 8081, host: str = "127.0.0.1") -> None:
     except ImportError:
         logger.error("Cannot start health server - uvicorn not available")
     except Exception as e:
-        logger.error(f"Failed to start health server: {e}")
+        logger.error("Failed to start health server", error_type=type(e).__name__)

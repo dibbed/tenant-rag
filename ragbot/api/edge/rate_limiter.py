@@ -155,13 +155,13 @@ class RateLimiter:
                 self._last_logged.clear()
             self._last_logged[subject] = now
             logger.warning(
-                f"Rate limit exceeded for {subject}. Limit: {decision.limit} requests "
+                f"Rate limit exceeded. Limit: {decision.limit} requests "
                 f"per {self.window_seconds}s. Retry after: {decision.retry_after}s"
             )
         with contextlib.suppress(Exception):
             from ragbot.outputs.metrics import metrics_manager
 
-            metrics_manager.record_rate_limit_hit(user_id=hash(subject) % 100000)
+            metrics_manager.record_rate_limit_hit()
 
     def start_background_sweep(self) -> None:
         """Delete expired records once per window, even without requests."""

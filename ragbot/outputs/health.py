@@ -133,7 +133,7 @@ class HealthChecker:
             except asyncio.CancelledError:
                 break
             except Exception as e:
-                logger.error(f"Error in health monitoring loop: {e}")
+                logger.error("Error in health monitoring loop", error_type=type(e).__name__)
                 await asyncio.sleep(self.check_interval)
 
     async def check_all_components(self) -> SystemHealth:
@@ -167,7 +167,7 @@ class HealthChecker:
                     name=component_name,
                     status=HealthStatus.UNHEALTHY,
                     last_check=datetime.now(),
-                    error_message=str(result),
+                    error_message=type(result).__name__,
                     error_count=self.component_health.get(
                         component_name,
                         ComponentHealth(
@@ -444,7 +444,7 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
                 metadata={
                     "provider": settings.llm.provider,
                     "model": settings.llm.model,
@@ -453,7 +453,7 @@ class HealthChecker:
 
             self.component_health[component_name] = health
             logger.error(
-                f"LLM service health check failed: {e}",
+                "LLM service health check failed", error_type=type(e).__name__,
                 provider=settings.llm.provider,
                 response_time=response_time,
             )
@@ -573,7 +573,7 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
                 metadata={
                     "provider": settings.embedding.provider,
                     "model": settings.embedding.model,
@@ -582,7 +582,7 @@ class HealthChecker:
 
             self.component_health[component_name] = health
             logger.error(
-                f"Embedding service health check failed: {e}",
+                "Embedding service health check failed", error_type=type(e).__name__,
                 provider=settings.embedding.provider,
                 response_time=response_time,
             )
@@ -687,7 +687,7 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
                 metadata={
                     "vector_db": settings.vector_db,
                     "store_path": str(settings.store_path),
@@ -696,7 +696,7 @@ class HealthChecker:
 
             self.component_health[component_name] = health
             logger.error(
-                f"Vector store health check failed: {e}",
+                "Vector store health check failed", error_type=type(e).__name__,
                 vector_db=settings.vector_db,
                 response_time=response_time,
             )
@@ -821,7 +821,7 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
                 metadata={
                     "cache_type": "redis" if settings.enable_redis else "memory",
                     "redis_enabled": settings.enable_redis,
@@ -830,7 +830,7 @@ class HealthChecker:
 
             self.component_health[component_name] = health
             logger.error(
-                f"Cache service health check failed: {e}",
+                "Cache service health check failed", error_type=type(e).__name__,
                 cache_type="redis" if settings.enable_redis else "memory",
                 response_time=response_time,
             )
@@ -965,12 +965,12 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
             )
 
             self.component_health[component_name] = health
             logger.error(
-                f"File system health check failed: {e}", response_time=response_time
+                "File system health check failed", error_type=type(e).__name__, response_time=response_time
             )
 
             return health
@@ -1062,12 +1062,12 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=str(e),
+                error_message=type(e).__name__,
             )
 
             self.component_health[component_name] = health
             logger.error(
-                f"Memory usage health check failed: {e}", response_time=response_time
+                "Memory usage health check failed", error_type=type(e).__name__, response_time=response_time
             )
 
             return health

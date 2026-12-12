@@ -56,6 +56,7 @@ from ragbot.rag.exceptions import (
     DocumentProcessingError,
     EmbeddingError,
     LLMError,
+    RAGError,
     RetrievalError,
     TenantStorageError,
     VectorStoreError,
@@ -65,7 +66,6 @@ from ragbot.security import EncryptionManager, KeyManager, SecureBackupManager
 from ragbot.services.document_service import DocumentService
 from ragbot.services.mutation_fence import PendingMutation, assert_tenant_clear
 from ragbot.utils.batch_processor import bounded_map, bounded_worker_count
-from ragbot.utils.debug_helpers import log_pydantic_error
 from ragbot.utils.native_inference import current_native_gate
 from ragbot.utils.runtime_admission import (
     SERVICE_CAPACITY,
@@ -200,32 +200,32 @@ class RAGService:
         try:
             self.loaders = loaders or self._initialize_default_loaders()
         except Exception as e:
-            logger.warning(f"Failed to initialize loaders: {e}")
+            logger.warning("Failed to initialize loaders", error_type=type(e).__name__)
             self.loaders = None
 
         try:
             self.chunker = chunker or self._initialize_default_chunker()
         except Exception as e:
-            logger.warning(f"Failed to initialize chunker: {e}")
+            logger.warning("Failed to initialize chunker", error_type=type(e).__name__)
             self.chunker = None
 
         try:
             self.embedder = embedder or self._initialize_default_embedder()
         except Exception as e:
-            logger.warning(f"Failed to initialize embedder: {e}")
+            logger.warning("Failed to initialize embedder", error_type=type(e).__name__)
             self.embedder = None
 
         try:
             self.vector_store = vector_store or self._initialize_default_vector_store()
         except Exception as e:
-            logger.warning(f"Failed to initialize vector store: {e}")
+            logger.warning("Failed to initialize vector store", error_type=type(e).__name__)
             self.vector_store = None
 
         try:
             self.qa_chain = qa_chain or self._initialize_default_qa_chain()
             logger.info("QA chain component initialized successfully")
         except Exception as e:
-            logger.error(f"Failed to initialize QA chain: {e}", exc_info=True)
+            logger.error("Failed to initialize QA chain", error_type=type(e).__name__, exc_info=True)
             self.qa_chain = None
 
         self.cache = cache
@@ -235,7 +235,7 @@ class RAGService:
                 advanced_retriever or self._initialize_advanced_retriever()
             )
         except Exception as e:
-            logger.warning(f"Failed to initialize advanced retriever: {e}")
+            logger.warning("Failed to initialize advanced retriever", error_type=type(e).__name__)
             self.advanced_retriever = None
 
         try:
@@ -246,7 +246,7 @@ class RAGService:
             else:
                 self.semantic_cache = self._initialize_semantic_cache()
         except Exception as e:
-            logger.warning(f"Failed to initialize semantic cache: {e}")
+            logger.warning("Failed to initialize semantic cache", error_type=type(e).__name__)
             self.semantic_cache = None
 
         try:
@@ -254,7 +254,7 @@ class RAGService:
                 document_service or self._initialize_document_service()
             )
         except Exception as e:
-            logger.warning(f"Failed to initialize document service: {e}")
+            logger.warning("Failed to initialize document service", error_type=type(e).__name__)
             self.document_service = None
 
         # Initialize security components
@@ -274,7 +274,7 @@ class RAGService:
                 self.custom_scorer = CustomScorer(self.vector_store)
                 self.query_optimizer = QueryOptimizer(self.vector_store)
             except Exception as e:
-                logger.warning(f"Failed to initialize query components: {e}")
+                logger.warning("Failed to initialize query components", error_type=type(e).__name__)
                 self.query_aggregator = None
                 self.advanced_filter = None
                 self.custom_scorer = None
@@ -522,8 +522,7 @@ class RAGService:
             )
         except Exception as e:
             logger.error(
-                f"Vector store for tenant {tenant_id} could not be created or "
-                f"loaded; refusing to fall back to a shared store: {e}"
+                "Vector store for tenant", error_type=type(e).__name__
             )
             raise TenantStorageError(
                 f"Vector store for tenant '{tenant_id}' is unavailable",
@@ -598,8 +597,7 @@ class RAGService:
             return retriever
         except Exception as e:
             logger.warning(
-                f"Failed to create tenant retriever for {tenant_id}; "
-                f"using tenant-scoped basic retrieval instead: {e}"
+                "Failed to create tenant retriever for", error_type=type(e).__name__
             )
             return None
 
@@ -615,7 +613,7 @@ class RAGService:
             logger.info("Plugin manager initialized")
             return plugin_manager
         except Exception as e:
-            logger.error(f"Failed to initialize plugin manager: {e}")
+            logger.error("Failed to initialize plugin manager", error_type=type(e).__name__)
             return None
 
     async def initialize_plugin_system(self) -> bool:
@@ -644,7 +642,7 @@ class RAGService:
                 logger.error("Failed to initialize plugin system")
                 return False
         except Exception as e:
-            logger.error(f"Error initializing plugin system: {e}")
+            logger.error("Error initializing plugin system", error_type=type(e).__name__)
             return False
 
     async def _trigger_plugin_hooks(
@@ -666,7 +664,7 @@ class RAGService:
             return results
         except Exception as e:
             logger.error(
-                f"Error executing plugin hooks for {hook_type.value}: {e}",
+                "Error executing plugin hooks for", error_type=type(e).__name__,
                 hook=hook_type.value,
                 exc_info=True,
             )
@@ -686,7 +684,7 @@ class RAGService:
             else:
                 return {"success": False, "error": "Failed to load plugin"}
         except Exception as e:
-            logger.error(f"Error loading plugin: {e}")
+            logger.error("Error loading plugin", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def unload_plugin(self, plugin_id: str) -> dict[str, Any]:
@@ -702,7 +700,7 @@ class RAGService:
                 "status": "unloaded" if success else "failed",
             }
         except Exception as e:
-            logger.error(f"Error unloading plugin {plugin_id}: {e}")
+            logger.error("Error unloading plugin", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def get_plugin_status(self, plugin_id: str) -> dict[str, Any]:
@@ -721,7 +719,7 @@ class RAGService:
             else:
                 return {"success": False, "error": "Plugin not found"}
         except Exception as e:
-            logger.error(f"Error getting plugin status: {e}")
+            logger.error("Error getting plugin status", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def list_plugins(self) -> dict[str, Any]:
@@ -733,7 +731,7 @@ class RAGService:
             plugins = await self.plugin_manager.list_plugins()
             return {"success": True, "plugins": plugins, "count": len(plugins)}
         except Exception as e:
-            logger.error(f"Error listing plugins: {e}")
+            logger.error("Error listing plugins", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def reload_plugin(self, plugin_id: str) -> dict[str, Any]:
@@ -751,7 +749,7 @@ class RAGService:
                     "error": f"Failed to reload plugin {plugin_id}",
                 }
         except Exception as e:
-            logger.error(f"Error reloading plugin {plugin_id}: {e}")
+            logger.error("Error reloading plugin", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def create_secure_backup(
@@ -800,7 +798,7 @@ class RAGService:
                 }
 
         except Exception as e:
-            logger.error(f"Secure backup creation failed: {e}")
+            logger.error("Secure backup creation failed", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def restore_from_backup(self, backup_path: str) -> dict[str, Any]:
@@ -845,7 +843,7 @@ class RAGService:
                 }
 
         except Exception as e:
-            logger.error(f"Restore from backup failed: {e}")
+            logger.error("Restore from backup failed", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     async def rotate_encryption_keys(self) -> dict[str, Any]:
@@ -883,7 +881,7 @@ class RAGService:
                 }
 
         except Exception as e:
-            logger.error(f"Key rotation failed: {e}")
+            logger.error("Key rotation failed", error_type=type(e).__name__)
             return {"success": False, "error": str(e)}
 
     def _record_metric(self, metric_name: str, value: float) -> None:
@@ -1025,7 +1023,7 @@ class RAGService:
                 model=getattr(settings.embedding, "model", "unknown"),
             )
             logger.error(
-                f"Failed to initialize default embedder: {e}",
+                "Failed to initialize default embedder",
                 component="rag_service",
                 operation="initialize_embedder",
                 error_type=type(e).__name__,
@@ -1123,7 +1121,7 @@ class RAGService:
 
         except Exception as e:
             logger.error(
-                f"Failed to initialize QA chain: {e}",
+                "Failed to initialize QA chain",
                 component="rag_service",
                 operation="initialize_qa_chain",
                 error_type=type(e).__name__,
@@ -1314,7 +1312,7 @@ class RAGService:
                         )
                     logger.debug(f"Encrypted {len(embeddings)} embeddings")
                 except Exception as e:
-                    logger.warning(f"Encryption failed, storing unencrypted: {e}")
+                    logger.warning("Encryption failed, storing unencrypted", error_type=type(e).__name__)
                     encrypted_embeddings = None
             else:
                 encrypted_embeddings = None
@@ -1373,7 +1371,7 @@ class RAGService:
             )
 
             logger.info(
-                f"Document ingestion completed successfully: {document_id} "
+                f"Document ingestion completed successfully: "
                 f"({len(chunks)} chunks, {processing_time:.2f}s)"
             )
 
@@ -1900,10 +1898,10 @@ class RAGService:
                                         f"Applied date filter, {len(retrieved_chunks)} recent chunks"
                                     )
                         except Exception as e:
-                            logger.warning(f"Date filtering failed: {e}")
+                            logger.warning("Date filtering failed", error_type=type(e).__name__)
 
                 except Exception as e:
-                    logger.warning(f"Advanced query features failed: {e}")
+                    logger.warning("Advanced query features failed", error_type=type(e).__name__)
                     # Continue with original chunks if advanced features fail
 
             # Recheck after custom scoring/filtering and before model context.
@@ -1984,7 +1982,7 @@ class RAGService:
                         processing_time, success=True
                     )
                 except Exception as e:
-                    logger.warning(f"Failed to record performance metrics: {e}")
+                    logger.warning("Failed to record performance metrics", error_type=type(e).__name__)
 
             # Defense in depth (SEC-11): ensure chunks/citations/sources belong strictly to requested tenant
             scoped_chunks = [
@@ -2151,7 +2149,7 @@ class RAGService:
             raise
         except Exception as e:
             processing_time = time.time() - start_time
-            error_msg = f"Error processing query: {e!s}"
+            error_msg = "Error processing query"
 
             # Record performance metrics for failed request
             if self.performance_monitor:
@@ -2160,44 +2158,18 @@ class RAGService:
                         processing_time, success=False
                     )
                 except Exception as perf_e:
-                    logger.warning(f"Failed to record performance metrics: {perf_e}")
+                    logger.warning("Failed to record performance metrics", error_type=type(perf_e).__name__)
 
-            # Check if it's a pydantic-related error
-            if "pydantic" in str(e).lower() or "__pydantic" in str(e):
-                log_pydantic_error(
-                    e,
-                    context="rag_service_query_documents",
-                    question_length=len(question),
-                    language=lang,
-                    processing_time=processing_time,
-                )
-            else:
-                logger.error_with_traceback(
-                    error_msg,
-                    exc_info=True,
-                    question_length=len(question),
-                    language=lang,
-                    processing_time=processing_time,
-                    error_type=type(e).__name__,
-                    error_details=str(e),
-                )
-
-            # Increment error count for appropriate component
-            if "embed" in str(e).lower():
-                self.component_error_counts["embedder"] += 1
-            elif "retrieve" in str(e).lower() or "vector" in str(e).lower():
-                self.component_error_counts["vector_store"] += 1
-            elif "answer" in str(e).lower() or "generate" in str(e).lower():
-                self.component_error_counts["qa_chain"] += 1
-
-            # Record failed query metrics
+            logger.error(
+                error_msg,
+                question_length=len(question),
+                language=lang,
+                processing_time=processing_time,
+                error_type=type(e).__name__,
+            )
             self._record_metric("query_duration", processing_time)
             self._increment_counter("failed_queries")
-
-            # Return fallback response
-            return await self._create_fallback_response(
-                question, lang, start_time, "processing_failed"
-            )
+            raise RAGError("Query processing failed") from None
 
     async def process_query(self, question: str, **kwargs: Any) -> dict[str, Any]:
         """Convenience wrapper around query returning dict matching API/test expectations."""
@@ -2328,15 +2300,15 @@ class RAGService:
                             )
                             # Update document with decrypted embedding
                             doc.embedding = decrypted_embedding
-                            logger.debug(f"Decrypted embedding for document {doc.id}")
+                            logger.debug("Decrypted document embedding")
                         except Exception as e:
                             logger.warning(
-                                f"Failed to decrypt embedding for document {doc.id}: {e}"
+                                "Failed to decrypt document embedding", error_type=type(e).__name__
                             )
                     decrypted_docs.append(doc)
                 results.documents = decrypted_docs
             except Exception as e:
-                logger.warning(f"Decryption process failed: {e}")
+                logger.warning("Decryption process failed", error_type=type(e).__name__)
 
         # Apply simple parent-child boost if hierarchical metadata exists
         if hasattr(results, "documents") and results.documents:
@@ -2367,48 +2339,17 @@ class RAGService:
                     boosted, key=lambda x: getattr(x, "score", 0.0), reverse=True
                 )
             except Exception as e:
-                logger.debug(f"Parent-child boost skipped: {e}")
+                logger.debug("Parent-child boost skipped", error_type=type(e).__name__)
 
-        # Log detailed information about retrieved documents
-        if hasattr(results, "documents") and results.documents:
-            doc_summaries = []
-            for i, doc in enumerate(results.documents):
-                doc_info = {
-                    "rank": i + 1,
-                    "doc_id": getattr(doc, "id", "unknown"),
-                    "content_preview": doc.content[:100] + "..."
-                    if len(doc.content) > 100
-                    else doc.content,
-                    "content_length": len(doc.content),
-                    "score": getattr(doc, "score", "N/A"),
-                    "metadata": getattr(doc, "metadata", {}),
-                }
-                doc_summaries.append(doc_info)
-
+        # Operational logs contain counts, never document IDs, text or metadata.
+        if getattr(results, "documents", None):
             logger.info(
-                "Retrieved documents from vector store:",
-                documents=doc_summaries,
+                "Retrieved documents from vector store",
+                document_count=len(results.documents),
                 total_context_length=sum(len(doc.content) for doc in results.documents),
             )
-
-            # Log detailed document information
-            logger.info("📄 Retrieved documents content:")
-            for i, doc in enumerate(results.documents):
-                logger.info(f"  📄 Document {i + 1}:")
-                logger.info(f"    ID: {getattr(doc, 'id', 'unknown')}")
-                logger.info(
-                    f"    Content: {doc.content[:300]}{'...' if len(doc.content) > 300 else ''}"
-                )
-                logger.info(f"    Length: {len(doc.content)} chars")
-                logger.info(f"    Score: {getattr(doc, 'score', 'unknown')}")
-                logger.info(f"    Metadata: {getattr(doc, 'metadata', {})}")
-                logger.info("")
         else:
-            logger.warning(
-                "No documents found in vector store search",
-                top_k=top_k,
-                similarity_threshold=similarity_threshold,
-            )
+            logger.warning("No documents found in vector store search", top_k=top_k)
 
         return results
 
@@ -2545,7 +2486,7 @@ class RAGService:
         try:
             if tenant_id:
                 self._assert_mutation_access(tenant_id)
-                logger.info(f"Resetting vector store and cache for tenant: {tenant_id}")
+                logger.info("Resetting scoped vector store and cache")
                 store = self.get_vector_store(tenant_id)
                 if store is None:
                     raise TenantStorageError(
@@ -2618,7 +2559,7 @@ class RAGService:
             return True
 
         except Exception as e:
-            logger.error(f"Failed to reset vector store: {e!s}", exc_info=True)
+            logger.error("Failed to reset vector store", error_type=type(e).__name__, exc_info=True)
             return False
         finally:
             self._leave_tenant_mutation(marker)
@@ -3210,7 +3151,7 @@ class RAGService:
                     if hasattr(maybe_c, "__await__"):
                         await maybe_c
             except Exception as cache_err:
-                logger.warning(f"Failed to clear general cache: {cache_err}")
+                logger.warning("Failed to clear general cache", error_type=type(cache_err).__name__)
 
         # Global L1/L2 cache_manager
         try:
@@ -3224,7 +3165,7 @@ class RAGService:
                     if not await cache_manager.clear():
                         logger.warning("Global cache invalidation incomplete; exact helpers blocked")
         except Exception as cache_err:
-            logger.warning(f"Failed to clear L1/L2 cache: {cache_err}")
+            logger.warning("Failed to clear L1/L2 cache", error_type=type(cache_err).__name__)
 
     def _initialize_advanced_retriever(self) -> AdvancedRetriever | None:
         """Initialize advanced retriever with settings."""
@@ -3268,7 +3209,7 @@ class RAGService:
             return advanced_retriever
 
         except Exception as e:
-            logger.warning(f"Failed to initialize advanced retriever: {e}")
+            logger.warning("Failed to initialize advanced retriever", error_type=type(e).__name__)
             return None
 
     def _initialize_semantic_cache(self) -> Any | None:
@@ -3292,7 +3233,7 @@ class RAGService:
             return semantic_cache
 
         except Exception as e:
-            logger.warning(f"Failed to initialize semantic cache: {e}")
+            logger.warning("Failed to initialize semantic cache", error_type=type(e).__name__)
             return None
 
     # Analytics methods
@@ -3301,7 +3242,7 @@ class RAGService:
         try:
             return await self.analytics_dashboard.get_analytics_report(days)
         except Exception as e:
-            logger.error(f"Error getting analytics report: {e}")
+            logger.error("Error getting analytics report", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_ml_insights(self) -> dict[str, Any]:
@@ -3309,7 +3250,7 @@ class RAGService:
         try:
             return await self.analytics_dashboard.get_ml_insights()
         except Exception as e:
-            logger.error(f"Error getting ML insights: {e}")
+            logger.error("Error getting ML insights", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_predictive_analytics(self) -> dict[str, Any]:
@@ -3317,7 +3258,7 @@ class RAGService:
         try:
             return await self.analytics_dashboard.get_predictive_analytics()
         except Exception as e:
-            logger.error(f"Error getting predictive analytics: {e}")
+            logger.error("Error getting predictive analytics", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_advanced_user_analytics(self, user_id: str) -> dict[str, Any]:
@@ -3325,7 +3266,7 @@ class RAGService:
         try:
             return await self.analytics_dashboard.get_advanced_user_analytics(user_id)
         except Exception as e:
-            logger.error(f"Error getting advanced user analytics: {e}")
+            logger.error("Error getting advanced user analytics", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_comprehensive_analytics_report(
@@ -3337,7 +3278,7 @@ class RAGService:
                 days
             )
         except Exception as e:
-            logger.error(f"Error getting comprehensive analytics report: {e}")
+            logger.error("Error getting comprehensive analytics report", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def track_user_action(
@@ -3347,7 +3288,7 @@ class RAGService:
         try:
             await self.analytics_dashboard.track_user_action(user_id, action, metadata)
         except Exception as e:
-            logger.error(f"Error tracking user action: {e}")
+            logger.error("Error tracking user action", error_type=type(e).__name__)
 
     async def record_satisfaction_feedback(
         self,
@@ -3363,7 +3304,7 @@ class RAGService:
                 user_id, query, response, satisfaction_score, feedback
             )
         except Exception as e:
-            logger.error(f"Error recording satisfaction feedback: {e}")
+            logger.error("Error recording satisfaction feedback", error_type=type(e).__name__)
 
     # Aliases for API and CLI compatibility
     query = query_documents
@@ -3405,7 +3346,7 @@ class RAGService:
                 else str(tenant_config.plan),
             }
         except Exception as e:
-            logger.error(f"Error creating tenant: {e}")
+            logger.error("Error creating tenant", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_tenant_info(self, tenant_id: str) -> dict[str, Any]:
@@ -3450,7 +3391,7 @@ class RAGService:
                 },
             }
         except Exception as e:
-            logger.error(f"Error getting tenant info: {e}")
+            logger.error("Error getting tenant info", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_tenant_analytics(
@@ -3463,7 +3404,7 @@ class RAGService:
 
             return await self.tenant_analytics.get_tenant_dashboard(tenant_id)
         except Exception as e:
-            logger.error(f"Error getting tenant analytics: {e}")
+            logger.error("Error getting tenant analytics", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_tenant_usage_trends(
@@ -3481,7 +3422,7 @@ class RAGService:
                 tenant_id, days, metric
             )
         except Exception as e:
-            logger.error(f"Error getting tenant usage trends: {e}")
+            logger.error("Error getting tenant usage trends", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def get_tenant_security_report(
@@ -3496,7 +3437,7 @@ class RAGService:
 
             return await self.tenant_analytics.get_security_report(tenant_id, days)
         except Exception as e:
-            logger.error(f"Error getting tenant security report: {e}")
+            logger.error("Error getting tenant security report", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def create_tenant_user(
@@ -3537,7 +3478,7 @@ class RAGService:
             else:
                 return {"error": error}
         except Exception as e:
-            logger.error(f"Error creating tenant user: {e}")
+            logger.error("Error creating tenant user", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def authenticate_tenant_user(
@@ -3574,7 +3515,7 @@ class RAGService:
             else:
                 return {"error": session_token}
         except Exception as e:
-            logger.error(f"Error authenticating tenant user: {e}")
+            logger.error("Error authenticating tenant user", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def create_tenant_api_key(
@@ -3608,7 +3549,7 @@ class RAGService:
                 }
             return {"error": error or "Failed to create API key"}
         except Exception as e:
-            logger.error(f"Error creating tenant API key: {e}")
+            logger.error("Error creating tenant API key", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def revoke_tenant_api_key(
@@ -3631,7 +3572,7 @@ class RAGService:
                 return {"success": True, "message": "API key revoked successfully"}
             return {"error": "API key not found or already revoked"}
         except Exception as e:
-            logger.error(f"Error revoking tenant API key: {e}")
+            logger.error("Error revoking tenant API key", error_type=type(e).__name__)
             return {"error": str(e)}
 
     async def list_tenant_api_keys(self, tenant_id: str) -> dict[str, Any]:
@@ -3643,7 +3584,7 @@ class RAGService:
             keys = await self.tenant_auth.list_api_keys(tenant_id)
             return {"success": True, "tenant_id": tenant_id, "api_keys": keys}
         except Exception as e:
-            logger.error(f"Error listing tenant API keys: {e}")
+            logger.error("Error listing tenant API keys", error_type=type(e).__name__)
             return {"error": str(e)}
 
 

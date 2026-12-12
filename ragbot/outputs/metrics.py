@@ -31,6 +31,28 @@ from ragbot import __version__
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
 
+_STATUS_LABELS = frozenset({"success", "error", "failure", "failed", "partial_success",
+    "timeout", "cancelled", "overload", "degraded", "abstained", "cache_hit"})
+_LANGUAGE_LABELS = frozenset({"en", "fa", "unknown", "hybrid_search", "advanced_retrieval",
+    "query_expansion", "reranking", "reranking_with_metadata", "embedding",
+    "embedding_generation", "huggingface", "openai", "retrieval"})
+_DOCUMENT_LABELS = frozenset({"pdf", "url", "text", "txt", "docx", "html", "md", "csv",
+    "json", "file", "faiss", "vector_store", "image"})
+_ERROR_LABELS = frozenset({"embedding_generation", "qa_generation", "advanced_retrieval",
+    "query_expansion", "reranking", "reranking_with_metadata", "document_retrieval",
+    "timeout", "overload", "storage", "auth", "error", "validation", "cancelled"})
+_COMPONENT_LABELS = frozenset({"huggingface", "openai", "openrouter", "anthropic",
+    "ollama", "hf_local", "retriever", "timeout", "error", "redis", "faiss",
+    "vector_store", "embedder", "qa_chain", "rag_service", "api"})
+_STORE_LABELS = frozenset({"faiss", "chroma", "qdrant", "pinecone", "memory"})
+_OPERATION_LABELS = frozenset({"add", "add_documents", "search", "delete", "clear",
+    "count", "reset", "load", "save", "persist", "get", "get_all_documents", "initialize",
+    "delete_documents", "update", "health_check"})
+
+
+def _bounded_label(value: str, allowed: frozenset[str]) -> str:
+    return value if isinstance(value, str) and value in allowed else "other"
+
 
 class MetricsManager:
     """
@@ -154,6 +176,16 @@ class MetricsManager:
             "ragbot_llm_duration_seconds", "Time spent on LLM generation"
         )
 
+        self._metrics["runtime_stage_total"] = Counter(
+            "ragbot_runtime_stage_total", "Observed internal stage outcomes", ["stage", "status"]
+        )
+        self._metrics["runtime_stage_duration"] = Histogram(
+            "ragbot_runtime_stage_duration_seconds", "Observed stage elapsed time", ["stage"]
+        )
+        self._metrics["http_requests_total"] = Counter(
+            "ragbot_http_requests_total", "HTTP response outcomes", ["route", "status_class"]
+        )
+
         # Error metrics
         self._metrics["errors_total"] = Counter(
             "ragbot_errors_total", "Total number of errors", ["error_type", "component"]
@@ -172,7 +204,6 @@ class MetricsManager:
         self._metrics["rate_limit_hits_total"] = Counter(
             "ragbot_rate_limit_hits_total",
             "Total number of rate limit hits",
-            ["user_id"],
         )
 
         # Advanced Retrieval Metrics (Phase 1)
@@ -549,6 +580,8 @@ class MetricsManager:
             duration: Processing duration in seconds
             chunk_count: Number of chunks created
         """
+        document_type = _bounded_label(document_type, _DOCUMENT_LABELS)
+        status = _bounded_label(status, _STATUS_LABELS)
         if self.enabled:
             self._metrics["documents_processed_total"].labels(
                 document_type=document_type, status=status
@@ -591,6 +624,8 @@ class MetricsManager:
             retrieval_duration: Retrieval duration
             llm_duration: LLM generation duration
         """
+        language = _bounded_label(language, _LANGUAGE_LABELS)
+        status = _bounded_label(status, _STATUS_LABELS)
         if self.enabled:
             self._metrics["queries_total"].labels(
                 language=language, status=status
@@ -618,6 +653,34 @@ class MetricsManager:
             llm_duration=llm_duration,
         )
 
+    def record_runtime_stage(
+        self, stage: str, status: str, duration: float | None = None,
+    ) -> None:
+        stage = _bounded_label(stage, frozenset({
+            "embedding", "generation", "advanced_retrieval", "hybrid_search",
+            "query_expansion", "reranking", "reranking_with_metadata", "retrieval",
+            "faiss_search",
+        }))
+        status = _bounded_label(status, _STATUS_LABELS)
+        self._in_memory_metrics[f"runtime_stage::{stage}::{status}"] += 1
+        if self.enabled:
+            self._metrics["runtime_stage_total"].labels(stage=stage, status=status).inc()
+            if duration is not None and np.isfinite(duration) and duration >= 0:
+                self._metrics["runtime_stage_duration"].labels(stage=stage).observe(duration)
+                if stage == "generation":
+                    self._metrics["llm_duration"].observe(duration)
+                elif stage != "embedding":
+                    self._metrics["retrieval_duration"].observe(duration)
+
+    def record_http_response(self, route: str, status_code: int) -> None:
+        route = _bounded_label(route, frozenset({
+            "query", "ingest", "reset", "health", "other",
+        }))
+        status_class = f"{status_code // 100}xx" if 100 <= status_code < 600 else "other"
+        self._in_memory_metrics[f"http::{route}::{status_class}"] += 1
+        if self.enabled:
+            self._metrics["http_requests_total"].labels(route=route, status_class=status_class).inc()
+
     def record_error(self, error_type: str, component: str) -> None:
         """
         Record error occurrence.
@@ -626,6 +689,8 @@ class MetricsManager:
             error_type: Type of error
             component: Component where error occurred
         """
+        error_type = _bounded_label(error_type, _ERROR_LABELS)
+        component = _bounded_label(component, _COMPONENT_LABELS)
         if self.enabled:
             self._metrics["errors_total"].labels(
                 error_type=error_type, component=component
@@ -637,17 +702,19 @@ class MetricsManager:
             "error", "error_recorded", error_type=error_type, component=component
         )
 
-    def record_rate_limit_hit(self, user_id: int) -> None:
+    def record_rate_limit_hit(self, user_id: int | None = None) -> None:
         """Record rate limit hit."""
         if self.enabled:
-            self._metrics["rate_limit_hits_total"].labels(user_id=str(user_id)).inc()
+            self._metrics["rate_limit_hits_total"].inc()
 
         self._in_memory_metrics["rate_limit_hits"] += 1
 
-        logger.log_structured("warning", "rate_limit_hit", user_id=user_id)
+        logger.log_structured("warning", "rate_limit_hit")
 
     def update_vector_store_size(self, size: int, store_type: str | None = None) -> None:
         """Update vector store size metric."""
+        if store_type is not None:
+            store_type = _bounded_label(store_type, _STORE_LABELS)
         key = "vector_store_size" if store_type is None else f"vector_store_size::{store_type}"
         if self.enabled and store_type is None and "vector_store_size" in self._metrics:
             self._metrics["vector_store_size"].set(size)
@@ -664,13 +731,15 @@ class MetricsManager:
         error: str | None = None,
         duration: float | None = None,
     ) -> None:
+        store_type = _bounded_label(store_type, _STORE_LABELS)
+        operation = _bounded_label(operation, _OPERATION_LABELS)
         data = self._vector_store_metrics[store_type][operation]
         data["count"] += 1
         if document_count:
             data["documents"] += max(document_count, 0)
         if not success:
             data["errors"] += 1
-            data["last_error"] = error
+            data["last_error"] = "operation_failed"
             data["last_failure"] = time.time()
         else:
             data["last_success"] = time.time()
@@ -752,7 +821,14 @@ class MetricsManager:
             if self.enabled and operation_name in self._metrics:
                 metric = self._metrics[operation_name]
                 if labels:
-                    metric.labels(**labels).observe(duration)
+                    allowed_labels = {
+                        "language": _LANGUAGE_LABELS, "document_type": _DOCUMENT_LABELS,
+                        "stage": frozenset({"embedding", "generation", "retrieval"}),
+                    }
+                    if all(name in allowed_labels for name in labels):
+                        safe = {name: _bounded_label(value, allowed_labels[name])
+                                for name, value in labels.items()}
+                        metric.labels(**safe).observe(duration)
                 else:
                     metric.observe(duration)
 

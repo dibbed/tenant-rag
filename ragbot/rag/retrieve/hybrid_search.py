@@ -151,10 +151,7 @@ class HybridRetriever:
                 # A local optional index failure may degrade to actual dense
                 # results. Never reinterpret a storage/authority failure as this.
                 logger.warning("Keyword index unavailable; using dense results")
-                metrics_manager.record_query_processing(
-                    "hybrid_search", "partial_success",
-                    retrieval_duration=time.monotonic() - started,
-                )
+                metrics_manager.record_runtime_stage("hybrid_search", "partial_success", time.monotonic() - started)
                 degraded = []
                 for doc in semantic_results[:top_k]:
                     metadata = dict(doc.metadata or {})
@@ -200,11 +197,7 @@ class HybridRetriever:
         final = combined_results[:top_k]
         # متریک ساده
         with contextlib.suppress(Exception):
-            metrics_manager.record_query_processing(
-                "hybrid_search",
-                "success",
-                retrieval_duration=time.monotonic() - started,
-            )
+            metrics_manager.record_runtime_stage("hybrid_search", "success", time.monotonic() - started)
         return final
 
     def _scope_candidates(self, documents: list[VectorDocument]) -> list[VectorDocument]:

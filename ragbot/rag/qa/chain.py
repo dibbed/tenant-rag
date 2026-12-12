@@ -149,7 +149,7 @@ class QAChain:
 
                 logger.info("HuggingFace pipeline initialized successfully")
             except Exception as e:
-                logger.error(f"Failed to initialize HuggingFace pipeline: {e}")
+                logger.error("Failed to initialize HuggingFace pipeline", error_type=type(e).__name__)
                 raise LLMError(
                     f"Failed to initialize HuggingFace pipeline: {e!s}",
                     provider="hf_local",
@@ -286,7 +286,7 @@ class QAChain:
                     getattr(getattr(settings, "rag", object()), "max_context_tokens", 0)
                 )
             except (AttributeError, ValueError, TypeError) as e:
-                logger.warning(f"Failed to get max_context_tokens from settings: {e}")
+                logger.warning("Failed to get max_context_tokens from settings", error_type=type(e).__name__)
                 max_ctx_tokens = 0
 
             if max_ctx_tokens and context_docs:
@@ -298,7 +298,7 @@ class QAChain:
                         enc = _tk.get_encoding("cl100k_base")
                         logger.debug("Successfully initialized tiktoken encoder")
                     except Exception as e:
-                        logger.warning(f"Failed to get cl100k_base encoding: {e}")
+                        logger.warning("Failed to get cl100k_base encoding", error_type=type(e).__name__)
                         try:
                             names = _tk.list_encoding_names()
                             if names:
@@ -307,7 +307,7 @@ class QAChain:
                             else:
                                 logger.warning("No tiktoken encodings available")
                         except Exception as e2:
-                            logger.error(f"Failed to get any tiktoken encoding: {e2}")
+                            logger.error("Failed to get any tiktoken encoding", error_type=type(e2).__name__)
                             enc = None
 
                     budget = max_ctx_tokens
@@ -330,7 +330,7 @@ class QAChain:
                                     toks = len(enc.encode(text))
                                 except Exception as e:
                                     logger.warning(
-                                        f"Token encoding failed, using word count: {e}"
+                                        "Token encoding failed, using word count", error_type=type(e).__name__
                                     )
                                     toks = len(text.split())
                             else:
@@ -354,7 +354,7 @@ class QAChain:
                             total += toks
                         except Exception as e:
                             logger.warning(
-                                f"Error processing document {getattr(d, 'id', 'unknown')}: {e}"
+                                "Error processing document", error_type=type(e).__name__
                             )
                             continue
 
@@ -372,7 +372,7 @@ class QAChain:
                         "tiktoken not available, skipping token-based trimming"
                     )
                 except Exception as e:
-                    logger.error(f"Error during token trimming: {e}")
+                    logger.error("Error during token trimming", error_type=type(e).__name__)
                     # Continue with original context_docs
 
             # Build human-friendly references for prompt and response
@@ -451,9 +451,7 @@ class QAChain:
             }
 
             # Record metrics
-            metrics_manager.record_query_processing(
-                language, "success", total_duration, llm_duration=llm_duration
-            )
+            metrics_manager.record_runtime_stage("generation", "success", llm_duration)
 
             # Record quality metrics
             self._record_quality_metrics(
@@ -682,14 +680,14 @@ class QAChain:
                     return text.strip()
 
                 except Exception as e:
-                    logger.error(f"Error in HuggingFace generation: {e}")
+                    logger.error("Error in HuggingFace generation", error_type=type(e).__name__)
                     raise
 
             return await run_native(_run, timeout=float(settings.llm.timeout))
         except (RuntimeCapacityError, TimeoutError):
             raise
         except Exception as e:
-            logger.error(f"HF local generation error: {e}")
+            logger.error("HF local generation error", error_type=type(e).__name__)
             raise LLMError(
                 f"HF local generation error: {e!s}",
                 provider="hf_local",
@@ -808,12 +806,12 @@ class QAChain:
                 answer = await self.answer(question, language, **kwargs)
                 answers.append(answer)
             except Exception as e:
-                logger.error(f"Error answering question '{question}': {e}")
+                logger.error("Error answering question '", error_type=type(e).__name__)
                 error_answer = {
                     "answer": self._get_error_message(language),
                     "question": question,
                     "language": language,
-                    "error": str(e),
+                    "error": type(e).__name__,
                     "context_documents": [],
                     "sources": [],
                     "model_used": self.model_name,
@@ -944,7 +942,7 @@ class QAChain:
             )
 
         except Exception as e:
-            logger.warning(f"Failed to record quality metrics: {e}")
+            logger.warning("Failed to record quality metrics", error_type=type(e).__name__)
 
     def _calculate_quality_scores(
         self,
@@ -990,7 +988,7 @@ class QAChain:
             )
 
         except Exception as e:
-            logger.warning(f"Error calculating quality scores: {e}")
+            logger.warning("Error calculating quality scores", error_type=type(e).__name__)
             # Return default scores
             scores = {
                 "accuracy": 0.5,
@@ -1228,7 +1226,7 @@ class QAChain:
             return max(0.0, min(1.0, confidence))
 
         except Exception as e:
-            logger.warning(f"Error calculating confidence score: {e}")
+            logger.warning("Error calculating confidence score", error_type=type(e).__name__)
             return 0.5
 
     async def generate_structured_answer(

@@ -110,7 +110,7 @@ class HuggingFaceEmbedder(BaseEmbedder):
             )
 
         except Exception as e:
-            logger.error(f"Failed to load HuggingFace model: {e}")
+            logger.error("Failed to load HuggingFace model", error_type=type(e).__name__)
             raise EmbeddingError(
                 f"Failed to load model {self.model_name}: {e!s}",
                 provider="huggingface",
@@ -245,9 +245,7 @@ class HuggingFaceEmbedder(BaseEmbedder):
 
             # Record metrics
             duration = time.time() - start_time
-            metrics_manager.record_query_processing(
-                language="unknown", status="success", llm_duration=duration
-            )
+            metrics_manager.record_runtime_stage("embedding", "success", duration)
 
             # metrics hook end
             with contextlib.suppress(Exception):
@@ -264,7 +262,7 @@ class HuggingFaceEmbedder(BaseEmbedder):
 
         except Exception as e:
             metrics_manager.record_error("embedding_generation", "huggingface")
-            logger.error(f"Error generating HuggingFace embeddings: {e}")
+            logger.error("Error generating HuggingFace embeddings", error_type=type(e).__name__)
 
             if "out of memory" in str(e).lower():
                 raise EmbeddingError(
@@ -330,11 +328,7 @@ class HuggingFaceEmbedder(BaseEmbedder):
             ]
             duration = time.time() - start_time
             with contextlib.suppress(Exception):
-                metrics_manager.record_query_processing(
-                    language="unknown",
-                    status="success",
-                    llm_duration=duration,
-                )
+                metrics_manager.record_runtime_stage("embedding", "success", duration)
             logger.debug(
                 f"Generated {len(embeddings)} embeddings (sync)",
                 model=self.model_name,

@@ -126,7 +126,7 @@ async def upload_document(
         )
 
         if not result.success:
-            logger.warning(f"Document ingestion failed for {filename}: {result.error_message}")
+            logger.warning("Document ingestion failed")
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="Document processing failed: content unprocessable or invalid",
@@ -182,13 +182,13 @@ async def upload_document(
                 status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
                 detail="Tenant storage is unavailable",
             ) from None
-        logger.error(f"Document processing error for {filename}: {exc}")
+        logger.error("Document processing error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
             detail="Document processing failed: content unprocessable or invalid",
         ) from exc
     except VectorStoreError as exc:
-        logger.error(f"Vector store error during ingestion of {filename}: {exc}")
+        logger.error("Vector store ingestion error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Vector storage error",
@@ -196,7 +196,7 @@ async def upload_document(
     except HTTPException:
         raise
     except Exception as exc:
-        logger.error(f"Unexpected error during ingestion of {filename}: {exc}")
+        logger.error("Unexpected upload error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unexpected error while ingesting document",
@@ -207,7 +207,7 @@ async def upload_document(
             try:
                 temp_path.unlink()
             except Exception as cleanup_err:
-                logger.warning(f"Failed to delete temp file {temp_path}: {cleanup_err}")
+                logger.warning("Temporary upload cleanup failed", error_type=type(cleanup_err).__name__)
 
 
 @router.post("/text", response_model=IngestResponse)
@@ -317,7 +317,7 @@ async def ingest_text(
     except HTTPException:
         raise
     except Exception as exc:
-        logger.error(f"Unexpected error ingesting text: {exc}")
+        logger.error("Unexpected text ingestion error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unexpected error while ingesting text",
@@ -327,7 +327,7 @@ async def ingest_text(
             try:
                 temp_path.unlink()
             except Exception as cleanup_err:
-                logger.warning(f"Failed to delete temp text file {temp_path}: {cleanup_err}")
+                logger.warning("Temporary text cleanup failed", error_type=type(cleanup_err).__name__)
 
 
 @router.post("/url", response_model=IngestResponse)
@@ -350,7 +350,7 @@ async def ingest_url(
     try:
         validate_url_target(url)
     except UnsafeURLError as exc:
-        logger.warning(f"Blocked URL ingestion target: {exc}")
+        logger.warning("Blocked URL ingestion target")
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="URL target is not allowed",
@@ -365,7 +365,7 @@ async def ingest_url(
         )
 
         if not result.success:
-            logger.warning(f"URL ingestion failed: {result.error_message}")
+            logger.warning("URL ingestion failed")
             raise HTTPException(
                 status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
                 detail="URL document processing failed",
@@ -423,7 +423,7 @@ async def ingest_url(
     except HTTPException:
         raise
     except Exception as exc:
-        logger.error(f"Unexpected error ingesting URL {url}: {exc}")
+        logger.error("Unexpected URL ingestion error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Unexpected error while ingesting URL",
@@ -484,7 +484,7 @@ async def reset_store(
         raise HTTPException(status_code=503, detail="Runtime capacity unavailable",
                             headers={"Retry-After": "1"}) from None
     except Exception as exc:
-        logger.error(f"Unexpected error resetting store: {exc}")
+        logger.error("Unexpected reset error", error_type=type(exc).__name__)
         raise HTTPException(
             status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
             detail="Reset operation failed due to an internal error",

@@ -244,9 +244,7 @@ class OpenAIEmbedder(BaseEmbedder):
 
             # Record metrics
             duration = time.time() - start_time
-            metrics_manager.record_query_processing(
-                language="unknown", status="success", llm_duration=duration
-            )
+            metrics_manager.record_runtime_stage("embedding", "success", duration)
 
             logger.debug(
                 f"Generated {len(embeddings)} embeddings",
@@ -363,9 +361,7 @@ class OpenAIEmbedder(BaseEmbedder):
             out = [self.postprocess_embedding(emb) for emb in out]
 
             duration = time.time() - start_time
-            metrics_manager.record_query_processing(
-                language="unknown", status="success", llm_duration=duration
-            )
+            metrics_manager.record_runtime_stage("embedding", "success", duration)
             with contextlib.suppress(Exception):
                 self._on_embed_end(texts, out, duration, **kwargs)
 

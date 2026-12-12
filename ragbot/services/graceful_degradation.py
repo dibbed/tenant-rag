@@ -10,11 +10,20 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum
+from functools import partial
 from typing import Any
 
 from ragbot.configs.settings import settings
 from ragbot.outputs.logger import logger
-from ragbot.rag.error_handling import CircuitBreaker, CircuitBreakerConfig, ErrorContext
+from ragbot.rag.error_handling import CircuitBreaker, CircuitBreakerConfig
+from ragbot.rag.exceptions import (
+    LLMError,
+    RetrievalError,
+    TenantStorageError,
+    VectorStoreError,
+)
+from ragbot.utils.native_inference import run_native
+from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 
 class ServiceStatus(Enum):
@@ -286,6 +295,10 @@ class GracefulDegradationService:
         config = self.fallback_configs[service_name]
         circuit_breaker = self.circuit_breakers[service_name]
 
+        # Required dependencies must use their own tenant-scoped authoritative
+        # service path; generic cache helpers cannot establish that authority.
+        if service_name != "redis":
+            cache = None
         # Optional cache-first
         if cache and cache_key:
             try:
@@ -319,9 +332,17 @@ class GracefulDegradationService:
                     pass
             return result
 
+        except (TenantStorageError, PermissionError, RuntimeCapacityError, TimeoutError):
+            raise
         except Exception as e:
-            # Record failure
+            # Record failure, then distinguish required from optional services.
             await self._record_failure(service_name, e)
+            if service_name == "vector_store":
+                raise VectorStoreError("Required storage unavailable") from None
+            if service_name == "openai":
+                raise LLMError("Required model provider unavailable") from None
+            if service_name != "redis":
+                raise RetrievalError("Required service unavailable") from None
             self._inc_fallback(service_name)
 
             # Try fallback if available and enabled
@@ -345,7 +366,7 @@ class GracefulDegradationService:
                     logger.error(
                         "Fallback execution failed",
                         service=service_name,
-                        error=str(fb_err),
+                        error_type=type(fb_err).__name__,
                     )
                     # If fallback fails too, return degraded response
                     return await self._degraded_response(service_name, e, fb_err)
@@ -360,7 +381,7 @@ class GracefulDegradationService:
         if asyncio.iscoroutinefunction(func):
             return await func(*args, **kwargs)
         else:
-            return func(*args, **kwargs)
+            return await run_native(partial(func, *args, **kwargs), timeout=5.0)
 
     async def _execute_fallback(
         self,
@@ -391,7 +412,7 @@ class GracefulDegradationService:
 
         logger.warning(
             f"Service '{service_name}' failed, executing fallback",
-            error=str(original_error),
+            error_type=type(original_error).__name__,
             fallback_message=config.fallback_message,
         )
 
@@ -412,8 +433,8 @@ class GracefulDegradationService:
         except Exception as fallback_error:
             logger.error(
                 f"Fallback failed for service '{service_name}'",
-                fallback_error=str(fallback_error),
-                original_error=str(original_error),
+                fallback_error_type=type(fallback_error).__name__,
+                original_error_type=type(original_error).__name__,
             )
 
             # If fallback also fails, return degraded response
@@ -471,7 +492,7 @@ class GracefulDegradationService:
             )
             return {
                 "success": False,
-                "error": str(original_error),
+                "error": type(original_error).__name__,
                 "fallback_message": config.fallback_message
                 or _msg("Service temporarily unavailable", "سرویس موقتاً در دسترس نیست"),
                 "degraded": True,
@@ -500,7 +521,7 @@ class GracefulDegradationService:
             "processing_time": 0.0,
             "language": settings.default_lang,
             "degraded": True,
-            "fallback_reason": str(error),
+            "fallback_reason": type(error).__name__,
         }
 
     async def _redis_fallback(
@@ -521,7 +542,7 @@ class GracefulDegradationService:
             "scores": [],
             "metadata": [],
             "degraded": True,
-            "fallback_reason": str(error),
+            "fallback_reason": type(error).__name__,
         }
 
 
@@ -547,8 +568,8 @@ class GracefulDegradationService:
             "service": service_name,
             "message": config.fallback_message
             or f"Service '{service_name}' is temporarily unavailable",
-            "original_error": str(original_error),
-            "fallback_error": str(fallback_error),
+            "original_error": type(original_error).__name__,
+            "fallback_error": type(fallback_error).__name__,
             "retry_suggested": True,
         }
 
@@ -562,10 +583,7 @@ class GracefulDegradationService:
         service.fallback_active = False
 
         # Update status based on recent performance
-        if service.error_count == 0:
-            service.status = ServiceStatus.HEALTHY
-        elif service.success_count > service.error_count * 2:
-            service.status = ServiceStatus.DEGRADED
+        service.status = ServiceStatus.HEALTHY
 
     async def _record_failure(self, service_name: str, error: Exception) -> None:
         """Record a failed service call."""
@@ -577,28 +595,18 @@ class GracefulDegradationService:
         service = self.services[service_name]
         service.error_count += 1
         service.last_check = time.time()
-        service.error_message = str(error)
+        service.error_message = type(error).__name__
 
         # Update status based on error count
         if service.error_count >= 10:
             service.status = ServiceStatus.CRITICAL
-        elif service.error_count >= 5:
+        else:
             service.status = ServiceStatus.DEGRADED
-
-        # Log error context
-        # Build error context (can be used for external logging systems)
-        _ = ErrorContext.from_exception(
-            error,
-            component="graceful_degradation",
-            operation=f"service_{service_name}",
-            service_name=service_name,
-            error_count=service.error_count,
-        )
 
         logger.error(
             f"Service '{service_name}' failure recorded",
             error_count=service.error_count,
-            error_message=str(error),
+            error_type=type(error).__name__,
         )
 
     def get_service_health(self, service_name: str) -> ServiceHealth | None:
@@ -714,7 +722,7 @@ class GracefulDegradationService:
 
             # Log the failure
             logger.error(
-                f"Component '{component_name}' failed: {error!s}",
+                "Component failed",
                 component=component_name,
                 error_type=type(error).__name__,
             )
@@ -727,7 +735,7 @@ class GracefulDegradationService:
 
         except Exception as e:
             logger.error(
-                f"Failed to handle component failure for '{component_name}': {e}"
+                "Failed to handle component failure", error_type=type(e).__name__
             )
 
     def get_failed_components(self) -> list[str]:

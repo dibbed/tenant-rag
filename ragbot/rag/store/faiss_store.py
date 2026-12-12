@@ -394,7 +394,7 @@ class FAISSVectorStore(BaseVectorStore):
                 faiss_ids: list[int] = []
                 for doc in documents:
                     if doc.id in self.documents:
-                        logger.warning(f"Document {doc.id} already exists, skipping")
+                        logger.warning("Document already exists, skipping")
                         continue
 
                     embedding = np.array(doc.embedding, dtype=np.float32)
@@ -462,7 +462,7 @@ class FAISSVectorStore(BaseVectorStore):
                     self.index.add_with_ids(embeddings_array, ids_np)
                 except Exception as e:
                     # Fallback to add without ids (should not happen with IDMap2)
-                    logger.warning(f"add_with_ids failed, falling back to add: {e}")
+                    logger.warning("add_with_ids failed, falling back to add", error_type=type(e).__name__)
                     self.index.add(embeddings_array)
 
                 # Update mappings and store documents
@@ -497,7 +497,7 @@ class FAISSVectorStore(BaseVectorStore):
         except Exception as e:
             self._persistence_failed = True
             metrics_manager.record_error("vector_store_add", "faiss")
-            logger.error(f"Error adding documents to FAISS store: {e}")
+            logger.error("Error adding documents to FAISS store", error_type=type(e).__name__)
             raise VectorStoreError(
                 f"Failed to add documents: {e!s}",
                 store_type="faiss",
@@ -515,13 +515,13 @@ class FAISSVectorStore(BaseVectorStore):
                 self._assert_usable()
                 for doc in documents:
                     if doc.id not in self.documents:
-                        logger.warning(f"Document {doc.id} not found for update")
+                        logger.warning("Document not found for update")
                         continue
                     # Remove old vector by its FAISS ID
                     faiss_id = self.docid_to_faissid.get(doc.id)
                     if faiss_id is None:
                         logger.warning(
-                            f"Missing FAISS ID for {doc.id}, re-adding fresh"
+                            "Missing FAISS document ID, re-adding"
                         )
                     else:
                         try:
@@ -575,7 +575,7 @@ class FAISSVectorStore(BaseVectorStore):
         except Exception as e:
             self._persistence_failed = True
             metrics_manager.record_error("vector_store_update", "faiss")
-            logger.error(f"Error updating documents in FAISS store: {e}")
+            logger.error("Error updating documents in FAISS store", error_type=type(e).__name__)
             raise VectorStoreError(
                 f"Failed to update documents: {e!s}",
                 store_type="faiss",
@@ -600,7 +600,7 @@ class FAISSVectorStore(BaseVectorStore):
                         if fid is not None:
                             faiss_ids.append(fid)
                     else:
-                        logger.warning(f"Document {doc_id} not found for deletion")
+                        logger.warning("Document not found for deletion")
                 if faiss_ids:
                     selector = faiss.IDSelectorArray(
                         np.array(faiss_ids, dtype=np.int64)
@@ -608,7 +608,7 @@ class FAISSVectorStore(BaseVectorStore):
                     try:
                         self.index.remove_ids(selector)
                     except Exception as e:
-                        logger.warning(f"remove_ids failed: {e}")
+                        logger.warning("remove_ids failed", error_type=type(e).__name__)
                 # Update in-memory maps
                 for doc_id in deleted_ids:
                     fid = self.docid_to_faissid.pop(doc_id, None)
@@ -630,7 +630,7 @@ class FAISSVectorStore(BaseVectorStore):
         except Exception as e:
             self._persistence_failed = True
             metrics_manager.record_error("vector_store_delete", "faiss")
-            logger.error(f"Error deleting documents from FAISS store: {e}")
+            logger.error("Error deleting documents from FAISS store", error_type=type(e).__name__)
             raise VectorStoreError(
                 f"Failed to delete documents: {e!s}",
                 store_type="faiss",
@@ -710,9 +710,7 @@ class FAISSVectorStore(BaseVectorStore):
             search_time = time.time() - start_time
 
             # Record metrics
-            metrics_manager.record_query_processing(
-                "unknown", "success", retrieval_duration=search_time
-            )
+            metrics_manager.record_runtime_stage("faiss_search", "success", search_time)
 
             logger.debug(
                 "FAISS search completed",
@@ -730,7 +728,7 @@ class FAISSVectorStore(BaseVectorStore):
 
         except Exception as e:
             metrics_manager.record_error("vector_search", "faiss")
-            logger.error(f"Error searching FAISS store: {e}")
+            logger.error("Error searching FAISS store", error_type=type(e).__name__)
             raise VectorStoreError(
                 f"Failed to search documents: {e!s}",
                 store_type="faiss",
@@ -820,7 +818,7 @@ class FAISSVectorStore(BaseVectorStore):
             raise
         except Exception as e:
             self._persistence_failed = True
-            logger.error(f"Error clearing FAISS store: {e}")
+            logger.error("Error clearing FAISS store", error_type=type(e).__name__)
             raise VectorStoreError(
                 f"Failed to clear store: {e!s}",
                 store_type="faiss",
@@ -934,14 +932,14 @@ class FAISSVectorStore(BaseVectorStore):
                 with contextlib.suppress(Exception, asyncio.CancelledError):
                     worker.result()
                 raise
-            logger.debug(f"Saved FAISS store to {save_path}")
+            logger.debug("Saved FAISS store")
 
         except asyncio.CancelledError:
             self._persistence_failed = True
             raise
         except Exception as e:
             self._persistence_failed = True
-            logger.error(f"Error saving FAISS store: {e}")
+            logger.error("Error saving FAISS store", error_type=type(e).__name__)
             raise VectorStoreError(
                 f"Failed to save store: {e!s}",
                 store_type="faiss",
@@ -958,14 +956,14 @@ class FAISSVectorStore(BaseVectorStore):
             load_path = Path(path) if path else self.index_path
 
             if not load_path.exists():
-                logger.warning(f"Load path {load_path} does not exist")
+                logger.warning("FAISS load path does not exist")
                 return
 
             self._load_from_disk(load_path)
-            logger.info(f"Loaded FAISS store from {load_path}")
+            logger.info("Loaded FAISS store")
 
         except Exception as e:
-            logger.error(f"Error loading FAISS store: {e}")
+            logger.error("Error loading FAISS store", error_type=type(e).__name__)
             raise VectorStoreError(
                 f"Failed to load store: {e!s}",
                 store_type="faiss",
@@ -2124,7 +2122,7 @@ if not FAISS_AVAILABLE:
 
             except Exception as e:
                 logger.error(
-                    f"Error getting documents by metadata from FAISS store: {e}"
+                    "Error getting documents by metadata from FAISS store", error_type=type(e).__name__
                 )
                 return []
 
@@ -2200,7 +2198,7 @@ if not FAISS_AVAILABLE:
                 )
 
             except Exception as e:
-                logger.error(f"Error in semantic search: {e}")
+                logger.error("Error in semantic search", error_type=type(e).__name__)
                 return SearchResult(
                     documents=[],
                     query_embedding=query_embedding,

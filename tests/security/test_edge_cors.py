@@ -214,13 +214,14 @@ def test_cors_does_not_replace_authentication(edge_app):
 def test_middleware_order_puts_cors_before_rate_limiting():
     from fastapi.middleware.cors import CORSMiddleware
 
-    from ragbot.api.app import create_app
+    from ragbot.api.app import RequestCorrelationMiddleware, create_app
     from ragbot.api.middleware.body_size_limit import BodySizeLimitMiddleware
     from ragbot.api.middleware.rate_limit import RateLimitMiddleware
     from ragbot.api.middleware.trusted_proxy import TrustedProxyMiddleware
 
     app = create_app(lifespan_context=None)
     assert [middleware.cls for middleware in app.user_middleware] == [
+        RequestCorrelationMiddleware,
         TrustedProxyMiddleware,
         CORSMiddleware,
         RateLimitMiddleware,

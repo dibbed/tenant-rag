@@ -182,11 +182,7 @@ class QueryExpander:
             # ثبت متریک
             duration = time.time() - start_time
             with contextlib.suppress(Exception):
-                metrics_manager.record_query_processing(
-                    "query_expansion",
-                    "success",
-                    retrieval_duration=duration,
-                )
+                metrics_manager.record_runtime_stage("query_expansion", "success", duration)
 
             logger.debug(
                 "Query expansion completed",

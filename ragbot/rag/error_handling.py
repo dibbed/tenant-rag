@@ -15,7 +15,9 @@ from enum import Enum
 from typing import Any
 
 from ragbot.outputs.logger import logger
-from ragbot.rag.exceptions import RAGError
+from ragbot.rag.exceptions import TenantStorageError
+from ragbot.utils.native_inference import run_native
+from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 
 class RetryStrategy(Enum):
@@ -135,6 +137,8 @@ class CircuitBreaker:
         self.success_count = 0
         self.last_failure_time = 0.0
         self.next_attempt_time = 0.0
+        self._active = 0
+        self._epoch = 0
 
         logger.info(f"Circuit breaker '{name}' initialized")
 
@@ -155,47 +159,38 @@ class CircuitBreaker:
         Raises:
             Exception: If circuit is open or function fails
         """
-        current_time = time.time()
-
-        # Check circuit state
+        current_time = time.monotonic()
         if self.state == CircuitBreakerState.OPEN:
-            if current_time < self.next_attempt_time:
-                raise RAGError(
-                    f"Circuit breaker '{self.name}' is OPEN",
-                    details={
-                        "state": self.state.value,
-                        "failure_count": self.failure_count,
-                        "next_attempt_time": self.next_attempt_time,
-                    },
-                )
-            else:
-                # Try to recover
-                self.state = CircuitBreakerState.HALF_OPEN
-                self.success_count = 0
-                logger.info(f"Circuit breaker '{self.name}' transitioning to HALF_OPEN")
+            if current_time < self.next_attempt_time or self._active:
+                raise RuntimeCapacityError("Circuit unavailable")
+            self.state = CircuitBreakerState.HALF_OPEN
+            self.success_count = 0
+        capacity = 1 if self.state == CircuitBreakerState.HALF_OPEN else 4
+        if self._active >= capacity:
+            raise RuntimeCapacityError("Circuit capacity unavailable")
 
+        self._active += 1
+        epoch = self._epoch
         try:
-            # Execute function with timeout
-            if asyncio.iscoroutinefunction(func):
-                result = await asyncio.wait_for(
-                    func(*args, **kwargs), timeout=self.config.timeout
-                )
-            else:
-                result = func(*args, **kwargs)
-
-            # Success - update state
-            await self._on_success()
+            async with asyncio.timeout(self.config.timeout):
+                if asyncio.iscoroutinefunction(func):
+                    result = await func(*args, **kwargs)
+                else:
+                    result = await run_native(
+                        functools.partial(func, *args, **kwargs), timeout=self.config.timeout,
+                    )
+            if epoch == self._epoch:
+                await self._on_success()
             return result
-
-        except TimeoutError as e:
-            await self._on_failure()
-            raise RAGError(
-                f"Circuit breaker '{self.name}' timeout", details=str(e)
-            ) from e
-
-        except Exception:
-            await self._on_failure()
+        except (TenantStorageError, PermissionError, RuntimeCapacityError):
+            # Authority and backpressure failures are not evidence of provider outage.
             raise
+        except Exception:
+            if epoch == self._epoch:
+                await self._on_failure()
+            raise
+        finally:
+            self._active -= 1
 
     async def _on_success(self) -> None:
         """Handle successful call."""
@@ -213,9 +208,11 @@ class CircuitBreaker:
         self.failure_count += 1
         self.last_failure_time = time.time()
 
-        if self.failure_count >= self.config.failure_threshold:
+        if (self.state == CircuitBreakerState.HALF_OPEN
+                or self.failure_count >= self.config.failure_threshold):
             self.state = CircuitBreakerState.OPEN
-            self.next_attempt_time = time.time() + self.config.recovery_timeout
+            self._epoch += 1
+            self.next_attempt_time = time.monotonic() + self.config.recovery_timeout
             logger.warning(
                 f"Circuit breaker '{self.name}' opened due to {self.failure_count} failures"
             )
