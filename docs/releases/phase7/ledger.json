@@ -3178,9 +3178,10 @@
             "OpenAPI omits some runtime status/auth alternatives. /health/live is currently rate limited; defer policy review to P7-05-04.",
             "No full new-head CI, no task completion, no production changes."
           ],
-          "commit_sha": null,
+          "commit_sha": "ea9d37f21596ed578f10e09e6fc517c43819b59a",
           "ci_run_ids": [
-            49030622659
+            49030622659,
+            49033775684
           ],
           "artifacts": [
             "artifacts/05/contract-preflight-8611a5f/cli-1.0.0.json",
@@ -3193,7 +3194,7 @@
             "artifacts/05/contract-preflight-8611a5f/qualification.json",
             "API_COMPATIBILITY_CHECKPOINT.md"
           ],
-          "next_action": "Review dedicated exact-head independent installed contract CI artifact, resolve any real differences, verify remaining runtime/CLI contract and cumulative checks before P7-05-01 closure.",
+          "next_action": "Review exact candidate ea9d37f independent installed contract CI run 49033775684; no completion claim until results and artifact review. Then finish any remaining API/CLI compatibility checks.",
           "depends_on": "G04"
         },
         {

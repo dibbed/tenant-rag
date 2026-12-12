@@ -94,3 +94,5 @@
 - 2026-12-12T21:35:07.448626+00:00: G04 PASSED at exact qualified head 1693552fdb67dd6fc810c0bedc723539ab98ecb5. All five workflows successful; verification 21/21, full 1569 pass/36 skip each, security 572 each, Redis 15 each lane, PostgreSQL 23, actual Docker/package/upgrade/recovery/crash. Both prior observability regressions passed on both Python versions. All P7-04 tasks FIXED_VERIFIED; 25/58 terminal; G00-G04 passed; Stage 05 not started, version unchanged. Evidence artifacts/04/acceptance-1693552/qualification.json.
 
 - 2026-12-12T22:20:47.184681+00:00: Exact-main CI 49030622659 success 21/21; open Stage 05 and P7-05-01 only. Historical wheel digest preflight passed after two truncated download attempts. Two red docs regressions, six focused green tests; independent package CI pending. No product code or owner service changes.
+
+- 2026-12-12T22:21:47.641129+00:00: Committed/pushed P7-05-01 partial checkpoint ea9d37f; independent installed API/CLI contract workflow 49033775684 observed in progress. Full Ruff, YAML and Bash syntax and staged evidence digest checks passed. No promotion or merge. This follow-up is evidence-only.
