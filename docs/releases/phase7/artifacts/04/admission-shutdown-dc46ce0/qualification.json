@@ -1,0 +1,154 @@
+{
+  "candidate_commit": "dc46ce04e859f15f51564d813aeaea5daf440bfc",
+  "previous_qualified_head": "298c3483c7de132e8c76ff260ab9771482bea020",
+  "date": "2026-12-12T17:49:23.974590+00:00",
+  "task": "P7-04-04",
+  "status": "IN_PROGRESS",
+  "previous_ci": {
+    "merge_commit": "310c593cc46f88b7a9306df0b7fe8b15c5052f35",
+    "identical_tree": "ab60eb3f2c1d961d73ecbed412f7953cf64e979f",
+    "verification_run": 49002346533,
+    "verification_jobs": "21/21",
+    "full": {
+      "python_3_11": {
+        "job": 150721806930,
+        "pass": 1511,
+        "skip": 36
+      },
+      "python_3_12": {
+        "job": 150721807010,
+        "pass": 1511,
+        "skip": 36
+      }
+    },
+    "security": {
+      "python_3_11": {
+        "job": 150721806889,
+        "pass": 518
+      },
+      "python_3_12": {
+        "job": 150721806893,
+        "pass": 518
+      }
+    },
+    "redis_per_lane": 15,
+    "postgres": {
+      "job": 150721806959,
+      "pass": 23
+    },
+    "other_workflows": [
+      49002346537,
+      49002341116,
+      49002341100,
+      49002341174
+    ],
+    "all_success": true
+  },
+  "local": {
+    "red": {
+      "job": "b4f0675025a2429b85c07fe83a739500",
+      "failed": 5
+    },
+    "first_green": {
+      "job": "aeb1b972c4a24e9b859a09fe8249d025",
+      "pass": 166,
+      "skip": 1,
+      "fail": 1
+    },
+    "offline_model_baseline": {
+      "job": "0e430cdcd35046af8d585c4ae1105895",
+      "exit": 1,
+      "test": "tests/api/test_api.py::TestApiRealIntegration::test_real_text_ingest_and_query_flow",
+      "same_http_status": 422
+    },
+    "second_green": {
+      "job": "33d1baa8f5e04c05ae95d153457733af",
+      "pass": 217,
+      "skip": 1,
+      "fail": 1,
+      "deselected": 1,
+      "failure": "old assertion expected empty results for failed retrieval; strengthened same test node to require RetrievalError and redaction"
+    },
+    "focused": {
+      "job": "873c62f9118a4004b634402cc8f2cf46",
+      "pass": 218,
+      "skip": 1,
+      "deselected": 1,
+      "warnings": 8,
+      "seconds": 52.33,
+      "note": "before behavior-neutral variable rename in integration shutdown loop"
+    },
+    "final_security": {
+      "job": "88280435bda9404ea590ec34f07b7f83",
+      "pass": 18,
+      "warnings": 4,
+      "exit": 0
+    },
+    "manifest": {
+      "before": 518,
+      "after": 536,
+      "added": 18,
+      "removed": 0,
+      "status": "pass"
+    },
+    "static_and_owner": {
+      "job": "428937387ad447b0aced33f1434aa661",
+      "exit": 0,
+      "mypy": "PASS",
+      "bandit": {
+        "high": 0,
+        "medium": 0,
+        "low": 94
+      },
+      "ruff": "PASS",
+      "owner_tests": 14,
+      "warnings": 6,
+      "seconds": 74.57,
+      "note": "Prior MyPy run had three errors from reused loop variable type; corrected by rename. All owner tests on final source."
+    },
+    "secret_scan": {
+      "status": "pass",
+      "files": 1120,
+      "findings": 0
+    },
+    "paid_calls": 0,
+    "source_hashes": {
+      "ragbot/api/app.py": "9e350f73814b7a6c92459b1c628cb7bcce7cdda0b7d302fc38723160a6bd5887",
+      "ragbot/api/routes/documents.py": "b53f411e0eab434cfb0a2dc849212af538a2d66310294720cd2c2c73b2e97544",
+      "ragbot/api/routes/health.py": "7d6d32f8ec84adfc368a9511b9539a0931f4ccd1add6e19744651c25af6b8e3b",
+      "ragbot/api/routes/query.py": "9d3d1d0334fddc2c9664c9d7d6e1b76efd4bc8b27bfda8802ea3865611f9bb2f",
+      "ragbot/rag/embeddings/openai_embedder.py": "f655a7a3b5c04a3b65445b140dcb2270c0e9453176d94dcc294cdd9f2e7fe6a7",
+      "ragbot/rag/embeddings/st_embedder.py": "db1773cd04d0c3a6e911f8e1b56f568a7f15d79ab0dbb38280af40bdb24f211a",
+      "ragbot/rag/exceptions.py": "b99c0bc47201b0acc70d99e97b3c5189eb3ab4914cab6889ab6339448442f67a",
+      "ragbot/rag/qa/chain.py": "66cd14ebc1110be3e3d4220f78ab93a6affb83d99e77185f1cb1db394f8b1ef8",
+      "ragbot/rag/retrieve/advanced_retriever.py": "3600236f2f49c85f0368423cd1a53d4af02ec144e4c0abad46b15e864a439032",
+      "ragbot/rag/retrieve/query_expansion.py": "70220efbab52f6907c5017e4754c0ef03028c1220f5d3db16e721ee89f628b74",
+      "ragbot/rag/retrieve/reranker.py": "8193028e36d2b395c1f049e2cae38d45ef5e7551336ddc5a86bf0b8733ea40df",
+      "ragbot/services/integration_service.py": "1b58b1895eeff3151cde699b1de576556087632227de900628c09ec67891b129",
+      "ragbot/services/rag_service.py": "deaf25d1fe410c9925e863a2486e6015a633e24c18aa66fcdc9c6cb4617a2186",
+      "ragbot/utils/native_inference.py": "625fec9dc27ff6b7a2615b105fb59ff1e76769d52e47ef7aa88e675b9f12dff5",
+      "ragbot/utils/runtime_admission.py": "4671d9136ed71600cbd72043a3fef35d1a03b049ef11c186004afbc606073554",
+      "tests/api/test_api.py": "b47d37cbc06a8a36a8a9b77cbe592773f82e4a4d9ac225fc175c53f21f1d1f6a",
+      "tests/evaluation/test_cross_tenant_rerank_runtime.py": "7020ecfacd8608211a7146711b145b47d1d4eeec880a4fde1355e5d4bd6aaf0a",
+      "tests/security/suite_manifest.json": "468d8ee272417b1327002417211132b7fdfdb7df2fa58d8a1e34ea742cb331a1",
+      "tests/security/test_runtime_admission_shutdown.py": "7547adf941d8e8084b443c0cacffc618a7daa5b709aa6fcb510091f889020b27"
+    }
+  },
+  "assertions": [
+    "Service admission wraps query, ingest, reset and delete; acquired before resource opening, immediate overload response, per-tenant accounting and release on cancellation.",
+    "Provider gate shared per serving loop, 4 global/2 per tenant, tenant context propagated; shutdown rejects new native work and drains actual futures.",
+    "Integration drains owned dependencies before shutdown; ASGI shields cleanup and retains owner through cancellation; close-once clients.",
+    "QA error dictionaries and complete retrieval failure do not become successful results; query overload 503 and timeout 504; selected error logs redacted.",
+    "Required readiness probes use bounded elapsed budget and fixed categories; separate cheap liveness; missing required managed component fatal at startup.",
+    "Optional retriever models lazy load via native gate; HF provider construction offloaded; ST cache 1024 bounded with SHA256 keys and defensive copies."
+  ],
+  "limitations": [
+    "Admission ceilings are conservative policy choices, not measured capacity: service 8 global/2 per tenant, providers 4 global/2 per tenant, immediate rejection rather than queued scheduling. Single managed service and serving loop only.",
+    "Native drain waits for completion rather than abandoning a live worker; no hard kill for a stuck native operation or remote compute.",
+    "Offline local real ingest/query test failed HTTP 422 with unavailable HF model; baseline previous source reproduced the same failure. The test is deselected only for the local focused run, retained in CI. No paid provider request or owner Redis/PG access.",
+    "Remaining P7-04-04: eager/synchronous model and dimension paths, legacy executor submissions and aggregate batch/memory bounds, Ollama underlying transport timeout, typed provider and ingest timeout propagation, hybrid failure handling and readiness/shutdown race review; exact-head cumulative CI required.",
+    "P7-04-05 not started beyond read-only audit; logging, metrics cardinality and truthfulness, health endpoints, circuit-breaker/fallback and recovery/rate-limiter qualification remain. CONCURRENCY_AND_FAILURES.md and final G04 acceptance pending.",
+    "No task promotion, merge, release or version change."
+  ],
+  "next_action": "Qualify cumulative exact-head CI and complete remaining P7-04-04 before P7-04-05. G04 remains ACTIVE."
+}

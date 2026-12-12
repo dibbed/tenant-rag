@@ -2677,6 +2677,9 @@
           "description": "Bound inference, timeouts, admission and shutdown",
           "scope": "Bound inference, timeouts, admission and shutdown",
           "files_read": [
+            "ragbot/api/app.py",
+            "ragbot/api/routes/documents.py",
+            "ragbot/api/routes/health.py",
             "ragbot/api/routes/query.py",
             "ragbot/configs/settings.py",
             "ragbot/outputs/health.py",
@@ -2685,6 +2688,7 @@
             "ragbot/rag/embeddings/huggingface_embedder.py",
             "ragbot/rag/embeddings/openai_embedder.py",
             "ragbot/rag/embeddings/st_embedder.py",
+            "ragbot/rag/exceptions.py",
             "ragbot/rag/qa/chain.py",
             "ragbot/rag/retrieve/advanced_retriever.py",
             "ragbot/rag/retrieve/query_expansion.py",
@@ -2695,30 +2699,47 @@
             "ragbot/services/rag_service.py",
             "ragbot/utils/async_processor.py",
             "ragbot/utils/batch_processor.py",
+            "ragbot/utils/native_inference.py",
+            "ragbot/utils/runtime_admission.py",
+            "tests/api/test_api.py",
+            "tests/evaluation/test_cross_tenant_rerank_runtime.py",
             "tests/integration/test_phase7_mutation_fence.py",
+            "tests/security/suite_manifest.json",
+            "tests/security/test_runtime_admission_shutdown.py",
             "tests/unit/test_embeddings_openai.py",
             "tests/unit/test_performance_integration.py"
           ],
           "files_changed": [
+            "ragbot/api/app.py",
+            "ragbot/api/routes/documents.py",
+            "ragbot/api/routes/health.py",
+            "ragbot/api/routes/query.py",
             "ragbot/outputs/health.py",
             "ragbot/rag/embeddings/huggingface_embedder.py",
             "ragbot/rag/embeddings/openai_embedder.py",
             "ragbot/rag/embeddings/st_embedder.py",
+            "ragbot/rag/exceptions.py",
             "ragbot/rag/qa/chain.py",
+            "ragbot/rag/retrieve/advanced_retriever.py",
             "ragbot/rag/retrieve/query_expansion.py",
             "ragbot/rag/retrieve/reranker.py",
+            "ragbot/services/integration_service.py",
             "ragbot/services/rag_service.py",
             "ragbot/utils/async_processor.py",
             "ragbot/utils/batch_processor.py",
             "ragbot/utils/native_inference.py",
+            "ragbot/utils/runtime_admission.py",
+            "tests/api/test_api.py",
+            "tests/evaluation/test_cross_tenant_rerank_runtime.py",
             "tests/security/suite_manifest.json",
             "tests/security/test_batch_task_bounds.py",
             "tests/security/test_health_probe_bounds.py",
             "tests/security/test_native_inference_bounds.py",
-            "tests/security/test_provider_budget.py"
+            "tests/security/test_provider_budget.py",
+            "tests/security/test_runtime_admission_shutdown.py"
           ],
-          "red_evidence": "artifacts/04/provider-batch-29ed067/qualification.json",
-          "green_evidence": "artifacts/04/provider-batch-29ed067/qualification.json",
+          "red_evidence": "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
+          "green_evidence": "artifacts/04/admission-shutdown-dc46ce0/qualification.json",
           "commands": [
             "pytest tests/security/test_health_probe_bounds.py (red then green)",
             "pytest tests/unit tests/integration -k health",
@@ -2726,14 +2747,21 @@
             "mypy ragbot/outputs/health.py",
             "security --update-manifest",
             "isolated native thread barrier red/green; focused reranker, query expansion, mutation and lifecycle pytest 92 pass/1 skip; security manifest update/check; Ruff; full blocking MyPy/Bandit; secret scan and staged digest verification",
-            "isolated actual SDK MockTransport provider deadline/retry regressions and lazy batch worker red/green; 181 pass/1 skip; official security manifest update/check; Ruff, blocking MyPy/Bandit, secret scan and staged digest verification"
+            "isolated actual SDK MockTransport provider deadline/retry regressions and lazy batch worker red/green; 181 pass/1 skip; official security manifest update/check; Ruff, blocking MyPy/Bandit, secret scan and staged digest verification",
+            "Admission/shutdown red/green, focused 218 pass/1 skip/1 offline deselection, final 18 security and 14 WSL owner tests; official manifest, blocking static checks and secret scan; exact staged hashes."
           ],
           "assertions": [
             "The reachable Telegram probe no longer owns a thread pool per call: three probes construct at most one pool.",
             "Health records and the error log never contain the bot token on a request failure, and an upstream body is not echoed; 3/3 new regressions green from 3/3 red.",
             "Native partial checkpoint: 4 reproduced defects; 92 pass, 1 skip, 7 new tests, 506 manifest nodes all 499 retained. One active native worker + eight waiting callers per serving loop, executor future retains permit across caller cancel/timeout; cross-instance and cross-component capacity shared.",
             "Prior native checkpoint exact-head 2db6ae7 all five workflows success, 21/21 verification; full 1499 pass/36 skip and security 506/506 each, native 7/7 and real Redis 15/15 each, PG 23/23; identical merge tree.",
-            "Provider/batch checkpoint: 9 reproduced defects, final 181 pass/1 skip, 12 new nodes (518 manifest; all prior 506 retained); one generation attempt, <=3 typed transient embedding attempts within elapsed budget, max 16 workers per batch; local cancellation drain tested."
+            "Provider/batch checkpoint: 9 reproduced defects, final 181 pass/1 skip, 12 new nodes (518 manifest; all prior 506 retained); one generation attempt, <=3 typed transient embedding attempts within elapsed budget, max 16 workers per batch; local cancellation drain tested.",
+            "Service admission wraps query, ingest, reset and delete; acquired before resource opening, immediate overload response, per-tenant accounting and release on cancellation.",
+            "Provider gate shared per serving loop, 4 global/2 per tenant, tenant context propagated; shutdown rejects new native work and drains actual futures.",
+            "Integration drains owned dependencies before shutdown; ASGI shields cleanup and retains owner through cancellation; close-once clients.",
+            "QA error dictionaries and complete retrieval failure do not become successful results; query overload 503 and timeout 504; selected error logs redacted.",
+            "Required readiness probes use bounded elapsed budget and fixed categories; separate cheap liveness; missing required managed component fatal at startup.",
+            "Optional retriever models lazy load via native gate; HF provider construction offloaded; ST cache 1024 bounded with SHA256 keys and defensive copies."
           ],
           "limitations": [
             "Partial: admission control, bounded queue, provider timeout and maximum retry budget, native inference lifetime, shutdown ordering and tenant fairness are not yet qualified.",
@@ -2748,23 +2776,35 @@
             "Retryable embedding work can incur repeated provider charges. Generation is not retried automatically by the changed SDK/request paths; instructor path not separately exercised with a real structured provider.",
             "Per-invocation batch cap does not bound caller-owned input/result storage, concurrent batches, or all executor submissions. Sixteen workers is a conservative policy, not measured capacity.",
             "Global and per-tenant admission/fairness, provider in-flight bounds, overload classification, service propagation of QA error dictionaries (currently risks treating an error answer as success), client close-once and native drain before owner release remain open.",
-            "No claim that all provider/logging paths are sanitized. Earlier native scope limitations retained. Exact-head new CI required; no G04 promotion, version bump, merge or release."
+            "No claim that all provider/logging paths are sanitized. Earlier native scope limitations retained. Exact-head new CI required; no G04 promotion, version bump, merge or release.",
+            "Admission ceilings are conservative policy choices, not measured capacity: service 8 global/2 per tenant, providers 4 global/2 per tenant, immediate rejection rather than queued scheduling. Single managed service and serving loop only.",
+            "Native drain waits for completion rather than abandoning a live worker; no hard kill for a stuck native operation or remote compute.",
+            "Offline local real ingest/query test failed HTTP 422 with unavailable HF model; baseline previous source reproduced the same failure. The test is deselected only for the local focused run, retained in CI. No paid provider request or owner Redis/PG access.",
+            "Remaining P7-04-04: eager/synchronous model and dimension paths, legacy executor submissions and aggregate batch/memory bounds, Ollama underlying transport timeout, typed provider and ingest timeout propagation, hybrid failure handling and readiness/shutdown race review; exact-head cumulative CI required.",
+            "P7-04-05 not started beyond read-only audit; logging, metrics cardinality and truthfulness, health endpoints, circuit-breaker/fallback and recovery/rate-limiter qualification remain. CONCURRENCY_AND_FAILURES.md and final G04 acceptance pending.",
+            "No task promotion, merge, release or version change."
           ],
-          "commit_sha": "29ed067560293ef937782e7ea741713db89e8ff2",
+          "commit_sha": "dc46ce04e859f15f51564d813aeaea5daf440bfc",
           "ci_run_ids": [
             48976724218,
             49000798982,
             49000798992,
             49000794429,
             49000794412,
-            49000794457
+            49000794457,
+            49002346533,
+            49002346537,
+            49002341116,
+            49002341100,
+            49002341174
           ],
           "artifacts": [
             "artifacts/04/health-probe-bounds/qualification.json",
             "artifacts/04/native-bounds-5a3ad2f/qualification.json",
-            "artifacts/04/provider-batch-29ed067/qualification.json"
+            "artifacts/04/provider-batch-29ed067/qualification.json",
+            "artifacts/04/admission-shutdown-dc46ce0/qualification.json"
           ],
-          "next_action": "Qualify exact-head CI and continue P7-04-04: bounded query/provider admission with tenant isolation and fairness, error propagation, shutdown drain/close-once, remaining eager native paths and executor bounds. Do not start P7-04-05 until all acceptance conditions pass.",
+          "next_action": "Qualify cumulative exact-head CI and complete remaining P7-04-04 before P7-04-05. G04 remains ACTIVE.",
           "depends_on": "P7-04-03"
         },
         {
@@ -2798,7 +2838,8 @@
         "artifacts/04/cache-expansion-d287fa2/CACHE_EXPANSION_ADDENDUM.md",
         "artifacts/04/cache-acceptance-244c170/qualification.json",
         "artifacts/04/native-bounds-5a3ad2f/qualification.json",
-        "artifacts/04/provider-batch-29ed067/qualification.json"
+        "artifacts/04/provider-batch-29ed067/qualification.json",
+        "artifacts/04/admission-shutdown-dc46ce0/qualification.json"
       ],
       "started_at_utc": "2026-12-12T10:14:11.601847+00:00",
       "finished_at_utc": null,
@@ -2847,6 +2888,10 @@
         {
           "date": "2026-12-12T17:12:52.962537+00:00",
           "decision": "Prior native checkpoint 2db6ae7 cumulative CI passed. Provider and batch checkpoint 29ed067560293ef937782e7ea741713db89e8ff2 locally verified; P7-04-04 remains IN_PROGRESS, G04 ACTIVE, 23/58 terminal; exact new head CI pending."
+        },
+        {
+          "date": "2026-12-12T17:49:23.974590+00:00",
+          "decision": "Prior head 298c348 five workflows green; dc46ce04e859f15f51564d813aeaea5daf440bfc local admission/shutdown qualification partial. G04 ACTIVE; P7-04-04 IN_PROGRESS; 23/58 terminal; exact-head CI and remaining audits required."
         }
       ]
     },
