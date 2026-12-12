@@ -49,7 +49,7 @@ Use one serving owner per dataset and quiesced maintenance. Local OS locks are n
 
 ## Legacy Chroma datasets
 
-Do not install an affected dependency, start a vulnerable server, select FAISS against the same directory, or delete existing Chroma files. Stop the old owner, preserve an immutable copy and package/version provenance, and keep source documents. Export/reindex into a separate supported dataset only after a trusted, isolated and explicitly verified migration path exists. No current in-place Chroma migration is supported. Stage 03 establishes actual supported upgrade, restore and rollback procedures.
+Do not install an affected dependency, start a vulnerable server, select FAISS against the same directory, or delete existing Chroma files. Stop the old owner, preserve an immutable copy and package/version provenance, and keep source documents. Export/reindex into a separate supported dataset only after a trusted, isolated and explicitly verified migration path exists. No current in-place Chroma migration is supported. The managed FAISS reference recovery path is documented below; unsupported Chroma data must remain preserved.
 
 Historical Chroma tests and adapter source are preserved in Git; the candidate rejects adapter construction and does not import the excluded third-party package. Historical test results do not authorize a new deployment.
 
@@ -58,3 +58,10 @@ Historical Chroma tests and adapter source are preserved in Git; the candidate r
 Inspect the installed CLI help and current API schema rather than assuming old migration/benchmark command names are available. Stage 05 verifies the active CLI contract. Do not execute legacy examples against owner data. The previous historical guide remains available at [the Stage 01 baseline](https://github.com/dibbed/tenant-rag/blob/85a759f06c0909199f5c710b1b5b43315c4ea482/docs/VECTOR_STORES.md) for provenance only; its Chroma install and migration instructions are superseded.
 
 See [configuration](configuration.md), [onboarding](ONBOARDING.md), [security policy](../SECURITY.md), and the [support contract](releases/phase7/SUPPORT_MATRIX.md).
+
+
+## Managed FAISS generation and recovery contract
+
+The current source candidate verifies persisted index/document/metadata generation hashes and counts; incomplete or malformed generations fail closed, never initialize empty or fall back to another tenant. The local write protocol preserves the prior verified generation before replacing files and publishes the manifest before success. The managed service additionally preserves its prior generation and durable accounting receipt until the logical commit. Uncertain mutations fence serving and normal backup. Do not repair by deleting pending files or reading arbitrary old pickles.
+
+See [data consistency](releases/phase7/DATA_CONSISTENCY_CONTRACT.md), [actual legacy upgrade qualification](releases/phase7/MIGRATION_QUALIFICATION.md), [whole-deployment recovery](releases/phase7/RECOVERY_RUNBOOK.md), and [pending reconciliation](releases/phase7/PENDING_MUTATION_RECOVERY.md). Use only a fresh verified destination with exact model/schema provenance; retain original roots and exact previous package. Source-candidate recovery is not available in earlier published wheels merely because they share FAISS. Qdrant is experimental, tenant-only restoration is unsupported, and no remote/distributed or power-loss durability is claimed.
