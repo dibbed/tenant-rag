@@ -4,6 +4,9 @@
 # Usage: ./scripts/backup.sh [backup_name]
 
 set -euo pipefail
+# Refuse to overwrite existing archives; retention is explicitly operator-owned.
+set -o noclobber
+umask 077
 
 # Configuration
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -49,7 +52,7 @@ backup_vector_store() {
     
     if [[ -d "$vector_store_dir" && "$(ls -A "$vector_store_dir")" ]]; then
         log_info "Backing up vector store data..."
-        tar -czf "$backup_path" -C "$PROJECT_DIR" data/vector_stores/
+        tar -czf - -C "$PROJECT_DIR" data/vector_stores/ > "$backup_path"
         log_success "Vector store backup created: $backup_path"
     else
         log_warning "Vector store directory is empty or doesn't exist"
@@ -63,7 +66,7 @@ backup_logs() {
     
     if [[ -d "$logs_dir" && "$(ls -A "$logs_dir")" ]]; then
         log_info "Backing up logs..."
-        tar -czf "$backup_path" -C "$PROJECT_DIR" logs/
+        tar -czf - -C "$PROJECT_DIR" logs/ > "$backup_path"
         log_success "Logs backup created: $backup_path"
     else
         log_warning "Logs directory is empty or doesn't exist"
@@ -101,7 +104,7 @@ backup_configuration() {
     fi
     
     # Create backup
-    tar -czf "$config_backup_path" -C "$temp_config_dir" .
+    tar -czf - -C "$temp_config_dir" . > "$config_backup_path"
     
     # Cleanup
     rm -rf "$temp_config_dir"
@@ -115,7 +118,7 @@ create_full_backup() {
     
     log_info "Creating full backup..."
     
-    tar -czf "$full_backup_path" \
+    tar -czf - \
         --exclude='.git' \
         --exclude='__pycache__' \
         --exclude='*.pyc' \
@@ -126,7 +129,7 @@ create_full_backup() {
         --exclude='backups' \
         --exclude='.env' \
         --exclude='.env.*' \
-        -C "$PROJECT_DIR" .
+        -C "$PROJECT_DIR" . > "$full_backup_path"
     
     log_success "Full backup created: $full_backup_path"
 }
@@ -142,21 +145,16 @@ list_backups() {
     fi
 }
 
-# Cleanup old backups (keep last 10)
-cleanup_old_backups() {
-    log_info "Cleaning up old backups (keeping last 10)..."
-    
-    if [[ -d "$BACKUP_DIR" ]]; then
-        # Remove old backups, keep last 10
-        ls -t "$BACKUP_DIR"/*.tar.gz 2>/dev/null | tail -n +11 | xargs -r rm -f
-        log_success "Old backups cleaned up"
-    fi
-}
-
 # Main backup function
 main() {
     cd "$PROJECT_DIR"
+    if [[ ! "$BACKUP_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9_.-]{0,127}$ ]]; then
+        log_error "Invalid backup name"
+        exit 2
+    fi
     
+    log_warning "Legacy unencrypted file archive only; not a consistent PostgreSQL/FAISS snapshot."
+    log_warning "Requires stopped owner and protected storage; existing backups are never pruned."
     log_info "Starting backup process..."
     log_info "Backup name: $BACKUP_NAME"
     
@@ -165,7 +163,6 @@ main() {
     backup_logs
     backup_configuration
     create_full_backup
-    cleanup_old_backups
     
     log_success "Backup process completed successfully!"
     log_info "Backup files are stored in: $BACKUP_DIR"
@@ -194,7 +191,8 @@ The script creates the following backups:
   - Configuration files (without sensitive data)
   - Full application backup
 
-Backups are stored in the 'backups' directory and old backups are automatically cleaned up.
+Legacy unencrypted archive only, not a verified database recovery snapshot.
+Backups are stored in the 'backups' directory; retention/deletion requires explicit operator action.
 
 EOF
 }

@@ -205,6 +205,11 @@ class SecureBackupManager:
         backup_id = self._generate_backup_id()
 
         try:
+            # The legacy format is keyed only by backend type, not tenant
+            # or root identity. Refuse ambiguous archives before any export.
+            store_types = [store.get_store_type() for store in vector_stores]
+            if not store_types or len(store_types) != len(set(store_types)):
+                raise ValueError("Backup requires unique, nonempty backend targets")
             if tenant_id is not None:
                 validate_tenant_id(tenant_id)
 
@@ -344,6 +349,11 @@ class SecureBackupManager:
         restore_id = self._generate_restore_id()
 
         try:
+            if not target_stores:
+                raise ValueError("Restore requires explicit destination stores")
+            store_types = [store.get_store_type() for store in target_stores]
+            if len(store_types) != len(set(store_types)):
+                raise ValueError("Restore requires unique destination backend types")
             if tenant_id is not None:
                 validate_tenant_id(tenant_id)
 
@@ -672,55 +682,68 @@ class SecureBackupManager:
             backup_dir = temp_restore_dir / "backup"
 
             manifest_path = backup_dir / "manifest.json"
-            if manifest_path.exists():
-                with open(manifest_path, encoding="utf-8") as f:
-                    manifest = json.load(f)
+            if not manifest_path.is_file():
+                raise ValueError("Backup manifest missing")
+            with open(manifest_path, encoding="utf-8") as f:
+                manifest = json.load(f)
+            if (
+                expected_tenant_id is not None
+                and manifest.get("tenant_id") != expected_tenant_id
+            ) or (
+                manifest.get("tenant_id") is not None
+                and expected_tenant_id != manifest.get("tenant_id")
+            ):
+                raise ValueError(
+                    "Backup manifest tenant mismatch: refusing cross-tenant restore"
+                )
+            if (
+                expected_backup_id
+                and manifest.get("backup_id")
+                and manifest.get("backup_id") != expected_backup_id
+            ):
+                raise ValueError("Backup manifest ID mismatch")
+
+            expected_types = manifest.get("vector_stores")
+            counts = manifest.get("document_counts")
+            targets = {
+                store.get_store_type(): store for store in (target_stores or [])
+            }
+            if (
+                not isinstance(expected_types, list)
+                or not expected_types
+                or len(expected_types) != len(set(expected_types))
+                or not isinstance(counts, dict)
+                or set(counts) != set(expected_types)
+                or set(targets) != set(expected_types)
+                or len(targets) != len(target_stores or [])
+            ):
+                raise ValueError("Backup and destination backend sets differ")
+            actual_types = {entry.name for entry in backup_dir.iterdir() if entry.is_dir()}
+            if actual_types != set(expected_types):
+                raise ValueError("Backup store directories do not match manifest")
+            # Validate every document payload before mutating any store.
+            from ragbot.rag.store.base import VectorDocument
+
+            batches: dict[str, list[VectorDocument]] = {}
+            for store_type in expected_types:
+                store_dir = safe_resolve_under(backup_dir, store_type)
+                with (store_dir / "documents.json").open(encoding="utf-8") as handle:
+                    payload = json.load(handle)
                 if (
-                    expected_tenant_id is not None
-                    and manifest.get("tenant_id") != expected_tenant_id
-                ) or (
-                    manifest.get("tenant_id") is not None
-                    and expected_tenant_id != manifest.get("tenant_id")
+                    not isinstance(payload, list)
+                    or type(counts[store_type]) is not int
+                    or counts[store_type] != len(payload)
                 ):
-                    raise ValueError(
-                        "Backup manifest tenant mismatch: refusing cross-tenant restore"
-                    )
-                if (
-                    expected_backup_id
-                    and manifest.get("backup_id")
-                    and manifest.get("backup_id") != expected_backup_id
-                ):
-                    raise ValueError("Backup manifest ID mismatch")
+                    raise ValueError("Backup document count mismatch")
+                documents = [VectorDocument.from_dict(item) for item in payload]
+                if len({document.id for document in documents}) != len(documents):
+                    raise ValueError("Duplicate document IDs in backup")
+                batches[store_type] = documents
 
-            if backup_dir.exists():
-                for store_dir in backup_dir.iterdir():
-                    if store_dir.is_dir():
-                        store_type = store_dir.name
-
-                        # Find target store
-                        target_store = None
-                        if target_stores:
-                            for store in target_stores:
-                                if store.get_store_type() == store_type:
-                                    target_store = store
-                                    break
-
-                        if target_store:
-                            documents_file = store_dir / "documents.json"
-                            if documents_file.exists():
-                                with open(documents_file, encoding="utf-8") as f:
-                                    documents_data = json.load(f)
-
-                                from ragbot.rag.store.base import VectorDocument
-
-                                documents = [
-                                    VectorDocument.from_dict(doc)
-                                    for doc in documents_data
-                                ]
-
-                                await target_store.add_documents(documents)
-                                restored_stores.append(store_type)
-                                restored_documents += len(documents)
+            for store_type, documents in batches.items():
+                await targets[store_type].add_documents(documents)
+                restored_stores.append(store_type)
+                restored_documents += len(documents)
 
             return restored_stores, restored_documents
 
