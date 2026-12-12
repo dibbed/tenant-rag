@@ -253,3 +253,38 @@ def test_internal_stages_do_not_inflate_query_totals(monkeypatch):
     samples = [s for metric in manager._metrics["runtime_stage_total"].collect() for s in metric.samples]
     assert sum(s.value for s in samples if s.name.endswith("_total")) == 3
     assert not next(iter(manager._metrics["queries_total"].collect())).samples
+
+def test_bounded_store_analytics_read_write_agree_without_private_labels():
+    manager = MetricsManager()
+    for i in range(25):
+        store = f"{CANARY}-{i}"
+        manager.record_vector_store_operation("search", store, document_count=1)
+        manager.update_vector_store_size(i, store_type=store)
+    summary = manager.get_vector_store_metrics(f"{CANARY}-24")
+    assert summary["store_type"] == "other"
+    assert summary["operations"]["search"]["count"] == 25
+    assert summary["operations"]["search"]["documents"] == 25
+    assert summary["size"] == 24
+    assert set(manager.get_vector_store_metrics()) == {"other"}
+    assert CANARY not in repr(manager.get_vector_store_metrics())
+    assert CANARY not in repr(manager._in_memory_metrics)
+
+
+async def test_store_health_keeps_policy_reason_but_not_private_exception(monkeypatch, tmp_path):
+    from ragbot.configs.store_policy import CHROMA_EXCLUDED_MESSAGE
+    from ragbot.outputs.health import HealthChecker, HealthStatus
+
+    monkeypatch.setattr(settings, "store_path", tmp_path / "not-created")
+    checker = HealthChecker()
+    monkeypatch.setattr(settings, "vector_db", "chromadb")
+    denied = await checker.check_vector_store()
+    assert denied.status == HealthStatus.UNHEALTHY
+    assert denied.error_message == CHROMA_EXCLUDED_MESSAGE
+    assert not settings.store_path.exists()
+    monkeypatch.setattr(settings, "vector_db", "faiss")
+    monkeypatch.setattr(checker, "_check_faiss_store",
+                        AsyncMock(side_effect=RuntimeError(CANARY)))
+    fault = await checker.check_vector_store()
+    assert fault.status == HealthStatus.UNHEALTHY
+    assert fault.error_message == "RuntimeError"
+    assert CANARY not in fault.error_message

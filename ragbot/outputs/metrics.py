@@ -791,7 +791,10 @@ class MetricsManager:
             }
 
         if store_type:
-            return _summarize(store_type)
+            # Unknown labels intentionally share the bounded "other" bucket.
+            # Normalize reads as well as writes so analytics do not report
+            # false zero activity for custom/legacy store labels.
+            return _summarize(_bounded_label(store_type, _STORE_LABELS))
         return {st: _summarize(st) for st in self._vector_store_metrics}
 
     def update_memory_usage(self, bytes_used: int) -> None:

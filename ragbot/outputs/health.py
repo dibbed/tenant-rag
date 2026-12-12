@@ -687,7 +687,13 @@ class HealthChecker:
                 last_check=datetime.now(),
                 response_time=response_time,
                 error_count=error_count,
-                error_message=type(e).__name__,
+                # Preserve the known policy explanation, never arbitrary
+                # exception messages (which can include private paths).
+                error_message=(
+                    CHROMA_EXCLUDED_MESSAGE
+                    if isinstance(e, ValueError) and str(e) == CHROMA_EXCLUDED_MESSAGE
+                    else type(e).__name__
+                ),
                 metadata={
                     "vector_db": settings.vector_db,
                     "store_path": str(settings.store_path),
