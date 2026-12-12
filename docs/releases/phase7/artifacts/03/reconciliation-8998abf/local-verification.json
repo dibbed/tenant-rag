@@ -1,0 +1,355 @@
+{
+  "status": "focused_pass_full_initial_failed",
+  "source_sha": "8998abf56ab9c0622d988de4125b8fa30f1ba177",
+  "citation_fix_sha": "47787463e7750b1e924af3b7cb7bb94ad2175f2e",
+  "reports": {
+    "service-red": {
+      "counts": {
+        "tests": 2,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nonpass": [
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_uncertain_delete_preserves_service_prior_generation",
+          "result": "failure",
+          "reason": "See failure classification in qualification.json; raw XML retained in private audit root."
+        },
+        {
+          "node": "tests.integration.test_phase7_mutation_fence::test_mutation_id_and_tenant_metadata_are_not_user_controlled",
+          "result": "failure",
+          "reason": "See failure classification in qualification.json; raw XML retained in private audit root."
+        }
+      ]
+    },
+    "service-green": {
+      "counts": {
+        "tests": 59,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nonpass": []
+    },
+    "reconcile-local": {
+      "counts": {
+        "tests": 40,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nonpass": []
+    },
+    "exact-full-initial": {
+      "counts": {
+        "tests": 1438,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 49
+      },
+      "nonpass": [
+        {
+          "node": "tests.api.test_api.TestApiRealIntegration::test_real_text_ingest_and_query_flow",
+          "result": "failure",
+          "reason": "See failure classification in qualification.json; raw XML retained in private audit root."
+        },
+        {
+          "node": "tests.e2e.test_two_tenant_demo::test_two_tenant_demo_offline_enforces_isolation_revocation_and_reset",
+          "result": "failure",
+          "reason": "See failure classification in qualification.json; raw XML retained in private audit root."
+        },
+        {
+          "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestCompleteWorkflowE2E::test_chroma_complete_workflow",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestPerformanceE2E::test_concurrent_operations_performance",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.e2e.test_vector_store_e2e_comprehensive.TestErrorHandlingE2E::test_search_failure_recovery",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.integration.test_edge_rate_limit_redis::test_limit_is_exact_under_concurrency",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL is not set; the CI workflow provides a Redis service"
+        },
+        {
+          "node": "tests.integration.test_edge_rate_limit_redis::test_records_expire_with_the_window",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL is not set; the CI workflow provides a Redis service"
+        },
+        {
+          "node": "tests.integration.test_edge_rate_limit_redis::test_two_application_instances_share_one_counter",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL is not set; the CI workflow provides a Redis service"
+        },
+        {
+          "node": "tests.integration.test_edge_rate_limit_redis::test_redis_cache_manager_tenant_isolation_and_scoped_clear",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL is not set; the CI workflow provides a Redis service"
+        },
+        {
+          "node": "tests.integration.test_live_redis_research::test_real_redis_two_worker_query_cache_invalidation",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL required"
+        },
+        {
+          "node": "tests.integration.test_live_redis_research::test_real_redis_ttl_and_malformed_payload",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL required"
+        },
+        {
+          "node": "tests.integration.test_live_redis_research::test_real_redis_concurrent_first_connection",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL required"
+        },
+        {
+          "node": "tests.integration.test_live_redis_research::test_shared_cache_outage_does_not_fall_back_to_stale_local_entry",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL required"
+        },
+        {
+          "node": "tests.integration.test_live_redis_research::test_real_redis_cache_manager_concurrent_startup",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL required"
+        },
+        {
+          "node": "tests.integration.test_live_redis_research::test_failed_redis_invalidation_reports_failure_and_can_retry",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL required"
+        },
+        {
+          "node": "tests.integration.test_live_redis_research::test_same_manager_clear_serializes_with_in_progress_write",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL required"
+        },
+        {
+          "node": "tests.integration.test_live_redis_research::test_real_redis_failed_startup_recovers_on_explicit_invalidation",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL required"
+        },
+        {
+          "node": "tests.integration.test_live_redis_research::test_real_redis_cross_process_invalidation",
+          "result": "skipped",
+          "reason": "TEST_REDIS_URL required"
+        },
+        {
+          "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.integration.test_live_tenant_backend_matrix::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]",
+          "result": "skipped",
+          "reason": "TEST_QDRANT_URL required for disposable server test"
+        },
+        {
+          "node": "tests.integration.test_migrate_faiss_to_chroma::test_migrate_faiss_to_chroma",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.integration.test_phase4_quality_integration.TestPhase4QualityIntegration::test_qa_chain_quality_metrics_integration",
+          "result": "skipped",
+          "reason": "Requires OpenAI API key"
+        },
+        {
+          "node": "tests.integration.test_vector_store_integrations::test_chroma_store_ingest_and_search",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreEmbeddingIntegration::test_chroma_with_embeddings",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreLoaderIntegration::test_store_with_url_loader",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.integration.test_vector_store_rag_integration.TestVectorStoreQAIntegration::test_store_with_qa_generator",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.integration.test_vector_store_rag_integration.TestVectorStorePerformanceIntegration::test_concurrent_operations",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_alembic_database_is_at_repository_head",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_runtime_role_is_not_privileged_to_bypass_rls",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_all_tenant_tables_have_rls_enabled",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_runtime_role_is_default_deny_without_tenant_context",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_tenant_context_limits_select_and_with_check_blocks_cross_tenant_insert",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_auth_bootstrap_functions_work_for_runtime_role_without_tenant_context",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_cross_tenant_rls_update",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_cross_tenant_rls_delete",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_rls_blocks_unscoped_repository_query",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_runtime_cannot_forge_system_admin_context",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_runtime_uses_narrow_system_function_for_cross_tenant_listing",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_tenant_create_rollback",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_concurrent_duplicate_user",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_quota_concurrent_limit",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_usage_atomic_increment",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_api_key_multi_worker_revocation",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_session_validate_cross_worker",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_session_logout_cross_worker",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_sqlite_migration_failure_rollback",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_sqlite_migration_refuses_nonempty_target",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_pg_deactivated_user_api_key_and_role_downgrade",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_pg_connection_pool_reuse_and_rollback_context_isolation",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.postgres.test_phase5_postgres::test_pg_create_api_key_without_user_flushes_auto_owner",
+          "result": "skipped",
+          "reason": "TEST_DATABASE_URL is required for real PostgreSQL verification"
+        },
+        {
+          "node": "tests.unit.test_chroma_hybrid::test_chroma_hybrid_search_returns_results",
+          "result": "skipped",
+          "reason": "Phase 7: Chroma backend excluded by accepted support contract; historical test retained"
+        }
+      ]
+    },
+    "api-reproduction": {
+      "counts": {
+        "tests": 2,
+        "failures": 2,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nonpass": [
+        {
+          "node": "tests.api.test_api.TestApiRealIntegration::test_real_text_ingest_and_query_flow",
+          "result": "failure",
+          "reason": "See failure classification in qualification.json; raw XML retained in private audit root."
+        },
+        {
+          "node": "tests.e2e.test_two_tenant_demo::test_two_tenant_demo_offline_enforces_isolation_revocation_and_reset",
+          "result": "failure",
+          "reason": "See failure classification in qualification.json; raw XML retained in private audit root."
+        }
+      ]
+    },
+    "api-green": {
+      "counts": {
+        "tests": 36,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "nonpass": []
+    }
+  },
+  "jobs": {
+    "service": "f6e976f655b141e4b57c6bcfdab6ce50",
+    "reconciliation": "1cbafae8a4ce4ad6aab74c8a991df2ea",
+    "full_initial": "34630dfd3d284c7f8e17fe240a4c1fd1",
+    "api_red": "e79294331bb04f0aacad00915d8a226f",
+    "api_green": "0a260dcba4554accb7ca139f23cb9840"
+  },
+  "static": {
+    "mypy_source_files": 187,
+    "ruff": "pass"
+  },
+  "failure_classification": [
+    "Initial service test: prior service generation not retained after vector commit; fixed with durable service receipt and verified prior copy.",
+    "Initial service test: predictable time/hash document ID and caller override of trusted chunk IDs; fixed with UUID and trusted metadata precedence.",
+    "Full exact candidate 8998abf: two citation display-label regressions (real text ingest and two-tenant demo); same two failures reproduced; 4778746 preserves display labels without weakening trusted identity. 36/36 targeted green; exact cumulative CI pending."
+  ]
+}

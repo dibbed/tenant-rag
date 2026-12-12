@@ -622,3 +622,15 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [qualification.json](artifacts/03/crash-recovery-5c6b72b/qualification.json) SHA-256 `9d2c46bf16ccf40b92dc59ad6e7aa7c1123b5c781d2c14995885c5682d3c673a`
 
 - [CRASH_RECOVERY_CHECKPOINT.md](CRASH_RECOVERY_CHECKPOINT.md) SHA-256 `d360045599853f9e3fe6f6f94a71217a03868f9de0c87d3f5ce7d956bf39cacc`
+
+- [crash-report.json](artifacts/03/reconciliation-8998abf/crash-report.json) SHA-256 `bdded776f2abc7b51009fb64e7e7fd936d4b07c9b54f276fb305648361173b44`
+
+- [durability.tsv](artifacts/03/reconciliation-8998abf/durability.tsv) SHA-256 `323b87f40df2ef574f20a275fba01f9b02fcbcf0d9d522649eacd9aad5dd80c1`
+
+- [local-verification.json](artifacts/03/reconciliation-8998abf/local-verification.json) SHA-256 `2f2378eac86e2e72612905fc2ab9404f409670b4c0ebfe5e2447052016affa9d`
+
+- [qualification.json](artifacts/03/reconciliation-8998abf/qualification.json) SHA-256 `8dd1563d9f1ed9f54372af4ea31d3012705bca970ac17a32d62c183a6028cc5b`
+
+- [reconciliation-report.json](artifacts/03/reconciliation-8998abf/reconciliation-report.json) SHA-256 `9c0692906a926df898e89df4124dc3c01e78070e465f616b5e9f62ca30d7678d`
+
+- [PENDING_MUTATION_RECOVERY.md](PENDING_MUTATION_RECOVERY.md) SHA-256 `95a3e8c5a2b9df2a067380eedbc89d60874012019cb29679dec7b4b537772563`
