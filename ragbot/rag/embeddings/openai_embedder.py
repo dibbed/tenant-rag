@@ -6,16 +6,24 @@ with proper error handling, rate limiting, and caching support.
 """
 
 import asyncio
+import math
+import secrets
 import time
 from typing import Any
 
 try:
-    from openai import AsyncOpenAI, OpenAI
+    from openai import APIConnectionError, APIStatusError, AsyncOpenAI, OpenAI
     from openai.types import CreateEmbeddingResponse
 
     OPENAI_AVAILABLE = True
 except ImportError:
     OPENAI_AVAILABLE = False
+
+    class APIConnectionError(Exception):  # type: ignore[no-redef]
+        pass
+
+    class APIStatusError(Exception):  # type: ignore[no-redef]
+        status_code: int
 
     # Create dummy types and clients for when OpenAI is not available (tests patch these)
     class CreateEmbeddingResponse:  # type: ignore
@@ -70,6 +78,8 @@ class OpenAIEmbedder(BaseEmbedder):
         self.model_name = kwargs.get("model_name", settings.embedding.model)
         self.batch_size = kwargs.get("batch_size", settings.embedding.batch_size)
         self.timeout = kwargs.get("timeout", settings.embedding.timeout)
+        if not math.isfinite(float(self.timeout)) or self.timeout <= 0:
+            raise ValueError("Embedding timeout must be finite and positive")
         self.rate_limit_rpm = kwargs.get("rate_limit_rpm", 3000)  # OpenAI default
 
         if not self.api_key:
@@ -78,8 +88,8 @@ class OpenAIEmbedder(BaseEmbedder):
             )
 
         # Initialize OpenAI clients
-        self.client = OpenAI(api_key=self.api_key, timeout=self.timeout)
-        self.async_client = AsyncOpenAI(api_key=self.api_key, timeout=self.timeout)
+        self.client = OpenAI(api_key=self.api_key, timeout=self.timeout, max_retries=0)
+        self.async_client = AsyncOpenAI(api_key=self.api_key, timeout=self.timeout, max_retries=0)
 
         # Rate limiting
         self.last_request_time = 0.0
@@ -108,6 +118,17 @@ class OpenAIEmbedder(BaseEmbedder):
         return self.model_configs.get(self.model_name, {}).get("max_tokens", 8191)
 
     async def embed_texts(self, texts: list[str], **kwargs: Any) -> list[list[float]]:
+        """Bound the complete asynchronous embedding operation."""
+        try:
+            async with asyncio.timeout(float(self.timeout)):
+                return await self._embed_texts(texts, **kwargs)
+        except TimeoutError:
+            raise EmbeddingError(
+                "OpenAI embedding generation timed out", provider="openai",
+                model=self.model_name, details="TimeoutError",
+            ) from None
+
+    async def _embed_texts(self, texts: list[str], **kwargs: Any) -> list[list[float]]:
         """
         Generate embeddings for a list of texts asynchronously.
 
@@ -233,29 +254,29 @@ class OpenAIEmbedder(BaseEmbedder):
 
         except Exception as e:
             metrics_manager.record_error("embedding_generation", "openai")
-            logger.error(f"Error generating OpenAI embeddings: {e}")
+            logger.error("Error generating OpenAI embeddings", error_type=type(e).__name__)
 
             if "rate limit" in str(e).lower():
                 raise EmbeddingError(
-                    f"OpenAI rate limit exceeded: {e!s}",
+                    "OpenAI rate limit exceeded",
                     provider="openai",
                     model=self.model_name,
-                    details=str(e),
-                ) from e
+                    details=type(e).__name__,
+                ) from None
             elif "invalid" in str(e).lower():
                 raise EmbeddingError(
-                    f"Invalid request to OpenAI: {e!s}",
+                    "Invalid request to OpenAI",
                     provider="openai",
                     model=self.model_name,
-                    details=str(e),
-                ) from e
+                    details=type(e).__name__,
+                ) from None
             else:
                 raise EmbeddingError(
-                    f"OpenAI embedding generation failed: {e!s}",
+                    "OpenAI embedding generation failed",
                     provider="openai",
                     model=self.model_name,
-                    details=str(e),
-                ) from e
+                    details=type(e).__name__,
+                ) from None
 
     async def embed_text(self, text: str, **kwargs: Any) -> list[float]:
         """
@@ -346,112 +367,54 @@ class OpenAIEmbedder(BaseEmbedder):
 
         except Exception as e:
             metrics_manager.record_error("embedding_generation", "openai")
-            logger.error(f"Error generating OpenAI embeddings (sync): {e}")
+            logger.error("Error generating OpenAI embeddings (sync)", error_type=type(e).__name__)
 
             if "rate limit" in str(e).lower():
                 raise EmbeddingError(
-                    f"OpenAI rate limit exceeded: {e!s}",
+                    "OpenAI rate limit exceeded",
                     provider="openai",
                     model=self.model_name,
-                    details=str(e),
-                ) from e
+                    details=type(e).__name__,
+                ) from None
             else:
                 raise EmbeddingError(
-                    f"OpenAI embedding generation failed: {e!s}",
+                    "OpenAI embedding generation failed",
                     provider="openai",
                     model=self.model_name,
-                    details=str(e),
-                ) from e
+                    details=type(e).__name__,
+                ) from None
+
+    @staticmethod
+    def _retryable_embedding_error(error: Exception) -> bool:
+        # Only typed transient transport/status errors, never arbitrary text.
+        return isinstance(error, APIConnectionError) or (
+            isinstance(error, APIStatusError)
+            and (error.status_code == 429 or 500 <= error.status_code <= 599)
+        )
 
     async def _make_request_with_retries(
         self, request_params: dict[str, Any]
     ) -> CreateEmbeddingResponse:
-        """Make API request with retry logic."""
-        last_exception: Exception | None = None
-
-        for attempt in range(self.max_retries):
-            try:
-                response = await self.async_client.embeddings.create(**request_params)
-                return response
-
-            except Exception as e:
-                last_exception = e
-
-                # Check if we should retry
-                if attempt < self.max_retries - 1:
-                    if "rate limit" in str(e).lower():
-                        # Exponential backoff for rate limits
-                        wait_time = (2**attempt) * 1.0
-                        logger.warning(
-                            f"Rate limit hit, waiting {wait_time}s before retry {attempt + 1}"
-                        )
-                        await asyncio.sleep(wait_time)
-                        continue
-                    elif "timeout" in str(e).lower() or "connection" in str(e).lower():
-                        # Retry on timeout/connection errors
-                        wait_time = (2**attempt) * 0.5
-                        logger.warning(
-                            f"Connection error, waiting {wait_time}s before retry {attempt + 1}"
-                        )
-                        await asyncio.sleep(wait_time)
-                        continue
-
-                # Don't retry on other errors
-                break
-
-        # All retries failed
-        if last_exception is not None:
-            raise last_exception
-        raise EmbeddingError(
-            "OpenAI embedding request failed without an exception",
-            provider="openai",
-            model=self.model_name,
-        )
+        """At most three safe embedding attempts within one elapsed deadline."""
+        attempts = max(1, min(3, int(self.max_retries)))
+        async with asyncio.timeout(float(self.timeout)):
+            for attempt in range(attempts):
+                try:
+                    return await self.async_client.embeddings.create(**request_params)
+                except Exception as error:
+                    if attempt + 1 == attempts or not self._retryable_embedding_error(error):
+                        raise
+                    delay = .25 * (2**attempt) + secrets.randbelow(101) / 1000
+                    logger.warning("Retrying transient embedding failure",
+                                   attempt=attempt + 1, error_type=type(error).__name__)
+                    await asyncio.sleep(delay)
+        raise AssertionError("unreachable embedding retry loop")
 
     def _make_request_with_retries_sync(
         self, request_params: dict[str, Any]
     ) -> CreateEmbeddingResponse:
-        """Make API request with retry logic (synchronous)."""
-        last_exception: Exception | None = None
-
-        for attempt in range(self.max_retries):
-            try:
-                response = self.client.embeddings.create(**request_params)
-                return response
-
-            except Exception as e:
-                last_exception = e
-
-                # Check if we should retry
-                if attempt < self.max_retries - 1:
-                    if "rate limit" in str(e).lower():
-                        # Exponential backoff for rate limits
-                        wait_time = (2**attempt) * 1.0
-                        logger.warning(
-                            f"Rate limit hit, waiting {wait_time}s before retry {attempt + 1}"
-                        )
-                        time.sleep(wait_time)
-                        continue
-                    elif "timeout" in str(e).lower() or "connection" in str(e).lower():
-                        # Retry on timeout/connection errors
-                        wait_time = (2**attempt) * 0.5
-                        logger.warning(
-                            f"Connection error, waiting {wait_time}s before retry {attempt + 1}"
-                        )
-                        time.sleep(wait_time)
-                        continue
-
-                # Don't retry on other errors
-                break
-
-        # All retries failed
-        if last_exception is not None:
-            raise last_exception
-        raise EmbeddingError(
-            "OpenAI embedding request failed without an exception",
-            provider="openai",
-            model=self.model_name,
-        )
+        """Direct synchronous library calls use one SDK attempt and timeout."""
+        return self.client.embeddings.create(**request_params)
 
     async def _apply_rate_limit(self) -> None:
         """Apply rate limiting for API requests."""

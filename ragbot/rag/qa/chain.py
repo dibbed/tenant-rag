@@ -53,7 +53,6 @@ from ragbot.outputs.metrics import metrics_manager, quality_evaluator
 from ragbot.rag.exceptions import LLMError
 from ragbot.rag.qa.prompting import PromptBuilder
 from ragbot.rag.store.base import VectorDocument
-from ragbot.utils.debug_helpers import log_pydantic_error
 from ragbot.utils.native_inference import run_native
 
 
@@ -214,8 +213,8 @@ class QAChain:
                     model=self.model_name,
                 )
 
-            self.async_client = AsyncOpenAI(api_key=api_key)
-            self.sync_client = OpenAI(api_key=api_key)
+            self.async_client = AsyncOpenAI(api_key=api_key, timeout=settings.llm.timeout, max_retries=0)
+            self.sync_client = OpenAI(api_key=api_key, timeout=settings.llm.timeout, max_retries=0)
         elif self.llm_provider == "openrouter":
             if not OPENAI_AVAILABLE:
                 raise ImportError(
@@ -227,8 +226,8 @@ class QAChain:
             )
             if not api_key:
                 raise LLMError("OpenRouter API key is required", provider="openrouter")
-            self.async_client = AsyncOpenAI(api_key=api_key, base_url=base_url)
-            self.sync_client = OpenAI(api_key=api_key, base_url=base_url)
+            self.async_client = AsyncOpenAI(api_key=api_key, base_url=base_url, timeout=settings.llm.timeout, max_retries=0)
+            self.sync_client = OpenAI(api_key=api_key, base_url=base_url, timeout=settings.llm.timeout, max_retries=0)
         elif self.llm_provider == "ollama":
             if not OLLAMA_AVAILABLE:
                 raise ImportError(
@@ -248,8 +247,8 @@ class QAChain:
             api_key = self.api_key or settings.anthropic_api_key
             if not api_key:
                 raise LLMError("Anthropic API key is required", provider="anthropic")
-            self.async_client = anthropic.AsyncAnthropic(api_key=api_key)
-            self.sync_client = anthropic.Anthropic(api_key=api_key)
+            self.async_client = anthropic.AsyncAnthropic(api_key=api_key, timeout=settings.llm.timeout, max_retries=0)
+            self.sync_client = anthropic.Anthropic(api_key=api_key, timeout=settings.llm.timeout, max_retries=0)
         else:
             raise LLMError(
                 f"Unsupported LLM provider: {self.llm_provider}",
@@ -506,50 +505,33 @@ class QAChain:
     async def _generate_answer(self, prompt: str, **kwargs: Any) -> str:
         """Generate answer using the configured LLM."""
         try:
-            if self.llm_provider == "openai":
-                return await self._generate_openai_answer(prompt, **kwargs)
-            elif self.llm_provider == "openrouter":
-                return await self._generate_openrouter_answer(prompt, **kwargs)
-            elif self.llm_provider == "ollama":
-                return await self._generate_ollama_answer(prompt, **kwargs)
-            elif self.llm_provider == "hf_local":
-                return await self._generate_hf_local_answer(prompt, **kwargs)
-            elif self.llm_provider == "anthropic":
-                return await self._generate_anthropic_answer(prompt, **kwargs)
-            else:
-                raise LLMError(
-                    f"Unsupported LLM provider: {self.llm_provider}",
-                    provider=self.llm_provider,
-                )
-
+            # One elapsed budget across dispatch, including local model loading.
+            async with asyncio.timeout(float(settings.llm.timeout)):
+                if self.llm_provider == "openai":
+                    return await self._generate_openai_answer(prompt, **kwargs)
+                elif self.llm_provider == "openrouter":
+                    return await self._generate_openrouter_answer(prompt, **kwargs)
+                elif self.llm_provider == "ollama":
+                    return await self._generate_ollama_answer(prompt, **kwargs)
+                elif self.llm_provider == "hf_local":
+                    return await self._generate_hf_local_answer(prompt, **kwargs)
+                elif self.llm_provider == "anthropic":
+                    return await self._generate_anthropic_answer(prompt, **kwargs)
+                else:
+                    raise LLMError(
+                        f"Unsupported LLM provider: {self.llm_provider}",
+                        provider=self.llm_provider,
+                    )
         except Exception as e:
-            # Check if it's a pydantic-related error
-            if "pydantic" in str(e).lower() or "__pydantic" in str(e):
-                log_pydantic_error(
-                    e,
-                    context="qa_chain_generate_answer",
-                    provider=self.llm_provider,
-                    model=self.model_name,
-                    prompt_length=len(prompt),
-                )
-            else:
-                logger.error_with_traceback(
-                    f"Error generating LLM answer: {e}",
-                    exc_info=True,
-                    provider=self.llm_provider,
-                    model=self.model_name,
-                    prompt_length=len(prompt),
-                    error_type=type(e).__name__,
-                    error_details=str(e),
-                )
-
+            logger.error(
+                "LLM generation failed", provider=self.llm_provider,
+                prompt_length=len(prompt), error_type=type(e).__name__,
+            )
             raise LLMError(
-                f"Failed to generate answer: {e!s}",
-                provider=self.llm_provider,
-                model=self.model_name,
-                prompt_length=len(prompt),
-                details=str(e),
-            ) from e
+                "Failed to generate answer", provider=self.llm_provider,
+                model=self.model_name, prompt_length=len(prompt),
+                details=type(e).__name__,
+            ) from None
 
     async def _make_api_request(self, prompt: str, provider: str, **kwargs: Any) -> str:
         """Make API request with unified logic for OpenAI-compatible providers."""
@@ -581,31 +563,17 @@ class QAChain:
                 prompt_length=len(prompt),
             )
 
-            # Make API request with retry logic
-            max_retries = getattr(settings.llm, "max_retries", 3)
-            retry_delay = getattr(settings.llm, "retry_delay", 1.0)
-            retry_backoff = getattr(settings.llm, "retry_backoff", 2.0)
-
             client = self.async_client
             if not isinstance(client, AsyncOpenAI):
                 raise LLMError(
                     f"{provider} client is not initialized",
-                    provider=provider.lower(),
-                    model=self.model_name,
+                    provider=provider.lower(), model=self.model_name,
                 )
 
-            for attempt in range(max_retries):
-                try:
-                    response = await client.chat.completions.create(**request_params)
-                    break
-                except Exception as e:
-                    if attempt == max_retries - 1:
-                        raise e
-                    logger.warning(
-                        f"{provider} API request failed (attempt {attempt + 1}), retrying in {retry_delay}s: {e}"
-                    )
-                    await asyncio.sleep(retry_delay)
-                    retry_delay *= retry_backoff
+            # Generation is potentially billable and has ambiguous remote
+            # outcomes after transport failure. Do not retry it automatically.
+            async with asyncio.timeout(float(settings.llm.timeout)):
+                response = await client.chat.completions.create(**request_params)
 
             # Extract answer with safety check
             if not response.choices:
@@ -618,8 +586,10 @@ class QAChain:
                     f"Received response from {provider} API",
                     model=request_params["model"],
                     answer_length=len(answer),
-                    usage_tokens=getattr(response, "usage", {}).get(
-                        "total_tokens", "N/A"
+                    usage_tokens=(
+                        response.usage.get("total_tokens", "N/A")
+                        if isinstance(getattr(response, "usage", None), Mapping)
+                        else getattr(getattr(response, "usage", None), "total_tokens", "N/A")
                     ),
                 )
                 return answer.strip()
@@ -632,13 +602,12 @@ class QAChain:
                 return "No answer generated."
 
         except Exception as e:
-            logger.error(f"{provider} API error: {e}")
+            logger.error("LLM provider request failed", provider=provider,
+                         error_type=type(e).__name__)
             raise LLMError(
-                f"{provider} API error: {e!s}",
-                provider=provider,
-                model=self.model_name,
-                details=str(e),
-            ) from e
+                f"{provider} API error", provider=provider, model=self.model_name,
+                details=type(e).__name__,
+            ) from None
 
     async def _generate_openai_answer(self, prompt: str, **kwargs: Any) -> str:
         """Generate answer using OpenAI API."""
@@ -781,19 +750,18 @@ class QAChain:
             if system_text:
                 create_kwargs["system"] = system_text
 
-            response = await client.messages.create(**create_kwargs)
+            async with asyncio.timeout(float(settings.llm.timeout)):
+                response = await client.messages.create(**create_kwargs)
             if response.content and len(response.content) > 0:
                 first_block = response.content[0]
                 return str(getattr(first_block, "text", ""))
             return ""
         except Exception as e:
-            logger.error(f"Anthropic API call failed: {e}")
+            logger.error("Anthropic API call failed", error_type=type(e).__name__)
             raise LLMError(
-                f"Anthropic generation failed: {e!s}",
-                provider="anthropic",
-                model=self.model_name,
-                details=str(e),
-            ) from e
+                "Anthropic generation failed", provider="anthropic",
+                model=self.model_name, details=type(e).__name__,
+            ) from None
 
     def _get_error_message(self, language: str) -> str:
         """Get error message in the specified language."""
@@ -1325,13 +1293,15 @@ class QAChain:
                         model=self.model_name,
                     )
                 client = instructor.from_openai(openai_client)
-                structured_response = await client.chat.completions.create(
-                    model=self.model_name,
-                    messages=[{"role": "user", "content": prompt}],
-                    response_model=response_model,
-                    max_tokens=self.max_tokens,
-                    temperature=self.temperature,
-                )
+                async with asyncio.timeout(float(settings.llm.timeout)):
+                    structured_response = await client.chat.completions.create(
+                        model=self.model_name,
+                        messages=[{"role": "user", "content": prompt}],
+                        response_model=response_model,
+                        max_tokens=self.max_tokens,
+                        temperature=self.temperature,
+                        max_retries=1,
+                    )
             else:
                 # For other providers, fall back to regular generation
                 answer_text = await self._generate_answer(prompt, **kwargs)
@@ -1353,9 +1323,9 @@ class QAChain:
             }
 
         except Exception as e:
-            logger.error(f"Error generating structured answer: {e}")
+            logger.error("Structured answer generation failed", error_type=type(e).__name__)
             raise LLMError(
-                f"Structured answer generation failed: {e!s}",
-                provider=self.llm_provider,
-                model=self.model_name,
-            ) from e  # Default neutral confidence
+                "Structured answer generation failed",
+                provider=self.llm_provider, model=self.model_name,
+                details=type(e).__name__,
+            ) from None  # Default neutral confidence

@@ -61,6 +61,7 @@ from ragbot.rag.store.base import filter_tenant_candidates
 from ragbot.security import EncryptionManager, KeyManager, SecureBackupManager
 from ragbot.services.document_service import DocumentService
 from ragbot.services.mutation_fence import PendingMutation, assert_tenant_clear
+from ragbot.utils.batch_processor import bounded_map, bounded_worker_count
 from ragbot.utils.debug_helpers import log_pydantic_error
 
 _CacheValueT = TypeVar("_CacheValueT")
@@ -2853,33 +2854,25 @@ class RAGService:
                 "results": [],
             }
 
-        sem = asyncio.Semaphore(max_concurrency)
-        results: list[IngestResult] = []
+        workers = bounded_worker_count(max_concurrency)
 
-        async def _ingest_one(src: str) -> None:
-            async with sem:
-                try:
-                    st = source_type or self._detect_source_type(src)
-                    res = await self.ingest_document(
-                        src, st, metadata, tenant_id=tenant_id
-                    )
-                    results.append(res)
-                except Exception as e:  # Safety net
-                    results.append(
-                        IngestResult(
-                            success=False,
-                            document_id=f"batch_{hash(src)}",
-                            chunks_created=0,
-                            processing_time=0.0,
-                            error_message=str(e),
-                            metadata={
-                                "source": src,
-                                "source_type": source_type or "auto",
-                            },
-                        )
-                    )
+        async def _ingest_one(src: str) -> IngestResult:
+            try:
+                st = source_type or self._detect_source_type(src)
+                return await self.ingest_document(src, st, metadata, tenant_id=tenant_id)
+            except Exception as error:  # Safety net
+                return IngestResult(
+                    success=False,
+                    document_id=f"batch_{hash(src)}",
+                    chunks_created=0,
+                    processing_time=0.0,
+                    error_message=type(error).__name__,
+                    metadata={"source": src, "source_type": source_type or "auto"},
+                )
 
-        await asyncio.gather(*[_ingest_one(src) for src in unique_items])
+        results = await bounded_map(
+            unique_items, _ingest_one, workers, preserve_order=False
+        )
 
         succeeded = sum(1 for r in results if r.success)
         failed = len(results) - succeeded
