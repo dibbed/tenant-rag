@@ -113,10 +113,10 @@ class SemanticCache:
     @staticmethod
     def _to_unit_vector(vec: list[float]) -> np.ndarray[Any, Any] | None:
         arr = np.asarray(vec, dtype=np.float64)
-        if arr.ndim != 1 or arr.size == 0:
+        if arr.ndim != 1 or arr.size == 0 or not np.isfinite(arr).all():
             return None
         norm = float(np.linalg.norm(arr))
-        if norm == 0.0:
+        if norm == 0.0 or not math.isfinite(norm):
             return None
         return arr / norm
 
@@ -262,23 +262,21 @@ class SemanticCache:
         prompt_version: str | None = None,
         retrieval_strategy: str | None = None,
         publication_guard: Callable[[], None] | None = None,
-    ) -> None:
+    ) -> bool:
         """ذخیره پاسخ در کش با تفکیک tenant و برچسب نسخه و حقایق."""
         from ragbot.rag.text_normalization import extract_fact_signature
 
         if self._cleanup_task is None:
             self._start_cleanup_task()
 
-        query_embedding = await self._get_query_embedding(query)
+        # Capture the local epoch before the first await. A helper write must
+        # never acquire a fresh epoch for an answer produced before invalidation.
+        local_epoch = self.get_index_version(tenant_id)
         effective_index_version = (
-            index_version
-            if index_version is not None
-            else (
-                self.get_index_version(tenant_id)
-                if tenant_id is not None
-                else None
-            )
+            index_version if index_version is not None
+            else local_epoch if tenant_id is not None else None
         )
+        query_embedding = await self._get_query_embedding(query)
         fact_signature = extract_fact_signature(query)
 
         cache_entry = CacheEntry(
@@ -311,6 +309,8 @@ class SemanticCache:
 
         if publication_guard is not None:
             publication_guard()
+        if self.get_index_version(tenant_id) != local_epoch or self.max_size <= 0:
+            return False
         if len(self.cache) >= self.max_size:
             await self._evict_least_used()
 
@@ -318,11 +318,14 @@ class SemanticCache:
         # before the entry becomes visible to another query.
         if publication_guard is not None:
             publication_guard()
+        if self.get_index_version(tenant_id) != local_epoch:
+            return False
         if cache_key in self.cache:
             self._remove_entry(cache_key)
         self.cache[cache_key] = cache_entry
         self._index_entry(cache_key, cache_entry)
         self._total_access_count += cache_entry.access_count
+        return True
 
     async def _get_query_embedding(self, query: str) -> list[float]:
         """دریافت جاسازی پرسش.
@@ -541,17 +544,11 @@ class SemanticCache:
         Returns:
             مقدار شباهت کسینوسی (0.0 تا 1.0)
         """
-        arr1 = np.asarray(vec1, dtype=float)
-        arr2 = np.asarray(vec2, dtype=float)
-
-        dot_product = np.dot(arr1, arr2)
-        norm1 = np.linalg.norm(arr1)
-        norm2 = np.linalg.norm(arr2)
-
-        if norm1 == 0 or norm2 == 0:
+        unit1 = self._to_unit_vector(vec1)
+        unit2 = self._to_unit_vector(vec2)
+        if unit1 is None or unit2 is None or unit1.shape != unit2.shape:
             return 0.0
-
-        return float(dot_product / (norm1 * norm2))
+        return float(np.dot(unit1, unit2))
 
     def _generate_cache_key(
         self,
@@ -726,9 +723,31 @@ class SemanticCache:
             raise ValueError("Cache snapshot entry has invalid metadata")
         if entry.tenant_id is not None and not isinstance(entry.tenant_id, str):
             raise ValueError("Cache snapshot entry has an invalid tenant")
-        if not math.isfinite(float(entry.confidence_score)):
-            raise ValueError("Cache snapshot entry has a non-finite confidence score")
-        return entry
+        for value in (entry.timestamp, entry.last_access, entry.confidence_score):
+            if (
+                not isinstance(value, int | float)
+                or isinstance(value, bool)
+                or not math.isfinite(float(value))
+            ):
+                raise ValueError("Cache snapshot entry has invalid numeric metadata")
+        if (
+            type(entry.access_count) is not int
+            or entry.access_count < 0
+            or entry.timestamp < 0
+            or entry.last_access < 0
+        ):
+            raise ValueError("Cache snapshot entry has invalid access metadata")
+        if any(
+            value is not None and not isinstance(value, str)
+            for value in (
+                entry.index_version, entry.embedding_model,
+                entry.prompt_version, entry.retrieval_strategy,
+            )
+        ):
+            raise ValueError("Cache snapshot entry has invalid version metadata")
+        if not isinstance(entry.fact_signature, dict):
+            raise ValueError("Cache snapshot entry has an invalid fact signature")
+        return copy.deepcopy(entry)
 
     async def import_cache(self, cache_data: dict[str, Any]) -> None:
         """واردات کش از یک Snapshot معتبر و محدود.
@@ -752,25 +771,37 @@ class SemanticCache:
                 "Cache snapshot exceeds the configured cache capacity"
             )
 
-        validated: list[tuple[str, CacheEntry]] = []
+        validated: dict[str, CacheEntry] = {}
         for entry_data in entries.values():
             entry = self._entry_from_snapshot(entry_data)
-            validated.append(
-                (
-                    self._generate_cache_key(
-                        entry.query,
-                        entry.query_embedding,
-                        tenant_id=entry.tenant_id,
-                        index_version=entry.index_version,
-                        embedding_model=entry.embedding_model,
-                        prompt_version=entry.prompt_version,
-                        retrieval_strategy=entry.retrieval_strategy,
-                    ),
-                    entry,
-                )
+            key = self._generate_cache_key(
+                entry.query,
+                entry.query_embedding,
+                tenant_id=entry.tenant_id,
+                index_version=entry.index_version,
+                embedding_model=entry.embedding_model,
+                prompt_version=entry.prompt_version,
+                retrieval_strategy=entry.retrieval_strategy,
             )
+            validated[key] = entry
 
-        for key, entry in validated:
+        if len(self.cache.keys() | validated.keys()) > self.max_size:
+            raise ValueError("Combined cache exceeds the configured capacity")
+
+        # Validate all supplied statistics before changing entries or counters.
+        stats = cache_data.get("stats")
+        counters: dict[str, int] | None = None
+        if stats is not None:
+            if not isinstance(stats, dict):
+                raise ValueError("Cache snapshot stats must be a mapping")
+            counters = {}
+            for name in ("hit_count", "miss_count", "eviction_count"):
+                value = stats.get(name, 0)
+                if type(value) is not int or value < 0:
+                    raise ValueError("Cache snapshot has invalid counters")
+                counters[name] = value
+
+        for key, entry in validated.items():
             if key in self.cache:
                 self._remove_entry(key)
             self.cache[key] = entry
@@ -779,11 +810,10 @@ class SemanticCache:
             cached.access_count for cached in self.cache.values()
         )
 
-        stats = cache_data.get("stats")
-        if isinstance(stats, dict):
-            self.hit_count = max(0, int(stats.get("hit_count", 0)))
-            self.miss_count = max(0, int(stats.get("miss_count", 0)))
-            self.eviction_count = max(0, int(stats.get("eviction_count", 0)))
+        if counters is not None:
+            self.hit_count = counters["hit_count"]
+            self.miss_count = counters["miss_count"]
+            self.eviction_count = counters["eviction_count"]
 
     def _record_cache_metrics(self) -> None:
         """Record cache metrics to Prometheus."""

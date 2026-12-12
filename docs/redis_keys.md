@@ -42,8 +42,9 @@ The tenant part of a `qc::` key is validated with
 - `CacheManager.clear_tenant_cache(tenant_id)` removes
   `qc::tenant:<tenant_id>:*` from Redis and the tenant's semantic entries, and
   discards the tenant from the local failed-invalidation set on success.
-- `CacheManager.clear()` clears L1, the two owned query-cache prefixes and — in
-  Redis — every owned prefix: `embedding:*`, `chunks:*`, `query:*`, `qc::*`,
+- `CacheManager.clear()` clears L1, the enabled semantic cache and exact-query
+  bookkeeping under the same manager lock used by exact-query reads and writes.
+  In Redis it clears every owned prefix: `embedding:*`, `chunks:*`, `query:*`, `qc::*`,
   `ragbot:*`, `semantic:*`, `tenant:*`. Keys outside those prefixes, such as
   rate-limit keys, are preserved.
 - `RedisCache.clear(flush_all=True)` exists for an operator-approved disposable
@@ -60,7 +61,15 @@ The tenant part of a `qc::` key is validated with
   caller keeps working without the shared cache.
 - A failed tenant invalidation leaves the tenant in a local
   `_failed_tenant_invalidations` set, which forces misses for that tenant until
-  an invalidation succeeds.
+  an invalidation succeeds. The set is bounded by the configured exact-query
+  capacity. Saturation blocks all exact-query helpers instead of forgetting a
+  failed tenant. A failed full clear also blocks all exact-query helpers.
+  Only a successful full clear removes that global fence; a tenant retry may
+  remove just that tenant's fence. Explicit invalidation retries failed Redis
+  startup; restored connectivity alone does not validate stale entries.
+- A full clear reports failure if the configured Redis backend is unavailable.
+  The HTTP reset response distinguishes durable reset success from incomplete
+  cache invalidation with `cache_cleared=false`.
 
 ## Scope limitation
 

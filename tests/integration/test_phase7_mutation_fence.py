@@ -1104,3 +1104,22 @@ def test_redis_envelope_rejects_boolean_version():
     cache = RedisCache()
     with pytest.raises(ValueError):
         cache._deserialize(b'{"version":true,"value":{"answer":"synthetic"}}')
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("tenant", [None, "alpha"], ids=["global", "tenant"])
+async def test_reset_reports_incomplete_cache_invalidation(monkeypatch, tenant):
+    from ragbot.api.routes import documents
+
+    service = SimpleNamespace(reset_store=AsyncMock(return_value=True))
+    shared_cache = SimpleNamespace(
+        clear=AsyncMock(return_value=False),
+        clear_semantic_cache=AsyncMock(return_value=True),
+        clear_tenant_cache=AsyncMock(return_value=False),
+        initialize=AsyncMock(),
+    )
+    integration = SimpleNamespace(components={})
+    monkeypatch.setattr(documents, "cache_manager", shared_cache)
+    response = await documents.reset_store(service, integration, tenant, None)
+    assert response.success is True
+    assert response.cache_cleared is False

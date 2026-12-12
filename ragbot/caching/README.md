@@ -225,12 +225,21 @@ exported_data = await cache.export_cache()
 await cache.import_cache(exported_data)
 ```
 
-`import_cache` یک Snapshot نامعتر را نمی‌پذیرد:
+`import_cache` یک Snapshot نامعتبر را نمی‌پذیرد:
 
 - هر ورودی باید Mapping معتبر با Query متنی، Embedding متناهی، Context و
   Metadata درست باشد؛ در غیر این صورت `ValueError` می‌دهد.
 - Key هر ورودی از محتوای خود آن ساخته می‌شود؛ کلید ارسالی Caller هویت نیست.
-- Snapshot بزرگ‌تر از `max_size` رد می‌شود و کش دست‌نخورده می‌ماند.
+- مجموع Snapshot و ورودی‌های موجود نباید از `max_size` بیشتر شود؛ ورودی یا
+  آمار نامعتبر پیش از هر تغییر رد می‌شود. داده‌های ورودی به‌صورت مستقل کپی می‌شوند.
+
+Snapshot import is a trusted research/operator helper, not an authenticated
+serving endpoint or a proof of current corpus ownership. Imported entries keep
+their version tags; do not import external answers into a live service cache.
+
+`cache_answer` returns a boolean publication result. Local invalidation during
+awaited embedding/eviction prevents publication, and adaptive bookkeeping only
+records successful writes.
 
 ### 2. Pattern-based Invalidation
 

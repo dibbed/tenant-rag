@@ -212,3 +212,169 @@ async def test_manager_clear_resets_query_cache_bookkeeping() -> None:
         assert await manager.get_cached_query_result("q", "en", "test") is None
     finally:
         await manager.close()
+
+
+def _snapshot_entry(query: str, **overrides):
+    import time
+
+    return {
+        "query": query,
+        "query_embedding": [1.0, 0.0],
+        "answer": "synthetic",
+        "context": ["synthetic context"],
+        "metadata": {"nested": ["original"]},
+        "timestamp": time.time(),
+        "access_count": 0,
+        "last_access": time.time(),
+        "confidence_score": 1.0,
+        **overrides,
+    }
+
+
+async def test_import_combined_capacity(semantic_cache: SemanticCache) -> None:
+    await semantic_cache.import_cache({"cache_entries": {"a": _snapshot_entry("a")}})
+    before = await semantic_cache.export_cache()
+    with pytest.raises(ValueError):
+        await semantic_cache.import_cache({
+            "cache_entries": {"b": _snapshot_entry("b"), "c": _snapshot_entry("c")}
+        })
+    assert await semantic_cache.export_cache() == before
+
+
+async def test_import_detaches_nested_input(semantic_cache: SemanticCache) -> None:
+    entry = _snapshot_entry("a")
+    await semantic_cache.import_cache({"cache_entries": {"a": entry}})
+    entry["metadata"]["nested"].append("caller mutation")
+    entry["context"].append("caller mutation")
+    result = next(iter(semantic_cache.cache.values()))
+    assert result.metadata == {"nested": ["original"]}
+    assert result.context == ["synthetic context"]
+
+
+async def test_import_invalid_stats_is_atomic(semantic_cache: SemanticCache) -> None:
+    before = await semantic_cache.export_cache()
+    with pytest.raises(ValueError):
+        await semantic_cache.import_cache({
+            "cache_entries": {"a": _snapshot_entry("a")},
+            "stats": {"hit_count": "invalid"},
+        })
+    assert await semantic_cache.export_cache() == before
+
+
+async def test_import_invalid_access_count_is_atomic(semantic_cache: SemanticCache) -> None:
+    before = await semantic_cache.export_cache()
+    with pytest.raises(ValueError):
+        await semantic_cache.import_cache({
+            "cache_entries": {"a": _snapshot_entry("a", access_count="invalid")}
+        })
+    assert await semantic_cache.export_cache() == before
+
+
+async def test_cache_publication_does_not_cross_local_invalidation(
+    semantic_cache: SemanticCache, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    async def blocked_embedding(_query: str) -> list[float]:
+        entered.set()
+        await release.wait()
+        return [1.0, 0.0]
+
+    monkeypatch.setattr(semantic_cache, "_get_query_embedding", blocked_embedding)
+    writer = asyncio.create_task(semantic_cache.cache_answer(
+        "q", "old answer", [], {}, tenant_id="tenant_a"
+    ))
+    try:
+        await asyncio.wait_for(entered.wait(), 2)
+        await semantic_cache.clear_cache("tenant_a")
+    finally:
+        release.set()
+        assert await writer is False
+    assert await semantic_cache.get_similar_answer("q", tenant_id="tenant_a") is None
+
+
+async def test_incompatible_embedding_dimensions_are_cache_miss(
+    semantic_cache: SemanticCache, monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    async def embed(_query: str) -> list[float]:
+        return [1.0, 0.0, 0.0]
+
+    monkeypatch.setattr(semantic_cache, "_get_query_embedding", embed)
+    await semantic_cache.import_cache({"cache_entries": {"a": _snapshot_entry("a")}})
+    assert await semantic_cache.get_similar_answer("a") is None
+
+
+async def test_global_clear_reports_unavailable_shared_backend(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    from ragbot.configs.settings import settings
+
+    monkeypatch.setattr(settings, "enable_redis", True)
+    with unittest.mock.patch("ragbot.caching.redis_cache.RedisCache.ping", return_value=False):
+        manager = CacheManager(CacheConfig(semantic_enabled=False))
+        try:
+            await manager.initialize()
+            assert manager._l2_cache is None
+            assert await manager.clear() is False
+        finally:
+            await manager.close()
+
+
+async def test_failed_tenant_bookkeeping_is_bounded_and_fail_closed(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    manager = CacheManager(CacheConfig(l2_enabled=False, semantic_enabled=False))
+    manager.query_cache_enabled = True
+    manager.query_cache_max_size = 2
+    try:
+        await manager.initialize()
+        await manager.cache_query_result("q", "en", "test", {"answer": "old"}, tenant_id="other")
+        with monkeypatch.context() as fault:
+            fault.setattr(
+                manager, "invalidate_pattern",
+                unittest.mock.AsyncMock(side_effect=ConnectionError("synthetic outage")),
+            )
+            for tenant in ("tenant_a", "tenant_b", "tenant_c"):
+                assert await manager.clear_tenant_cache(tenant) is False
+        assert len(manager._failed_tenant_invalidations) <= 2
+        assert await manager.get_cached_query_result("q", "en", "test", tenant_id="other") is None
+        assert await manager.clear() is True
+        await manager.cache_query_result("q", "en", "test", {"answer": "fresh"}, tenant_id="other")
+        assert await manager.get_cached_query_result("q", "en", "test", tenant_id="other") == {"answer": "fresh"}
+    finally:
+        await manager.close()
+
+
+async def test_global_clear_serializes_with_helper_write(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import asyncio
+
+    manager = CacheManager(CacheConfig(l2_enabled=False, semantic_enabled=False))
+    manager.query_cache_enabled = True
+    await manager.initialize()
+    entered, release = asyncio.Event(), asyncio.Event()
+    real_set = manager.set
+
+    async def blocked_set(*args, **kwargs):
+        entered.set()
+        await release.wait()
+        return await real_set(*args, **kwargs)
+
+    monkeypatch.setattr(manager, "set", blocked_set)
+    writer = asyncio.create_task(manager.cache_query_result("q", "en", "test", {"answer": "old"}))
+    clearer = None
+    try:
+        await asyncio.wait_for(entered.wait(), 2)
+        clearer = asyncio.create_task(manager.clear())
+        await asyncio.sleep(0)
+    finally:
+        release.set()
+        await writer
+        if clearer is not None:
+            assert await clearer is True
+        assert await manager.get_cached_query_result("q", "en", "test") is None
+        await manager.close()

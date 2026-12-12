@@ -430,34 +430,28 @@ async def reset_store(
 
         cache_cleared = True
         int_cache = getattr(integration_service, "components", {}).get("cache")
-        if tenant_id:
+        # A durable reset can succeed while an optional cache invalidation fails.
+        # Report that distinction truthfully and attempt each distinct cache.
+        caches = [cache_manager]
+        if int_cache is not None and int_cache is not cache_manager:
+            caches.append(int_cache)
+        for cache in caches:
             try:
-                if int_cache is not None and hasattr(int_cache, "clear_tenant_cache"):
-                    await int_cache.clear_tenant_cache(tenant_id)
-                await cache_manager.clear_tenant_cache(tenant_id)
+                if tenant_id:
+                    cleared = await cache.clear_tenant_cache(tenant_id)
+                else:
+                    cleared = await cache.clear()
+                cache_cleared = bool(cleared) and cache_cleared
             except Exception as cache_err:
-                logger.warning(f"Tenant cache clear during reset partially failed: {cache_err}")
-                cache_cleared = False
-        else:
-            # Wipe shared global caches on explicit global reset
-            try:
-                if int_cache is not None:
-                    if hasattr(int_cache, "clear"):
-                        await int_cache.clear()
-                    if hasattr(int_cache, "clear_semantic_cache"):
-                        await int_cache.clear_semantic_cache()
-
-                await cache_manager.initialize()
-                l12_ok = await cache_manager.clear()
-                _sem_ok = await cache_manager.clear_semantic_cache()
-                cache_cleared = bool(l12_ok)
-            except Exception as cache_err:
-                logger.warning(f"Cache clear during reset partially failed: {cache_err}")
+                logger.warning("Cache clear during reset incomplete", error_type=type(cache_err).__name__)
                 cache_cleared = False
 
         return ResetResponse(
             success=True,
-            message="Vector store and cache successfully reset",
+            message=(
+                "Vector store and cache successfully reset" if cache_cleared
+                else "Vector store reset; cache invalidation incomplete"
+            ),
             cache_cleared=cache_cleared,
         )
 

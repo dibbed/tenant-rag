@@ -2041,7 +2041,7 @@ class RAGService:
                 and cache_ctx == current_cache_context()
             ):
                 try:
-                    await self.semantic_cache.cache_answer(
+                    published = await self.semantic_cache.cache_answer(
                         query=question,
                         answer=answer_text,
                         context=context_texts,
@@ -2057,7 +2057,8 @@ class RAGService:
                         publication_guard=lambda: self._assert_index_revision(tenant_id, index_revision),
                         **cache_ctx,
                     )
-                    logger.debug("Answer cached in semantic cache")
+                    if published:
+                        logger.debug("Answer cached in semantic cache")
                 except TenantStorageError:
                     raise
                 except Exception as e:
@@ -3215,8 +3216,8 @@ class RAGService:
                     if not await cache_manager.clear_tenant_cache(tenant_id):
                         logger.warning("Tenant cache invalidation incomplete; local query cache blocked")
                 else:
-                    await cache_manager.clear()
-                    await cache_manager.clear_semantic_cache()
+                    if not await cache_manager.clear():
+                        logger.warning("Global cache invalidation incomplete; exact helpers blocked")
         except Exception as cache_err:
             logger.warning(f"Failed to clear L1/L2 cache: {cache_err}")
 

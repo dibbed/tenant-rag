@@ -69,6 +69,9 @@ class CacheManager:
         self._query_cache_index: list[str] = []
         self._query_cache_lock: asyncio.Lock = asyncio.Lock()
         self._failed_tenant_invalidations: set[str] = set()
+        # If failure tracking saturates or a full clear fails, block all exact
+        # helpers until a successful full clear. Never evict a failure fence.
+        self._query_cache_blocked = False
         self._initialize_lock = asyncio.Lock()
 
         # Only log initialization if this is the first instance.
@@ -278,21 +281,26 @@ class CacheManager:
     ) -> dict[str, Any] | None:
         """Fetch a cached query result when query caching is enabled."""
 
-        if not self.query_cache_enabled or tenant_id in self._failed_tenant_invalidations:
-            return None
+        async with self._query_cache_lock:
+            if (
+                not self.query_cache_enabled
+                or self._query_cache_blocked
+                or tenant_id in self._failed_tenant_invalidations
+            ):
+                return None
 
-        cache_key = self._build_query_cache_key(
-            question, language, provider, top_k, store_type, tenant_id=tenant_id
-        )
-        # Redis is authoritative for tenant query snapshots when configured.
-        # A local L1 hit in another worker could survive scoped invalidation.
-        if tenant_id is not None and (self._l2_cache is not None or (self.config.l2_enabled and settings.enable_redis)):
-            if not self._initialized:
-                await self.initialize()
-            value = await self._l2_cache.get(cache_key) if self._l2_cache is not None else None
-        else:
-            value = await self.get(cache_key)
-        return value if isinstance(value, dict) else None
+            cache_key = self._build_query_cache_key(
+                question, language, provider, top_k, store_type, tenant_id=tenant_id
+            )
+            # Redis is authoritative for scoped query snapshots when configured.
+            # Local reads must not race a clear in the same manager.
+            if tenant_id is not None and (self._l2_cache is not None or (self.config.l2_enabled and settings.enable_redis)):
+                if not self._initialized:
+                    await self.initialize()
+                value = await self._l2_cache.get(cache_key) if self._l2_cache is not None else None
+            else:
+                value = await self.get(cache_key)
+            return value if isinstance(value, dict) else None
 
     async def cache_query_result(
         self,
@@ -317,7 +325,9 @@ class CacheManager:
         ttl_to_use = ttl or self.query_cache_ttl
 
         async with self._query_cache_lock:
-            if tenant_id in self._failed_tenant_invalidations:
+            if self._query_cache_blocked or tenant_id in self._failed_tenant_invalidations:
+                return
+            if self.query_cache_max_size <= 0:
                 return
             # Enforce upper bound of cached entries
             if (
@@ -371,31 +381,45 @@ class CacheManager:
 
         return {"l1": removed_l1, "l2": removed_l2}
 
-    async def clear(self) -> bool:
-        """
-        Clear all cache levels.
+    async def _ensure_redis_for_invalidation(self) -> None:
+        """Explicit invalidation may retry a failed Redis startup."""
+        if self.config.l2_enabled and settings.enable_redis and self._l2_cache is None:
+            async with self._initialize_lock:
+                if self._l2_cache is None:
+                    candidate = RedisCache(default_ttl=self.config.l2_ttl)
+                    try:
+                        if not await candidate.ping():
+                            raise ConnectionError("Redis unavailable")
+                    except BaseException:
+                        await candidate.close()
+                        raise
+                    self._l2_cache = candidate
 
-        Returns:
-            True if successful, False otherwise
-        """
+    async def clear(self) -> bool:
+        """Clear owned cache levels; incomplete invalidation blocks exact helpers."""
         if not self._initialized:
             await self.initialize()
 
-        success = True
-
-        # Clear L1 cache
-        if self._l1_cache and not await self._l1_cache.clear():
-            success = False
-
-        # Clear L2 cache
-        if self._l2_cache and not await self._l2_cache.clear():
-            success = False
-
-        # Deleted keys must not stay in the bounded exact-query index.
         async with self._query_cache_lock:
-            self._query_cache_index.clear()
+            self._query_cache_blocked = True
+            success = True
+            try:
+                await self._ensure_redis_for_invalidation()
+                if self._l2_cache and not await self._l2_cache.clear():
+                    success = False
+            except Exception as exc:
+                logger.warning("Shared cache clear incomplete", error_type=type(exc).__name__)
+                success = False
+            if self._l1_cache and not await self._l1_cache.clear():
+                success = False
+            if self._semantic_cache is not None:
+                success = await self.clear_semantic_cache() and success
 
-        return success
+            self._query_cache_index.clear()
+            if success:
+                self._failed_tenant_invalidations.clear()
+                self._query_cache_blocked = False
+            return success
 
     # Specialized caching methods
 
@@ -579,7 +603,7 @@ class CacheManager:
             return False
 
         try:
-            await self._semantic_cache.cache_answer(
+            published = await self._semantic_cache.cache_answer(
                 query=query,
                 answer=answer,
                 context=context,
@@ -592,11 +616,11 @@ class CacheManager:
                 retrieval_strategy=retrieval_strategy,
             )
 
-            # Update metrics
-            if self._cache_metrics:
+            # Update metrics only after successful publication.
+            if published and self._cache_metrics:
                 self._cache_metrics.update_cache_size(len(self._semantic_cache.cache))
 
-            return True
+            return published
 
         except Exception as e:
             logger.error(f"Error caching semantic answer: {e!s}")
@@ -660,22 +684,15 @@ class CacheManager:
 
         pattern = f"{self._query_cache_prefix}tenant:{tenant_id}:*"
         async with self._query_cache_lock:
-            self._failed_tenant_invalidations.add(tenant_id)
+            if tenant_id not in self._failed_tenant_invalidations:
+                if len(self._failed_tenant_invalidations) >= max(1, self.query_cache_max_size):
+                    self._query_cache_blocked = True
+                    logger.warning("Exact helper invalidation tracking saturated")
+                else:
+                    self._failed_tenant_invalidations.add(tenant_id)
             success = True
             try:
-                # A failed startup intentionally leaves L2 disabled. Retry only
-                # on explicit invalidation, never by falling back to old L1 data.
-                if self.config.l2_enabled and settings.enable_redis and self._l2_cache is None:
-                    async with self._initialize_lock:
-                        if self._l2_cache is None:
-                            candidate = RedisCache(default_ttl=self.config.l2_ttl)
-                            try:
-                                if not await candidate.ping():
-                                    raise ConnectionError("Redis unavailable")
-                            except BaseException:
-                                await candidate.close()
-                                raise
-                            self._l2_cache = candidate
+                await self._ensure_redis_for_invalidation()
                 await self.invalidate_pattern(pattern, strict=True)
             except Exception:
                 success = False

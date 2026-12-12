@@ -59,7 +59,7 @@ class AdaptiveCache(SemanticCache):
         confidence_score: float = 1.0,
         tenant_id: str | None = None,
         **kwargs: Any,
-    ) -> None:
+    ) -> bool:
         """ذخیره پاسخ با تحلیل تطبیقی.
 
         Args:
@@ -71,7 +71,7 @@ class AdaptiveCache(SemanticCache):
         """
         # Store first: a rejected publication must not grow auxiliary state.
         # ذخیره پاسخ
-        await super().cache_answer(
+        published = await super().cache_answer(
             query,
             answer,
             context,
@@ -81,9 +81,12 @@ class AdaptiveCache(SemanticCache):
             **kwargs,
         )
 
+        if not published:
+            return False
         await self._analyze_access_pattern(query)
         self.quality_scores[query] = confidence_score
         self._prune_bookkeeping()
+        return True
 
     async def _evict_least_used(self) -> None:
         """حذف تطبیقی بر اساس استراتژی انتخاب شده."""
