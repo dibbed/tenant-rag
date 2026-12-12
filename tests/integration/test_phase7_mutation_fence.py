@@ -187,10 +187,12 @@ async def test_mutation_id_and_tenant_metadata_are_not_user_controlled(service_f
     service, _, _, alpha, _ = service_fixture
     a = await service.ingest_document("synthetic", "text", tenant_id="alpha",
                                       metadata={"document_id": "forged", "chunk_id": "forged",
-                                                "tenant_id": "beta", "chunk_index": 99})
+                                                "tenant_id": "beta", "chunk_index": 99,
+                                                "source": "synthetic display title"})
     b = await service.ingest_document("synthetic", "text", tenant_id="alpha")
     assert a.success and b.success and a.document_id != b.document_id
     assert set(alpha.documents) == {a.document_id + "_chunk_0", b.document_id + "_chunk_0"}
+    assert alpha.documents[a.document_id + "_chunk_0"].metadata["source"] == "synthetic display title"
     for doc in alpha.documents.values():
         assert doc.metadata["tenant_id"] == "alpha"
         assert doc.metadata["chunk_id"] == doc.id

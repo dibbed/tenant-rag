@@ -1221,12 +1221,18 @@ class RAGService:
                     "start": getattr(chunk, "start_index", 0),
                     "end": getattr(chunk, "end_index", 0),
                 }
+                # Source is a display/citation label, not a storage identity
+                # or authorization input. Preserve the established API title
+                # and filename contract without trusting caller-supplied IDs.
+                source_label = (metadata or {}).get("source", chunk.metadata.get("source", source))
+                if not isinstance(source_label, str) or not source_label:
+                    source_label = source
                 chunk_meta = {
                     **chunk.metadata,
                     **(metadata or {}),
                     "chunk_id": f"{document_id}_chunk_{i}",
                     "document_id": document_id,
-                    "source": source,
+                    "source": source_label,
                     "source_type": source_type,
                     "chunk_index": i,
                     "total_chunks": len(chunks),
