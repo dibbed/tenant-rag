@@ -11,6 +11,8 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import shutil
+import uuid
 from typing import TYPE_CHECKING, Any
 
 from ragbot.rag.exceptions import VectorStoreError
@@ -21,6 +23,8 @@ if TYPE_CHECKING:
 FILES = ("faiss.index", "documents.json", "metadata.json")
 MANIFEST = "faiss-manifest.json"
 PENDING = ".faiss-write-pending"
+BEFORE_IMAGE = ".faiss-before-image"
+RECEIPT = "receipt.json"
 
 
 def persistence_error(message: str) -> VectorStoreError:
@@ -72,10 +76,15 @@ def inspect_committed(root: Path) -> bool:
     if root.is_symlink() or (root.exists() and not root.is_dir()):
         raise persistence_error("Invalid FAISS store root")
     pending = checked_file(root / PENDING)
-    if pending:
+    if pending or (root / BEFORE_IMAGE).exists() or (root / BEFORE_IMAGE).is_symlink():
         raise persistence_error("FAISS interrupted write requires explicit recovery")
     if any(checked_file(root / f"{name}.tmp") for name in (*FILES, MANIFEST)):
         raise persistence_error("FAISS incomplete temporary files require explicit recovery")
+    return _inspect_generation(root)
+
+
+def _inspect_generation(root: Path) -> bool:
+    """Check only the generation files; offline extraction may ignore markers."""
     present = [checked_file(root / name) for name in FILES]
     manifest_exists = checked_file(root / MANIFEST)
     if not any(present) and not manifest_exists:
@@ -109,21 +118,151 @@ def inspect_committed(root: Path) -> bool:
     return True
 
 
+def _copy_verified(source: Path, destination: Path, expected: dict[str, Any]) -> None:
+    if not checked_file(source) or source.stat().st_nlink != 1:
+        raise persistence_error("Invalid recovery generation file")
+    with source.open("rb") as src, destination.open("xb") as dst:
+        shutil.copyfileobj(src, dst, length=1024 * 1024)
+        dst.flush()
+        os.fsync(dst.fileno())
+    if file_digest(destination) != expected or file_digest(source) != expected:
+        raise persistence_error("Recovery generation changed during copy")
+
+
+def _prepare_before_image(root: Path, present: bool) -> dict[str, Any]:
+    """Preserve the preceding committed bytes before any live file is replaced."""
+    image = root / BEFORE_IMAGE
+    image.mkdir(mode=0o700)
+    files = {}
+    if present:
+        names = [*FILES] + ([MANIFEST] if (root / MANIFEST).is_file() else [])
+        for name in names:
+            files[name] = file_digest(root / name)
+            _copy_verified(root / name, image / name, files[name])
+    receipt = {"version": 1, "mutation_id": uuid.uuid4().hex, "files": files}
+    with (image / RECEIPT).open("x", encoding="utf-8") as handle:
+        json.dump(receipt, handle, sort_keys=True)
+        handle.flush()
+        os.fsync(handle.fileno())
+    sync_directory(image)
+    sync_directory(root)
+    return receipt
+
+
+def _read_before_image(root: Path) -> dict[str, Any]:
+    image = root / BEFORE_IMAGE
+    try:
+        if image.is_symlink() or not image.is_dir() or not checked_file(image / RECEIPT):
+            raise ValueError("Missing recovery image")
+        if not checked_file(root / PENDING):
+            raise ValueError("Missing recovery intent")
+        receipt = json.loads((image / RECEIPT).read_text(encoding="utf-8"))
+        marker = json.loads((root / PENDING).read_text(encoding="utf-8"))
+        if (
+            not isinstance(receipt, dict) or set(receipt) != {"version", "mutation_id", "files"}
+            or type(receipt["version"]) is not int or receipt["version"] != 1
+            or uuid.UUID(receipt["mutation_id"]).hex != receipt["mutation_id"]
+            or marker != {"version": 2, "state": "pending", "mutation_id": receipt["mutation_id"]}
+            or not isinstance(receipt["files"], dict)
+        ):
+            raise ValueError("Recovery intent mismatch")
+        files = receipt["files"]
+        if set(files) not in (set(), set(FILES), {*FILES, MANIFEST}):
+            raise ValueError("Invalid recovery file set")
+        if {path.name for path in image.iterdir()} != {*files, RECEIPT}:
+            raise ValueError("Unexpected recovery image contents")
+        for name, digest in files.items():
+            path = image / name
+            if (not checked_file(path) or path.stat().st_nlink != 1
+                    or file_digest(path) != digest):
+                raise ValueError("Recovery image checksum mismatch")
+        if _inspect_generation(image) != bool(files):
+            raise ValueError("Recovery generation mismatch")
+        return dict(receipt)
+    except (OSError, ValueError, TypeError, KeyError, AttributeError) as exc:
+        raise persistence_error("FAISS recovery image verification failed") from exc
+
+
+def _discard_before_image(root: Path, receipt: dict[str, Any]) -> None:
+    # Only transaction-owned, verified names; never recursive deletion or
+    # pruning of owner snapshots. Any failure leaves the pending marker.
+    image = root / BEFORE_IMAGE
+    for name in receipt["files"]:
+        (image / name).unlink()
+    (image / RECEIPT).unlink()
+    image.rmdir()
+    sync_directory(root)
+
+
 def begin_write(root: Path) -> None:
     root.mkdir(parents=True, exist_ok=True)
     # Refuse stale marker/temps or an invalid current generation. Never repair
     # or overwrite ambiguous state merely because a new write was requested.
-    inspect_committed(root)
+    present = inspect_committed(root)
+    receipt = _prepare_before_image(root, present)
     with (root / PENDING).open("x", encoding="utf-8") as handle:
-        handle.write('{"version":1,"state":"pending"}\n')
+        json.dump({"version": 2, "state": "pending",
+                   "mutation_id": receipt["mutation_id"]}, handle, sort_keys=True)
         handle.flush()
         os.fsync(handle.fileno())
     sync_directory(root)
     sync_directory(root.parent)
 
 
+def export_recovery_generation(root: Path, destination: Path, *, choice: str) -> dict[str, Any]:
+    """Offline vector-only extraction to a new root; never repair in place.
+
+    The caller must stop the owner and reconcile PostgreSQL and application
+    state separately before activation. A verified file copy is not authority
+    to select the prior versus current outcome of an unacknowledged mutation.
+    """
+    if root.is_symlink() or not root.is_dir():
+        raise persistence_error("Invalid recovery source root")
+    if not any((root / name).exists() or (root / name).is_symlink()
+               for name in (PENDING, BEFORE_IMAGE)):
+        raise persistence_error("Explicit recovery state required")
+    source_root = root.resolve()
+    target = destination.absolute()
+    if (target.parent.resolve() != target.parent
+            or target.is_relative_to(source_root) or source_root.is_relative_to(target)
+            or target.exists() or target.is_symlink()):
+        raise persistence_error("Recovery requires a fresh isolated destination")
+    if choice == "prior":
+        receipt = _read_before_image(source_root)
+        files = receipt["files"]
+        source = source_root / BEFORE_IMAGE
+    elif choice == "current":
+        source = source_root
+        present = _inspect_generation(source)
+        # A current empty result is ambiguous if files were lost. Only a
+        # complete verified current generation may be selected in recovery.
+        if not present or not checked_file(source / MANIFEST):
+            raise persistence_error("No complete current recovery generation")
+        files = {name: file_digest(source / name) for name in (*FILES, MANIFEST)}
+    else:
+        raise ValueError("Select prior or current explicitly")
+    # Verify everything before destination creation. The destination remains
+    # fenced if the export itself is interrupted.
+    target.mkdir(mode=0o700)
+    with (target / PENDING).open("x", encoding="utf-8") as handle:
+        handle.write('{"state":"recovery-export"}')
+        handle.flush()
+        os.fsync(handle.fileno())
+    sync_directory(target)
+    sync_directory(target.parent)
+    for name, digest in files.items():
+        _copy_verified(source / name, target / name, digest)
+    if _inspect_generation(target) != bool(files):
+        raise persistence_error("Exported vector generation mismatch")
+    sync_directory(target)
+    (target / PENDING).unlink()
+    sync_directory(target)
+    return {"status": "vector-generation-exported", "choice": choice, "files": files}
+
+
 def commit_write(root: Path) -> None:
     """Publish all staged files; remove pending only after durable publication."""
+    receipt = _read_before_image(root)
     files = {}
     for name in FILES:
         path = root / f"{name}.tmp"
@@ -141,5 +280,8 @@ def commit_write(root: Path) -> None:
         os.replace(root / f"{name}.tmp", root / name)
     os.replace(manifest_tmp, root / MANIFEST)
     sync_directory(root)
+    # Current generation is durable before retiring the before-image.
+    # An interruption during retirement still leaves the intent marker.
+    _discard_before_image(root, receipt)
     (root / PENDING).unlink()
     sync_directory(root)

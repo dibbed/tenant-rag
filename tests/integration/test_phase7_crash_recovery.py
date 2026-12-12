@@ -18,7 +18,14 @@ import pytest
 
 from ragbot.rag.exceptions import DocumentProcessingError, VectorStoreError
 from ragbot.rag.store.base import VectorDocument
-from ragbot.rag.store.faiss_persistence import FILES, MANIFEST, PENDING, file_digest
+from ragbot.rag.store.faiss_persistence import (
+    BEFORE_IMAGE,
+    FILES,
+    MANIFEST,
+    PENDING,
+    export_recovery_generation,
+    file_digest,
+)
 from ragbot.rag.store.faiss_store import FAISSVectorStore
 from ragbot.services.rag_service import RAGService
 
@@ -72,6 +79,12 @@ elif point=="rename":
         if pathlib.Path(dst).name=="faiss.index":
             barrier()
     persistence.os.replace=replace
+elif point=="cleanup":
+    original=persistence._discard_before_image
+    def cleanup(*args):
+        barrier()
+        original(*args)
+    persistence._discard_before_image=cleanup
 elif point=="commit":
     original=fs.commit_write
     def commit(path):
@@ -106,10 +119,13 @@ asyncio.run(run())
     ("add", "before", {"same"}),
     ("add", "temp", None),
     ("add", "rename", None),
+    ("add", "cleanup", None),
     ("add", "commit", {"same", "new"}),
     ("add", "ack", {"same", "new"}),
     ("delete", "ack", set()),
     ("reset", "temp", None),
+    ("reset", "rename", None),
+    ("delete", "rename", None),
     ("reset", "ack", set()),
 ])
 def test_actual_process_kill_at_vector_boundary(tmp_path, operation, point, expected):
@@ -125,6 +141,7 @@ def test_actual_process_kill_at_vector_boundary(tmp_path, operation, point, expe
             ]) == ["same"]
 
     asyncio.run(seed())
+    alpha_before = {name: file_digest(alpha / name) for name in (*FILES, MANIFEST)}
     foreign_before = {name: file_digest(beta / name) for name in (*FILES, MANIFEST)}
     original = tmp_path / "baseline-ack.json"
     with original.open("x", encoding="utf-8") as handle:
@@ -162,9 +179,41 @@ def test_actual_process_kill_at_vector_boundary(tmp_path, operation, point, expe
         assert (alpha / PENDING).is_file()
         with pytest.raises(VectorStoreError, match="interrupted"):
             FAISSVectorStore(index_path=str(alpha), dimension=4)
+        # A dirty marker alone is not data recovery. Every byte of the
+        # acknowledged preceding generation must still be independently recoverable.
+        image = alpha / BEFORE_IMAGE
+        assert image.is_dir(), "acknowledged prior generation was not preserved"
+        assert {name: file_digest(image / name) for name in (*FILES, MANIFEST)} == alpha_before
+        fresh = tmp_path / "recovered"
+        exported = export_recovery_generation(alpha, fresh, choice="prior")
+        assert exported["files"] == alpha_before
+        recovered = FAISSVectorStore(index_path=str(fresh), dimension=4)
+        assert set(recovered.documents) == {"same"}
+        assert recovered.documents["same"].content == "alpha original"
+        assert recovered.index.ntotal == 1
+        assert (alpha / PENDING).is_file()
+        assert {name: file_digest(image / name) for name in (*FILES, MANIFEST)} == alpha_before
+        with pytest.raises(VectorStoreError):
+            export_recovery_generation(alpha, fresh, choice="prior")
+        if point == "cleanup":
+            current = tmp_path / "recovered-current"
+            export_recovery_generation(alpha, current, choice="current")
+            reopened_current = FAISSVectorStore(index_path=str(current), dimension=4)
+            assert set(reopened_current.documents) == {"same", "new"}
+        elif point == "rename":
+            with pytest.raises(VectorStoreError):
+                export_recovery_generation(alpha, tmp_path / "bad-current", choice="current")
+            assert not (tmp_path / "bad-current").exists()
+        # Corrupt only the disposable image; no new target may be created.
+        (image / "documents.json").write_bytes(b"synthetic damage")
+        with pytest.raises(VectorStoreError):
+            export_recovery_generation(alpha, tmp_path / "bad-image", choice="prior")
+        assert not (tmp_path / "bad-image").exists()
+        assert recovered.get_document_count() == 1
     else:
         reopened = FAISSVectorStore(index_path=str(alpha), dimension=4)
         assert set(reopened.documents) == expected
         assert reopened.index.ntotal == len(expected)
         assert all(doc.metadata["tenant_id"] == "alpha" for doc in reopened.documents.values())
         assert not (alpha / PENDING).exists()
+        assert not (alpha / BEFORE_IMAGE).exists()
