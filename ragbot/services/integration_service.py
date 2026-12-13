@@ -596,10 +596,15 @@ class IntegrationService:
             probe_idle = self._health_probe_idle = asyncio.Event()
         probe_idle.clear()
         try:
-            required = ("rag_service", "vector_store", "embedder", "qa_chain")
+            required = {
+                name: self.components.get(name)
+                for name in ("rag_service", "vector_store", "embedder", "qa_chain")
+            }
+            multi_tenant = getattr(getattr(self, "settings", None), "multi_tenant", None)
+            if getattr(multi_tenant, "enabled", False):
+                required["postgresql"] = getattr(required["rag_service"], "tenant_manager", None)
             async with asyncio.timeout(10.0):
-                for name in required:
-                    component = self.components.get(name)
+                for name, component in required.items():
                     observed = "missing"
                     if component is not None:
                         if not hasattr(component, "health_check"):

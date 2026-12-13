@@ -804,3 +804,21 @@ def test_settings_production_validation_rejects_test_creds_and_sqlite(monkeypatc
 
     monkeypatch.setenv("ENVIRONMENT", "development")
     assert s.validate_production_safety() == []
+
+@pytest.mark.asyncio
+async def test_disabled_plugins_do_not_auto_execute_even_if_autoload_is_set(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from ragbot.configs.settings import settings
+    from ragbot.services.rag_service import RAGService
+
+    service = object.__new__(RAGService)
+    service.plugin_manager = AsyncMock()
+    service.plugin_manager.initialize.return_value = True
+    service.plugin_manager.load_plugins_from_directory.return_value = []
+    monkeypatch.setattr(settings.plugins, "enabled", False)
+    monkeypatch.setattr(settings.plugins, "auto_load", True)
+    assert service._initialize_plugin_manager() is None
+    await service.initialize_plugin_system()
+    service.plugin_manager.initialize.assert_not_awaited()
+    service.plugin_manager.load_plugins_from_directory.assert_not_awaited()

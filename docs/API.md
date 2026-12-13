@@ -15,7 +15,7 @@ TenantRAG exposes a high-performance RESTful HTTP API built on **FastAPI**. It a
 ## 2. Global Request Handling & Middleware
 
 ### Rate Limiting
-Requests are rate limited with a sliding window except the readiness endpoints (`/health`, `/api/v1/health`) and documentation endpoints. In the current implementation `/health/live` is not exempt; frequent probes can receive HTTP 429. Authenticated requests count against the principal (API key or session); other requests, failed authentication attempts included, count against the client address. The client address is the TCP peer, unless the request comes through a proxy listed in `SECURITY_TRUSTED_PROXIES`.
+Requests are rate limited with a sliding window except health endpoints (`/health`, `/api/v1/health`, `/health/live`) and documentation endpoints. Authenticated requests count against the principal (API key or session); other requests, failed authentication attempts included, count against the client address. The client address is the TCP peer, unless the request comes through a proxy listed in `SECURITY_TRUSTED_PROXIES`.
 - **Default Limit**: 10 requests per 60 seconds for each principal or client address (configurable via `SECURITY_RATE_LIMIT_REQUESTS` and `SECURITY_RATE_LIMIT_WINDOW`).
 - **Response Headers**:
   - `X-RateLimit-Limit`: Maximum requests permitted per window.
@@ -28,6 +28,9 @@ No browser origin is allowed by default. List the allowed origins in `SECURITY_C
 
 ### Request correlation
 The managed application generates an `X-Request-ID` response header. An inbound request ID is not trusted as the server correlation ID.
+
+### Office archive limits
+DOCX, PPTX and XLSX uploads are checked before parsing for malformed ZIP containers, invalid members, entry count and declared expanded bytes. XLSX uses the DOCX archive limits; PPTX uses its own settings. These are bounded preflight checks, not a parser sandbox or a guarantee against all resource exhaustion.
 
 ### Request Size
 Request bodies above `SECURITY_MAX_FILE_SIZE_MB` (default 50 MB) are refused with `HTTP 413 Request Entity Too Large` before or while they are read. The response states the limit, for example `{"detail": "Request body exceeds maximum allowed size of 50MB", "max_size_mb": 50, "max_size_bytes": 52428800}`.
@@ -62,14 +65,14 @@ When multi-tenancy is enabled (`MULTI_TENANT_ENABLED=true`), API endpoints enfor
 ### 3.1 Health & Subsystem Status
 
 #### `GET /health/live`
-Returns HTTP 200 with `{"status": "alive"}` if the process can respond. This does not establish model, storage or database readiness. The current rate-limit policy also applies to this route. Use readiness, not liveness, to decide whether to route application traffic.
+Returns HTTP 200 with `{"status": "alive"}` if the process can respond. This does not establish model, storage or database readiness. The liveness route is exempt from the application rate limiter. Use readiness, not liveness, to decide whether to route application traffic.
 
 #### `GET /health` or `GET /api/v1/health`
 Evaluates the real-time operational status of all attached subsystems without leaking internal API keys or credentials.
 
 - **Status Codes**:
   - `200 OK`: System healthy or operating in degraded mode.
-  - `503 Service Unavailable`: Required subsystem failure or unknown readiness; missing model credentials must not imply readiness.
+  - `503 Service Unavailable`: Required subsystem failure or unknown readiness; missing model credentials or unavailable PostgreSQL authority in multi-tenant mode must not imply readiness.
 
 **Response Schema (`HealthResponse`):**
 ```json
@@ -287,7 +290,7 @@ When an API error occurs, FastAPI normally returns a JSON object with a `detail`
 | `422` | Unprocessable Entity | Pydantic schema validation failure. |
 | `429` | Too Many Requests | Rate limit threshold exceeded. Check `Retry-After`. |
 | `500` | Internal Server Error | Unhandled server error or vector store search failure. |
-| `503` | Service Unavailable | Required dependency/storage unavailable or admission exhausted. |
+| `503` | Service Unavailable | Required dependency/storage or PostgreSQL authentication authority unavailable, or admission exhausted. |
 | `504` | Gateway Timeout | Managed query or document processing deadline exceeded. |
 
 ### Compatibility notes

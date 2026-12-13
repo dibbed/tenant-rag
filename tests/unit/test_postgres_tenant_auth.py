@@ -240,3 +240,13 @@ async def test_postgres_cleanup_expired_api_keys_deactivates_in_database() -> No
     assert await auth.cleanup_expired_api_keys() == 2
     statement, _params = session.scalar.await_args.args
     assert "public.deactivate_expired_api_keys_admin(:before)" in str(statement)
+
+@pytest.mark.asyncio
+async def test_postgres_principal_authentication_does_not_hide_authority_outage(monkeypatch):
+    auth = TenantAuth(_PgManager(_session()))
+    monkeypatch.setattr(
+        auth, "_pg_validate_session", AsyncMock(side_effect=ConnectionError("PRIVATE-DB-CANARY"))
+    )
+    ok, principal, error = await auth.authenticate_principal("synthetic-session")
+    assert not ok and principal is None
+    assert error == "Authentication service error"

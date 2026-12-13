@@ -3213,7 +3213,7 @@
         },
         {
           "id": "P7-05-02",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "PostgreSQL authority, RLS and role matrix",
           "scope": "PostgreSQL authority, RLS and role matrix",
           "files_read": [
@@ -3234,81 +3234,174 @@
           "files_changed": [
             ".github/workflows/phase7-authority.yml",
             "scripts/verification/phase7/phase7_authority.sh",
-            "scripts/verification/phase7/verify_postgres_authority.py"
+            "scripts/verification/phase7/verify_postgres_authority.py",
+            "ragbot/api/dependencies.py",
+            "ragbot/multi_tenant/tenant_auth.py",
+            "ragbot/multi_tenant/tenant_manager.py",
+            "ragbot/services/integration_service.py",
+            "tests/security/test_runtime_admission_shutdown.py",
+            "tests/unit/test_postgres_tenant_auth.py",
+            "docs/API.md"
           ],
-          "red_evidence": null,
-          "green_evidence": null,
+          "red_evidence": "artifacts/05/postgres-local-acceptance.json#red_tests",
+          "green_evidence": "artifacts/05/postgres-local-acceptance.json",
           "commands": [],
           "assertions": [
             "Initial inventory: 7 tenant tables, 5 migration revisions, 5 narrow SECURITY DEFINER functions, 23 existing real PG tests.",
             "Prepared dedicated non-owner app login, separate migration role and NOLOGIN owner, real catalog/RLS and HTTP auth matrix with instrumented service boundary; existing 23 tests in separate disposable DB.",
-            "Full Ruff, Python AST, workflow YAML, Bash syntax pass. Runtime assertions not yet executed."
+            "Full Ruff, Python AST, workflow YAML, Bash syntax pass. Runtime assertions not yet executed.",
+            "Prior Linux PG17.12 run 49080773186 success: 16 HTTP cases and 23/23 PG tests.",
+            "Local disposable PG17.5: 28 HTTP cases, forced RLS seven tables, five function ACLs, cancel and savepoint isolation, 23 PG tests pass.",
+            "Actual PG stop/restart: 11 HTTP status assertions, no query execution during outage, readiness/auth 503 and liveness 200, recovery 200.",
+            "127 focused unit/security tests pass after three intended red failures; no skips."
           ],
           "limitations": [
-            "Local WSL has no PostgreSQL tools and Docker CLI unavailable. No operator DB contacted; dedicated CI service only.",
-            "Existing phase5 tests use privileged harness with SET LOCAL ROLE; new proof uses actual non-owner app login. New proof and all 23 tests must actually run.",
-            "Task remains open: concurrent revocation/role changes, cancellation, full row matrix, outage and any uncovered authorization contracts need explicit verification."
+            "ASGI tests with real database/auth and instrumented query/reset boundary; real model/production traffic unverified",
+            "Post-commit concurrent revocation requests rejected; previously authenticated in-flight requests not asserted retroactively cancelled; mixed traffic further tested in P7-05-05",
+            "Stage G05 cumulative CI still required"
           ],
           "commit_sha": "9d57b04edb016e11300d68da7c8c4650828eeb60",
           "ci_run_ids": [
             49080773186
           ],
-          "artifacts": [],
-          "next_action": "Review exact 9d57b04 PostgreSQL authority CI run 49080773186; resolve failures and complete remaining real DB/HTTP invariants before closure.",
+          "artifacts": [
+            "artifacts/05/postgres-local-acceptance.json"
+          ],
+          "next_action": "Task evidence verified; cumulative security and concurrent traffic at G05.",
           "depends_on": "P7-05-01"
         },
         {
           "id": "P7-05-03",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Real vector-store and Redis service matrix",
           "scope": "Real vector-store and Redis service matrix",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
+          "files_read": [
+            "tests/integration/test_live_tenant_backend_matrix.py",
+            "tests/integration/test_edge_rate_limit_redis.py",
+            "tests/integration/test_live_redis_research.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "scripts/verification/run_wsl_qdrant_matrix.py"
+          ],
+          "files_changed": [
+            "ragbot/rag/store/qdrant_store.py",
+            "tests/unit/test_qdrant_hybrid.py",
+            "scripts/verification/run_wsl_qdrant_matrix.py"
+          ],
+          "red_evidence": "artifacts/05/local-backend-matrix.json#qdrant_restart",
+          "green_evidence": "artifacts/05/local-backend-matrix.json",
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "51 local disposable Redis 5 / FAISS / exclusions tests passed, zero skips/fails.",
+            "77 backend/mutation tests passed; one Windows symlink permission skip.",
+            "Official Qdrant 1.19.2 digest verified, real network matrix 3 pass and Chroma excluded, clean shutdown.",
+            "Prior supported Redis7 evidence reused for unchanged cache/store/edge paths, exact candidate cumulative check pending.",
+            "Qdrant readiness red/green fixed; official 1.19.2 actual process stop/restart, strict factory, same-ID durable search/filter/count/delete/reset all pass; runner exit zero."
+          ],
+          "limitations": [
+            "Exact-candidate Redis 7 and full cumulative Linux verification at G05. Windows Redis5 is developer evidence only.",
+            "Provider-quality test belongs to Stage 06.",
+            "Embedded and network matrix observed. Server authentication is not a supported product contract; loopback operator-controlled experiment only. No stable promotion."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Real vector-store and Redis service matrix",
+          "artifacts": [
+            "artifacts/05/local-backend-matrix.json"
+          ],
+          "next_action": "Task local acceptance; cumulative Redis7 exact-candidate gate remains required.",
           "depends_on": "P7-05-02"
         },
         {
           "id": "P7-05-04",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Edge protection and ingestion attack-surface review",
           "scope": "Edge protection and ingestion attack-surface review",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
+          "files_read": [
+            "ragbot/api/edge/rate_limiter.py",
+            "ragbot/api/edge/client_address.py",
+            "ragbot/api/edge/config.py",
+            "ragbot/api/routes/documents.py",
+            "ragbot/rag/loaders/docx.py",
+            "ragbot/rag/loaders/pptx_loader.py",
+            "ragbot/rag/loaders/xlsx_loader.py",
+            "ragbot/rag/loaders/url_guard.py",
+            "ragbot/services/rag_service.py",
+            "ragbot/plugins/plugin_manager.py",
+            "tests/security/test_edge_upload_limits.py",
+            "tests/security/test_phase4_1_security_hardening.py"
+          ],
+          "files_changed": [
+            "ragbot/api/edge/rate_limiter.py",
+            "ragbot/api/routes/documents.py",
+            "ragbot/rag/loaders/office_archive_guard.py",
+            "ragbot/rag/loaders/docx.py",
+            "ragbot/services/rag_service.py",
+            "ragbot/api/app.py",
+            "tests/security/test_edge_rate_limit.py",
+            "tests/security/test_edge_upload_limits.py",
+            "tests/security/test_office_archive_limits.py",
+            "tests/security/test_phase4_1_security_hardening.py",
+            "docs/API.md"
+          ],
+          "red_evidence": "artifacts/05/local-edge-acceptance.json#red_failures",
+          "green_evidence": "artifacts/05/local-edge-acceptance.json",
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "Office upload ZIP preflight rejects malformed containers and expansion/entry/member policy violations before parser; bounded native admission; cleanup",
+            "DOCX direct loader no longer swallows explicit cap rejection",
+            "liveness exempt after rate-limit saturation",
+            "disabled plugins cannot autoexecute even with autoload set; trusted operator only",
+            "222 focused tests pass; 55 additional pass, 7 conditional nonblocking skips; full local security 583 pass, only Windows symlink skip."
+          ],
+          "limitations": [
+            "Office metadata preflight not a parser sandbox, cooperative deadlines not hard CPU/memory kill; untrusted plugins unsupported; OCR and Qdrant remain experimental.",
+            "SSR F fixtures local/controlled; prompt roles and tenant candidate filtering verified by existing tests, not claim all prompt injection eliminated."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Edge protection and ingestion attack-surface review",
+          "artifacts": [
+            "artifacts/05/local-edge-acceptance.json"
+          ],
+          "next_action": "Task-specific acceptance; G05 cumulative Linux security gate pending.",
           "depends_on": "P7-05-03"
         },
         {
           "id": "P7-05-05",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Security invariants during concurrent traffic",
           "scope": "Security invariants during concurrent traffic",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "ragbot/services/rag_service.py",
+            "ragbot/api/dependencies.py",
+            "tests/integration/test_phase7_mutation_fence.py",
+            "tests/integration/test_edge_uvicorn_server.py",
+            "scripts/verification/phase7/verify_postgres_authority.py"
+          ],
+          "files_changed": [
+            "scripts/verification/phase7/verify_concurrent_http.py",
+            "tests/security/suite_manifest.json"
+          ],
           "red_evidence": null,
-          "green_evidence": null,
+          "green_evidence": "artifacts/05/local-concurrent-http-acceptance.json",
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "Two actual loopback TCP runs (Redis off/on), 65 requests each, 1/4/8/16 observed concurrency, max generator 4 and 2 per tenant.",
+            "Same-ID actual FAISS and real PostgreSQL auth/roles; 130 responses, 714 log records, zero observed foreign context/citation/metadata/log canaries; invalid/revoked/cross-tenant operations blocked.",
+            "Controlled retrieval fault, overload, mutation fence, cache namespace, spoofed header rate limit all verified.",
+            "584-node manifest, previous 572 preserved; local 583 pass, 1 Windows-only symlink skip; static passes."
+          ],
+          "limitations": [
+            "Deterministic generator/embedder; no LLM quality, no reranker model or production capacity claim.",
+            "Previously admitted requests not retroactively cancelled on role change; committed revocation rejects subsequent requests.",
+            "Harness uses synthetic per-tenant canaries and records aggregates only; observed no leak, not universal security proof.",
+            "Exact source cumulative existing Verification Pipeline on Linux Python 3.11/3.12; Redis7, PG17, no security skips; no Stage06 until G05 is green."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Security invariants during concurrent traffic",
+          "artifacts": [
+            "artifacts/05/local-concurrent-http-acceptance.json",
+            "artifacts/05/g05-local-qualification.json"
+          ],
+          "next_action": "All task-level acceptance complete; run existing cumulative Verification Pipeline; no G05 promotion until exact-head results pass.",
           "depends_on": "P7-05-04"
         }
       ],
@@ -3317,7 +3410,13 @@
       ],
       "evidence_refs": [
         "artifacts/05/contract-preflight-8611a5f/qualification.json",
-        "artifacts/05/contract-acceptance-ea9d37f/qualification.json"
+        "artifacts/05/contract-acceptance-ea9d37f/qualification.json",
+        "artifacts/05/postgres-local-acceptance.json",
+        "artifacts/05/local-backend-matrix.json",
+        "artifacts/05/local-edge-acceptance.json",
+        "artifacts/05/local-concurrent-http-acceptance.json",
+        "artifacts/05/g05-local-qualification.json",
+        "API_AND_SECURITY_MATRIX.md"
       ],
       "started_at_utc": "2026-12-12T22:16:34.550958+00:00",
       "finished_at_utc": null,
@@ -3325,7 +3424,9 @@
       "decision_record": [
         "Open G05 after exact-main run 49030622659 success (21/21); only P7-05-01 active. Preserve prior schema and document runtime changes, no feature expansion.",
         "P7-05-01 task-specific acceptance passed; G05 cumulative full CI remains mandatory at stage exit, not duplicated as an entry barrier for P7-05-02. Product source unchanged; new tests/documentation only.",
-        "Open P7-05-02 after dede776 task acceptance. Dedicated pinned PostgreSQL service, separate databases and roles, not owner's services; no Stage 05 task promotion until runtime evidence."
+        "Open P7-05-02 after dede776 task acceptance. Dedicated pinned PostgreSQL service, separate databases and roles, not owner's services; no Stage 05 task promotion until runtime evidence.",
+        "Owner requested faster local-first execution; use existing CI evidence and local tests, no new task-specific workflow; cumulative G05 CI at exit.",
+        "Task-level local acceptance for P7-05-03/04/05 complete; no new CI workflow. Qdrant remains experimental; network probe executed locally. G05 final cumulative Linux/Redis7/zero security skips required."
       ]
     },
     {

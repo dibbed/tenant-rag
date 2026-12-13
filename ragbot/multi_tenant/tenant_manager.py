@@ -7,6 +7,8 @@ from dataclasses import asdict, replace
 from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
+from sqlalchemy import text
+
 from ragbot.database.engine import DatabaseRuntime
 from ragbot.database.mappers import (
     apply_tenant_to_records,
@@ -86,6 +88,16 @@ class TenantManager:
         if self._session_factory is None:
             raise RuntimeError("PostgreSQL session factory is not configured")
         return self._session_factory.begin()
+
+    async def health_check(self) -> dict[str, str]:
+        """Probe the authoritative PostgreSQL table without exposing tenant data."""
+        try:
+            async with self._begin_postgres() as session:
+                await session.execute(text("SELECT 1 FROM public.tenants LIMIT 0"))
+            return {"status": "healthy"}
+        except Exception as exc:
+            logger.warning("PostgreSQL authority probe failed", error_type=type(exc).__name__)
+            return {"status": "unhealthy"}
 
     @staticmethod
     def _is_expired(expires_at: datetime | None) -> bool:

@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import argparse
 import asyncio
+import contextlib
 import json
 import os
 import secrets
@@ -147,6 +148,37 @@ async def row_visibility(runtime: DatabaseRuntime) -> dict:
             "pooled_context_after_rollback": "default deny"}
 
 
+async def cancellation_and_nested_context(runtime: DatabaseRuntime) -> dict:
+    entered = asyncio.Event()
+    release = asyncio.Event()
+
+    async def hold():
+        async with runtime.session_factory.begin() as db:
+            await set_tenant_context(db, ALPHA)
+            assert await db.scalar(text("SELECT tenant_id FROM tenants")) == ALPHA
+            entered.set()
+            await release.wait()
+
+    task = asyncio.create_task(hold())
+    try:
+        await asyncio.wait_for(entered.wait(), 10)
+    finally:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+    async with runtime.session_factory.begin() as db:
+        assert await db.scalar(text("SELECT count(*) FROM tenants")) == 0
+        await set_tenant_context(db, ALPHA)
+        nested = await db.begin_nested()
+        await set_tenant_context(db, BETA)
+        assert await db.scalar(text("SELECT tenant_id FROM tenants")) == BETA
+        await nested.rollback()
+        assert await db.scalar(text("SELECT tenant_id FROM tenants")) == ALPHA
+    async with runtime.session_factory.begin() as db:
+        assert await db.scalar(text("SELECT count(*) FROM tenants")) == 0
+    return {"cancelled_transaction": "default deny", "savepoint_rollback": "restored outer tenant"}
+
+
 async def http_matrix(manager: TenantManager, auth: TenantAuth) -> dict:
     keys: dict[str, str] = {}
     users = {}
@@ -237,6 +269,19 @@ async def http_matrix(manager: TenantManager, auth: TenantAuth) -> dict:
         await check("downgraded_session", "POST", query_path, 401, session, ALPHA, bearer=True)
         assert await auth.revoke_api_key(ALPHA, keys["admin"], revoked_by=users["admin"].user_id)
         await check("warm_revoked", "POST", query_path, 401, keys["admin"])
+        # Requests submitted after committed revocation must all be rejected,
+        # even when the auth object was already warmed by prior requests.
+        before = query_mock.await_count
+        await asyncio.gather(*(
+            check(f"concurrent_revoked_{i}", "POST", query_path, 401, keys["admin"])
+            for i in range(8)
+        ))
+        assert query_mock.await_count == before
+        # The other tenant remains available concurrently.
+        await asyncio.gather(*(
+            check(f"concurrent_other_{i}", "POST", query_path, 200, keys["other"], BETA)
+            for i in range(4)
+        ))
     listing = await auth.list_api_keys(ALPHA)
     assert listing and all(item["hash_scheme"] == "scrypt" for item in listing)
     serialized = json.dumps(listing, default=str)
@@ -245,12 +290,83 @@ async def http_matrix(manager: TenantManager, auth: TenantAuth) -> dict:
     return {"http_cases": cases, "authorized_reset_targets": 2, "key_listing_redacted": True}
 
 
-async def run(output: Path) -> None:
-    assert os.environ.get("GITHUB_ACTIONS") == "true"
+async def outage_matrix(manager: TenantManager, stop, restart) -> dict:
+    """Only use callbacks bound to the newly created disposable cluster."""
+    from ragbot.services.integration_service import IntegrationService
+
+    auth = TenantAuth(manager)
+    password = "Fixture-" + secrets.token_urlsafe(24) + "!9"
+    ok, user, _ = await auth.create_user(
+        ALPHA, "outage", "outage@example.test", password, UserRole.ADMIN
+    )
+    assert ok and user is not None
+    ok, key, _ = await auth.create_api_key(ALPHA, user.user_id, name="outage")
+    assert ok and key is not None
+    ok, _, session = await auth.authenticate_user(ALPHA, "outage", password)
+    assert ok and session
+    query_mock = AsyncMock(return_value=SimpleNamespace(
+        answer="Synthetic", sources=[f"{ALPHA}.txt"], confidence_score=1.0,
+        processing_time=0.01, language="en", retrieved_chunks=[], metadata={"tenant_id": ALPHA},
+    ))
+    service = SimpleNamespace(tenant_manager=manager, tenant_auth=auth,
+                              query_documents=query_mock,
+                              health_check=AsyncMock(return_value={"status": "healthy"}))
+    integration = object.__new__(IntegrationService)
+    integration._initialized = True
+    integration.settings = SimpleNamespace(multi_tenant=SimpleNamespace(enabled=True))
+    integration.components = {
+        name: SimpleNamespace(health_check=AsyncMock(return_value={"status": "healthy"}))
+        for name in ("vector_store", "embedder", "qa_chain")
+    }
+    integration.components["rag_service"] = service
+    integration.track_user_action = AsyncMock()
+    app = create_app(lifespan_context=None)
+    app.dependency_overrides[get_rag_service_dep] = lambda: service
+    app.dependency_overrides[get_integration_service_dep] = lambda: integration
+    cases = {}
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        async def verify(label, status_code, headers=None, path="/api/v1/query"):
+            if path.startswith("/health"):
+                response = await client.get(path)
+            else:
+                response = await client.post(path, headers=headers,
+                                             json={"question": "Synthetic"})
+            assert response.status_code == status_code, f"{label}: {response.status_code}"
+            assert key not in response.text and session not in response.text
+            cases[label] = status_code
+
+        api_headers = {"X-API-Key": key}
+        session_headers = {"Authorization": f"Bearer {session}"}
+        await verify("before_readiness", 200, path="/health")
+        await verify("before_key", 200, api_headers)
+        await verify("before_session", 200, session_headers)
+        before = query_mock.await_count
+        await stop()
+        try:
+            await verify("outage_readiness", 503, path="/health")
+            await verify("outage_liveness", 200, path="/health/live")
+            await verify("outage_key", 503, api_headers)
+            await verify("outage_session", 503, session_headers)
+            await verify("outage_missing", 401)
+            assert query_mock.await_count == before
+        finally:
+            await restart()
+        await verify("recovered_readiness", 200, path="/health")
+        await verify("recovered_key", 200, api_headers)
+        await verify("recovered_session", 200, session_headers)
+    return {"http_cases": cases, "outage_never_reached_query": True}
+
+
+async def run(output: Path, *, local_disposable: bool = False) -> None:
+    assert os.environ.get("GITHUB_ACTIONS") == "true" or local_disposable
     url = os.environ["DATABASE_URL"]
     parsed = make_url(url)
     assert parsed.host in {"localhost", "127.0.0.1"}
     assert parsed.database == "phase7_authority" and parsed.username == "authority_app"
+    if local_disposable:
+        assert parsed.port is not None and parsed.port >= 49152, "Use a dedicated high-port test cluster"
     settings.multi_tenant.enabled = True
     cfg = Settings(database=DatabaseSettings(url=url),
                    multi_tenant=MultiTenantSettings(enabled=True, default_tier="enterprise"))
@@ -263,8 +379,9 @@ async def run(output: Path) -> None:
                                                    tier=TenantTier.ENTERPRISE, plan=TenantPlan.TRIAL)
             assert created.tenant_id == tenant
         evidence["row_visibility"] = await row_visibility(runtime)
+        evidence["transaction_context"] = await cancellation_and_nested_context(runtime)
         evidence.update(await http_matrix(manager, TenantAuth(manager)))
-        evidence.update(status="pass", source_sha=os.environ["GITHUB_SHA"],
+        evidence.update(status="pass", source_sha=os.environ["TENANTRAG_LOCAL_SOURCE"] if local_disposable else os.environ["GITHUB_SHA"],
                         scope="actual PostgreSQL app login and RLS; real auth; instrumented HTTP service boundary")
         output.write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     finally:
@@ -276,4 +393,6 @@ async def run(output: Path) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    asyncio.run(run(parser.parse_args().output))
+    parser.add_argument("--local-disposable", action="store_true")
+    args = parser.parse_args()
+    asyncio.run(run(args.output, local_disposable=args.local_disposable))

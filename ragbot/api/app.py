@@ -118,9 +118,9 @@ async def _service_lifespan(app: FastAPI) -> AsyncIterator[None]:
                 raise RuntimeError("Required managed RAG service missing")
             rag = app.state.rag_service
             plugins_cfg = getattr(settings, "plugins", object())
-            if rag and (getattr(plugins_cfg, "enabled", False) or getattr(
-                settings, "auto_load_plugins", False
-            )) and hasattr(rag, "initialize_plugin_system"):
+            if rag and getattr(plugins_cfg, "enabled", False) and hasattr(
+                rag, "initialize_plugin_system"
+            ):
                 await rag.initialize_plugin_system()
             logger.info("RAGBot application services initialized successfully")
         except Exception as exc:

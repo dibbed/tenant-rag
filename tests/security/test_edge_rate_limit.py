@@ -206,6 +206,7 @@ def test_health_checks_are_never_rate_limited(edge_app):
         for _ in range(5):
             assert client.get("/health").status_code == 200
             assert client.get("/api/v1/health").status_code == 200
+            assert client.get("/health/live").status_code == 200
 
 
 def test_each_request_is_counted_once(edge_app):

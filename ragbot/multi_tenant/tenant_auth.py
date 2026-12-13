@@ -972,7 +972,7 @@ class TenantAuth:
             return True, user, record, None
 
         except Exception as e:
-            logger.error(f"Error authenticating API key: {e}")
+            logger.error("Error authenticating API key", error_type=type(e).__name__)
             return False, None, None, "Authentication service error"
 
     async def create_user(
@@ -1559,7 +1559,12 @@ class TenantAuth:
             token = credential.strip()
 
             # 1. A valid user session token
-            is_valid_session, session_user = await self.validate_session(token)
+            # At the HTTP principal boundary, a PostgreSQL failure is
+            # unavailable authority, not proof that the credential is invalid.
+            if self._uses_postgres:
+                is_valid_session, session_user = await self._pg_validate_session(token)
+            else:
+                is_valid_session, session_user = await self.validate_session(token)
             if is_valid_session and session_user:
                 if tenant_id and session_user.tenant_id != tenant_id:
                     return False, None, "Session token not valid for requested tenant"
@@ -1599,7 +1604,7 @@ class TenantAuth:
             return False, None, err_msg or "Invalid authentication credential"
 
         except Exception as e:
-            logger.error(f"Error authenticating principal: {e}")
+            logger.error("Error authenticating principal", error_type=type(e).__name__)
             return False, None, "Authentication service error"
 
     async def validate_session(

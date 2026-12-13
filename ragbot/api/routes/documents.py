@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import asyncio
+import contextlib
 import tempfile
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -30,7 +32,9 @@ from ragbot.rag.exceptions import (
     TenantStorageError,
     VectorStoreError,
 )
+from ragbot.rag.loaders.office_archive_guard import validate_office_archive
 from ragbot.rag.loaders.url_guard import UnsafeURLError, validate_url_target
+from ragbot.utils.native_inference import run_native
 from ragbot.utils.runtime_admission import RuntimeCapacityError
 
 if TYPE_CHECKING:
@@ -112,6 +116,31 @@ async def upload_document(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="Uploaded file is empty",
             )
+
+        if ext in {"docx", "pptx", "xlsx"}:
+            policy = settings.multi_format
+            # XLSX is also an OOXML ZIP; use the existing DOCX archive limits.
+            entry_limit = policy.pptx_max_zip_entries if ext == "pptx" else policy.docx_max_zip_entries
+            expansion_mb = (
+                policy.pptx_max_uncompressed_mb if ext == "pptx"
+                else policy.docx_max_uncompressed_mb
+            )
+            archive_path = temp_path
+            def check_archive() -> None:
+                validate_office_archive(
+                    archive_path, ext, max_entries=entry_limit,
+                    max_bytes=expansion_mb * 1024 * 1024,
+                )
+
+            inspection = asyncio.create_task(run_native(check_archive))
+            try:
+                await asyncio.shield(inspection)
+            except asyncio.CancelledError:
+                # The native metadata inspection may still hold the file on
+                # Windows. Finish it before the temporary path is unlinked.
+                with contextlib.suppress(Exception):
+                    await inspection
+                raise
 
         result: IngestResult = await rag_service.ingest_document(
             source=str(temp_path),

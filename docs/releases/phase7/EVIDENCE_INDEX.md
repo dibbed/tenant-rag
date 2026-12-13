@@ -940,3 +940,15 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [openapi-diff.json](artifacts/05/contract-acceptance-ea9d37f/openapi-diff.json) SHA-256 `73756eb05b39ad85a0b3e0761987f4c20ade113d02bd1591a19c42e59dc85239`
 
 - [qualification.json](artifacts/05/contract-acceptance-ea9d37f/qualification.json) SHA-256 `2baf6bf79e26ab4699025c441cf1ee70e39e86e39f8d14a3014d20943db4d004`
+
+## Stage 05 local qualification
+
+- [postgres-local-acceptance.json](artifacts/05/postgres-local-acceptance.json) SHA-256 `5450fe7e1c801b04799ac935f23c911dd75f826e61e2d7dd76442cdb9701584b`
+
+- [local-backend-matrix.json](artifacts/05/local-backend-matrix.json) SHA-256 `1f0a998b15766b11e8f0146c2067dce9298dc7774ba03543d3b9be16c1220882`
+
+- [local-edge-acceptance.json](artifacts/05/local-edge-acceptance.json) SHA-256 `80fae96297de91d5f82003c9aa734fe406db82b9ae674714251267bd7b782458`
+
+- [local-concurrent-http-acceptance.json](artifacts/05/local-concurrent-http-acceptance.json) SHA-256 `3bc95b9cd01f67503eb75485e2d4cf2d3d181d4a824ac53d8cab9f5019c25ce8`
+
+- [g05-local-qualification.json](artifacts/05/g05-local-qualification.json) SHA-256 `091c69a5b5363415688d6379571bd8d64870a54113bb0308a27ef5b66107ae76`

@@ -1,0 +1,31 @@
+{
+  "status": "LOCAL_PASS_G05_PENDING",
+  "recorded_at_utc": "2026-12-13T08:07:58.018484+00:00",
+  "local_security": {
+    "passed": 583,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Windows symlink support unavailable; required Linux test must execute at final gate"
+  },
+  "manifest": {
+    "previous": 572,
+    "current": 584,
+    "removed": 0,
+    "added": 12
+  },
+  "static": {
+    "ruff": "pass",
+    "mypy": "0 errors in 0 files",
+    "bandit": "94 findings: 0 high, 0 medium, 94 low severity"
+  },
+  "traffic": 130,
+  "pending": [
+    "Exact source cumulative existing Verification Pipeline on Linux Python 3.11/3.12; Redis7, PG17, no security skips; no Stage06 until G05 is green."
+  ],
+  "artifact_hashes": {
+    "local-backend-matrix.json": "1f0a998b15766b11e8f0146c2067dce9298dc7774ba03543d3b9be16c1220882",
+    "local-concurrent-http-acceptance.json": "3bc95b9cd01f67503eb75485e2d4cf2d3d181d4a824ac53d8cab9f5019c25ce8",
+    "local-edge-acceptance.json": "80fae96297de91d5f82003c9aa734fe406db82b9ae674714251267bd7b782458",
+    "postgres-local-acceptance.json": "5450fe7e1c801b04799ac935f23c911dd75f826e61e2d7dd76442cdb9701584b"
+  }
+}

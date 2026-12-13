@@ -1,0 +1,105 @@
+{
+  "status": "pass",
+  "recorded_at_utc": "2026-12-13T08:07:58.018484+00:00",
+  "runs": [
+    {
+      "status": "pass",
+      "seed": 70505,
+      "transport": "actual loopback TCP/uvicorn",
+      "redis_enabled": false,
+      "requests": 65,
+      "status_counts": {
+        "200": 27,
+        "503": 19,
+        "401": 12,
+        "403": 6,
+        "429": 1
+      },
+      "waves": [
+        {
+          "requested": 1,
+          "observed_http_inflight": 1
+        },
+        {
+          "requested": 4,
+          "observed_http_inflight": 4
+        },
+        {
+          "requested": 8,
+          "observed_http_inflight": 8
+        },
+        {
+          "requested": 16,
+          "observed_http_inflight": 16
+        }
+      ],
+      "peak_generator_inflight": 4,
+      "peak_per_tenant_generator": 2,
+      "generator_calls": 25,
+      "log_records_inspected": 402,
+      "foreign_context_response_citation_log_leaks": 0,
+      "negative_auth_never_reached_query": true,
+      "overload_and_mutation_fence": "pass",
+      "cache_namespace_and_redis_bypass": "pass",
+      "spoofed_headers_same_principal_limited": true,
+      "controlled_retrieval_failure": "pass",
+      "source": "e1e6750338cbc9d3ae7c309397d5ded52c36e7d3+working-tree",
+      "scope": "Real PG login/auth, FAISS, HTTP, deterministic embedder/generator; no real-model claim."
+    },
+    {
+      "status": "pass",
+      "seed": 70505,
+      "transport": "actual loopback TCP/uvicorn",
+      "redis_enabled": true,
+      "requests": 65,
+      "status_counts": {
+        "200": 27,
+        "503": 19,
+        "401": 12,
+        "403": 6,
+        "429": 1
+      },
+      "waves": [
+        {
+          "requested": 1,
+          "observed_http_inflight": 1
+        },
+        {
+          "requested": 4,
+          "observed_http_inflight": 4
+        },
+        {
+          "requested": 8,
+          "observed_http_inflight": 8
+        },
+        {
+          "requested": 16,
+          "observed_http_inflight": 16
+        }
+      ],
+      "peak_generator_inflight": 4,
+      "peak_per_tenant_generator": 2,
+      "generator_calls": 27,
+      "log_records_inspected": 312,
+      "foreign_context_response_citation_log_leaks": 0,
+      "negative_auth_never_reached_query": true,
+      "overload_and_mutation_fence": "pass",
+      "cache_namespace_and_redis_bypass": "pass",
+      "spoofed_headers_same_principal_limited": true,
+      "controlled_retrieval_failure": "pass",
+      "source": "e1e6750338cbc9d3ae7c309397d5ded52c36e7d3+working-tree",
+      "scope": "Real PG login/auth, FAISS, HTTP, deterministic embedder/generator; no real-model claim."
+    }
+  ],
+  "total_requests": 130,
+  "log_records_inspected": 714,
+  "postgres": "17.5, disposable non-owner app login",
+  "redis": "5.0.14.1 developer test; exact Redis7 cumulative component suite pending",
+  "faiss": "actual persisted tenant indexes, same ID",
+  "cleanup": "temporary PG and Redis stopped",
+  "limitations": [
+    "Deterministic generator/embedder; no LLM quality, no reranker model or production capacity claim.",
+    "Previously admitted requests not retroactively cancelled on role change; committed revocation rejects subsequent requests.",
+    "Harness uses synthetic per-tenant canaries and records aggregates only; observed no leak, not universal security proof."
+  ]
+}

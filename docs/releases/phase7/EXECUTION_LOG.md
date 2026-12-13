@@ -102,3 +102,9 @@
 - 2026-12-13T07:14:40.192074+00:00: Open P7-05-02 after dede776 acceptance; inspect RLS policy, authorization, auth bootstrap and prior PostgreSQL coverage. WSL lacks PG tools, no Docker CLI. Dedicated pinned service workflow with independent app/migration/owner roles, catalog, HTTP role/auth and separate 23-test baseline DB prepared. Static checks pass; no runtime claim.
 
 - 2026-12-13T07:15:00.090050+00:00: Exact dede776 repeat compatibility CI 49080398539 success. Exact 9d57b04 PostgreSQL authority CI 49080773186 observed in progress. Evidence-only follow-up; no gate promotion.
+
+- 2026-12-13T07:36:56.202010+00:00: P7-05-02 FIXED_VERIFIED; PG17.5 local 28 auth cases, 23 real PG tests, 11 outage/recovery statuses, 127 unit/security tests. Fixed readiness/authority error taxonomy. Prior CI 49080773186 successful; no new CI. P7-05-03 active.
+
+- 2026-12-13T07:41:19.143834+00:00: P7-05-03 local: 51 Redis5/FAISS tests pass; 77 backend/mutation pass, 1 Windows symlink skip; pinned Qdrant 1.19.2 actual network matrix 3 pass, Chroma excluded. Task remains IN_PROGRESS for remaining scope. No new CI, no owner service access.
+
+- 2026-12-13T08:07:58.018484+00:00: P7-05-03/04/05 task-level acceptance complete, 30/58 terminal. Qdrant restart, archive and liveness/plugin fixes, 130 actual mixed HTTP requests, full local security 583 pass/1 Windows symlink skip, static pass. G05 remains ACTIVE for exact cumulative existing pipeline.

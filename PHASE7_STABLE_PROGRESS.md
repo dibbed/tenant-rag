@@ -1,5 +1,9 @@
 # Phase 7 stable progress
 
+**Current: all five Stage 05 tasks locally FIXED_VERIFIED (30/58 terminal, 51.72%); G05 cumulative verification pending.** Local security 583 passed, one Windows symlink permission skip; 584 manifest nodes, zero removed. PostgreSQL/FAISS/Qdrant/Redis local tests and 130 actual HTTP requests with zero observed leak. [Matrix](docs/releases/phase7/API_AND_SECURITY_MATRIX.md). No Stage 06 before G05.
+
+**Current: G00-G04 PASSED; Stage 05 ACTIVE; P7-05-01/02 FIXED_VERIFIED, P7-05-03 IN_PROGRESS (27/58 terminal, 46.55%).** Local PostgreSQL 17.5: 28 auth cases, 23 real tests, 11 outage/recovery cases, 127 targeted unit/security tests. Fixed DB readiness and authority 503. [Evidence](docs/releases/phase7/artifacts/05/postgres-local-acceptance.json). Local-first, cumulative G05 CI pending.
+
 **Current: G00-G04 PASSED; Stage 05 ACTIVE; P7-05-01 FIXED_VERIFIED, P7-05-02 IN_PROGRESS (26/58 terminal, 44.83%).** Prepared dedicated actual PostgreSQL login-role/RLS/auth qualification and isolated 23-test regression. Local full Ruff and syntax pass; real DB CI pending. No owner database access, no product change.
 
 **Current: G00-G04 PASSED; Stage 05 ACTIVE; P7-05-01 FIXED_VERIFIED, 26/58 terminal (44.83%).** Installed API/CLI comparison run 49033775684 success (18/18 alias help invocations), no shared schema/CLI drift; 102 targeted tests pass, no skips/fails; explicit compatibility table and documented examples verified. P7-05-02 eligible. [Compatibility](docs/releases/phase7/API_COMPATIBILITY_CHECKPOINT.md) | [Acceptance](docs/releases/phase7/artifacts/05/contract-acceptance-ea9d37f/qualification.json). G05 cumulative gate remains open. Version unchanged.

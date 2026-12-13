@@ -1,0 +1,29 @@
+{
+  "status": "pass",
+  "recorded_at_utc": "2026-12-13T08:07:58.018484+00:00",
+  "edge_and_loader_suite": {
+    "passed": 222,
+    "failed": 0,
+    "skipped": 0
+  },
+  "plugin_and_owner_suite": {
+    "passed": 55,
+    "failed": 0,
+    "skipped": 7,
+    "scope": "Nonblocking optional plugin unit tests; do not infer passing skipped tests."
+  },
+  "red_failures": {
+    "office_http": 6,
+    "plugin_disabled": 1
+  },
+  "changes": [
+    "Office upload ZIP preflight rejects malformed containers and expansion/entry/member policy violations before parser; bounded native admission; cleanup",
+    "DOCX direct loader no longer swallows explicit cap rejection",
+    "liveness exempt after rate-limit saturation",
+    "disabled plugins cannot autoexecute even with autoload set; trusted operator only"
+  ],
+  "scope_limits": [
+    "Office metadata preflight not a parser sandbox, cooperative deadlines not hard CPU/memory kill; untrusted plugins unsupported; OCR and Qdrant remain experimental.",
+    "SSRF fixtures local/controlled; prompt roles and tenant candidate filtering verified by existing tests, not claim all prompt injection eliminated."
+  ]
+}
