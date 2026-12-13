@@ -1,5 +1,7 @@
 # Phase 7 stable progress
 
+**Current: G00-G04 PASSED; Stage 05 ACTIVE; P7-05-01 FIXED_VERIFIED, P7-05-02 IN_PROGRESS (26/58 terminal, 44.83%).** Prepared dedicated actual PostgreSQL login-role/RLS/auth qualification and isolated 23-test regression. Local full Ruff and syntax pass; real DB CI pending. No owner database access, no product change.
+
 **Current: G00-G04 PASSED; Stage 05 ACTIVE; P7-05-01 FIXED_VERIFIED, 26/58 terminal (44.83%).** Installed API/CLI comparison run 49033775684 success (18/18 alias help invocations), no shared schema/CLI drift; 102 targeted tests pass, no skips/fails; explicit compatibility table and documented examples verified. P7-05-02 eligible. [Compatibility](docs/releases/phase7/API_COMPATIBILITY_CHECKPOINT.md) | [Acceptance](docs/releases/phase7/artifacts/05/contract-acceptance-ea9d37f/qualification.json). G05 cumulative gate remains open. Version unchanged.
 
 **Current: G00-G04 PASSED; Stage 05 ACTIVE, P7-05-01 IN_PROGRESS (25/58 terminal, 43.10%).** Exact-main CI 49030622659 21/21. Verified public v1/b1 wheel preflight; three factory schemas, six CLI aliases, two red documentation regressions and six green focused tests. Independent locked package comparison pending. [Checkpoint](docs/releases/phase7/API_COMPATIBILITY_CHECKPOINT.md) | [Evidence](docs/releases/phase7/artifacts/05/contract-preflight-8611a5f/qualification.json). No version bump.

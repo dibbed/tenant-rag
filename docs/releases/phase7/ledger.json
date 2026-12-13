@@ -3212,20 +3212,46 @@
         },
         {
           "id": "P7-05-02",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "PostgreSQL authority, RLS and role matrix",
           "scope": "PostgreSQL authority, RLS and role matrix",
-          "files_read": [],
-          "files_changed": [],
+          "files_read": [
+            "ragbot/database/engine.py",
+            "ragbot/database/tenant_context.py",
+            "ragbot/database/models.py",
+            "ragbot/multi_tenant/tenant_auth.py",
+            "ragbot/multi_tenant/authorization.py",
+            "ragbot/api/dependencies.py",
+            "migrations/env.py",
+            "migrations/versions/phase5_0004_force_rls_all_tables.py",
+            "migrations/versions/phase5_0005_auth_revocation_filter.py",
+            "tests/postgres/test_phase5_postgres.py",
+            "tests/security/test_phase5_postgres_security.py",
+            "scripts/verification/phase7/verify_upgrade_fixture.py",
+            "scripts/verification/phase7/phase7_upgrade.sh"
+          ],
+          "files_changed": [
+            ".github/workflows/phase7-authority.yml",
+            "scripts/verification/phase7/phase7_authority.sh",
+            "scripts/verification/phase7/verify_postgres_authority.py"
+          ],
           "red_evidence": null,
           "green_evidence": null,
           "commands": [],
-          "assertions": [],
-          "limitations": [],
+          "assertions": [
+            "Initial inventory: 7 tenant tables, 5 migration revisions, 5 narrow SECURITY DEFINER functions, 23 existing real PG tests.",
+            "Prepared dedicated non-owner app login, separate migration role and NOLOGIN owner, real catalog/RLS and HTTP auth matrix with instrumented service boundary; existing 23 tests in separate disposable DB.",
+            "Full Ruff, Python AST, workflow YAML, Bash syntax pass. Runtime assertions not yet executed."
+          ],
+          "limitations": [
+            "Local WSL has no PostgreSQL tools and Docker CLI unavailable. No operator DB contacted; dedicated CI service only.",
+            "Existing phase5 tests use privileged harness with SET LOCAL ROLE; new proof uses actual non-owner app login. New proof and all 23 tests must actually run.",
+            "Task remains open: concurrent revocation/role changes, cancellation, full row matrix, outage and any uncovered authorization contracts need explicit verification."
+          ],
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [],
-          "next_action": "PostgreSQL authority, RLS and role matrix",
+          "next_action": "Review dedicated actual PostgreSQL authority CI on exact new commit; debug any failing assertions; complete remaining real DB/HTTP invariants before closure.",
           "depends_on": "P7-05-01"
         },
         {
@@ -3295,7 +3321,8 @@
       "blockers": [],
       "decision_record": [
         "Open G05 after exact-main run 49030622659 success (21/21); only P7-05-01 active. Preserve prior schema and document runtime changes, no feature expansion.",
-        "P7-05-01 task-specific acceptance passed; G05 cumulative full CI remains mandatory at stage exit, not duplicated as an entry barrier for P7-05-02. Product source unchanged; new tests/documentation only."
+        "P7-05-01 task-specific acceptance passed; G05 cumulative full CI remains mandatory at stage exit, not duplicated as an entry barrier for P7-05-02. Product source unchanged; new tests/documentation only.",
+        "Open P7-05-02 after dede776 task acceptance. Dedicated pinned PostgreSQL service, separate databases and roles, not owner's services; no Stage 05 task promotion until runtime evidence."
       ]
     },
     {
