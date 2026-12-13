@@ -3185,7 +3185,8 @@
           "commit_sha": "ea9d37f21596ed578f10e09e6fc517c43819b59a",
           "ci_run_ids": [
             49030622659,
-            49033775684
+            49033775684,
+            49080398539
           ],
           "artifacts": [
             "artifacts/05/contract-preflight-8611a5f/cli-1.0.0.json",
@@ -3248,10 +3249,12 @@
             "Existing phase5 tests use privileged harness with SET LOCAL ROLE; new proof uses actual non-owner app login. New proof and all 23 tests must actually run.",
             "Task remains open: concurrent revocation/role changes, cancellation, full row matrix, outage and any uncovered authorization contracts need explicit verification."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
+          "commit_sha": "9d57b04edb016e11300d68da7c8c4650828eeb60",
+          "ci_run_ids": [
+            49080773186
+          ],
           "artifacts": [],
-          "next_action": "Review dedicated actual PostgreSQL authority CI on exact new commit; debug any failing assertions; complete remaining real DB/HTTP invariants before closure.",
+          "next_action": "Review exact 9d57b04 PostgreSQL authority CI run 49080773186; resolve failures and complete remaining real DB/HTTP invariants before closure.",
           "depends_on": "P7-05-01"
         },
         {

@@ -100,3 +100,5 @@
 - 2026-12-13T07:10:04.350863+00:00: P7-05-01 FIXED_VERIFIED after exact installed contract run 49033775684 (18/18 CLI help), actual artifact review, 102 local targeted tests, 11 examples and 7 imports. Initial isolated fixture/model cache and socketpair harness failures corrected without changing original test. Full G05 cumulative gate remains open; P7-05-02 eligible.
 
 - 2026-12-13T07:14:40.192074+00:00: Open P7-05-02 after dede776 acceptance; inspect RLS policy, authorization, auth bootstrap and prior PostgreSQL coverage. WSL lacks PG tools, no Docker CLI. Dedicated pinned service workflow with independent app/migration/owner roles, catalog, HTTP role/auth and separate 23-test baseline DB prepared. Static checks pass; no runtime claim.
+
+- 2026-12-13T07:15:00.090050+00:00: Exact dede776 repeat compatibility CI 49080398539 success. Exact 9d57b04 PostgreSQL authority CI 49080773186 observed in progress. Evidence-only follow-up; no gate promotion.
