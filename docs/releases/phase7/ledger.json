@@ -3,7 +3,7 @@
   "plan_revision": "1.0.0",
   "project": "dibbed/tenant-rag",
   "target_version": "2.0.0",
-  "current_stage": "05",
+  "current_stage": "06",
   "stages": [
     {
       "id": "00",
@@ -3130,11 +3130,11 @@
       "depends_on": [
         "04"
       ],
-      "status": "ACTIVE",
+      "status": "PASSED",
       "entry_sha": "8611a5f4228d911603e296240dd7238192e322f1",
-      "exit_sha": null,
+      "exit_sha": "f355578389b388c7fd61bf86de05a9b264c05a3a",
       "entry_version": "2.0.0b2",
-      "exit_version": null,
+      "exit_version": "2.0.0b2",
       "tasks": [
         {
           "id": "P7-05-01",
@@ -3173,20 +3173,22 @@
             "Two intended red failures, six focused tests green, Ruff green.",
             "Independent installed qualification exact ea9d37f success: actual 18 CLI help runs, all shared OpenAPI and CLI parser contracts preserved; only additive liveness and research commands.",
             "102 targeted tests pass after correcting isolated model cache/config and socketpair guard; actual RAGService + SemanticCache HTTP hit/miss, empty-context and malformed JSON evidence.",
-            "Nine API and two README JSON examples; seven documented imports validated. Explicit 1-to-2 compatibility table recorded."
+            "Nine API and two README JSON examples; seven documented imports validated. Explicit 1-to-2 compatibility table recorded.",
+            "Exact qualified final head: cumulative 21/21, both dedicated security lanes 584/584, Redis7 and PG pass. PR25 merged with identical tree."
           ],
           "limitations": [
             "No SDK contract; seven documented imports and eleven JSON examples validated, not all experimental features exercised.",
             "HTTP cache test uses actual service and local cache/persisted FAISS fixtures, deterministic generator and mocked auth/accounting/retrieval boundary. No claim of real model abstention accuracy, Redis or real PostgreSQL in this task.",
             "OpenAPI does not declare every runtime status or credential alternative; no accidental schema drift or new HTTP routes beyond liveness. /health/live rate-limit review deferred to P7-05-04.",
-            "Full cumulative two-Python pipeline is required at G05, not replaced by this targeted task evidence.",
             "Initial 101/102 failure and guard reproduction failure recorded; fixed harness only, all 102 pass without weakening tests."
           ],
           "commit_sha": "ea9d37f21596ed578f10e09e6fc517c43819b59a",
           "ci_run_ids": [
             49030622659,
             49033775684,
-            49080398539
+            49080398539,
+            49085449626,
+            49085446440
           ],
           "artifacts": [
             "artifacts/05/contract-preflight-8611a5f/cli-1.0.0.json",
@@ -3206,9 +3208,10 @@
             "artifacts/05/contract-acceptance-ea9d37f/openapi-2.0.0b1.json",
             "artifacts/05/contract-acceptance-ea9d37f/openapi-candidate.json",
             "artifacts/05/contract-acceptance-ea9d37f/openapi-diff.json",
-            "artifacts/05/contract-acceptance-ea9d37f/qualification.json"
+            "artifacts/05/contract-acceptance-ea9d37f/qualification.json",
+            "artifacts/05/acceptance-f355578/qualification.json"
           ],
-          "next_action": "Closed at task-specific acceptance; cumulative full CI and actual auth/service security remain G05 requirements.",
+          "next_action": "Closed; see G05 final qualification. No stable release claim.",
           "depends_on": "G04"
         },
         {
@@ -3253,21 +3256,24 @@
             "Prior Linux PG17.12 run 49080773186 success: 16 HTTP cases and 23/23 PG tests.",
             "Local disposable PG17.5: 28 HTTP cases, forced RLS seven tables, five function ACLs, cancel and savepoint isolation, 23 PG tests pass.",
             "Actual PG stop/restart: 11 HTTP status assertions, no query execution during outage, readiness/auth 503 and liveness 200, recovery 200.",
-            "127 focused unit/security tests pass after three intended red failures; no skips."
+            "127 focused unit/security tests pass after three intended red failures; no skips.",
+            "Exact qualified final head: cumulative 21/21, both dedicated security lanes 584/584, Redis7 and PG pass. PR25 merged with identical tree."
           ],
           "limitations": [
             "ASGI tests with real database/auth and instrumented query/reset boundary; real model/production traffic unverified",
-            "Post-commit concurrent revocation requests rejected; previously authenticated in-flight requests not asserted retroactively cancelled; mixed traffic further tested in P7-05-05",
-            "Stage G05 cumulative CI still required"
+            "Post-commit concurrent revocation requests rejected; previously authenticated in-flight requests not asserted retroactively cancelled; mixed traffic further tested in P7-05-05"
           ],
-          "commit_sha": "9d57b04edb016e11300d68da7c8c4650828eeb60",
+          "commit_sha": "f355578389b388c7fd61bf86de05a9b264c05a3a",
           "ci_run_ids": [
-            49080773186
+            49080773186,
+            49085449626,
+            49085446434
           ],
           "artifacts": [
-            "artifacts/05/postgres-local-acceptance.json"
+            "artifacts/05/postgres-local-acceptance.json",
+            "artifacts/05/acceptance-f355578/qualification.json"
           ],
-          "next_action": "Task evidence verified; cumulative security and concurrent traffic at G05.",
+          "next_action": "Closed; see G05 final qualification. No stable release claim.",
           "depends_on": "P7-05-01"
         },
         {
@@ -3295,19 +3301,22 @@
             "77 backend/mutation tests passed; one Windows symlink permission skip.",
             "Official Qdrant 1.19.2 digest verified, real network matrix 3 pass and Chroma excluded, clean shutdown.",
             "Prior supported Redis7 evidence reused for unchanged cache/store/edge paths, exact candidate cumulative check pending.",
-            "Qdrant readiness red/green fixed; official 1.19.2 actual process stop/restart, strict factory, same-ID durable search/filter/count/delete/reset all pass; runner exit zero."
+            "Qdrant readiness red/green fixed; official 1.19.2 actual process stop/restart, strict factory, same-ID durable search/filter/count/delete/reset all pass; runner exit zero.",
+            "Exact qualified final head: cumulative 21/21, both dedicated security lanes 584/584, Redis7 and PG pass. PR25 merged with identical tree."
           ],
           "limitations": [
-            "Exact-candidate Redis 7 and full cumulative Linux verification at G05. Windows Redis5 is developer evidence only.",
             "Provider-quality test belongs to Stage 06.",
             "Embedded and network matrix observed. Server authentication is not a supported product contract; loopback operator-controlled experiment only. No stable promotion."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
-          "artifacts": [
-            "artifacts/05/local-backend-matrix.json"
+          "commit_sha": "f355578389b388c7fd61bf86de05a9b264c05a3a",
+          "ci_run_ids": [
+            49085449626
           ],
-          "next_action": "Task local acceptance; cumulative Redis7 exact-candidate gate remains required.",
+          "artifacts": [
+            "artifacts/05/local-backend-matrix.json",
+            "artifacts/05/acceptance-f355578/qualification.json"
+          ],
+          "next_action": "Closed; see G05 final qualification. No stable release claim.",
           "depends_on": "P7-05-02"
         },
         {
@@ -3350,18 +3359,22 @@
             "DOCX direct loader no longer swallows explicit cap rejection",
             "liveness exempt after rate-limit saturation",
             "disabled plugins cannot autoexecute even with autoload set; trusted operator only",
-            "222 focused tests pass; 55 additional pass, 7 conditional nonblocking skips; full local security 583 pass, only Windows symlink skip."
+            "222 focused tests pass; 55 additional pass, 7 conditional nonblocking skips; full local security 583 pass, only Windows symlink skip.",
+            "Exact qualified final head: cumulative 21/21, both dedicated security lanes 584/584, Redis7 and PG pass. PR25 merged with identical tree."
           ],
           "limitations": [
             "Office metadata preflight not a parser sandbox, cooperative deadlines not hard CPU/memory kill; untrusted plugins unsupported; OCR and Qdrant remain experimental.",
             "SSR F fixtures local/controlled; prompt roles and tenant candidate filtering verified by existing tests, not claim all prompt injection eliminated."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
-          "artifacts": [
-            "artifacts/05/local-edge-acceptance.json"
+          "commit_sha": "f355578389b388c7fd61bf86de05a9b264c05a3a",
+          "ci_run_ids": [
+            49085449626
           ],
-          "next_action": "Task-specific acceptance; G05 cumulative Linux security gate pending.",
+          "artifacts": [
+            "artifacts/05/local-edge-acceptance.json",
+            "artifacts/05/acceptance-f355578/qualification.json"
+          ],
+          "next_action": "Closed; see G05 final qualification. No stable release claim.",
           "depends_on": "P7-05-03"
         },
         {
@@ -3387,21 +3400,24 @@
             "Two actual loopback TCP runs (Redis off/on), 65 requests each, 1/4/8/16 observed concurrency, max generator 4 and 2 per tenant.",
             "Same-ID actual FAISS and real PostgreSQL auth/roles; 130 responses, 714 log records, zero observed foreign context/citation/metadata/log canaries; invalid/revoked/cross-tenant operations blocked.",
             "Controlled retrieval fault, overload, mutation fence, cache namespace, spoofed header rate limit all verified.",
-            "584-node manifest, previous 572 preserved; local 583 pass, 1 Windows-only symlink skip; static passes."
+            "584-node manifest, previous 572 preserved; local 583 pass, 1 Windows-only symlink skip; static passes.",
+            "Exact qualified final head: cumulative 21/21, both dedicated security lanes 584/584, Redis7 and PG pass. PR25 merged with identical tree."
           ],
           "limitations": [
             "Deterministic generator/embedder; no LLM quality, no reranker model or production capacity claim.",
             "Previously admitted requests not retroactively cancelled on role change; committed revocation rejects subsequent requests.",
-            "Harness uses synthetic per-tenant canaries and records aggregates only; observed no leak, not universal security proof.",
-            "Exact source cumulative existing Verification Pipeline on Linux Python 3.11/3.12; Redis7, PG17, no security skips; no Stage06 until G05 is green."
+            "Harness uses synthetic per-tenant canaries and records aggregates only; observed no leak, not universal security proof."
           ],
-          "commit_sha": null,
-          "ci_run_ids": [],
+          "commit_sha": "f355578389b388c7fd61bf86de05a9b264c05a3a",
+          "ci_run_ids": [
+            49085449626
+          ],
           "artifacts": [
             "artifacts/05/local-concurrent-http-acceptance.json",
-            "artifacts/05/g05-local-qualification.json"
+            "artifacts/05/g05-local-qualification.json",
+            "artifacts/05/acceptance-f355578/qualification.json"
           ],
-          "next_action": "All task-level acceptance complete; run existing cumulative Verification Pipeline; no G05 promotion until exact-head results pass.",
+          "next_action": "Closed; see G05 final qualification. No stable release claim.",
           "depends_on": "P7-05-04"
         }
       ],
@@ -3416,17 +3432,22 @@
         "artifacts/05/local-edge-acceptance.json",
         "artifacts/05/local-concurrent-http-acceptance.json",
         "artifacts/05/g05-local-qualification.json",
-        "API_AND_SECURITY_MATRIX.md"
+        "API_AND_SECURITY_MATRIX.md",
+        "artifacts/05/acceptance-f355578/qualification.json"
       ],
       "started_at_utc": "2026-12-12T22:16:34.550958+00:00",
-      "finished_at_utc": null,
+      "finished_at_utc": "2026-12-13T08:52:58.388772+00:00",
       "blockers": [],
       "decision_record": [
         "Open G05 after exact-main run 49030622659 success (21/21); only P7-05-01 active. Preserve prior schema and document runtime changes, no feature expansion.",
         "P7-05-01 task-specific acceptance passed; G05 cumulative full CI remains mandatory at stage exit, not duplicated as an entry barrier for P7-05-02. Product source unchanged; new tests/documentation only.",
         "Open P7-05-02 after dede776 task acceptance. Dedicated pinned PostgreSQL service, separate databases and roles, not owner's services; no Stage 05 task promotion until runtime evidence.",
         "Owner requested faster local-first execution; use existing CI evidence and local tests, no new task-specific workflow; cumulative G05 CI at exit.",
-        "Task-level local acceptance for P7-05-03/04/05 complete; no new CI workflow. Qdrant remains experimental; network probe executed locally. G05 final cumulative Linux/Redis7/zero security skips required."
+        "Task-level local acceptance for P7-05-03/04/05 complete; no new CI workflow. Qdrant remains experimental; network probe executed locally. G05 final cumulative Linux/Redis7/zero security skips required.",
+        {
+          "date": "2026-12-13T08:52:58.388772+00:00",
+          "decision": "G05 exact candidate qualified and merged PR25; CI synthetic merge and actual main merge tree identical. 21/21 cumulative, both Python full 1587/36, security 584/0, 23 PG, 76 Redis pass log lines. Final evidence committed on next branch to avoid a docs-only duplicate PR rerun."
+        }
       ]
     },
     {
@@ -3435,35 +3456,67 @@
       "depends_on": [
         "05"
       ],
-      "status": "NOT_STARTED",
-      "entry_sha": null,
+      "status": "ACTIVE",
+      "entry_sha": "34b735b525137fbd7563fab4cce13d82c0e22705",
       "exit_sha": null,
-      "entry_version": null,
+      "entry_version": "2.0.0b2",
       "exit_version": null,
       "tasks": [
         {
           "id": "P7-06-01",
-          "status": "TODO",
+          "status": "FIXED_VERIFIED",
           "description": "Establish a real end-to-end generation environment",
           "scope": "Establish a real end-to-end generation environment",
-          "files_read": [],
-          "files_changed": [],
-          "red_evidence": null,
-          "green_evidence": null,
+          "files_read": [
+            "ragbot/rag/embeddings/st_embedder.py",
+            "ragbot/rag/embeddings/base.py",
+            "ragbot/services/integration_service.py",
+            "ragbot/rag/qa/chain.py",
+            "ragbot/rag/qa/prompting.py",
+            "ragbot/services/rag_service.py",
+            "ragbot/rag/retrieve/advanced_retriever.py",
+            "ragbot/api/app.py",
+            "ragbot/api/routes/documents.py",
+            "ragbot/configs/settings.py",
+            "scripts/verification/run_v3_ai_local_generation.py"
+          ],
+          "files_changed": [
+            "ragbot/services/integration_service.py",
+            "ragbot/rag/qa/chain.py",
+            "ragbot/rag/qa/prompting.py",
+            "scripts/verification/phase7/verify_real_model_http.py",
+            "tests/security/test_local_model_configuration.py",
+            "tests/security/suite_manifest.json"
+          ],
+          "red_evidence": "artifacts/06/model-http-initial/qualification.json#red_tests",
+          "green_evidence": "artifacts/06/model-http-initial/qualification.json",
           "commands": [],
-          "assertions": [],
+          "assertions": [
+            "Three intended red regressions: configured ST model ignored, remote model code enabled, local instruct model roles flattened; fixed with 83 focused green tests.",
+            "Real managed TCP HTTP, actual PG auth, FAISS, 384-dim E5 and Qwen BF16 CPU, two tenant ingests and queries, correct scoped citations and health 200.",
+            "Flat prompt wrong facts 0/2; native chat template 2/2 on same exposed smoke cases; preserve failures, no quality claim.",
+            "Manifest 587, 3 added, 0 removed. Exact merged G05 main run 49089444015 success 21/21."
+          ],
           "limitations": [
-            "Observed existing IntegrationService/STEmbedder model-to-model_name mapping defect during Stage 02 local API test; real provider qualification must verify configured pinned model actually used. Do not change defaults to hide failure."
+            "Pinned cached SafeTensors and tokenizer file hashes recorded; cached revision provenance from earlier repository research, not a fresh remote signature verification.",
+            "Linux required provider qualification, frozen bilingual functional/quality corpus, abstention, malformed output, cache, failure and broader retrieval cases still pending G06.",
+            "Qwen 0.5B is feasibility profile, not yet suitable final stable-quality model. Prior incorrect outputs preserved; no independent quality or RR41 claim.",
+            "Existing performance monitor record_request hook warning observed; no latency/soak certification; inspect before capacity gate."
           ],
           "commit_sha": null,
           "ci_run_ids": [],
-          "artifacts": [],
-          "next_action": "Establish a real end-to-end generation environment",
+          "artifacts": [
+            "artifacts/06/model-http-initial/qualification.json",
+            "artifacts/06/model-http-initial/missing-tokenizer.json",
+            "artifacts/06/model-http-initial/flat-prompt.json",
+            "artifacts/06/model-http-initial/chat-template.json"
+          ],
+          "next_action": "Task nominal environment complete. Freeze functional dataset and protocol before final scoring; Linux designated reference run and quality acceptance remain G06.",
           "depends_on": "G05"
         },
         {
           "id": "P7-06-02",
-          "status": "TODO",
+          "status": "IN_PROGRESS",
           "description": "Define deterministic functional evaluation and AI-reviewed corpus",
           "scope": "Define deterministic functional evaluation and AI-reviewed corpus",
           "files_read": [],
@@ -3476,7 +3529,7 @@
           "commit_sha": null,
           "ci_run_ids": [],
           "artifacts": [],
-          "next_action": "Define deterministic functional evaluation and AI-reviewed corpus",
+          "next_action": "Design and freeze independent synthetic known-answer EN/FA/mixed functional matrix and explicit AI-reviewed protocol, preserve historical V3, before final scoring.",
           "depends_on": "P7-06-01"
         },
         {
@@ -3537,11 +3590,23 @@
       "required_gates": [
         "G06"
       ],
-      "evidence_refs": [],
-      "started_at_utc": null,
+      "evidence_refs": [
+        "artifacts/06/model-http-initial/qualification.json",
+        "REAL_MODEL_AND_RESEARCH.md"
+      ],
+      "started_at_utc": "2026-12-13T08:52:58.388772+00:00",
       "finished_at_utc": null,
       "blockers": [],
-      "decision_record": []
+      "decision_record": [
+        {
+          "date": "2026-12-13T08:52:58.388772+00:00",
+          "decision": "Open Stage06 after G05 exact-tree merge. Local first; no new per-task workflow. Main push pipeline is separate automatic confirmation; exact PR merge tree verified."
+        },
+        {
+          "date": "2026-12-13T09:02:48.525392+00:00",
+          "decision": "P7-06-01 local nominal smoke verified, P7-06-02 opened. Corrected HF chat template and unsafe remote code before frozen evaluation. Historical weak flat-prompt output preserved. Qwen feasibility only; reference quality not yet accepted. Main G05 confirmation passed."
+        }
+      ]
     },
     {
       "id": "07",
@@ -4073,7 +4138,7 @@
   "distributed_deployment_gate": "EXCLUDED_PENDING_ENFORCEMENT",
   "release_authorization": null,
   "optional_backend_gates": {
-    "faiss": "MANDATORY_PENDING",
+    "faiss": "G05_VERIFIED_PENDING_FINAL_RELEASE",
     "qdrant": "CONDITIONAL_PENDING",
     "chroma": "EXCLUDED_WITH_ENFORCEMENT"
   }

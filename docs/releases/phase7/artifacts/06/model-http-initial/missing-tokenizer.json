@@ -1,0 +1,124 @@
+{
+  "status": "in_progress",
+  "models": {
+    "embedding": {
+      "id": "intfloat/multilingual-e5-small",
+      "license": "MIT",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "files": {
+        "1_Pooling/config.json": {
+          "size": 200,
+          "sha256": "987f7a67a38fa564c849bb5d277c52ab9088a84368fc0be31a354125aebb12a0"
+        },
+        "README.md": {
+          "size": 497538,
+          "sha256": "0038de97aee16258cecbad7ffda4b4febd6953e747a00e0ddbc8e6ed241e9c1c"
+        },
+        "config.json": {
+          "size": 655,
+          "sha256": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959"
+        },
+        "model.safetensors": {
+          "size": 470641600,
+          "sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477"
+        },
+        "modules.json": {
+          "size": 387,
+          "sha256": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04"
+        },
+        "sentence_bert_config.json": {
+          "size": 57,
+          "sha256": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529"
+        },
+        "sentencepiece.bpe.model": {
+          "size": 5069051,
+          "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+        },
+        "special_tokens_map.json": {
+          "size": 167,
+          "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+        },
+        "tokenizer.json": {
+          "size": 17082730,
+          "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+        },
+        "tokenizer_config.json": {
+          "size": 443,
+          "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+        }
+      },
+      "declared_dtype": "float32"
+    },
+    "generator": {
+      "id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "license": "Apache-2.0",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "LICENSE": {
+          "size": 11343,
+          "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+        },
+        "README.md": {
+          "size": 4917,
+          "sha256": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15"
+        },
+        "config.json": {
+          "size": 659,
+          "sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45"
+        },
+        "generation_config.json": {
+          "size": 242,
+          "sha256": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6"
+        },
+        "merges.txt": {
+          "size": 1671839,
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+        },
+        "model.safetensors": {
+          "size": 988097824,
+          "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+        },
+        "tokenizer.json": {
+          "size": 7031645,
+          "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+        },
+        "tokenizer_config.json": {
+          "size": 7305,
+          "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+        },
+        "vocab.json": {
+          "size": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        }
+      },
+      "declared_dtype": "bfloat16"
+    }
+  },
+  "runtime": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "sentence-transformers": "6.1.0",
+    "faiss-cpu": "1.12.0",
+    "uvicorn": "0.30.1"
+  },
+  "cpu_threads": 2,
+  "temperature": 0.0,
+  "max_new_tokens": 32,
+  "transport": "actual managed Uvicorn TCP lifespan",
+  "scope": "Nominal smoke only, not quality gate; pinned local files, network denied, no external inference.",
+  "cases": [
+    {
+      "tenant": "model-alpha",
+      "operation": "ingest",
+      "status": 422,
+      "body": {
+        "detail": "Text processing failed: invalid or unprocessable content"
+      },
+      "seconds": 1.408154700000523
+    }
+  ],
+  "liveness": 200,
+  "recorded_status": "expected failed setup",
+  "profile": "Windows development CPU; Linux required at G06",
+  "prompt_path": "missing-tokenizer"
+}

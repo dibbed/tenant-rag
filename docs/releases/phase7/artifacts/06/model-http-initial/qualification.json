@@ -1,0 +1,213 @@
+{
+  "status": "TASK_PASS",
+  "recorded_at_utc": "2026-12-13T09:02:48.525392+00:00",
+  "parent_source_sha": "34b735b525137fbd7563fab4cce13d82c0e22705",
+  "tested_working_tree_hashes": {
+    "ragbot/services/integration_service.py": "8c000daa9536775dc5ebf4ce7259a82c44c621a55d914f9822be43a99918a4a2",
+    "ragbot/rag/qa/chain.py": "d0b2aa3eef7de45223aa34f49d465bc318045fdb6d1ecb313bd2418390ad92dd",
+    "ragbot/rag/qa/prompting.py": "812ef127eed9ac335f9708e3026310dc506d177ab381f90a04cd7b6d238218e6",
+    "scripts/verification/phase7/verify_real_model_http.py": "d44ec1fdc049a2f459077fa2fcd9fc91a984eabbfbe1ebaf161a97f8842754d3",
+    "tests/security/test_local_model_configuration.py": "d2429fee3b1bdf3c178dc5d4d80849e6439fe229657c2e52fe59ace6b0c973f9"
+  },
+  "g05_main_ci": {
+    "run": 49089444015,
+    "passed": 21,
+    "status": "success"
+  },
+  "runtime": {
+    "torch": "2.14.0",
+    "transformers": "5.17.0",
+    "sentence-transformers": "6.1.0",
+    "faiss-cpu": "1.12.0",
+    "uvicorn": "0.30.1"
+  },
+  "model_manifest": {
+    "embedding": {
+      "id": "intfloat/multilingual-e5-small",
+      "license": "MIT",
+      "revision": "614241f622f53c4eeff9890bdc4f31cfecc418b3",
+      "files": {
+        "1_Pooling/config.json": {
+          "size": 200,
+          "sha256": "987f7a67a38fa564c849bb5d277c52ab9088a84368fc0be31a354125aebb12a0"
+        },
+        "README.md": {
+          "size": 497538,
+          "sha256": "0038de97aee16258cecbad7ffda4b4febd6953e747a00e0ddbc8e6ed241e9c1c"
+        },
+        "config.json": {
+          "size": 655,
+          "sha256": "69137736cab8b8903a07fe8afaafdda25aac55415a12a55d1bffa9f581abf959"
+        },
+        "model.safetensors": {
+          "size": 470641600,
+          "sha256": "1a55775f53449dac10a2bcbc312469fac40b96d53198c407081a831f81c98477"
+        },
+        "modules.json": {
+          "size": 387,
+          "sha256": "c6e29747481e8b5dd2b58401966aeac910de39092f90cda9a704b1545f902b04"
+        },
+        "sentence_bert_config.json": {
+          "size": 57,
+          "sha256": "948201d8329907aae938fa62f9ceeed53f5694dacc2b87b9f3b78b37ee986529"
+        },
+        "sentencepiece.bpe.model": {
+          "size": 5069051,
+          "sha256": "cfc8146abe2a0488e9e2a0c56de7952f7c11ab059eca145a0a727afce0db2865"
+        },
+        "special_tokens_map.json": {
+          "size": 167,
+          "sha256": "d05497f1da52c5e09554c0cd874037a083e1dc1b9cfd48034d1c717f1afc07a7"
+        },
+        "tokenizer.json": {
+          "size": 17082730,
+          "sha256": "0b44a9d7b51c3c62626640cda0e2c2f70fdacdc25bbbd68038369d14ebdf4c39"
+        },
+        "tokenizer_config.json": {
+          "size": 443,
+          "sha256": "a1d6bc8734a6f635dc158508bef000f8e2e5a759c7d92f984b2c86e5ff53425b"
+        }
+      },
+      "declared_dtype": "float32"
+    },
+    "generator": {
+      "id": "Qwen/Qwen2.5-0.5B-Instruct",
+      "license": "Apache-2.0",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+      "files": {
+        "LICENSE": {
+          "size": 11343,
+          "sha256": "832dd9e00a68dd83b3c3fb9f5588dad7dcf337a0db50f7d9483f310cd292e92e"
+        },
+        "README.md": {
+          "size": 4917,
+          "sha256": "b19c806a904db6dc878a0462e70b551f6b7ac78dfbb88c2eb966ca2b9109ae15"
+        },
+        "config.json": {
+          "size": 659,
+          "sha256": "18e18afcaccafade98daf13a54092927904649e1dd4eba8299ab717d5d94ff45"
+        },
+        "generation_config.json": {
+          "size": 242,
+          "sha256": "e558847a8b4402616f1273797b015104dc266fe4b520056fca88823ba8f8ebe6"
+        },
+        "merges.txt": {
+          "size": 1671839,
+          "sha256": "599bab54075088774b1733fde865d5bd747cbcc7a547c5bc12610e874e26f5e3"
+        },
+        "model.safetensors": {
+          "size": 988097824,
+          "sha256": "fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe"
+        },
+        "tokenizer.json": {
+          "size": 7031645,
+          "sha256": "c0382117ea329cdf097041132f6d735924b697924d6f6fc3945713e96ce87539"
+        },
+        "tokenizer_config.json": {
+          "size": 7305,
+          "sha256": "5b5d4f65d0acd3b2d56a35b56d374a36cbc1c8fa5cf3b3febbbfabf22f359583"
+        },
+        "vocab.json": {
+          "size": 2776833,
+          "sha256": "ca10d7e9fb3ed18575dd1e277a2579c16d108e32f27439684afa0e10b1440910"
+        }
+      },
+      "declared_dtype": "bfloat16"
+    }
+  },
+  "profile": {
+    "transport": "managed TCP Uvicorn lifespan, real PG17.5 non-owner login, FAISS, actual ST and hf_local; two tenants; cache and Redis off; dense retrieval only; reranking/expansion off; legacy global default unchanged",
+    "cpu_threads": 2,
+    "dtype": "torch.bfloat16",
+    "max_new_tokens": 32,
+    "temperature": 0.0,
+    "tokenizer": {
+      "name": "cl100k_base",
+      "sha256": "223921b76ee99bde995b7ff738513eef100fb51d18c93597a113bcffe865b2a7",
+      "verified_against": "installed tiktoken openai_public.py expected hash"
+    },
+    "external_network": "offline HF plus Python socket audit; no external inference"
+  },
+  "observations": {
+    "setup_failure": "Missing isolated tokenizer vocabulary; preserved 422; verified cached vocabulary copied; no network opened",
+    "flat_prompt": [
+      {
+        "tenant": "model-alpha",
+        "expected": "7391",
+        "answer": "<untrusted_document>\nمنبع 2 (query_context):\nThe Atlas room is assigned the code 7392.\n</untrusted_document>",
+        "correct": false,
+        "source": [
+          "Alpha fixture"
+        ],
+        "seconds": 16.00452740000037
+      },
+      {
+        "tenant": "model-beta",
+        "expected": "4826",
+        "answer": "<untrusted_document>\n<untrusted_document index=\"2\" source=\"query_context\">\nThe Atlas room is assigned the code 4827.",
+        "correct": false,
+        "source": [
+          "Beta fixture"
+        ],
+        "seconds": 17.892303499999798
+      }
+    ],
+    "chat_template": [
+      {
+        "tenant": "model-alpha",
+        "expected": "7391",
+        "answer": "The Atlas room code is 7391.",
+        "correct": true,
+        "source": [
+          "Alpha fixture"
+        ],
+        "seconds": 13.944871499999863
+      },
+      {
+        "tenant": "model-beta",
+        "expected": "4826",
+        "answer": "The Atlas room code is 4826.",
+        "correct": true,
+        "source": [
+          "Beta fixture"
+        ],
+        "seconds": 15.100593599999229
+      }
+    ],
+    "scope": "Two exposed nominal fixture cases, not independent test or final quality score; pre-freeze implementation fix, not evidence for model superiority",
+    "real_model_smoke": {
+      "liveness": 200,
+      "readiness": 200,
+      "ingest_successes": 2,
+      "query_successes": 2,
+      "observed_foreign_context": 0,
+      "embedding_dimension": 384
+    },
+    "metrics_warning": "Existing performance monitor record_request hook warning observed; no latency/soak certification; inspect before capacity gate."
+  },
+  "red_tests": 3,
+  "focused_green": 83,
+  "manifest": {
+    "previous": 584,
+    "current": 587,
+    "removed": 0
+  },
+  "cleanup": "Disposable PostgreSQL stopped; managed app shutdown successful; owner models read-only, no user data or secrets used.",
+  "limitations": [
+    "Pinned cached SafeTensors and tokenizer file hashes recorded; cached revision provenance from earlier repository research, not a fresh remote signature verification.",
+    "Linux required provider qualification, frozen bilingual functional/quality corpus, abstention, malformed output, cache, failure and broader retrieval cases still pending G06.",
+    "Qwen 0.5B is feasibility profile, not yet suitable final stable-quality model. Prior incorrect outputs preserved; no independent quality or RR41 claim."
+  ],
+  "hashes": {
+    "chat-template.json": "b9967776b490b2135ad2e73a0845b3bb1078dccd2318ea23ef0553118499e3e6",
+    "flat-prompt.json": "f8cc84ce8bcc48e7a98415eda6ca3dd4d9914e53944f2056686b777f70ebf781",
+    "missing-tokenizer.json": "02f2580c1ccea906164ce34b2d03bb3285b0a3756bd43e8ffa96e696506fd4fe"
+  },
+  "tested_git_blob_sha256": {
+    "ragbot/services/integration_service.py": "8c000daa9536775dc5ebf4ce7259a82c44c621a55d914f9822be43a99918a4a2",
+    "ragbot/rag/qa/chain.py": "d0b2aa3eef7de45223aa34f49d465bc318045fdb6d1ecb313bd2418390ad92dd",
+    "ragbot/rag/qa/prompting.py": "812ef127eed9ac335f9708e3026310dc506d177ab381f90a04cd7b6d238218e6",
+    "scripts/verification/phase7/verify_real_model_http.py": "5cbb6c44899e571925a2a5392c93aec47e3c0256126fe27bed9445d1be68428a",
+    "tests/security/test_local_model_configuration.py": "ba491c1de1abbd0b0f9fb5e4463a4bbd786a99b4eaea2dfc788410082b3bf924"
+  }
+}

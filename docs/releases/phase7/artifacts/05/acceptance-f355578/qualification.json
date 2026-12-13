@@ -1,0 +1,296 @@
+{
+  "status": "PASSED",
+  "recorded_at_utc": "2026-12-13T08:52:58.388772+00:00",
+  "qualified_head": "f355578389b388c7fd61bf86de05a9b264c05a3a",
+  "ci_checkout_merge_sha": "39bcee397f4e5e7d32b9a90d794346beb20e6f9c",
+  "merged_main_sha": "34b735b525137fbd7563fab4cce13d82c0e22705",
+  "identical_tree": "dc9e34bd9ddd61fc13ac3b5cc0fd52e8022e3e91",
+  "pr": 25,
+  "run_ids": {
+    "cumulative": 49085449626,
+    "package": 49085449651,
+    "authority": 49085446434,
+    "contract": 49085446440
+  },
+  "cumulative_jobs": {
+    "passed": 21,
+    "failed": 0
+  },
+  "reports": {
+    "container.json": {
+      "status": "pass",
+      "summary": "built in 140 s; alive after 12 s; readiness HTTP 503 (unhealthy); Docker liveness healthy; requests without credentials: HTTP 401, 401; runtime UID 10001"
+    },
+    "dependency-audit.json": {
+      "status": "pass",
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "secret-scan.json": {
+      "status": "pass"
+    },
+    "optional-extra-dev.json": {
+      "status": "pass",
+      "summary": "175 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "optional-extra-docs.json": {
+      "status": "pass",
+      "summary": "165 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "optional-extra-full.json": {
+      "status": "pass",
+      "summary": "157 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "optional-extra-hf.json": {
+      "status": "pass",
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "optional-extra-ml.json": {
+      "status": "pass",
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "optional-extra-ocr.json": {
+      "status": "pass",
+      "summary": "172 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "optional-extra-offline.json": {
+      "status": "pass",
+      "summary": "150 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "optional-extra-test.json": {
+      "status": "pass",
+      "summary": "169 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "optional-extra-vectorstores.json": {
+      "status": "pass",
+      "summary": "157 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "postgresql.json": {
+      "status": "pass",
+      "summary": "Alembic head plus real PostgreSQL RLS/auth verification passed"
+    },
+    "release-toolchain-audit.json": {
+      "status": "pass",
+      "summary": "50 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories",
+      "counts": {
+        "CRITICAL": 0,
+        "HIGH": 0,
+        "LOW": 0,
+        "MODERATE": 0,
+        "UNKNOWN": 0
+      }
+    },
+    "security-py3.11.json": {
+      "status": "pass",
+      "summary": "584 passed, 0 failed, 0 errors, 0 skipped",
+      "counts": {
+        "collected": 584,
+        "error": 0,
+        "failed": 0,
+        "passed": 584,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    "security-py3.12.json": {
+      "status": "pass",
+      "summary": "584 passed, 0 failed, 0 errors, 0 skipped",
+      "counts": {
+        "collected": 584,
+        "error": 0,
+        "failed": 0,
+        "passed": 584,
+        "skipped": 0,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    "static-bandit.json": {
+      "status": "pass",
+      "summary": "94 findings: 0 high, 0 medium, 94 low severity"
+    },
+    "static-mypy.json": {
+      "status": "pass",
+      "summary": "0 errors in 0 files"
+    },
+    "static-ruff.json": {
+      "status": "pass",
+      "summary": "0 findings in 0 files"
+    },
+    "rag-eval-py3.11.json": {
+      "status": "passed"
+    },
+    "tests-py3.11.json": {
+      "status": "pass",
+      "summary": "1587 passed, 0 failed, 0 errors, 36 skipped",
+      "counts": {
+        "collected": 1623,
+        "error": 0,
+        "failed": 0,
+        "passed": 1587,
+        "skipped": 36,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    "rag-eval-py3.12.json": {
+      "status": "passed"
+    },
+    "tests-py3.12.json": {
+      "status": "pass",
+      "summary": "1587 passed, 0 failed, 0 errors, 36 skipped",
+      "counts": {
+        "collected": 1623,
+        "error": 0,
+        "failed": 0,
+        "passed": 1587,
+        "skipped": 36,
+        "xfailed": 0,
+        "xpassed": 0
+      }
+    },
+    "postgres-authority.json": {
+      "status": "pass",
+      "counts": null,
+      "postgres": "17.12"
+    },
+    "postgres-regression.json": {
+      "status": "pass",
+      "counts": {
+        "tests": 23,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      },
+      "postgres": null
+    },
+    "package-release-sbom-build-audit.json": {
+      "status": "pass",
+      "summary": "50 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories"
+    },
+    "package-runtime-evidence-3.11-sdist-runtime-audit.json": {
+      "status": "pass",
+      "summary": "151 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories"
+    },
+    "package-runtime-evidence-3.11-wheel-runtime-audit.json": {
+      "status": "pass",
+      "summary": "151 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories"
+    },
+    "package-runtime-evidence-3.12-sdist-runtime-audit.json": {
+      "status": "pass",
+      "summary": "151 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories"
+    },
+    "package-runtime-evidence-3.12-wheel-runtime-audit.json": {
+      "status": "pass",
+      "summary": "151 packages audited: 0 blocking, 0 accepted, 0 non-blocking advisories"
+    }
+  },
+  "redis7_success_log_lines": {
+    "full_and_security_both_python_lanes": 76
+  },
+  "real_postgres_test_pass_lines": 23,
+  "hashes": {
+    "container.json": "4189ea9b1244b8a68aa1d8e18c90f2e89cb7840b5f04ed06454ef7c804327d30",
+    "dependency-audit.json": "96c2e41adbc7c12955baa57da111e764ed2f6b050ecb24cdf1b0e8dea712691a",
+    "secret-scan.json": "107892623b8f5ab6dfe20a28908d31643d93019f3763752cb4bbbb91e5ecb3ea",
+    "optional-extra-dev.json": "da80c731fb373e23f6df920a032f4a890f5eef19279eed147146c12750744853",
+    "optional-extra-docs.json": "83480ff9cf5cab9e9d61cfbc700930435011733fb443fe3a46dc6c14d28814ea",
+    "optional-extra-full.json": "8c0a25f4ad48992deba7f282bbdc0bdbf8ea87294b32e3a36a7d94eb372c97d8",
+    "optional-extra-hf.json": "dcab1bbf3961779a251b8e09a6d3e2983a2a570c982fc4280686cc17e1ee2eb2",
+    "optional-extra-ml.json": "de4ea2d24cabd7280a235db0a25f9bbbd0f589c382c73c7bc809e4a28f715f5e",
+    "optional-extra-ocr.json": "543a1c22b4a44d51a37260c71525ebba34755272f30beeafe2d4d797423f3708",
+    "optional-extra-offline.json": "9c8bb64b8fce31fb0b61d0c378f60b56604a7d9c7d9f761ffb314a4d88c57ff9",
+    "optional-extra-test.json": "e2ddd1f26b444d70775c2ec5cc6ea07255c07550134004a14007feb512f329d3",
+    "optional-extra-vectorstores.json": "e1468449606799a20910efb2056f1c801e4f2cf70d1a24956deaa41241ed1b3f",
+    "postgresql.json": "63863e78e80f60e2840dfa0ac28d261333716ac0bedcb2eb038050154b0c4a46",
+    "release-toolchain-audit.json": "b7c3e05488aa8e42aeed6f9f747b5822065cfdaee9737ac553fa1d9b76b0dd5b",
+    "security-py3.11.json": "c91c0f5187e7506b63a3941fcfad39bf2a0704467f59be52b3eb269bf409c9d7",
+    "security-py3.12.json": "8474ae6494d87eed04f07e499be45e8f9d0fe56f9eb701f2e885f0028a74d3e6",
+    "static-bandit.json": "5311b1bab1917aba3bb06c869a1667aa2e6e61a3932eac7d8077b878e84c868a",
+    "static-mypy.json": "cd0de862d283f8f76bff443367fa5dfe5c041d056dc8562006bf4b2662ad3a74",
+    "static-ruff.json": "3d004affc7004d2bb53ac8318e310383d297a8084ed9d917be4b4aa3234321c7",
+    "rag-eval-py3.11.json": "1502de34d158c0448d860345f242a89cb2bbd226b62d5d404c859bcd7868cac4",
+    "tests-py3.11.json": "fb86608ba8804d2a380639fe63f2a87a6098473879df69246b62768358b2a30d",
+    "rag-eval-py3.12.json": "20ad4a918349d447ab85897ef1bb02f1ccd3a833c6ad50654a3ae3e674eb1988",
+    "tests-py3.12.json": "ecde47c8cf73895257567d03a8fb276067a2ac69da50ea092ac1bb7bef64a828",
+    "postgres-authority.json": "258b15549cfb0311bbac71070ba37ea36777a7be846e181439a7a86e8cce3cb6",
+    "postgres-regression.json": "a8bbebece4901604478c80d9ee3e3666b87a7aa5a75fd9005a20c194edd6bfb3",
+    "openapi-diff.json": "73756eb05b39ad85a0b3e0761987f4c20ade113d02bd1591a19c42e59dc85239",
+    "package-release-sbom-build-audit.json": "a05a15da3fac9d529c5f61cd3272613e801922e9a2ec48e285309e75e624eb67",
+    "package-runtime-evidence-3.11-sdist-runtime-audit.json": "1464cfcccbbcb003a316efbc6d39b2bdfad5bdd0b447ee8a8bfe24b99b6b9a65",
+    "package-runtime-evidence-3.11-wheel-runtime-audit.json": "1464cfcccbbcb003a316efbc6d39b2bdfad5bdd0b447ee8a8bfe24b99b6b9a65",
+    "package-runtime-evidence-3.12-sdist-runtime-audit.json": "4505345d6f3070fa3bbf3dd5b912c6993538b67472bb8e87b65091002a623b66",
+    "package-runtime-evidence-3.12-wheel-runtime-audit.json": "4505345d6f3070fa3bbf3dd5b912c6993538b67472bb8e87b65091002a623b66"
+  },
+  "scope": "Stage05 gate only; Qdrant experimental; 36 baseline full-suite skips accounted in skip register (provider-quality case remains Stage06). No research adoption or stable release."
+}

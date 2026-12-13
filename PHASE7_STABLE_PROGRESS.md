@@ -1,5 +1,9 @@
 # Phase 7 stable progress
 
+**Current: G00-G05 PASSED; Stage06 ACTIVE, P7-06-01 FIXED_VERIFIED, P7-06-02 IN_PROGRESS. 31/58 terminal (53.45%).** Main CI 49089444015 21/21. Real model HTTP nominal smoke pass, 2 tenant ingests/queries, actual E5 and Qwen CPU BF16; corrected ST model mapping and HF safe/native chat roles. Flat prompt 0/2 facts, chat template 2/2 exposed smoke, not frozen quality acceptance. 83 focused tests, manifest 587. [Checkpoint](docs/releases/phase7/REAL_MODEL_AND_RESEARCH.md).
+
+**Current: G00-G05 PASSED; Stage06 ACTIVE, P7-06-01 IN_PROGRESS. 30/58 tasks terminal (51.72%).** PR25 merged at 34b735b; exact tree cumulative 21/21, full 1587 pass/36 skips and security 584 pass/0 skips per Python. [G05 qualification](docs/releases/phase7/artifacts/05/acceptance-f355578/qualification.json).
+
 **Current: all five Stage 05 tasks locally FIXED_VERIFIED (30/58 terminal, 51.72%); G05 cumulative verification pending.** Local security 583 passed, one Windows symlink permission skip; 584 manifest nodes, zero removed. PostgreSQL/FAISS/Qdrant/Redis local tests and 130 actual HTTP requests with zero observed leak. [Matrix](docs/releases/phase7/API_AND_SECURITY_MATRIX.md). No Stage 06 before G05.
 
 **Current: G00-G04 PASSED; Stage 05 ACTIVE; P7-05-01/02 FIXED_VERIFIED, P7-05-03 IN_PROGRESS (27/58 terminal, 46.55%).** Local PostgreSQL 17.5: 28 auth cases, 23 real tests, 11 outage/recovery cases, 127 targeted unit/security tests. Fixed DB readiness and authority 503. [Evidence](docs/releases/phase7/artifacts/05/postgres-local-acceptance.json). Local-first, cumulative G05 CI pending.

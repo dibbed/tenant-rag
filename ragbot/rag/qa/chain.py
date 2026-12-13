@@ -144,7 +144,7 @@ class QAChain:
                     task="text-generation",
                     model=model_id,
                     device_map=device,
-                    trust_remote_code=True,
+                    trust_remote_code=False,
                 )
 
                 logger.info("HuggingFace pipeline initialized successfully")
@@ -658,9 +658,21 @@ class QAChain:
 
             def _run() -> str:
                 try:
-                    # Generate with proper parameters
+                    # Instruction-tuned local models need their native chat
+                    # template, not a flattened continuation of the documents.
+                    # Non-chat models retain the legacy plain-prompt path.
+                    messages = kwargs.get("prompt_messages")
+                    tokenizer = pipe.tokenizer
+                    rendered = prompt
+                    tokenization_options: dict[str, Any] = {}
+                    if messages and getattr(tokenizer, "chat_template", None):
+                        rendered = tokenizer.apply_chat_template(
+                            messages, tokenize=False, add_generation_prompt=True
+                        )
+                        tokenization_options["add_special_tokens"] = False
                     out = pipe(
-                        prompt,
+                        rendered,
+                        **tokenization_options,
                         max_new_tokens=max_new_tokens,
                         do_sample=bool(temperature and temperature > 0),
                         temperature=max(0.1, float(temperature))

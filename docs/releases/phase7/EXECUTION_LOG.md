@@ -108,3 +108,7 @@
 - 2026-12-13T07:41:19.143834+00:00: P7-05-03 local: 51 Redis5/FAISS tests pass; 77 backend/mutation pass, 1 Windows symlink skip; pinned Qdrant 1.19.2 actual network matrix 3 pass, Chroma excluded. Task remains IN_PROGRESS for remaining scope. No new CI, no owner service access.
 
 - 2026-12-13T08:07:58.018484+00:00: P7-05-03/04/05 task-level acceptance complete, 30/58 terminal. Qdrant restart, archive and liveness/plugin fixes, 130 actual mixed HTTP requests, full local security 583 pass/1 Windows symlink skip, static pass. G05 remains ACTIVE for exact cumulative existing pipeline.
+
+- 2026-12-13T08:52:58.388772+00:00: G05 PASSED; PR25 merged at 34b735b525137fbd7563fab4cce13d82c0e22705; checked tree identical; 21/21, 1587 full and 584 security per Python, real PG/Redis7. Stage06 active P7-06-01.
+
+- 2026-12-13T09:02:48.525392+00:00: P7-06-01 nominal real-model environment FIXED_VERIFIED; main G05 confirmation 21/21; 3 red/83 green; real-model HTTP both tenants with PG/FAISS, liveness/readiness 200. Missing tokenizer failure and flat prompt 0/2 retained; native chat template 2/2 on exposed smoke. P7-06-02 active. G06 not passed.

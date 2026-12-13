@@ -952,3 +952,7 @@ Exact source cc823f348ff36fea8a0f3bd2fdc1f32d2924812a; [CI run](https://github.c
 - [local-concurrent-http-acceptance.json](artifacts/05/local-concurrent-http-acceptance.json) SHA-256 `3bc95b9cd01f67503eb75485e2d4cf2d3d181d4a824ac53d8cab9f5019c25ce8`
 
 - [g05-local-qualification.json](artifacts/05/g05-local-qualification.json) SHA-256 `091c69a5b5363415688d6379571bd8d64870a54113bb0308a27ef5b66107ae76`
+
+- [G05 final exact-tree qualification](artifacts/05/acceptance-f355578/qualification.json) SHA-256 `5f320bfdd65ae8891ae1cca1296f6fa7a0d193345a6b1575219970cd76236c64`
+
+- [Stage06 nominal model environment](artifacts/06/model-http-initial/qualification.json) SHA-256 `68a4fc29fcbacec2c01ab916a6fd548e7b329d9927c9143b406fdac42322ad26`

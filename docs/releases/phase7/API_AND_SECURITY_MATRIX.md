@@ -1,6 +1,6 @@
 # Stage 05 API and security matrix
 
-Status: task-level acceptance complete; G05 remains ACTIVE pending exact candidate cumulative CI. Version 2.0.0b2. Narrow stable target: authenticated single-owner Linux CPU PostgreSQL/FAISS, Redis optional. No real-model or distributed-writer claim.
+Status: G05 PASSED. Exact candidate f355578 qualified on 21/21 existing cumulative jobs, then PR25 merged at 34b735b; identical Git tree. Version 2.0.0b2. Narrow stable target: authenticated single-owner Linux CPU PostgreSQL/FAISS, Redis optional. No real-model or distributed-writer claim.
 
 | Boundary | Actual evidence | Decision |
 |---|---|---|
@@ -12,7 +12,7 @@ Status: task-level acceptance complete; G05 remains ACTIVE pending exact candida
 | Chroma | Runtime/install exclusions and refusal tests; historical skips retained | Excluded |
 | Edge/ingest | 222 focused tests; proxy, CORS, size, multipart cleanup, local SSRF fixtures; ZIP metadata cap/reject, liveness exemption; plugin disabled enforcement | No untrusted plugin sandbox claim; OCR experimental; parser deadlines cooperative |
 | Concurrent HTTP | 65 requests per mode, actual loopback TCP, real PostgreSQL auth/FAISS, deterministic generator/embedder; measured 1/4/8/16 HTTP in-flight, max 4 generators, 2 per tenant | 130 responses, 714 logs inspected, zero observed foreign context/response/citation/log disclosure; overload, revocation, mutation and rate limits fail closed |
-| Security suite | 584 manifest nodes, +12 / 0 removed from G04; Windows 583 passed, 1 symlink permission skip; Ruff/MyPy/Bandit blocking pass | Cumulative Linux required: zero failures/skips in security lanes; all required service checks |
+| Security suite | 584 manifest nodes, +12 / 0 removed from G04; Windows 583 passed, 1 symlink permission skip; Ruff/MyPy/Bandit blocking pass | Cumulative Linux passed: 584/584 security per Python; 1587 full pass, 36 baseline conditional skips per Python; required PG/Redis7 checks pass. |
 
 ## Evidence
 
@@ -24,4 +24,4 @@ Status: task-level acceptance complete; G05 remains ACTIVE pending exact candida
 - [Local qualification](artifacts/05/g05-local-qualification.json)
 - [Skip register](SKIP_REGISTER.md)
 
-No original PostgreSQL/Redis data, credentials, or user document content used. Temporary services stopped. Network Qdrant verification does not promote it to the reference profile. Synthetic generator validates isolation rather than model quality; prompt filtering is not absolute defense. Actual unsupported paths remain excluded. Full G05 CI and main integration are not replaced by the local evidence.
+No original PostgreSQL/Redis data, credentials, or user document content used. Temporary services stopped. Network Qdrant verification does not promote it to the reference profile. Synthetic generator validates isolation rather than model quality; prompt filtering is not absolute defense. Actual unsupported paths remain excluded. Full G05 CI and exact-tree main integration verified. See [final qualification](artifacts/05/acceptance-f355578/qualification.json).

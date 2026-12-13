@@ -1,0 +1,81 @@
+{
+  "authorized_reset_targets": 2,
+  "forced_rls_tables": 7,
+  "http_cases": {
+    "admin_default": 200,
+    "admin_foreign": 403,
+    "admin_foreign_reset": 403,
+    "admin_own_reset": 200,
+    "admin_unknown": 403,
+    "concurrent_other_0": 200,
+    "concurrent_other_1": 200,
+    "concurrent_other_2": 200,
+    "concurrent_other_3": 200,
+    "concurrent_revoked_0": 401,
+    "concurrent_revoked_1": 401,
+    "concurrent_revoked_2": 401,
+    "concurrent_revoked_3": 401,
+    "concurrent_revoked_4": 401,
+    "concurrent_revoked_5": 401,
+    "concurrent_revoked_6": 401,
+    "concurrent_revoked_7": 401,
+    "downgraded_reset": 403,
+    "downgraded_session": 401,
+    "expired": 401,
+    "invalid": 401,
+    "manager_reset": 403,
+    "missing": 401,
+    "revoked": 401,
+    "session_foreign": 403,
+    "session_own": 200,
+    "system_foreign_reset": 200,
+    "warm_revoked": 401
+  },
+  "key_listing_redacted": true,
+  "narrow_definers": 5,
+  "postgres": "17.12",
+  "roles": [
+    {
+      "rolbypassrls": false,
+      "rolcanlogin": false,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolname": "authority_owner",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolname": "authority_migrator",
+      "rolsuper": false
+    },
+    {
+      "rolbypassrls": false,
+      "rolcanlogin": true,
+      "rolcreatedb": false,
+      "rolcreaterole": false,
+      "rolname": "authority_app",
+      "rolsuper": false
+    }
+  ],
+  "row_visibility": {
+    "foreign_delete": 0,
+    "foreign_insert_denied": true,
+    "foreign_update": 0,
+    "forged_admin": 0,
+    "owner_role_denied": true,
+    "pooled_context_after_rollback": "default deny",
+    "unscoped": 0
+  },
+  "schema_revision": "phase5_0005",
+  "scope": "actual PostgreSQL app login and RLS; real auth; instrumented HTTP service boundary",
+  "source_sha": "f355578389b388c7fd61bf86de05a9b264c05a3a",
+  "status": "pass",
+  "transaction_context": {
+    "cancelled_transaction": "default deny",
+    "savepoint_rollback": "restored outer tenant"
+  },
+  "using_with_check_policies": 7
+}

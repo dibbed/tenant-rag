@@ -268,7 +268,8 @@ class IntegrationService:
                 )
             elif provider == "sentence_transformers":
                 self.components["embedder"] = STEmbedder(
-                    **self.settings.embedding.__dict__
+                    model_name=self.settings.embedding.model,
+                    **self.settings.embedding.__dict__,
                 )
             else:
                 # Default to OpenAI
