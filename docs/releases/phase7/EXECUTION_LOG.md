@@ -96,3 +96,5 @@
 - 2026-12-12T22:20:47.184681+00:00: Exact-main CI 49030622659 success 21/21; open Stage 05 and P7-05-01 only. Historical wheel digest preflight passed after two truncated download attempts. Two red docs regressions, six focused green tests; independent package CI pending. No product code or owner service changes.
 
 - 2026-12-12T22:21:47.641129+00:00: Committed/pushed P7-05-01 partial checkpoint ea9d37f; independent installed API/CLI contract workflow 49033775684 observed in progress. Full Ruff, YAML and Bash syntax and staged evidence digest checks passed. No promotion or merge. This follow-up is evidence-only.
+
+- 2026-12-13T07:10:04.350863+00:00: P7-05-01 FIXED_VERIFIED after exact installed contract run 49033775684 (18/18 CLI help), actual artifact review, 102 local targeted tests, 11 examples and 7 imports. Initial isolated fixture/model cache and socketpair harness failures corrected without changing original test. Full G05 cumulative gate remains open; P7-05-02 eligible.

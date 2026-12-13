@@ -141,9 +141,10 @@ Uploads and processes a local document file using `multipart/form-data`.
 - **Allowed Formats**: `pdf`, `docx`, `txt`, `html`, `md`, `pptx`, `xlsx`, `png`, `jpg`, `jpeg`, `tiff`, `bmp`.
 - **Max File Size**: 50 MB (configurable via `SECURITY_MAX_FILE_SIZE_MB`).
 
-**Example `curl` Request:**
+**Example `curl` Request (set TENANTRAG_API_KEY to an authorized key first):**
 ```bash
 curl -X POST "http://localhost:8000/api/v1/documents/upload" \
+  -H "X-API-Key: ${TENANTRAG_API_KEY}" \
   -F "file=@/path/to/report.pdf"
 ```
 

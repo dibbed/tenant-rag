@@ -3138,7 +3138,7 @@
       "tasks": [
         {
           "id": "P7-05-01",
-          "status": "IN_PROGRESS",
+          "status": "FIXED_VERIFIED",
           "description": "Freeze and compare API/CLI contracts",
           "scope": "Freeze and compare API/CLI contracts",
           "files_read": [
@@ -3160,23 +3160,27 @@
             "scripts/verification/phase7/compare_api_cli_contract.py",
             "scripts/verification/phase7/phase7_contract.sh",
             ".github/workflows/phase7-contract.yml",
-            "docs/releases/phase7/API_COMPATIBILITY_CHECKPOINT.md"
+            "docs/releases/phase7/API_COMPATIBILITY_CHECKPOINT.md",
+            "tests/integration/test_phase7_mutation_fence.py"
           ],
           "red_evidence": "artifacts/05/contract-preflight-8611a5f/qualification.json#red",
-          "green_evidence": "artifacts/05/contract-preflight-8611a5f/qualification.json#green",
+          "green_evidence": "artifacts/05/contract-acceptance-ea9d37f/qualification.json",
           "commands": [],
           "assertions": [
             "G04 exact-main CI 21/21 successful.",
             "Verified historical wheel sizes and SHA-256 digests; three actual factories produced OpenAPI, no shared path/schema changes, additive GET /health/live.",
             "Six CLI aliases retained; common parser commands and options unchanged in shared dependency preflight.",
-            "Two intended red failures, six focused tests green, Ruff green."
+            "Two intended red failures, six focused tests green, Ruff green.",
+            "Independent installed qualification exact ea9d37f success: actual 18 CLI help runs, all shared OpenAPI and CLI parser contracts preserved; only additive liveness and research commands.",
+            "102 targeted tests pass after correcting isolated model cache/config and socketpair guard; actual RAGService + SemanticCache HTTP hit/miss, empty-context and malformed JSON evidence.",
+            "Nine API and two README JSON examples; seven documented imports validated. Explicit 1-to-2 compatibility table recorded."
           ],
           "limitations": [
-            "Historical wheel bytes verified against pinned PyPI SHA-256; source extracted in separate temporary directories but shared dependency interpreter; independent install and actual alias help pending.",
-            "Initial PyPI downloads truncated twice; bounded curl retry and exact digest/size checks succeeded.",
-            "Synthetic cache metadata/response serialization checks do not prove actual cache behavior or model quality.",
-            "OpenAPI omits some runtime status/auth alternatives. /health/live is currently rate limited; defer policy review to P7-05-04.",
-            "No full new-head CI, no task completion, no production changes."
+            "No SDK contract; seven documented imports and eleven JSON examples validated, not all experimental features exercised.",
+            "HTTP cache test uses actual service and local cache/persisted FAISS fixtures, deterministic generator and mocked auth/accounting/retrieval boundary. No claim of real model abstention accuracy, Redis or real PostgreSQL in this task.",
+            "OpenAPI does not declare every runtime status or credential alternative; no accidental schema drift or new HTTP routes beyond liveness. /health/live rate-limit review deferred to P7-05-04.",
+            "Full cumulative two-Python pipeline is required at G05, not replaced by this targeted task evidence.",
+            "Initial 101/102 failure and guard reproduction failure recorded; fixed harness only, all 102 pass without weakening tests."
           ],
           "commit_sha": "ea9d37f21596ed578f10e09e6fc517c43819b59a",
           "ci_run_ids": [
@@ -3192,9 +3196,18 @@
             "artifacts/05/contract-preflight-8611a5f/openapi-candidate.json",
             "artifacts/05/contract-preflight-8611a5f/openapi-diff.json",
             "artifacts/05/contract-preflight-8611a5f/qualification.json",
-            "API_COMPATIBILITY_CHECKPOINT.md"
+            "API_COMPATIBILITY_CHECKPOINT.md",
+            "artifacts/05/contract-acceptance-ea9d37f/contract-1.0.0.json",
+            "artifacts/05/contract-acceptance-ea9d37f/contract-2.0.0b1.json",
+            "artifacts/05/contract-acceptance-ea9d37f/contract-candidate.json",
+            "artifacts/05/contract-acceptance-ea9d37f/examples.json",
+            "artifacts/05/contract-acceptance-ea9d37f/openapi-1.0.0.json",
+            "artifacts/05/contract-acceptance-ea9d37f/openapi-2.0.0b1.json",
+            "artifacts/05/contract-acceptance-ea9d37f/openapi-candidate.json",
+            "artifacts/05/contract-acceptance-ea9d37f/openapi-diff.json",
+            "artifacts/05/contract-acceptance-ea9d37f/qualification.json"
           ],
-          "next_action": "Review exact candidate ea9d37f independent installed contract CI run 49033775684; no completion claim until results and artifact review. Then finish any remaining API/CLI compatibility checks.",
+          "next_action": "Closed at task-specific acceptance; cumulative full CI and actual auth/service security remain G05 requirements.",
           "depends_on": "G04"
         },
         {
@@ -3274,13 +3287,15 @@
         "G05"
       ],
       "evidence_refs": [
-        "artifacts/05/contract-preflight-8611a5f/qualification.json"
+        "artifacts/05/contract-preflight-8611a5f/qualification.json",
+        "artifacts/05/contract-acceptance-ea9d37f/qualification.json"
       ],
       "started_at_utc": "2026-12-12T22:16:34.550958+00:00",
       "finished_at_utc": null,
       "blockers": [],
       "decision_record": [
-        "Open G05 after exact-main run 49030622659 success (21/21); only P7-05-01 active. Preserve prior schema and document runtime changes, no feature expansion."
+        "Open G05 after exact-main run 49030622659 success (21/21); only P7-05-01 active. Preserve prior schema and document runtime changes, no feature expansion.",
+        "P7-05-01 task-specific acceptance passed; G05 cumulative full CI remains mandatory at stage exit, not duplicated as an entry barrier for P7-05-02. Product source unchanged; new tests/documentation only."
       ]
     },
     {

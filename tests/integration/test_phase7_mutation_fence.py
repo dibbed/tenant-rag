@@ -1123,3 +1123,63 @@ async def test_reset_reports_incomplete_cache_invalidation(monkeypatch, tenant):
     response = await documents.reset_store(service, integration, tenant, None)
     assert response.success is True
     assert response.cache_cleared is False
+
+@pytest.mark.asyncio
+async def test_http_cache_and_empty_context_response_contract(service_fixture, monkeypatch):
+    """Actual service/cache and persisted fixtures; deterministic generator, no live auth."""
+    service, cache = await _prepare_cache_contract(service_fixture, monkeypatch)
+    app = FastAPI()
+    app.include_router(query_router)
+    app.dependency_overrides[get_rag_service_dep] = lambda: service
+    app.dependency_overrides[get_integration_service_dep] = lambda: SimpleNamespace(
+        track_user_action=AsyncMock()
+    )
+    app.dependency_overrides[get_tenant_context] = lambda: "alpha"
+    try:
+        async with httpx.AsyncClient(
+            transport=httpx.ASGITransport(app=app), base_url="http://test"
+        ) as client:
+            payload = {"question": "fixture", "language": "en", "top_k": 1}
+            first = await client.post("/api/v1/query", json=payload)
+            second = await client.post("/api/v1/query", json=payload)
+            assert first.status_code == second.status_code == 200
+            miss, hit = first.json(), second.json()
+            assert first.headers["content-type"].startswith("application/json")
+            assert service._generate_answer.await_count == 1
+            assert hit["metadata"]["cached"] is True
+            assert not miss["metadata"].get("cached", False)
+            for key in ("answer", "sources", "retrieved_chunks", "confidence_score", "language"):
+                assert hit[key] == miss[key]
+            for key in ("citations", "references", "tenant_id"):
+                assert hit["metadata"][key] == miss["metadata"][key]
+            assert hit["sources"] == ["fixture.pdf"]
+            assert hit["metadata"]["citations"][0]["document_id"]
+            assert hit["metadata"]["references"] == ["fixture.pdf (page 2)"]
+
+            service._tenant_retrievers["alpha"].retrieve.return_value = []
+            service._generate_answer.return_value = "Insufficient context"
+            empty = await client.post(
+                "/api/v1/query",
+                json={"question": "Unrelated synthetic question", "language": "fa", "top_k": 1},
+            )
+            assert empty.status_code == 200
+            body = empty.json()
+            assert body["answer"] == "Insufficient context"
+            assert body["sources"] == body["retrieved_chunks"] == []
+            assert body["metadata"]["citations"] == body["metadata"]["references"] == []
+            assert body["confidence_score"] == 0.0
+            assert body["language"] == "fa"
+            assert service._generate_answer.await_args.args[0] == []
+            assert service._generate_answer.await_count == 2
+
+            invalid = await client.post(
+                "/api/v1/query", content=b'{"question":', headers={"Content-Type": "application/json"}
+            )
+            assert invalid.status_code == 422
+            assert isinstance(invalid.json()["detail"], list)
+            assert service._generate_answer.await_count == 2
+    finally:
+        if cache._cleanup_task is not None:
+            cache._cleanup_task.cancel()
+            with contextlib.suppress(asyncio.CancelledError):
+                await cache._cleanup_task
