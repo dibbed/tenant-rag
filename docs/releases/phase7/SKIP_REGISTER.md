@@ -1,6 +1,6 @@
 # Baseline skip register
 
-36 distinct node IDs, 72 Python-specific observations. The 23 PostgreSQL node IDs passed the dedicated exact-source job; 11 Chroma IDs are approved exclusions under G01 D-BACKEND with historical tests retained and runtime exclusion verified. Network Qdrant and provider remain pending. Baseline reasons retained. [JSON](skip_register.json).
+36 distinct node IDs, 72 Python-specific observations. The 23 PostgreSQL node IDs passed the dedicated exact-source job; 11 Chroma IDs are approved exclusions under G01 D-BACKEND with historical tests retained and runtime exclusion verified. Network Qdrant passed the actual local Python 3.12.8 / WSL 1.19.2 matrix and remains experimental/non-reference; the provider remains pending Stage 06. Baseline reasons retained. [JSON](skip_register.json).
 
 | Node ID | Python | Reason | Resolution | Owner stage |
 |---|---|---|---|---|
@@ -8,7 +8,7 @@
 | `tests/e2e/test_vector_store_e2e_comprehensive.py::TestErrorHandlingE2E::test_search_failure_recovery` | 3.11.18 | Skipped: chromadb is optional (vectorstores extra) and not installed | EXCLUDED_WITH_ENFORCEMENT | 02/05 |
 | `tests/e2e/test_vector_store_e2e_comprehensive.py::TestPerformanceE2E::test_concurrent_operations_performance` | 3.11.18 | Skipped: chromadb is optional (vectorstores extra) and not installed | EXCLUDED_WITH_ENFORCEMENT | 02/05 |
 | `tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]` | 3.11.18 | Skipped: could not import 'chromadb': No module named 'chromadb' | EXCLUDED_WITH_ENFORCEMENT | 02/05 |
-| `tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]` | 3.11.18 | Skipped: TEST_QDRANT_URL required for disposable server test | PENDING | 05 |
+| `tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]` | 3.11.18 | Skipped: TEST_QDRANT_URL required for disposable server test | EXECUTED_LOCAL_MATRIX | 05 |
 | `tests/integration/test_migrate_faiss_to_chroma.py::test_migrate_faiss_to_chroma` | 3.11.18 | Skipped: chromadb not installed | EXCLUDED_WITH_ENFORCEMENT | 02/05 |
 | `tests/integration/test_phase4_quality_integration.py::TestPhase4QualityIntegration::test_qa_chain_quality_metrics_integration` | 3.11.18 | Skipped: Requires OpenAI API key | PENDING | 06 |
 | `tests/integration/test_vector_store_integrations.py::test_chroma_store_ingest_and_search` | 3.11.18 | Skipped: chromadb not installed | EXCLUDED_WITH_ENFORCEMENT | 02/05 |
@@ -44,7 +44,7 @@
 | `tests/e2e/test_vector_store_e2e_comprehensive.py::TestErrorHandlingE2E::test_search_failure_recovery` | 3.12.16 | Skipped: chromadb is optional (vectorstores extra) and not installed | EXCLUDED_WITH_ENFORCEMENT | 02/05 |
 | `tests/e2e/test_vector_store_e2e_comprehensive.py::TestPerformanceE2E::test_concurrent_operations_performance` | 3.12.16 | Skipped: chromadb is optional (vectorstores extra) and not installed | EXCLUDED_WITH_ENFORCEMENT | 02/05 |
 | `tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[chromadb-chromadb]` | 3.12.16 | Skipped: could not import 'chromadb': No module named 'chromadb' | EXCLUDED_WITH_ENFORCEMENT | 02/05 |
-| `tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]` | 3.12.16 | Skipped: TEST_QDRANT_URL required for disposable server test | PENDING | 05 |
+| `tests/integration/test_live_tenant_backend_matrix.py::test_tenant_backend_same_ids_concurrent_search_delete_and_reset[qdrant_server-qdrant_client]` | 3.12.16 | Skipped: TEST_QDRANT_URL required for disposable server test | EXECUTED_LOCAL_MATRIX | 05 |
 | `tests/integration/test_migrate_faiss_to_chroma.py::test_migrate_faiss_to_chroma` | 3.12.16 | Skipped: chromadb not installed | EXCLUDED_WITH_ENFORCEMENT | 02/05 |
 | `tests/integration/test_phase4_quality_integration.py::TestPhase4QualityIntegration::test_qa_chain_quality_metrics_integration` | 3.12.16 | Skipped: Requires OpenAI API key | PENDING | 06 |
 | `tests/integration/test_vector_store_integrations.py::test_chroma_store_ingest_and_search` | 3.12.16 | Skipped: chromadb not installed | EXCLUDED_WITH_ENFORCEMENT | 02/05 |

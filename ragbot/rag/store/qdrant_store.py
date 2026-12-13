@@ -329,7 +329,7 @@ class QdrantVectorStore(BaseVectorStore):
                 batch_size = len(points)
             for i in range(0, len(points), batch_size):
                 chunk = points[i : i + batch_size]
-                self.client.upsert(collection_name=self.collection_name, points=chunk)
+                self.client.upsert(collection_name=self.collection_name, points=chunk, wait=True)
 
         await self._to_thread(_upsert)
         duration = time.time() - started
@@ -390,6 +390,7 @@ class QdrantVectorStore(BaseVectorStore):
             self.client.delete(
                 collection_name=self.collection_name,
                 points_selector=[self._to_qdrant_id(i) for i in document_ids],
+                wait=True,
             )
 
         await self._to_thread(_delete)
@@ -583,17 +584,17 @@ class QdrantVectorStore(BaseVectorStore):
 
     async def health_check(self) -> dict[str, Any]:
         try:
-            _ = self.get_document_count()
+            await self._to_thread(self.client.get_collection, self.collection_name)
             return {
                 "status": "healthy",
                 "store_type": "QdrantVectorStore",
                 "test_successful": True,
             }
-        except Exception as e:
+        except Exception:
             return {
                 "status": "unhealthy",
                 "store_type": "QdrantVectorStore",
-                "error": str(e),
+                "error": "Qdrant connectivity check failed",
                 "test_successful": False,
             }
 

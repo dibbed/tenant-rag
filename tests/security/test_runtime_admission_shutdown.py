@@ -540,3 +540,57 @@ async def test_executor_queue_is_bounded_after_caller_cancel():
         if queued is not None:
             await asyncio.gather(queued, return_exceptions=True)
         await processor.shutdown()
+
+@pytest.mark.asyncio
+async def test_multitenant_readiness_requires_database_authority():
+    """A healthy model and vector store do not make a disconnected DB ready."""
+    from ragbot.services.integration_service import IntegrationService
+
+    service = object.__new__(IntegrationService)
+    service._initialized = True
+    service.settings = SimpleNamespace(multi_tenant=SimpleNamespace(enabled=True))
+    service.components = {
+        name: SimpleNamespace(health_check=AsyncMock(return_value={"status": "healthy"}))
+        for name in ("rag_service", "vector_store", "embedder", "qa_chain")
+    }
+    authority = SimpleNamespace(
+        health_check=AsyncMock(return_value={"status": "unhealthy", "error": "PRIVATE-DB-CANARY"})
+    )
+    service.components["rag_service"].tenant_manager = authority
+    result = await service.health_check()
+    assert result["status"] == "unhealthy"
+    assert result["components"]["postgresql"] == {"status": "unhealthy"}
+    assert "PRIVATE-DB-CANARY" not in repr(result)
+    authority.health_check.assert_awaited_once()
+
+    authority.health_check.return_value = {"status": "healthy"}
+    assert (await service.health_check())["status"] == "healthy"
+    service.components["rag_service"].tenant_manager = None
+    assert (await service.health_check())["status"] == "unhealthy"
+
+@pytest.mark.asyncio
+async def test_authentication_authority_failure_returns_503(monkeypatch):
+    import httpx
+
+    from ragbot.api.app import create_app
+    from ragbot.api.dependencies import get_integration_service_dep, get_rag_service_dep
+    from ragbot.configs.settings import settings
+
+    monkeypatch.setattr(settings.multi_tenant, "enabled", True)
+    auth = SimpleNamespace(
+        authenticate_principal=AsyncMock(return_value=(False, None, "Authentication service error"))
+    )
+    service = SimpleNamespace(tenant_auth=auth, query_documents=AsyncMock())
+    app = create_app(lifespan_context=None)
+    app.dependency_overrides[get_rag_service_dep] = lambda: service
+    app.dependency_overrides[get_integration_service_dep] = lambda: SimpleNamespace()
+    async with httpx.AsyncClient(
+        transport=httpx.ASGITransport(app=app), base_url="http://test"
+    ) as client:
+        response = await client.post(
+            "/api/v1/query", json={"question": "Synthetic question"},
+            headers={"Authorization": "Bearer synthetic-session"},
+        )
+    assert response.status_code == 503
+    assert response.json() == {"detail": "Authentication service temporarily unavailable"}
+    service.query_documents.assert_not_awaited()

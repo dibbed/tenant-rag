@@ -1,0 +1,191 @@
+{
+  "artifacts": {
+    "contract-1.0.0.json": "82a066e84be60d31ff6a0ee3370a19f16c8376427ddea99587540319aead00e2",
+    "contract-2.0.0b1.json": "77ddc6401c745b1e0d5f2efc627be9690309377ef0cf67e73f6ddfa94803c5db",
+    "contract-candidate.json": "92287e45eb1cc0fdde5864470a2ed40f07eb15f172789b14fca72ae15662bcdf",
+    "examples.json": "111143b4e7b8fc2f86c3e7e36ce21da50b320c5620c3f8d1e44122bb531ada58",
+    "openapi-1.0.0.json": "bf0e778ee228b55c056bd1cc22b6c44f67867360de808ec6f8ee17a227b1f9ff",
+    "openapi-2.0.0b1.json": "b71fa5fb253730aa9e34f4640552d7a5b32122e28f7aa991b31789f9d7cdc1e7",
+    "openapi-candidate.json": "2650e944dacc043aef394090bdc956ea82597d9ec433a423686a28ea902b8874",
+    "openapi-diff.json": "73756eb05b39ad85a0b3e0761987f4c20ade113d02bd1591a19c42e59dc85239"
+  },
+  "candidate_product_unchanged_from": "8611a5f4228d911603e296240dd7238192e322f1",
+  "help_runs_passed": 18,
+  "installed_contract_ci": {
+    "artifact": "phase7-api-cli-contract",
+    "artifact_download_exit": 0,
+    "completed_at_utc": "2026-12-12T22:22:57Z",
+    "conclusion": "success",
+    "head_sha": "ea9d37f21596ed578f10e09e6fc517c43819b59a",
+    "id": 49033775684,
+    "job_id": 150823674800
+  },
+  "limits": [
+    "No SDK contract; seven documented imports and eleven JSON examples validated, not all experimental features exercised.",
+    "HTTP cache test uses actual service and local cache/persisted FAISS fixtures, deterministic generator and mocked auth/accounting/retrieval boundary. No claim of real model abstention accuracy, Redis or real PostgreSQL in this task.",
+    "OpenAPI does not declare every runtime status or credential alternative; no accidental schema drift or new HTTP routes beyond liveness. /health/live rate-limit review deferred to P7-05-04.",
+    "Full cumulative two-Python pipeline is required at G05, not replaced by this targeted task evidence."
+  ],
+  "local_test_run": {
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 102,
+    "skipped": 0,
+    "tests": [
+      "tests/api",
+      "tests/unit/test_cli.py",
+      "tests/unit/test_cli_tenant_keys.py",
+      "tests/security/test_edge_content_length.py",
+      "tests/security/test_edge_upload_limits.py",
+      "tests/security/test_runtime_admission_shutdown.py::test_query_fault_status_and_canary_sanitization",
+      "tests/integration/test_phase7_mutation_fence.py::test_cache_hit_preserves_response_grounding",
+      "tests/integration/test_phase7_mutation_fence.py::test_http_cache_and_empty_context_response_contract"
+    ],
+    "warnings": 9
+  },
+  "prior_failures": [
+    {
+      "failed": 1,
+      "passed": 101,
+      "reason": "Cold isolated model cache and no synthetic QA credentials caused real text ingest to return 503; no original assertions changed."
+    },
+    {
+      "failed": 1,
+      "reason": "Overbroad local network audit hook blocked Windows asyncio internal socketpair; corrected harness only."
+    }
+  ],
+  "recorded_at_utc": "2026-12-13T07:10:04.350863+00:00",
+  "reproduction": {
+    "configuration": "Temporary source checkout, copied existing MiniLM cache, synthetic model credentials, offline settings, audit hook denies outgoing sockets except Python internal socketpair.",
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 1
+  },
+  "status": "PASS",
+  "task": "P7-05-01",
+  "versions": {
+    "1.0.0": {
+      "entry_points": {
+        "ragbot": "ragbot.main:main",
+        "ragbot-cli": "ragbot.cli:main",
+        "ragbot-migrate": "ragbot.configs.migrate:main",
+        "ragbot-setup": "ragbot.configs.setup:main",
+        "tenant-rag": "ragbot.cli:main",
+        "tenantrag": "ragbot.cli:main"
+      },
+      "fastapi": "0.141.1",
+      "help": {
+        "ragbot": {
+          "exit_code": 0,
+          "help_sha256": "71849f19349a1469ade8bb412c9e5647b510ee2ec41c8bb2729056cc5054b4f1"
+        },
+        "ragbot-cli": {
+          "exit_code": 0,
+          "help_sha256": "5909d7f08249e4ec4bce2e5dffab32c594e688e15f7a6e0e9acd1be5e7b6f43b"
+        },
+        "ragbot-migrate": {
+          "exit_code": 0,
+          "help_sha256": "7615b8433071974e6b84c3f3ce7a8fb742aee5bc608c81ff27f6870a9cafeffc"
+        },
+        "ragbot-setup": {
+          "exit_code": 0,
+          "help_sha256": "b2d728d47ca9a42f5aa51514082bcc1e098e4f5c5ae75b9326e367784e6e587e"
+        },
+        "tenant-rag": {
+          "exit_code": 0,
+          "help_sha256": "5909d7f08249e4ec4bce2e5dffab32c594e688e15f7a6e0e9acd1be5e7b6f43b"
+        },
+        "tenantrag": {
+          "exit_code": 0,
+          "help_sha256": "5909d7f08249e4ec4bce2e5dffab32c594e688e15f7a6e0e9acd1be5e7b6f43b"
+        }
+      },
+      "pydantic": "2.13.5",
+      "python": "3.12.16",
+      "source_sha": "6ca0099601ba5cabd6c58e8a20a5bf781c0c2d84",
+      "version": "1.0.0"
+    },
+    "2.0.0b1": {
+      "entry_points": {
+        "ragbot": "ragbot.main:main",
+        "ragbot-cli": "ragbot.cli:main",
+        "ragbot-migrate": "ragbot.configs.migrate:main",
+        "ragbot-setup": "ragbot.configs.setup:main",
+        "tenant-rag": "ragbot.cli:main",
+        "tenantrag": "ragbot.cli:main"
+      },
+      "fastapi": "0.141.1",
+      "help": {
+        "ragbot": {
+          "exit_code": 0,
+          "help_sha256": "71849f19349a1469ade8bb412c9e5647b510ee2ec41c8bb2729056cc5054b4f1"
+        },
+        "ragbot-cli": {
+          "exit_code": 0,
+          "help_sha256": "4b74ac8a2a339fd406f39bfd733183f567ec5b135f7c0a423351206610d90eb8"
+        },
+        "ragbot-migrate": {
+          "exit_code": 0,
+          "help_sha256": "7615b8433071974e6b84c3f3ce7a8fb742aee5bc608c81ff27f6870a9cafeffc"
+        },
+        "ragbot-setup": {
+          "exit_code": 0,
+          "help_sha256": "b2d728d47ca9a42f5aa51514082bcc1e098e4f5c5ae75b9326e367784e6e587e"
+        },
+        "tenant-rag": {
+          "exit_code": 0,
+          "help_sha256": "4b74ac8a2a339fd406f39bfd733183f567ec5b135f7c0a423351206610d90eb8"
+        },
+        "tenantrag": {
+          "exit_code": 0,
+          "help_sha256": "4b74ac8a2a339fd406f39bfd733183f567ec5b135f7c0a423351206610d90eb8"
+        }
+      },
+      "pydantic": "2.13.5",
+      "python": "3.12.16",
+      "source_sha": "cc823f348ff36fea8a0f3bd2fdc1f32d2924812a",
+      "version": "2.0.0b1"
+    },
+    "candidate": {
+      "entry_points": {
+        "ragbot": "ragbot.main:main",
+        "ragbot-cli": "ragbot.cli:main",
+        "ragbot-migrate": "ragbot.configs.migrate:main",
+        "ragbot-setup": "ragbot.configs.setup:main",
+        "tenant-rag": "ragbot.cli:main",
+        "tenantrag": "ragbot.cli:main"
+      },
+      "fastapi": "0.141.1",
+      "help": {
+        "ragbot": {
+          "exit_code": 0,
+          "help_sha256": "71849f19349a1469ade8bb412c9e5647b510ee2ec41c8bb2729056cc5054b4f1"
+        },
+        "ragbot-cli": {
+          "exit_code": 0,
+          "help_sha256": "4b74ac8a2a339fd406f39bfd733183f567ec5b135f7c0a423351206610d90eb8"
+        },
+        "ragbot-migrate": {
+          "exit_code": 0,
+          "help_sha256": "7615b8433071974e6b84c3f3ce7a8fb742aee5bc608c81ff27f6870a9cafeffc"
+        },
+        "ragbot-setup": {
+          "exit_code": 0,
+          "help_sha256": "b2d728d47ca9a42f5aa51514082bcc1e098e4f5c5ae75b9326e367784e6e587e"
+        },
+        "tenant-rag": {
+          "exit_code": 0,
+          "help_sha256": "4b74ac8a2a339fd406f39bfd733183f567ec5b135f7c0a423351206610d90eb8"
+        },
+        "tenantrag": {
+          "exit_code": 0,
+          "help_sha256": "4b74ac8a2a339fd406f39bfd733183f567ec5b135f7c0a423351206610d90eb8"
+        }
+      },
+      "pydantic": "2.13.5",
+      "python": "3.12.16",
+      "source_sha": "ea9d37f21596ed578f10e09e6fc517c43819b59a",
+      "version": "2.0.0b2"
+    }
+  }
+}

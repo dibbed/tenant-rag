@@ -92,3 +92,19 @@
 - 2026-12-12T21:22:04.963653+00:00: G04 CI 49024485108 at d7c2f2f: 18/21 jobs passed, both full suites 1565 passed/2 failed/36 skipped; summary failed. Fixed two observed regressions at d6fe9841cfef61856ee452c762e5b1796a474b95, retained existing tests and added 2; 134 local pass, full repository Ruff 0 findings, manifest 572 all prior preserved, secret scan 1135 clean. Temporary untracked runner lint failure corrected outside repository; no product issue from that tool step. Evidence artifacts/04/observability-regression-d6fe984/qualification.json. G04 ACTIVE; cumulative CI pending.
 
 - 2026-12-12T21:35:07.448626+00:00: G04 PASSED at exact qualified head 1693552fdb67dd6fc810c0bedc723539ab98ecb5. All five workflows successful; verification 21/21, full 1569 pass/36 skip each, security 572 each, Redis 15 each lane, PostgreSQL 23, actual Docker/package/upgrade/recovery/crash. Both prior observability regressions passed on both Python versions. All P7-04 tasks FIXED_VERIFIED; 25/58 terminal; G00-G04 passed; Stage 05 not started, version unchanged. Evidence artifacts/04/acceptance-1693552/qualification.json.
+
+- 2026-12-12T22:20:47.184681+00:00: Exact-main CI 49030622659 success 21/21; open Stage 05 and P7-05-01 only. Historical wheel digest preflight passed after two truncated download attempts. Two red docs regressions, six focused green tests; independent package CI pending. No product code or owner service changes.
+
+- 2026-12-12T22:21:47.641129+00:00: Committed/pushed P7-05-01 partial checkpoint ea9d37f; independent installed API/CLI contract workflow 49033775684 observed in progress. Full Ruff, YAML and Bash syntax and staged evidence digest checks passed. No promotion or merge. This follow-up is evidence-only.
+
+- 2026-12-13T07:10:04.350863+00:00: P7-05-01 FIXED_VERIFIED after exact installed contract run 49033775684 (18/18 CLI help), actual artifact review, 102 local targeted tests, 11 examples and 7 imports. Initial isolated fixture/model cache and socketpair harness failures corrected without changing original test. Full G05 cumulative gate remains open; P7-05-02 eligible.
+
+- 2026-12-13T07:14:40.192074+00:00: Open P7-05-02 after dede776 acceptance; inspect RLS policy, authorization, auth bootstrap and prior PostgreSQL coverage. WSL lacks PG tools, no Docker CLI. Dedicated pinned service workflow with independent app/migration/owner roles, catalog, HTTP role/auth and separate 23-test baseline DB prepared. Static checks pass; no runtime claim.
+
+- 2026-12-13T07:15:00.090050+00:00: Exact dede776 repeat compatibility CI 49080398539 success. Exact 9d57b04 PostgreSQL authority CI 49080773186 observed in progress. Evidence-only follow-up; no gate promotion.
+
+- 2026-12-13T07:36:56.202010+00:00: P7-05-02 FIXED_VERIFIED; PG17.5 local 28 auth cases, 23 real PG tests, 11 outage/recovery statuses, 127 unit/security tests. Fixed readiness/authority error taxonomy. Prior CI 49080773186 successful; no new CI. P7-05-03 active.
+
+- 2026-12-13T07:41:19.143834+00:00: P7-05-03 local: 51 Redis5/FAISS tests pass; 77 backend/mutation pass, 1 Windows symlink skip; pinned Qdrant 1.19.2 actual network matrix 3 pass, Chroma excluded. Task remains IN_PROGRESS for remaining scope. No new CI, no owner service access.
+
+- 2026-12-13T08:07:58.018484+00:00: P7-05-03/04/05 task-level acceptance complete, 30/58 terminal. Qdrant restart, archive and liveness/plugin fixes, 130 actual mixed HTTP requests, full local security 583 pass/1 Windows symlink skip, static pass. G05 remains ACTIVE for exact cumulative existing pipeline.

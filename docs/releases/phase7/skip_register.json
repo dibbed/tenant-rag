@@ -57,10 +57,11 @@
       "actual_skip_reason": "Skipped: TEST_QDRANT_URL required for disposable server test",
       "feature": "Qdrant",
       "owner_stage": "05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
-      "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "required_by_support_contract": false,
+      "resolution": "EXECUTED_LOCAL_MATRIX",
+      "passing_run_ref": "artifacts/05/local-backend-matrix.json#qdrant_restart",
+      "exclusion_decision_ref": "D-BACKEND: Qdrant remains experimental/non-reference",
+      "evidence_note": "Exact network node passed Windows Python 3.12.8 with verified Qdrant 1.19.2 Linux WSL service; generic Linux lane skip retained; not claim Python 3.11 network qualification."
     },
     {
       "nodeid": "tests/integration/test_migrate_faiss_to_chroma.py::test_migrate_faiss_to_chroma",
@@ -512,10 +513,11 @@
       "actual_skip_reason": "Skipped: TEST_QDRANT_URL required for disposable server test",
       "feature": "Qdrant",
       "owner_stage": "05",
-      "required_by_support_contract": null,
-      "resolution": "PENDING",
-      "passing_run_ref": null,
-      "exclusion_decision_ref": null
+      "required_by_support_contract": false,
+      "resolution": "EXECUTED_LOCAL_MATRIX",
+      "passing_run_ref": "artifacts/05/local-backend-matrix.json#qdrant_restart",
+      "exclusion_decision_ref": "D-BACKEND: Qdrant remains experimental/non-reference",
+      "evidence_note": "Exact network node passed Windows Python 3.12.8 with verified Qdrant 1.19.2 Linux WSL service; generic Linux lane skip retained; not claim Python 3.11 network qualification."
     },
     {
       "nodeid": "tests/integration/test_migrate_faiss_to_chroma.py::test_migrate_faiss_to_chroma",

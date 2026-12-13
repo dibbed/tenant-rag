@@ -1,0 +1,24 @@
+{
+  "api_json_examples": [
+    "HealthResponse",
+    "QueryRequest",
+    "QueryResponse",
+    "IngestResponse",
+    "TextIngestRequest",
+    "IngestResponse",
+    "URLIngestRequest",
+    "IngestResponse",
+    "ResetResponse"
+  ],
+  "imports": [
+    "ragbot.api.create_app",
+    "ragbot.configs.settings.Settings",
+    "ragbot.rag.loaders.advanced_loaders.AdvancedDocumentLoader",
+    "ragbot.outputs.performance_dashboard.PerformanceDashboard",
+    "ragbot.analytics.analytics_dashboard.AnalyticsDashboard",
+    "ragbot.utils.async_processor.AsyncProcessor",
+    "ragbot.utils.memory_optimizer.MemoryOptimizer"
+  ],
+  "readme_request_examples": 2,
+  "scope": "Imports only; no experimental feature qualification, no live client/auth execution."
+}

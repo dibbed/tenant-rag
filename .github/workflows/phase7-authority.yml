@@ -1,0 +1,66 @@
+name: Phase 7 PostgreSQL authority and roles
+
+on:
+  push:
+    branches: [phase7/05-api-security]
+    paths:
+      - '.github/workflows/phase7-authority.yml'
+      - 'scripts/verification/phase7/*authority*'
+      - 'ragbot/database/**'
+      - 'ragbot/multi_tenant/**'
+      - 'ragbot/api/**'
+      - 'migrations/**'
+      - 'tests/postgres/**'
+      - 'pyproject.toml'
+      - 'uv.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: phase7-authority-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  authority:
+    name: Actual PostgreSQL login roles, RLS and HTTP auth
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d postgres"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - name: Install locked verification environment
+        run: |
+          python -m pip install uv==0.13.14
+          uv sync --frozen --extra dev --extra test --no-editable --python 3.12
+      - name: Exercise actual roles and API authorization
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: bash scripts/verification/phase7/phase7_authority.sh
+      - name: Upload safe authority evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: phase7-postgres-authority
+          path: verification-reports/phase7-authority/
+          if-no-files-found: warn
+          retention-days: 14

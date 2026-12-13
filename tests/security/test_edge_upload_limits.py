@@ -256,3 +256,48 @@ def test_normal_upload_through_the_http_client_still_works(edge_app):
     assert response.json()["success"] is True
     metadata = rag.ingest_document.call_args.kwargs["metadata"]
     assert metadata["file_size"] == len(content)
+
+@pytest.mark.parametrize("extension", ["docx", "pptx", "xlsx"])
+@pytest.mark.parametrize("malformed", [False, True])
+def test_office_archive_rejected_before_parser_and_cleaned(
+    extension, malformed, edge_app, tmp_path, monkeypatch
+):
+    """Small compressed fixture; no extraction or real bomb is needed."""
+    import io
+    import zipfile
+
+    from ragbot.configs.settings import settings
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    monkeypatch.setattr(settings.multi_format, "docx_max_uncompressed_mb", 1)
+    monkeypatch.setattr(settings.multi_format, "pptx_max_uncompressed_mb", 1)
+    app, rag = edge_app(upload_mb=2)
+    if malformed:
+        payload = b"PRIVATE-ARCHIVE-CANARY"
+    else:
+        stream = io.BytesIO()
+        with zipfile.ZipFile(stream, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("word/document.xml", b"x" * (MIB + 1))
+        payload = stream.getvalue()
+    with TestClient(app) as client:
+        response = client.post(UPLOAD_PATH, files={"file": (f"synthetic.{extension}", payload)})
+    assert response.status_code == 422
+    assert "PRIVATE-ARCHIVE-CANARY" not in response.text
+    rag.ingest_document.assert_not_awaited()
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_office_archive_valid_small_container_reaches_parser(edge_app, tmp_path, monkeypatch):
+    import io
+    import zipfile
+
+    monkeypatch.setattr(tempfile, "tempdir", str(tmp_path))
+    stream = io.BytesIO()
+    with zipfile.ZipFile(stream, "w") as archive:
+        archive.writestr("word/document.xml", b"fixture")
+    app, rag = edge_app(upload_mb=2)
+    with TestClient(app) as client:
+        response = client.post(UPLOAD_PATH, files={"file": ("sample.docx", stream.getvalue())})
+    assert response.status_code == 200
+    rag.ingest_document.assert_awaited_once()
+    assert list(tmp_path.iterdir()) == []

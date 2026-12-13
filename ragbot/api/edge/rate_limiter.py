@@ -43,7 +43,7 @@ DECISION_STATE_KEY = "edge_rate_limit_decision"
 RATE_LIMIT_DETAIL = "Rate limit exceeded. Please retry later."
 CREDENTIAL_HEADERS = ("x-api-key", "authorization")
 DEFAULT_EXEMPT_PATHS: frozenset[str] = frozenset(
-    {"/health", "/api/v1/health", "/docs", "/redoc", "/openapi.json", "/favicon.ico"}
+    {"/health", "/health/live", "/api/v1/health", "/docs", "/redoc", "/openapi.json", "/favicon.ico"}
 )
 
 # Refusals are logged at most once per subject and window; at most this many

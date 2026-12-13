@@ -1,0 +1,73 @@
+{
+  "1.0.0": {
+    "cli_parser": {
+      "added_commands": [
+        "corpus-review",
+        "retrieval-research"
+      ],
+      "changed_commands": {},
+      "options": {
+        "added": [],
+        "changed": {},
+        "removed": []
+      },
+      "removed_commands": []
+    },
+    "entry_points": {
+      "added": [],
+      "changed": {},
+      "removed": []
+    },
+    "paths": {
+      "added": [
+        "/health/live"
+      ],
+      "changed": {},
+      "removed": []
+    },
+    "schemas": {
+      "added": [],
+      "changed": {},
+      "removed": []
+    },
+    "security_schemes": {
+      "added": [],
+      "changed": {},
+      "removed": []
+    }
+  },
+  "2.0.0b1": {
+    "cli_parser": {
+      "added_commands": [],
+      "changed_commands": {},
+      "options": {
+        "added": [],
+        "changed": {},
+        "removed": []
+      },
+      "removed_commands": []
+    },
+    "entry_points": {
+      "added": [],
+      "changed": {},
+      "removed": []
+    },
+    "paths": {
+      "added": [
+        "/health/live"
+      ],
+      "changed": {},
+      "removed": []
+    },
+    "schemas": {
+      "added": [],
+      "changed": {},
+      "removed": []
+    },
+    "security_schemes": {
+      "added": [],
+      "changed": {},
+      "removed": []
+    }
+  }
+}

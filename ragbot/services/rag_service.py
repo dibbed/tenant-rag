@@ -602,7 +602,9 @@ class RAGService:
             return None
 
     def _initialize_plugin_manager(self) -> PluginManager | None:
-        """Initialize plugin manager"""
+        """Initialize the trusted operator plugin system only when enabled."""
+        if not settings.plugins.enabled:
+            return None
         try:
             from ragbot.plugins import PluginManager
 
@@ -617,7 +619,9 @@ class RAGService:
             return None
 
     async def initialize_plugin_system(self) -> bool:
-        """Initialize and auto-load plugins if enabled"""
+        """Initialize and auto-load trusted operator plugins if enabled."""
+        if not settings.plugins.enabled:
+            return True
         try:
             if not self.plugin_manager:
                 logger.warning("Plugin manager not available")
@@ -626,17 +630,6 @@ class RAGService:
             success = await self.plugin_manager.initialize()
             if success:
                 logger.info("Plugin system initialized successfully")
-                auto_load = getattr(
-                    getattr(settings, "plugins", object()),
-                    "auto_load",
-                    getattr(settings, "auto_load_plugins", False),
-                )
-                if auto_load:
-                    logger.info("Auto-loading plugins...")
-                    loaded_plugins = (
-                        await self.plugin_manager.load_plugins_from_directory()
-                    )
-                    logger.info(f"Auto-loaded {len(loaded_plugins)} plugins")
                 return True
             else:
                 logger.error("Failed to initialize plugin system")

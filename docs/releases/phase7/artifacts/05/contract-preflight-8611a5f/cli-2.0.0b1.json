@@ -1,0 +1,1674 @@
+{
+  "entry_point_source": "verified historical wheel distribution metadata",
+  "entry_points": {
+    "ragbot": "ragbot.main:main",
+    "ragbot-cli": "ragbot.cli:main",
+    "ragbot-migrate": "ragbot.configs.migrate:main",
+    "ragbot-setup": "ragbot.configs.setup:main",
+    "tenant-rag": "ragbot.cli:main",
+    "tenantrag": "ragbot.cli:main"
+  },
+  "parser": {
+    "commands": {
+      "analytics": {
+        "commands": {
+          "comprehensive": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": 30,
+                "dest": "days",
+                "names": [
+                  "--days"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": "int"
+              }
+            ]
+          },
+          "ml-insights": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              }
+            ]
+          },
+          "predictive": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              }
+            ]
+          },
+          "user": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "user_id",
+                "names": [
+                  "--user-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          }
+        },
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "batch-ingest": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "dir",
+            "names": [
+              "--dir"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "pattern",
+            "names": [
+              "--pattern"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": true,
+            "dest": "recursive",
+            "names": [
+              "--recursive"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": false,
+            "dest": "no_recursive",
+            "names": [
+              "--no-recursive"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": false,
+            "dest": "include_txt",
+            "names": [
+              "--include-txt"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": false,
+            "dest": "include_docx",
+            "names": [
+              "--include-docx"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "type",
+            "names": [
+              "--type"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": 4,
+            "dest": "max_concurrency",
+            "names": [
+              "--max-concurrency"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": "int"
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "tenant_id",
+            "names": [
+              "--tenant-id"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": [],
+            "dest": "sources",
+            "names": [
+              "sources"
+            ],
+            "nargs": "*",
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "corpus-review": {
+        "commands": {
+          "audit": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "corpus_dir",
+                "names": [
+                  "--corpus-dir"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          },
+          "compare": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "packet",
+                "names": [
+                  "--packet"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "first",
+                "names": [
+                  "--first"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "second",
+                "names": [
+                  "--second"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          },
+          "export": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "corpus_dir",
+                "names": [
+                  "--corpus-dir"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "output",
+                "names": [
+                  "--output"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          },
+          "validate": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "packet",
+                "names": [
+                  "--packet"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "submission",
+                "names": [
+                  "--submission"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          }
+        },
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "eval": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": [
+              "dev",
+              "heldout",
+              "all"
+            ],
+            "default": "dev",
+            "dest": "split",
+            "names": [
+              "--split"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": [
+              "bm25",
+              "dense",
+              "hybrid",
+              "hybrid_reranked",
+              "all"
+            ],
+            "default": "hybrid_reranked",
+            "dest": "strategy",
+            "names": [
+              "--strategy"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": 5,
+            "dest": "top_k",
+            "names": [
+              "--top-k"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": "int"
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "corpus_dir",
+            "names": [
+              "--corpus-dir"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "output",
+            "names": [
+              "--output"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": false,
+            "dest": "fail_on_gate",
+            "names": [
+              "--fail-on-gate"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "ingest": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "file",
+            "names": [
+              "--file"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "url",
+            "names": [
+              "--url"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "text",
+            "names": [
+              "--text"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "type",
+            "names": [
+              "--type"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "tenant_id",
+            "names": [
+              "--tenant-id"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "performance": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "plugin": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": [
+              "load",
+              "unload",
+              "reload",
+              "list",
+              "status"
+            ],
+            "default": null,
+            "dest": "action",
+            "names": [
+              "action"
+            ],
+            "nargs": null,
+            "required": true,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "plugin_id",
+            "names": [
+              "--plugin-id"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "path",
+            "names": [
+              "--path"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "config",
+            "names": [
+              "--config"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "query": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "question",
+            "names": [
+              "--question"
+            ],
+            "nargs": null,
+            "required": true,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": "fa",
+            "dest": "lang",
+            "names": [
+              "--lang"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "top_k",
+            "names": [
+              "--top-k"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": "int"
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "threshold",
+            "names": [
+              "--threshold"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": "float"
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "tenant_id",
+            "names": [
+              "--tenant-id"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "query-advanced": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": false,
+            "dest": "aggregate",
+            "names": [
+              "--aggregate"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": false,
+            "dest": "filter",
+            "names": [
+              "--filter"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": false,
+            "dest": "optimize",
+            "names": [
+              "--optimize"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": false,
+            "dest": "score",
+            "names": [
+              "--score"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "reset": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "tenant_id",
+            "names": [
+              "--tenant-id"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "retrieval-research": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "corpus_dir",
+            "names": [
+              "--corpus-dir"
+            ],
+            "nargs": null,
+            "required": true,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "output",
+            "names": [
+              "--output"
+            ],
+            "nargs": null,
+            "required": true,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": 10,
+            "dest": "window",
+            "names": [
+              "--window"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": "int"
+          },
+          {
+            "choices": null,
+            "default": 5,
+            "dest": "top_k",
+            "names": [
+              "--top-k"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": "int"
+          },
+          {
+            "choices": null,
+            "default": 0.9,
+            "dest": "sparse_weight",
+            "names": [
+              "--sparse-weight"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": "float"
+          },
+          {
+            "choices": [
+              "rank",
+              "minmax"
+            ],
+            "default": "rank",
+            "dest": "normalization",
+            "names": [
+              "--normalization"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "security": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": [
+              "backup",
+              "restore",
+              "rotate-keys",
+              "list-keys"
+            ],
+            "default": null,
+            "dest": "action",
+            "names": [
+              "action"
+            ],
+            "nargs": null,
+            "required": true,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "backup_path",
+            "names": [
+              "--backup-path"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          },
+          {
+            "choices": null,
+            "default": null,
+            "dest": "tenant_id",
+            "names": [
+              "--tenant-id"
+            ],
+            "nargs": null,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "status": {
+        "commands": {},
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          }
+        ]
+      },
+      "tenant": {
+        "commands": {
+          "analytics": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": 30,
+                "dest": "days",
+                "names": [
+                  "--days"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": "int"
+              }
+            ]
+          },
+          "auth-user": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "username",
+                "names": [
+                  "--username"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "password",
+                "names": [
+                  "--password"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          },
+          "create": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "name",
+                "names": [
+                  "--name"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": [
+                  "free",
+                  "basic",
+                  "premium",
+                  "enterprise"
+                ],
+                "default": "free",
+                "dest": "tier",
+                "names": [
+                  "--tier"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": [
+                  "trial",
+                  "monthly",
+                  "yearly",
+                  "custom"
+                ],
+                "default": "trial",
+                "dest": "plan",
+                "names": [
+                  "--plan"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "domain",
+                "names": [
+                  "--domain"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "email",
+                "names": [
+                  "--email"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              }
+            ]
+          },
+          "create-api-key": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": "default",
+                "dest": "name",
+                "names": [
+                  "--name"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "user_id",
+                "names": [
+                  "--user-id"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": 365,
+                "dest": "expires_days",
+                "names": [
+                  "--expires-days"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": "int"
+              }
+            ]
+          },
+          "create-key": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": "default",
+                "dest": "name",
+                "names": [
+                  "--name"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "user_id",
+                "names": [
+                  "--user-id"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": 365,
+                "dest": "expires_days",
+                "names": [
+                  "--expires-days"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": "int"
+              }
+            ]
+          },
+          "create-user": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "username",
+                "names": [
+                  "--username"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "email",
+                "names": [
+                  "--email"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "password",
+                "names": [
+                  "--password"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": [
+                  "super_admin",
+                  "admin",
+                  "manager",
+                  "user",
+                  "viewer"
+                ],
+                "default": "user",
+                "dest": "role",
+                "names": [
+                  "--role"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              }
+            ]
+          },
+          "info": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          },
+          "list-api-keys": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          },
+          "list-keys": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          },
+          "revoke-api-key": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "key_id",
+                "names": [
+                  "--key-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          },
+          "revoke-key": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "key_id",
+                "names": [
+                  "--key-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              }
+            ]
+          },
+          "security": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": 30,
+                "dest": "days",
+                "names": [
+                  "--days"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": "int"
+              }
+            ]
+          },
+          "trends": {
+            "commands": {},
+            "options": [
+              {
+                "choices": null,
+                "default": "==SUPPRESS==",
+                "dest": "help",
+                "names": [
+                  "-h",
+                  "--help"
+                ],
+                "nargs": 0,
+                "required": false,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": null,
+                "dest": "tenant_id",
+                "names": [
+                  "--tenant-id"
+                ],
+                "nargs": null,
+                "required": true,
+                "type": null
+              },
+              {
+                "choices": null,
+                "default": 30,
+                "dest": "days",
+                "names": [
+                  "--days"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": "int"
+              },
+              {
+                "choices": [
+                  "queries",
+                  "documents",
+                  "storage",
+                  "api_calls",
+                  "cost"
+                ],
+                "default": "queries",
+                "dest": "metric",
+                "names": [
+                  "--metric"
+                ],
+                "nargs": null,
+                "required": false,
+                "type": null
+              }
+            ]
+          }
+        },
+        "options": [
+          {
+            "choices": null,
+            "default": "==SUPPRESS==",
+            "dest": "help",
+            "names": [
+              "-h",
+              "--help"
+            ],
+            "nargs": 0,
+            "required": false,
+            "type": null
+          }
+        ]
+      }
+    },
+    "options": [
+      {
+        "choices": null,
+        "default": "==SUPPRESS==",
+        "dest": "help",
+        "names": [
+          "-h",
+          "--help"
+        ],
+        "nargs": 0,
+        "required": false,
+        "type": null
+      }
+    ]
+  }
+}

@@ -1,0 +1,91 @@
+{
+  "artifacts": {
+    "cli-1.0.0.json": "9e00e2cf80b002ada735bf10b48dcf5428dfa8d172ba29ffccc0f7cec7edabb9",
+    "cli-2.0.0b1.json": "4c8b6f882b29fa92b07221335c6caa5bd55c5c7a8250479037416dfa4c38173d",
+    "cli-candidate.json": "c10ca79d6c8858ee969afeb94171bfe59e7cb6a25cca8ad8400b54682bdd3085",
+    "openapi-1.0.0.json": "bf0e778ee228b55c056bd1cc22b6c44f67867360de808ec6f8ee17a227b1f9ff",
+    "openapi-2.0.0b1.json": "b71fa5fb253730aa9e34f4640552d7a5b32122e28f7aa991b31789f9d7cdc1e7",
+    "openapi-candidate.json": "2650e944dacc043aef394090bdc956ea82597d9ec433a423686a28ea902b8874",
+    "openapi-diff.json": "73756eb05b39ad85a0b3e0761987f4c20ade113d02bd1591a19c42e59dc85239"
+  },
+  "entry_ci": {
+    "jobs_passed": 21,
+    "run": 49030622659,
+    "status": "success"
+  },
+  "green": {
+    "exit_code": 0,
+    "failed": 0,
+    "passed": 6,
+    "scope": "test_openapi_doc_contract.py; synthetic dependencies for HTTP tests, no application lifespan",
+    "skipped": 0,
+    "warnings": 6
+  },
+  "limitations": [
+    "Historical wheel bytes verified against pinned PyPI SHA-256; source extracted in separate temporary directories but shared dependency interpreter; independent install and actual alias help pending.",
+    "Initial PyPI downloads truncated twice; bounded curl retry and exact digest/size checks succeeded.",
+    "Synthetic cache metadata/response serialization checks do not prove actual cache behavior or model quality.",
+    "OpenAPI omits some runtime status/auth alternatives. /health/live is currently rate limited; defer policy review to P7-05-04.",
+    "No full new-head CI, no task completion, no production changes."
+  ],
+  "observations": {
+    "1.0.0": {
+      "added_paths": [
+        "/health/live"
+      ],
+      "added_schemas": [],
+      "archive_sha256": "540adf22f008c81d32fb031de8a0b8ae5084dc99f918fc171ef81eaa2a45ac8f",
+      "changed_common_paths": [],
+      "changed_common_schemas": [],
+      "exit": 0,
+      "removed_paths": [],
+      "removed_schemas": []
+    },
+    "2.0.0b1": {
+      "added_paths": [
+        "/health/live"
+      ],
+      "added_schemas": [],
+      "archive_sha256": "301dcdd6db11b6bf2f7b7031ea938a3aa8b8c71bae9ffc753101ee3bd8caa7b9",
+      "changed_common_paths": [],
+      "changed_common_schemas": [],
+      "exit": 0,
+      "removed_paths": [],
+      "removed_schemas": []
+    },
+    "candidate": {
+      "archive_sha256": "0ead266686d79f79b10954d6095ba304523b0a4d8791086a168b82594cb2b9ee",
+      "exit": 0
+    }
+  },
+  "parser": {
+    "common_command_changes": 0,
+    "entry_points": 6,
+    "new_commands_since_1.0.0": [
+      "corpus-review",
+      "retrieval-research"
+    ],
+    "removed_commands": 0,
+    "status": "pass",
+    "versions": 3
+  },
+  "recorded_at_utc": "2026-12-12T22:20:47.184681+00:00",
+  "red": {
+    "exit_code": 1,
+    "failed": 2,
+    "passed": 0,
+    "reasons": [
+      "QueryResponse.retrieved_chunks example was integer, schema requires list or null",
+      "Missing liveness/runtime status documentation"
+    ]
+  },
+  "ruff": {
+    "exit_code": 0,
+    "scope": "changed Python files",
+    "status": "pass"
+  },
+  "source_sha": "8611a5f4228d911603e296240dd7238192e322f1",
+  "stage": "05",
+  "status": "PARTIAL",
+  "task": "P7-05-01"
+}

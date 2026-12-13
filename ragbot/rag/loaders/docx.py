@@ -242,7 +242,7 @@ class DOCXLoader(BaseLoader):
                 source=source,
             )
 
-        # Quick structure & safety check: DOCX zip entries caps (warn-only)
+        # Quick structure & safety check: DOCX zip entries caps.
         try:
             if zipfile.is_zipfile(str(path)):
                 with zipfile.ZipFile(str(path)) as zf:
@@ -271,6 +271,8 @@ class DOCXLoader(BaseLoader):
                 logger.warning(
                     f"DOCX container not ZIP (continuing best-effort) | path={path}"
                 )
+        except DocumentProcessingError:
+            raise
         except Exception as zip_check_err:
             # Non-fatal: log and continue; downstream open will likely fail if corrupt
             logger.warning(f"DOCX zip check failed: {zip_check_err} | path={path}")

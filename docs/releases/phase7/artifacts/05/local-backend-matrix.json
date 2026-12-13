@@ -1,0 +1,54 @@
+{
+  "status": "TASK_PASS_CUMULATIVE_PENDING",
+  "recorded_at_utc": "2026-12-13T08:07:58.018484+00:00",
+  "redis_developer_smoke": {
+    "version": "5.0.14.1",
+    "tests": [
+      "tests/integration/test_edge_rate_limit_redis.py",
+      "tests/integration/test_live_redis_research.py",
+      "tests/integration/test_multi_tenant_isolation.py",
+      "tests/integration/test_vector_store_integration.py::TestFAISSStoreIntegration",
+      "tests/verification/test_phase7_backend_exclusion.py"
+    ],
+    "passed": 51,
+    "failed": 0,
+    "skipped": 0,
+    "cleanup": "disposable instance stopped"
+  },
+  "faiss_embedded_and_mutation": {
+    "passed": 77,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Windows symlink support unavailable; previous Linux security suite passed"
+  },
+  "qdrant_network": {
+    "version": "1.19.2",
+    "official_archive_sha256": "50b253243309ed0ae50a19f678f0d0adcc4f0b567b3bd2c5c0c7e02fa8404bb6",
+    "passed": 3,
+    "failed": 0,
+    "skipped": 1,
+    "skip_reason": "Chroma excluded by approved scope",
+    "cleanup": "SIGTERM graceful shutdown",
+    "scope": "real loopback server and actual tenant factory same-ID, concurrent retrieval, delete/reset/reopen; process restart and failure/auth matrix still needed for stable promotion"
+  },
+  "prior_redis7": {
+    "run": 49027893416,
+    "qualification": "artifacts/04/acceptance-1693552/qualification.json",
+    "both_python_lanes": true,
+    "cache_backend_and_redis_tests_unchanged": true
+  },
+  "pending": [
+    "Exact-candidate Redis 7 and full cumulative Linux verification at G05. Windows Redis5 is developer evidence only.",
+    "Provider-quality test belongs to Stage 06."
+  ],
+  "qdrant_restart": {
+    "readiness_outage": "unhealthy",
+    "search_outage": "raised",
+    "new_factory_outage": "TenantStorageError; no fallback",
+    "restart": "two same-ID documents and metadata filters preserved",
+    "delete_reset_counts": "pass",
+    "cleanup": "runner exit 0; graceful stop and temporary storage removed",
+    "red_green": "Qdrant readiness unit red 1, focused green 3; explicit wait=True writes/deletes"
+  },
+  "qdrant_scope": "Embedded and network matrix observed. Server authentication is not a supported product contract; loopback operator-controlled experiment only. No stable promotion."
+}

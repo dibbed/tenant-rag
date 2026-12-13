@@ -15,7 +15,7 @@ TenantRAG exposes a high-performance RESTful HTTP API built on **FastAPI**. It a
 ## 2. Global Request Handling & Middleware
 
 ### Rate Limiting
-All requests except health check and documentation endpoints are rate limited with a sliding window. Authenticated requests count against the principal (API key or session); other requests, failed authentication attempts included, count against the client address. The client address is the TCP peer, unless the request comes through a proxy listed in `SECURITY_TRUSTED_PROXIES`.
+Requests are rate limited with a sliding window except health endpoints (`/health`, `/api/v1/health`, `/health/live`) and documentation endpoints. Authenticated requests count against the principal (API key or session); other requests, failed authentication attempts included, count against the client address. The client address is the TCP peer, unless the request comes through a proxy listed in `SECURITY_TRUSTED_PROXIES`.
 - **Default Limit**: 10 requests per 60 seconds for each principal or client address (configurable via `SECURITY_RATE_LIMIT_REQUESTS` and `SECURITY_RATE_LIMIT_WINDOW`).
 - **Response Headers**:
   - `X-RateLimit-Limit`: Maximum requests permitted per window.
@@ -25,6 +25,12 @@ All requests except health check and documentation endpoints are rate limited wi
 
 ### CORS
 No browser origin is allowed by default. List the allowed origins in `SECURITY_CORS_ALLOWED_ORIGINS`, for example `https://app.example.com`. `*` allows every origin without credentials and is accepted only with `ENVIRONMENT=development`. Browser code can read `Retry-After` and the `X-RateLimit-*` headers.
+
+### Request correlation
+The managed application generates an `X-Request-ID` response header. An inbound request ID is not trusted as the server correlation ID.
+
+### Office archive limits
+DOCX, PPTX and XLSX uploads are checked before parsing for malformed ZIP containers, invalid members, entry count and declared expanded bytes. XLSX uses the DOCX archive limits; PPTX uses its own settings. These are bounded preflight checks, not a parser sandbox or a guarantee against all resource exhaustion.
 
 ### Request Size
 Request bodies above `SECURITY_MAX_FILE_SIZE_MB` (default 50 MB) are refused with `HTTP 413 Request Entity Too Large` before or while they are read. The response states the limit, for example `{"detail": "Request body exceeds maximum allowed size of 50MB", "max_size_mb": 50, "max_size_bytes": 52428800}`.
@@ -58,12 +64,15 @@ When multi-tenancy is enabled (`MULTI_TENANT_ENABLED=true`), API endpoints enfor
 
 ### 3.1 Health & Subsystem Status
 
+#### `GET /health/live`
+Returns HTTP 200 with `{"status": "alive"}` if the process can respond. This does not establish model, storage or database readiness. The liveness route is exempt from the application rate limiter. Use readiness, not liveness, to decide whether to route application traffic.
+
 #### `GET /health` or `GET /api/v1/health`
 Evaluates the real-time operational status of all attached subsystems without leaking internal API keys or credentials.
 
 - **Status Codes**:
   - `200 OK`: System healthy or operating in degraded mode.
-  - `503 Service Unavailable`: Critical subsystem failure (e.g. vector store uninitialized).
+  - `503 Service Unavailable`: Required subsystem failure or unknown readiness; missing model credentials or unavailable PostgreSQL authority in multi-tenant mode must not imply readiness.
 
 **Response Schema (`HealthResponse`):**
 ```json
@@ -100,9 +109,9 @@ Executes semantic vector retrieval against the knowledge base and synthesizes a 
 | Parameter | Type | Required | Default | Description |
 |:---|:---|:---|:---|:---|
 | `question` | `string` | **Yes** | — | Question prompt (min 1 character). |
-| `language` | `string` | No | `"fa"` | Target language code (`"en"` or `"fa"`). |
-| `top_k` | `integer` | No | `5` (config default) | Number of relevant chunks to retrieve (`1` to `20`). |
-| `similarity_threshold` | `float` | No | `0.6` | Minimum cosine similarity threshold (0.0 to 1.0). |
+| `language` | `string` | No | `null` (system default) | Target language code (`"en"` or `"fa"`). |
+| `top_k` | `integer` | No | `null` (config default) | Number of relevant chunks to retrieve (`1` to `20`). |
+| `similarity_threshold` | `float` | No | `null` (config default) | Minimum cosine similarity threshold (0.0 to 1.0). |
 
 **Response Schema (`QueryResponse`):**
 ```json
@@ -115,14 +124,15 @@ Executes semantic vector retrieval against the knowledge base and synthesizes a 
   "confidence_score": 0.88,
   "processing_time": 1.12,
   "language": "en",
-  "retrieved_chunks": 4,
+  "retrieved_chunks": ["Example authorized document excerpt."],
   "metadata": {}
 }
 ```
 
 **Error Codes:**
 - `422 Unprocessable Entity`: Question empty or threshold out of range.
-- `503 Service Unavailable`: Upstream LLM provider or embedding provider unavailable.
+- `503 Service Unavailable`: Required model/retrieval/storage unavailable, or runtime capacity exhausted. Capacity rejection includes `Retry-After: 1`.
+- `504 Gateway Timeout`: Managed model/query deadline exceeded. A timeout does not guarantee remote or native computation has stopped.
 - `500 Internal Server Error`: Vector search failure or internal exception.
 
 ---
@@ -134,9 +144,10 @@ Uploads and processes a local document file using `multipart/form-data`.
 - **Allowed Formats**: `pdf`, `docx`, `txt`, `html`, `md`, `pptx`, `xlsx`, `png`, `jpg`, `jpeg`, `tiff`, `bmp`.
 - **Max File Size**: 50 MB (configurable via `SECURITY_MAX_FILE_SIZE_MB`).
 
-**Example `curl` Request:**
+**Example `curl` Request (set TENANTRAG_API_KEY to an authorized key first):**
 ```bash
 curl -X POST "http://localhost:8000/api/v1/documents/upload" \
+  -H "X-API-Key: ${TENANTRAG_API_KEY}" \
   -F "file=@/path/to/report.pdf"
 ```
 
@@ -252,6 +263,8 @@ curl -X POST "http://localhost:8000/api/v1/documents/reset" \
 }
 ```
 
+A durable reset can return `success: true` with `cache_cleared: false` when cache invalidation is incomplete. Do not interpret that as a fully successful cache reset.
+
 **Authorization Error Codes:**
 - `401 Unauthorized`: Missing or invalid API key in multi-tenant mode, or single-tenant mode without `ENVIRONMENT=development` and `ALLOW_ANONYMOUS=true`.
 - `403 Forbidden`: Caller lacks `tenant_admin` / `system_admin` role or `delete_documents` permission for the target tenant, or attempted a cross-tenant / global reset without `system_admin`.
@@ -260,7 +273,7 @@ curl -X POST "http://localhost:8000/api/v1/documents/reset" \
 
 ## 4. Standard Error Response Format
 
-When an API error occurs, FastAPI returns standard JSON adhering to RFC 7807 problem details:
+When an API error occurs, FastAPI normally returns a JSON object with a `detail` field (a string for ordinary HTTP errors; a list for validation errors). Specialized middleware can add fields:
 
 ```json
 {
@@ -277,4 +290,9 @@ When an API error occurs, FastAPI returns standard JSON adhering to RFC 7807 pro
 | `422` | Unprocessable Entity | Pydantic schema validation failure. |
 | `429` | Too Many Requests | Rate limit threshold exceeded. Check `Retry-After`. |
 | `500` | Internal Server Error | Unhandled server error or vector store search failure. |
-| `503` | Service Unavailable | External LLM/embedding provider API unreachable or timing out. |
+| `503` | Service Unavailable | Required dependency/storage or PostgreSQL authentication authority unavailable, or admission exhausted. |
+| `504` | Gateway Timeout | Managed query or document processing deadline exceeded. |
+
+### Compatibility notes
+
+The seven original routes remain available; `/health/live` is additive. The generated OpenAPI describes request/response shapes but does not enumerate every runtime status or authentication alternative; consult the authorization and error contracts above. The managed v2 reference is authenticated, single-owner Linux PostgreSQL/FAISS, with optional Redis. Multiple workers for a tenant dataset and Chroma are not supported in that reference. See the Phase 7 support matrix and recovery runbooks for migration and rollback.

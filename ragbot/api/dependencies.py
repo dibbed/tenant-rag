@@ -111,6 +111,12 @@ async def get_current_principal(
     auth_ok, principal, error_msg = await tenant_auth.authenticate_principal(credential)
 
     if not auth_ok or principal is None:
+        if error_msg == "Authentication service error":
+            await count_unauthenticated_request(request)
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Authentication service temporarily unavailable",
+            )
         # Security (C3): legacy SHA-256 keys get an explicit migration message.
         # Every other failure keeps the generic message.
         detail = (
