@@ -361,3 +361,11 @@ MIT License © 2025–2026 TenantRAG Maintainers.
 
 
 [Start here: use cases, examples and limitations](docs/START_HERE.md)
+
+## Maintainer
+
+Maintained by **Ali Khalili (Dibbed / ItsDibbed)**.
+
+- [Official website and profile](https://dibbed.github.io/about/)
+- [GitHub profile](https://github.com/dibbed)
+- [LinkedIn](https://www.linkedin.com/in/itsdibbed/)
