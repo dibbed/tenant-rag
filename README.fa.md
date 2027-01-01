@@ -350,3 +350,13 @@ curl http://localhost:8000/api/v1/health
 ## 📄 مجوز (License)
 
 مجوز MIT © 2025–2026 تیم توسعه TenantRAG.
+
+
+## نگه‌دارنده پروژه
+
+این پروژه توسط **علی خلیلی (Dibbed / ItsDibbed)** نگه‌داری می‌شود.
+
+- [وب‌سایت و پروفایل رسمی](https://dibbed.github.io/fa/about/)
+- [پروفایل گیت‌هاب](https://github.com/dibbed)
+- [لینکدین](https://www.linkedin.com/in/itsdibbed/)
+- [تلگرام](https://t.me/dibbed)
