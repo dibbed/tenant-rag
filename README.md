@@ -355,6 +355,16 @@ curl http://localhost:8000/api/v1/health
 
 ---
 
+
+## Maintainer
+
+Maintained by **Ali Khalili (Dibbed / ItsDibbed)**.
+
+- [Official website and profile](https://dibbed.github.io/about/)
+- [GitHub profile](https://github.com/dibbed)
+- [LinkedIn](https://www.linkedin.com/in/itsdibbed/)
+- [Telegram](https://t.me/dibbed)
+
 ## 📄 License
 
 MIT License © 2025–2026 TenantRAG Maintainers.
